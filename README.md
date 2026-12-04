@@ -61,4 +61,9 @@ The specification files under `data/spec-violation-corpus/cases/*/public/` and `
 
 ## Citing
 
-See `CITATION.cff`.
+Each release is archived on Zenodo. Cite the version you used:
+
+- Version 1.0.1: <https://doi.org/10.5281/zenodo.24818476>
+- All versions (always resolves to the latest): <https://doi.org/10.5281/zenodo.24818475>
+
+`CITATION.cff` has the same details in machine-readable form.
