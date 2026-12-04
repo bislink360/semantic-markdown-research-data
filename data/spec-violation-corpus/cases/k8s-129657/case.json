@@ -1,0 +1,71 @@
+{
+  "caseId": "k8s-129657",
+  "familyId": "KEP-4568",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 129657,
+    "url": "https://github.com/kubernetes/kubernetes/pull/129657",
+    "title": "storage/cacher/ready: dynamically calculate the retryAfterSeconds",
+    "author": "p0lyn0mial",
+    "createdAt": "2025-01-16T08:08:00Z",
+    "mergedAt": "2025-02-25T15:10:30Z",
+    "baseCommit": "566f939b19fa0be3d3f5d11b13c38884887eb915",
+    "resultCommit": "49f419e84ef5db6a4c5f14bab542bd53f58bf89a",
+    "headCommit": "04f0bd4e83bbc0a24b8a924333544be86b252c97",
+    "kind": "merge",
+    "changedFiles": 6,
+    "coreLines": 61
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-api-machinery/4568-resilient-watchcache-initialization/README.md",
+    "kind": "md",
+    "pinnedCommit": "e53812ecf495fdc346f5f31ab7f677d77a42c0b8",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/e53812ecf495fdc346f5f31ab7f677d77a42c0b8/keps/sig-api-machinery/4568-resilient-watchcache-initialization/README.md",
+    "sha256": "6f8666e3e8ffaa7f084a70dd9cea799fe1c9e45115f0c5fbf0fda0c95e3ab39c",
+    "words": 2663,
+    "substantiveSections": 13,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "github-review",
+    "independentReviewers": [
+      "hashim21223445",
+      "wojtek-t"
+    ],
+    "latestApprovalAt": "2025-10-05T17:35:27.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": null,
+    "status": "pending"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.23-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v 'k8s.io/apiserver/pkg/storage/cacher'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "caseId": "k8s-133276",
+  "familyId": "KEP-5278",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "baseCommit": "461ba83084ab7cb91ab692687bb7aedb05c6eb65",
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "kep": 5278,
+    "path": "keps/sig-scheduling/5278-nominated-node-name-for-expectation/README.md",
+    "kind": "md",
+    "pinnedCommit": "889a7c94633bda2669ca1e63e8e2f076536c224f",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/889a7c94633bda2669ca1e63e8e2f076536c224f/keps/sig-scheduling/5278-nominated-node-name-for-expectation/README.md",
+    "sha256": "5a476cf6c027ea00679a272c1cc28c742263fbc22401b73066f497b41e2a2ace",
+    "sourceLines": 803,
+    "words": 5055,
+    "substantiveSections": 31,
+    "topLevelSections": 11,
+    "largestSectionShare": 0.106,
+    "includesResolved": true,
+    "includedPaths": [],
+    "localFile": "public/spec.md"
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "github-review",
+    "independentReviewers": [
+      "sanposhiho",
+      "utam0k"
+    ],
+    "prowLgtm": [
+      "utam0k"
+    ],
+    "prowApprove": [],
+    "latestApprovalAt": "2025-07-29T12:36:04.000Z"
+  }
+}

@@ -1,0 +1,419 @@
+{
+  "caseId": "k8s-142837",
+  "sourceLines": 737,
+  "words": 4117,
+  "substantiveSections": 22,
+  "topLevelSections": 10,
+  "sections": [
+    {
+      "title": "(preamble)",
+      "level": 1,
+      "topLevelHeading": "(preamble)",
+      "headingPath": "(preamble)",
+      "startLine": 1,
+      "endLine": 45,
+      "bodyLines": 43,
+      "words": 135
+    },
+    {
+      "title": "Release Signoff Checklist",
+      "level": 2,
+      "topLevelHeading": "Release Signoff Checklist",
+      "headingPath": "Release Signoff Checklist",
+      "startLine": 46,
+      "endLine": 69,
+      "bodyLines": 19,
+      "words": 214
+    },
+    {
+      "title": "Summary",
+      "level": 2,
+      "topLevelHeading": "Summary",
+      "headingPath": "Summary",
+      "startLine": 70,
+      "endLine": 78,
+      "bodyLines": 6,
+      "words": 55
+    },
+    {
+      "title": "Motivation",
+      "level": 2,
+      "topLevelHeading": "Motivation",
+      "headingPath": "Motivation",
+      "startLine": 79,
+      "endLine": 96,
+      "bodyLines": 13,
+      "words": 104
+    },
+    {
+      "title": "Goals",
+      "level": 3,
+      "topLevelHeading": "Motivation",
+      "headingPath": "Motivation > Goals",
+      "startLine": 97,
+      "endLine": 111,
+      "bodyLines": 12,
+      "words": 93
+    },
+    {
+      "title": "Non-Goals",
+      "level": 3,
+      "topLevelHeading": "Motivation",
+      "headingPath": "Motivation > Non-Goals",
+      "startLine": 112,
+      "endLine": 117,
+      "bodyLines": 3,
+      "words": 20
+    },
+    {
+      "title": "Proposal",
+      "level": 2,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal",
+      "startLine": 118,
+      "endLine": 128,
+      "bodyLines": 8,
+      "words": 72
+    },
+    {
+      "title": "User Stories",
+      "level": 3,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > User Stories",
+      "startLine": 129,
+      "endLine": 130,
+      "bodyLines": 0,
+      "words": 0
+    },
+    {
+      "title": "Story 1: OVS-DPDK",
+      "level": 4,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > User Stories > Story 1: OVS-DPDK",
+      "startLine": 131,
+      "endLine": 145,
+      "bodyLines": 11,
+      "words": 66
+    },
+    {
+      "title": "Story 2: Other system daemons",
+      "level": 4,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > User Stories > Story 2: Other system daemons",
+      "startLine": 146,
+      "endLine": 151,
+      "bodyLines": 3,
+      "words": 26
+    },
+    {
+      "title": "Notes/Constraints/Caveats (Optional)",
+      "level": 3,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > Notes/Constraints/Caveats (Optional)",
+      "startLine": 152,
+      "endLine": 202,
+      "bodyLines": 41,
+      "words": 372
+    },
+    {
+      "title": "Risks and Mitigations",
+      "level": 3,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > Risks and Mitigations",
+      "startLine": 203,
+      "endLine": 215,
+      "bodyLines": 9,
+      "words": 72
+    },
+    {
+      "title": "Design Details",
+      "level": 2,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details",
+      "startLine": 216,
+      "endLine": 217,
+      "bodyLines": 0,
+      "words": 0
+    },
+    {
+      "title": "Flag Parsing",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Flag Parsing",
+      "startLine": 218,
+      "endLine": 244,
+      "bodyLines": 20,
+      "words": 162
+    },
+    {
+      "title": "Allocatable Computation",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Allocatable Computation",
+      "startLine": 245,
+      "endLine": 302,
+      "bodyLines": 47,
+      "words": 221
+    },
+    {
+      "title": "Cgroup Enforcement",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Cgroup Enforcement",
+      "startLine": 303,
+      "endLine": 327,
+      "bodyLines": 19,
+      "words": 168
+    },
+    {
+      "title": "Memory Manager Integration",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Memory Manager Integration",
+      "startLine": 328,
+      "endLine": 351,
+      "bodyLines": 18,
+      "words": 119
+    },
+    {
+      "title": "Feature Gate",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Feature Gate",
+      "startLine": 352,
+      "endLine": 364,
+      "bodyLines": 9,
+      "words": 88
+    },
+    {
+      "title": "Test Plan",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Test Plan",
+      "startLine": 365,
+      "endLine": 370,
+      "bodyLines": 3,
+      "words": 31
+    },
+    {
+      "title": "Prerequisite testing updates",
+      "level": 5,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Test Plan > Prerequisite testing updates",
+      "startLine": 371,
+      "endLine": 374,
+      "bodyLines": 1,
+      "words": 1
+    },
+    {
+      "title": "Unit tests",
+      "level": 5,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Test Plan > Unit tests",
+      "startLine": 375,
+      "endLine": 389,
+      "bodyLines": 12,
+      "words": 55
+    },
+    {
+      "title": "Integration tests",
+      "level": 5,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Test Plan > Integration tests",
+      "startLine": 390,
+      "endLine": 393,
+      "bodyLines": 1,
+      "words": 12
+    },
+    {
+      "title": "e2e tests",
+      "level": 5,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Test Plan > e2e tests",
+      "startLine": 394,
+      "endLine": 427,
+      "bodyLines": 28,
+      "words": 219
+    },
+    {
+      "title": "Graduation Criteria",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Graduation Criteria",
+      "startLine": 428,
+      "endLine": 429,
+      "bodyLines": 0,
+      "words": 0
+    },
+    {
+      "title": "Alpha",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Graduation Criteria > Alpha",
+      "startLine": 430,
+      "endLine": 435,
+      "bodyLines": 3,
+      "words": 24
+    },
+    {
+      "title": "Beta",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Graduation Criteria > Beta",
+      "startLine": 436,
+      "endLine": 440,
+      "bodyLines": 2,
+      "words": 31
+    },
+    {
+      "title": "GA",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Graduation Criteria > GA",
+      "startLine": 441,
+      "endLine": 445,
+      "bodyLines": 2,
+      "words": 29
+    },
+    {
+      "title": "Deprecation",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Graduation Criteria > Deprecation",
+      "startLine": 446,
+      "endLine": 449,
+      "bodyLines": 1,
+      "words": 11
+    },
+    {
+      "title": "Upgrade / Downgrade Strategy",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Upgrade / Downgrade Strategy",
+      "startLine": 450,
+      "endLine": 492,
+      "bodyLines": 34,
+      "words": 304
+    },
+    {
+      "title": "Version Skew Strategy",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Version Skew Strategy",
+      "startLine": 493,
+      "endLine": 498,
+      "bodyLines": 3,
+      "words": 30
+    },
+    {
+      "title": "Production Readiness Review Questionnaire",
+      "level": 2,
+      "topLevelHeading": "Production Readiness Review Questionnaire",
+      "headingPath": "Production Readiness Review Questionnaire",
+      "startLine": 499,
+      "endLine": 500,
+      "bodyLines": 0,
+      "words": 0
+    },
+    {
+      "title": "Feature Enablement and Rollback",
+      "level": 3,
+      "topLevelHeading": "Production Readiness Review Questionnaire",
+      "headingPath": "Production Readiness Review Questionnaire > Feature Enablement and Rollback",
+      "startLine": 501,
+      "endLine": 538,
+      "bodyLines": 25,
+      "words": 234
+    },
+    {
+      "title": "Rollout, Upgrade and Rollback Planning",
+      "level": 3,
+      "topLevelHeading": "Production Readiness Review Questionnaire",
+      "headingPath": "Production Readiness Review Questionnaire > Rollout, Upgrade and Rollback Planning",
+      "startLine": 539,
+      "endLine": 597,
+      "bodyLines": 45,
+      "words": 364
+    },
+    {
+      "title": "Monitoring Requirements",
+      "level": 3,
+      "topLevelHeading": "Production Readiness Review Questionnaire",
+      "headingPath": "Production Readiness Review Questionnaire > Monitoring Requirements",
+      "startLine": 598,
+      "endLine": 627,
+      "bodyLines": 18,
+      "words": 157
+    },
+    {
+      "title": "Dependencies",
+      "level": 3,
+      "topLevelHeading": "Production Readiness Review Questionnaire",
+      "headingPath": "Production Readiness Review Questionnaire > Dependencies",
+      "startLine": 628,
+      "endLine": 633,
+      "bodyLines": 2,
+      "words": 14
+    },
+    {
+      "title": "Scalability",
+      "level": 3,
+      "topLevelHeading": "Production Readiness Review Questionnaire",
+      "headingPath": "Production Readiness Review Questionnaire > Scalability",
+      "startLine": 634,
+      "endLine": 663,
+      "bodyLines": 14,
+      "words": 137
+    },
+    {
+      "title": "Troubleshooting",
+      "level": 3,
+      "topLevelHeading": "Production Readiness Review Questionnaire",
+      "headingPath": "Production Readiness Review Questionnaire > Troubleshooting",
+      "startLine": 664,
+      "endLine": 703,
+      "bodyLines": 32,
+      "words": 275
+    },
+    {
+      "title": "Implementation History",
+      "level": 2,
+      "topLevelHeading": "Implementation History",
+      "headingPath": "Implementation History",
+      "startLine": 704,
+      "endLine": 711,
+      "bodyLines": 5,
+      "words": 32
+    },
+    {
+      "title": "Drawbacks",
+      "level": 2,
+      "topLevelHeading": "Drawbacks",
+      "headingPath": "Drawbacks",
+      "startLine": 712,
+      "endLine": 717,
+      "bodyLines": 3,
+      "words": 26
+    },
+    {
+      "title": "Alternatives",
+      "level": 2,
+      "topLevelHeading": "Alternatives",
+      "headingPath": "Alternatives",
+      "startLine": 718,
+      "endLine": 731,
+      "bodyLines": 10,
+      "words": 111
+    },
+    {
+      "title": "Infrastructure Needed (Optional)",
+      "level": 2,
+      "topLevelHeading": "Infrastructure Needed (Optional)",
+      "headingPath": "Infrastructure Needed (Optional)",
+      "startLine": 732,
+      "endLine": 737,
+      "bodyLines": 3,
+      "words": 33
+    }
+  ]
+}

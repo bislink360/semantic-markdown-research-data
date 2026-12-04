@@ -1,0 +1,92 @@
+diff --git a/pkg/apis/core/validation/validation.go b/pkg/apis/core/validation/validation.go
+index 701a1058..ce48af19 100644
+--- a/pkg/apis/core/validation/validation.go
++++ b/pkg/apis/core/validation/validation.go
+@@ -5924,9 +5924,27 @@ var supportedServiceIPFamilyPolicy = sets.New(
+ 	core.IPFamilyPolicyRequireDualStack)
+ 
+ // ValidateService tests if required fields/annotations of a Service are valid.
++// nameValidator controls how metadata.name is validated:
++//   - On create, the caller passes the appropriate validator based on the feature gate.
++//   - On update, the caller passes a no-op validator since metadata.name is immutable
++//     and the existing value is assumed to be valid regardless of gate state.
+ func ValidateService(service, oldService *core.Service) field.ErrorList {
++	return validateService(service, oldService, ValidateServiceName)
++}
++
++// validateService is the internal implementation of ValidateService, accepting a nameValidator
++// so that ValidateServiceCreate can supply the feature-gate-appropriate validator.
++func validateService(service, oldService *core.Service, nameValidator ValidateNameFunc) field.ErrorList {
+ 	metaPath := field.NewPath("metadata")
+-	allErrs := ValidateObjectMeta(&service.ObjectMeta, true, ValidateServiceName, metaPath)
++	var allErrs field.ErrorList
++	if oldService == nil {
++		// Create path: validate name with the supplied validator.
++		allErrs = ValidateObjectMeta(&service.ObjectMeta, true, nameValidator, metaPath)
++	} else {
++		// Update path: skip name validation entirely — metadata.name is immutable,
++		// so the existing value is assumed to be valid regardless of gate state.
++		allErrs = ValidateObjectMeta(&service.ObjectMeta, true, func(name string, prefix bool) []string { return nil }, metaPath)
++	}
+ 
+ 	topologyHintsVal, topologyHintsSet := service.Annotations[core.DeprecatedAnnotationTopologyAwareHints]
+ 	topologyModeVal, topologyModeSet := service.Annotations[core.AnnotationTopologyMode]
+@@ -6276,7 +6294,13 @@ func validateServiceTrafficDistribution(service *core.Service) field.ErrorList {
+ 
+ // ValidateServiceCreate validates Services as they are created.
+ func ValidateServiceCreate(service *core.Service) field.ErrorList {
+-	return ValidateService(service, nil)
++	nameValidator := ValidateNameFunc(ValidateServiceName)
++	if utilfeature.DefaultFeatureGate.Enabled(features.RelaxedServiceNameValidation) {
++		// When the feature gate is enabled, use NameIsDNSLabel which allows names
++		// to start with a digit (relaxed validation).
++		nameValidator = ValidateNameFunc(apimachineryvalidation.NameIsDNSLabel)
++	}
++	return validateService(service, nil, nameValidator)
+ }
+ 
+ // ValidateServiceUpdate tests if required fields in the service are set during an update
+diff --git a/pkg/apis/networking/validation/validation.go b/pkg/apis/networking/validation/validation.go
+index 1843462d..b10da2f5 100644
+--- a/pkg/apis/networking/validation/validation.go
++++ b/pkg/apis/networking/validation/validation.go
+@@ -27,9 +27,11 @@ import (
+ 	"k8s.io/apimachinery/pkg/util/sets"
+ 	"k8s.io/apimachinery/pkg/util/validation"
+ 	"k8s.io/apimachinery/pkg/util/validation/field"
++	utilfeature "k8s.io/apiserver/pkg/util/feature"
+ 	api "k8s.io/kubernetes/pkg/apis/core"
+ 	apivalidation "k8s.io/kubernetes/pkg/apis/core/validation"
+ 	"k8s.io/kubernetes/pkg/apis/networking"
++	"k8s.io/kubernetes/pkg/features"
+ 	netutils "k8s.io/utils/net"
+ 	"k8s.io/utils/ptr"
+ )
+diff --git a/pkg/features/kube_features.go b/pkg/features/kube_features.go
+index 9acaa620..ca70b3e9 100644
+--- a/pkg/features/kube_features.go
++++ b/pkg/features/kube_features.go
+@@ -706,6 +706,12 @@ const (
+ 	// Allow almost all printable ASCII characters in environment variables
+ 	RelaxedEnvironmentVariableValidation featuregate.Feature = "RelaxedEnvironmentVariableValidation"
+ 
++	// owner: @thockin
++	// kep: https://kep.k8s.io/5311
++	//
++	// Relaxed Service name validation, allowing names to start with a digit.
++	RelaxedServiceNameValidation featuregate.Feature = "RelaxedServiceNameValidation"
++
+ 	// owner: @zhangweikop
+ 	//
+ 	// Enable kubelet tls server to update certificate if the specified certificate files are changed.
+@@ -1487,6 +1493,10 @@ var defaultVersionedKubernetesFeatureGates = map[featuregate.Feature]featuregate
+ 		{Version: version.MustParse("1.34"), Default: true, PreRelease: featuregate.GA, LockToDefault: true}, // remove in 1.37
+ 	},
+ 
++	RelaxedServiceNameValidation: {
++		{Version: version.MustParse("1.34"), Default: false, PreRelease: featuregate.Alpha},
++	},
++
+ 	ReloadKubeletServerCertificateFile: {
+ 		{Version: version.MustParse("1.31"), Default: true, PreRelease: featuregate.Beta},
+ 	},

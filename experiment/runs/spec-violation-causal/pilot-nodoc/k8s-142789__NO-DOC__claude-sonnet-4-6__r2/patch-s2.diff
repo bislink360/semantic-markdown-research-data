@@ -1,0 +1,99 @@
+diff --git a/pkg/features/kube_features.go b/pkg/features/kube_features.go
+index 2b932796..fc2bb95d 100644
+--- a/pkg/features/kube_features.go
++++ b/pkg/features/kube_features.go
+@@ -562,6 +562,17 @@ const (
+ 	// Enables the fast path for inter-pod affinity calculations when the topology key is kubernetes.io/hostname.
+ 	InterPodAffinityHostnameFastPath featuregate.Feature = "InterPodAffinityHostnameFastPath"
+ 
++	// owner: @ahmedtd
++	// kep: https://kep.k8s.io/6283
++	//
++	// When enabled, the ServiceAccount admission plugin will automatically inject
++	// a ClusterTrustBundle projected volume source for the
++	// kubernetes.io/kube-apiserver-serving signer into every auto-mounted
++	// service account token volume, giving pods automatic access to the
++	// kube-apiserver's serving certificate trust bundle.
++	// Depends on ClusterTrustBundle and ClusterTrustBundleProjection.
++	KubeAPIServerServingCertTrustMount featuregate.Feature = "KubeAPIServerServingCertTrustMount"
++
+ 	// owner: @adrianmoisey @danwinship
+ 	// kep: https://kep.k8s.io/5495
+ 	//
+@@ -1606,6 +1617,10 @@ var defaultVersionedKubernetesFeatureGates = map[featuregate.Feature]featuregate
+ 		{Version: version.MustParse("1.37"), Default: false, PreRelease: featuregate.Alpha},
+ 	},
+ 
++	KubeAPIServerServingCertTrustMount: {
++		{Version: version.MustParse("1.38"), Default: false, PreRelease: featuregate.Alpha},
++	},
++
+ 	KubeProxyIPVS: {
+ 		{Version: version.MustParse("1.0"), Default: true, PreRelease: featuregate.GA},
+ 		{Version: version.MustParse("1.37"), Default: true, PreRelease: featuregate.Deprecated},
+@@ -2491,6 +2506,8 @@ var defaultKubernetesFeatureGateDependencies = map[featuregate.Feature][]feature
+ 
+ 	InterPodAffinityHostnameFastPath: {},
+ 
++	KubeAPIServerServingCertTrustMount: {ClusterTrustBundle, ClusterTrustBundleProjection},
++
+ 	KubeProxyIPVS: {},
+ 
+ 	KubeProxyNFTablesLocalhostNodePorts: {},
+diff --git a/plugin/pkg/admission/serviceaccount/admission.go b/plugin/pkg/admission/serviceaccount/admission.go
+index 328eccd2..65606e89 100644
+--- a/plugin/pkg/admission/serviceaccount/admission.go
++++ b/plugin/pkg/admission/serviceaccount/admission.go
+@@ -32,11 +32,13 @@ import (
+ 	"k8s.io/apiserver/pkg/admission"
+ 	genericadmissioninitializer "k8s.io/apiserver/pkg/admission/initializer"
+ 	"k8s.io/apiserver/pkg/storage/names"
++	utilfeature "k8s.io/apiserver/pkg/util/feature"
+ 	"k8s.io/client-go/informers"
+ 	"k8s.io/client-go/kubernetes"
+ 	corev1listers "k8s.io/client-go/listers/core/v1"
+ 	podutil "k8s.io/kubernetes/pkg/api/pod"
+ 	api "k8s.io/kubernetes/pkg/apis/core"
++	"k8s.io/kubernetes/pkg/features"
+ 	"k8s.io/kubernetes/pkg/serviceaccount"
+ 	"k8s.io/utils/ptr"
+ )
+@@ -58,6 +60,12 @@ const (
+ 
+ 	// PluginName is the name of this admission plugin
+ 	PluginName = "ServiceAccount"
++
++	// KubeAPIServerServingSignerName is the signer name for the kube-apiserver serving certificate trust bundle.
++	KubeAPIServerServingSignerName = "kubernetes.io/kube-apiserver-serving"
++
++	// KubeAPIServerServingCAPath is the path within the projected volume where the serving CA bundle is written.
++	KubeAPIServerServingCAPath = "kube-apiserver-serving-ca.crt"
+ )
+ 
+ // Register registers a plugin
+@@ -485,7 +493,7 @@ func (s *Plugin) mountServiceAccountToken(serviceAccount *corev1.ServiceAccount,
+ 
+ // TokenVolumeSource returns the projected volume source for service account token.
+ func TokenVolumeSource() *api.ProjectedVolumeSource {
+-	return &api.ProjectedVolumeSource{
++	pvs := &api.ProjectedVolumeSource{
+ 		// explicitly set default value, see #104464
+ 		DefaultMode: ptr.To[int32](corev1.ProjectedVolumeSourceDefaultMode),
+ 		Sources: []api.VolumeProjection{
+@@ -523,4 +531,16 @@ func TokenVolumeSource() *api.ProjectedVolumeSource {
+ 			},
+ 		},
+ 	}
++
++	if utilfeature.DefaultFeatureGate.Enabled(features.KubeAPIServerServingCertTrustMount) {
++		pvs.Sources = append(pvs.Sources, api.VolumeProjection{
++			ClusterTrustBundle: &api.ClusterTrustBundleProjection{
++				SignerName: ptr.To(KubeAPIServerServingSignerName),
++				Path:       KubeAPIServerServingCAPath,
++				Optional:   ptr.To(true),
++			},
++		})
++	}
++
++	return pvs
+ }

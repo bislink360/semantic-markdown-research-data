@@ -1,0 +1,70 @@
+{
+  "caseId": "k8s-142665",
+  "familyId": "KEP-3721",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 142665,
+    "url": "https://github.com/kubernetes/kubernetes/pull/142665",
+    "title": "kubelet: fix FileKeyRef optional file, empty value and whitespace parsing",
+    "author": "imusmanmalik",
+    "createdAt": "2026-10-04T18:39:44Z",
+    "mergedAt": "2026-10-14T21:28:17Z",
+    "baseCommit": "b27a4f0d4767de9e50aa64030630246997adcbe3",
+    "resultCommit": "bfd9876226e3baa705b88828198f8a017a47f5fe",
+    "headCommit": "39e72fd23c53d76ef9fc047cfaec29b9bb48ed97",
+    "kind": "merge",
+    "changedFiles": 5,
+    "coreLines": 56
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-node/3721-support-for-env-files/README.md",
+    "kind": "md",
+    "pinnedCommit": "f7be055669b365e9b4ab3905bda6ef385e0c84ca",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/f7be055669b365e9b4ab3905bda6ef385e0c84ca/keps/sig-node/3721-support-for-env-files/README.md",
+    "sha256": "6ab864dff6f7a74f750b760f14512a4c029741411386dd5bae51b76b7d5b7c4e",
+    "words": 3716,
+    "substantiveSections": 18,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "github-review",
+    "independentReviewers": [
+      "SergeyKanzhelev"
+    ],
+    "latestApprovalAt": "2026-10-14T16:53:16.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": null,
+    "status": "pending"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.27-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './pkg/kubelet' './pkg/kubelet/util/env'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

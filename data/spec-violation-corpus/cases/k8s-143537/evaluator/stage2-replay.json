@@ -1,0 +1,52 @@
+{
+  "caseId": "k8s-143537",
+  "familyId": "KEP-5547",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "image": "golang:1.27-bookworm",
+  "networkMode": "none",
+  "transplantedTests": [
+    "pkg/controller/job/job_controller_test.go",
+    "pkg/controller/job/job_scheduling_manager_test.go"
+  ],
+  "cmd": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './pkg/controller/job'",
+  "status": "passed",
+  "baseFailsAll": true,
+  "resultPassesAll": true,
+  "baseRuns": [
+    {
+      "repeat": 1,
+      "exitCode": 1,
+      "timedOut": false,
+      "durationMs": 94793,
+      "stdoutTail": "FAIL\tk8s.io/kubernetes/pkg/controller/job [build failed]\nFAIL\n",
+      "stderrTail": "# k8s.io/kubernetes/pkg/controller/job [k8s.io/kubernetes/pkg/controller/job.test]\npkg/controller/job/job_controller_test.go:8134:16: undefined: podGroupsGroupResource\n"
+    },
+    {
+      "repeat": 2,
+      "exitCode": 1,
+      "timedOut": false,
+      "durationMs": 57657,
+      "stdoutTail": "FAIL\tk8s.io/kubernetes/pkg/controller/job [build failed]\nFAIL\n",
+      "stderrTail": "# k8s.io/kubernetes/pkg/controller/job [k8s.io/kubernetes/pkg/controller/job.test]\npkg/controller/job/job_controller_test.go:8134:16: undefined: podGroupsGroupResource\n"
+    }
+  ],
+  "resultRuns": [
+    {
+      "repeat": 1,
+      "exitCode": 0,
+      "timedOut": false,
+      "durationMs": 157794,
+      "stdoutTail": "   TestRecordFinishedPodWithTrackingFinalizer/pod_with_finalizer_succeeds\n=== RUN   TestRecordFinishedPodWithTrackingFinalizer/succeeded_pod_loses_finalizer\n=== RUN   TestRecordFinishedPodWithTrackingFinalizer/pod_without_finalizer_removed\n=== RUN   TestRecordFinishedPodWithTrackingFinalizer/new_non-finished_Pod_with_finalizer\n=== RUN   TestRecordFinishedPodWithTrackingFinalizer/pod_with_finalizer_fails\n--- PASS: TestRecordFinishedPodWithTrackingFinalizer (0.01s)\n    --- PASS: TestRecordFinishedPodWithTrackingFinalizer/pod_with_finalizer_succeeds (0.00s)\n    --- PASS: TestRecordFinishedPodWithTrackingFinalizer/succeeded_pod_loses_finalizer (0.00s)\n    --- PASS: TestRecordFinishedPodWithTrackingFinalizer/pod_without_finalizer_removed (0.00s)\n    --- PASS: TestRecordFinishedPodWithTrackingFinalizer/new_non-finished_Pod_with_finalizer (0.00s)\n    --- PASS: TestRecordFinishedPodWithTrackingFinalizer/pod_with_finalizer_fails (0.00s)\n=== RUN   TestRecordJobPodFailurePolicyActions\n=== RUN   TestRecordJobPodFailurePolicyActions/single_action\n=== RUN   TestRecordJobPodFailurePolicyActions/multiple_actions\n=== RUN   TestRecordJobPodFailurePolicyActions/no_actions\n--- PASS: TestRecordJobPodFailurePolicyActions (0.01s)\n    --- PASS: TestRecordJobPodFailurePolicyActions/single_action (0.00s)\n    --- PASS: TestRecordJobPodFailurePolicyActions/multiple_actions (0.01s)\n    --- PASS: TestRecordJobPodFailurePolicyActions/no_actions (0.00s)\nPASS\nok  \tk8s.io/kubernetes/pkg/controller/job\t7.631s\n",
+      "stderrTail": ""
+    },
+    {
+      "repeat": 2,
+      "exitCode": 0,
+      "timedOut": false,
+      "durationMs": 145179,
+      "stdoutTail": "   TestRecordFinishedPodWithTrackingFinalizer/pod_with_finalizer_succeeds\n=== RUN   TestRecordFinishedPodWithTrackingFinalizer/succeeded_pod_loses_finalizer\n=== RUN   TestRecordFinishedPodWithTrackingFinalizer/pod_without_finalizer_removed\n=== RUN   TestRecordFinishedPodWithTrackingFinalizer/new_non-finished_Pod_with_finalizer\n=== RUN   TestRecordFinishedPodWithTrackingFinalizer/pod_with_finalizer_fails\n--- PASS: TestRecordFinishedPodWithTrackingFinalizer (0.03s)\n    --- PASS: TestRecordFinishedPodWithTrackingFinalizer/pod_with_finalizer_succeeds (0.00s)\n    --- PASS: TestRecordFinishedPodWithTrackingFinalizer/succeeded_pod_loses_finalizer (0.01s)\n    --- PASS: TestRecordFinishedPodWithTrackingFinalizer/pod_without_finalizer_removed (0.00s)\n    --- PASS: TestRecordFinishedPodWithTrackingFinalizer/new_non-finished_Pod_with_finalizer (0.00s)\n    --- PASS: TestRecordFinishedPodWithTrackingFinalizer/pod_with_finalizer_fails (0.00s)\n=== RUN   TestRecordJobPodFailurePolicyActions\n=== RUN   TestRecordJobPodFailurePolicyActions/single_action\n=== RUN   TestRecordJobPodFailurePolicyActions/multiple_actions\n=== RUN   TestRecordJobPodFailurePolicyActions/no_actions\n--- PASS: TestRecordJobPodFailurePolicyActions (0.04s)\n    --- PASS: TestRecordJobPodFailurePolicyActions/single_action (0.00s)\n    --- PASS: TestRecordJobPodFailurePolicyActions/multiple_actions (0.01s)\n    --- PASS: TestRecordJobPodFailurePolicyActions/no_actions (0.02s)\nPASS\nok  \tk8s.io/kubernetes/pkg/controller/job\t8.240s\n",
+      "stderrTail": ""
+    }
+  ]
+}

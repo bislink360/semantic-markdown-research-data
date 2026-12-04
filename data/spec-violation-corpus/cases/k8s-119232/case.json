@@ -1,0 +1,70 @@
+{
+  "caseId": "k8s-119232",
+  "familyId": "KEP-4017",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "historical-pre-2025",
+  "pr": {
+    "number": 119232,
+    "url": "https://github.com/kubernetes/kubernetes/pull/119232",
+    "title": "Add StatefulSet pod index as pod label",
+    "author": "danielvegamyhre",
+    "createdAt": "2023-07-11T18:08:58Z",
+    "mergedAt": "2023-07-17T19:47:10Z",
+    "baseCommit": "71f8a2405dd17296ada2063cd4c8f7c45641842f",
+    "resultCommit": "7698fe763976c0f9a9e3a6b338f8654896d72878",
+    "headCommit": "e2df80dc5ccc75c9d702378b020d6136a3aa19d4",
+    "kind": "merge",
+    "changedFiles": 3,
+    "coreLines": 9
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-apps/4017-pod-index-label/README.md",
+    "kind": "md",
+    "pinnedCommit": "1293ffc2e5f0e60541d4687443f47388451b1d84",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/1293ffc2e5f0e60541d4687443f47388451b1d84/keps/sig-apps/4017-pod-index-label/README.md",
+    "sha256": "2be506037c0efa90d7c3ed73762f41cab6f96bcd8e38e4f223eeacebc15021b0",
+    "words": 2474,
+    "substantiveSections": 15,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "prow-commands",
+    "independentReviewers": [
+      "liggitt"
+    ],
+    "latestApprovalAt": "2023-07-17T16:44:37.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": null,
+    "status": "pending"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.20-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './pkg/controller/statefulset'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

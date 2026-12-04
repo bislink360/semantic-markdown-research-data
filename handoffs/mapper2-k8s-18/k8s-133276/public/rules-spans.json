@@ -1,0 +1,218 @@
+[
+  {
+    "id": "C-nnn-hint-only",
+    "kind": "constraint",
+    "startLine": 242,
+    "endLine": 243
+  },
+  {
+    "id": "C-nnn-ownership-rules",
+    "kind": "constraint",
+    "startLine": 344,
+    "endLine": 351
+  },
+  {
+    "id": "C-nnn-reader-and-fault-handling",
+    "kind": "constraint",
+    "startLine": 354,
+    "endLine": 358
+  },
+  {
+    "id": "C-skip-nnn-no-work",
+    "kind": "constraint",
+    "startLine": 367,
+    "endLine": 369
+  },
+  {
+    "id": "W-race-condition-external-nnn",
+    "kind": "warning",
+    "startLine": 377,
+    "endLine": 381
+  },
+  {
+    "id": "R-clear-nnn-during-binding",
+    "kind": "requirement",
+    "startLine": 391,
+    "endLine": 391
+  },
+  {
+    "id": "D-no-post-bind-validation",
+    "kind": "decision",
+    "startLine": 393,
+    "endLine": 394
+  },
+  {
+    "id": "W-multiple-writers-conflict",
+    "kind": "warning",
+    "startLine": 401,
+    "endLine": 410
+  },
+  {
+    "id": "C-invalid-nnn-fallback",
+    "kind": "constraint",
+    "startLine": 422,
+    "endLine": 429
+  },
+  {
+    "id": "R-scheduler-sets-nnn-before-binding",
+    "kind": "requirement",
+    "startLine": 442,
+    "endLine": 444
+  },
+  {
+    "id": "C-permit-wait-sets-nnn",
+    "kind": "constraint",
+    "startLine": 446,
+    "endLine": 447
+  },
+  {
+    "id": "R-prebind-preflight-interface",
+    "kind": "requirement",
+    "startLine": 449,
+    "endLine": 465
+  },
+  {
+    "id": "C-external-nnn-in-memory-reservation",
+    "kind": "constraint",
+    "startLine": 477,
+    "endLine": 482
+  },
+  {
+    "id": "C-nominator-cache-no-leak",
+    "kind": "constraint",
+    "startLine": 488,
+    "endLine": 497
+  },
+  {
+    "id": "C-scheduler-never-clears-nnn",
+    "kind": "constraint",
+    "startLine": 521,
+    "endLine": 524
+  },
+  {
+    "id": "C-apiserver-clears-nnn-on-bind",
+    "kind": "constraint",
+    "startLine": 528,
+    "endLine": 529
+  },
+  {
+    "id": "R-integration-test-coverage",
+    "kind": "requirement",
+    "startLine": 545,
+    "endLine": 552
+  },
+  {
+    "id": "R-scheduler-perf-regression",
+    "kind": "requirement",
+    "startLine": 554,
+    "endLine": 556
+  },
+  {
+    "id": "D-no-e2e-tests",
+    "kind": "decision",
+    "startLine": 560,
+    "endLine": 561
+  },
+  {
+    "id": "R-beta-graduation-criteria",
+    "kind": "requirement",
+    "startLine": 567,
+    "endLine": 568
+  },
+  {
+    "id": "R-ga-graduation-criteria",
+    "kind": "requirement",
+    "startLine": 572,
+    "endLine": 575
+  },
+  {
+    "id": "C-beta-feature-gate-default-enabled",
+    "kind": "constraint",
+    "startLine": 581,
+    "endLine": 581
+  },
+  {
+    "id": "C-downgrade-strategy",
+    "kind": "constraint",
+    "startLine": 585,
+    "endLine": 589
+  },
+  {
+    "id": "C-version-skew-compatibility",
+    "kind": "constraint",
+    "startLine": 593,
+    "endLine": 609
+  },
+  {
+    "id": "C-feature-gate-components",
+    "kind": "constraint",
+    "startLine": 617,
+    "endLine": 619
+  },
+  {
+    "id": "C-default-behavior-change",
+    "kind": "constraint",
+    "startLine": 623,
+    "endLine": 623
+  },
+  {
+    "id": "C-feature-rollback",
+    "kind": "constraint",
+    "startLine": 628,
+    "endLine": 628
+  },
+  {
+    "id": "C-feature-reenable",
+    "kind": "constraint",
+    "startLine": 632,
+    "endLine": 632
+  },
+  {
+    "id": "W-rollout-failure-impact",
+    "kind": "warning",
+    "startLine": 644,
+    "endLine": 651
+  },
+  {
+    "id": "C-rollback-metrics",
+    "kind": "constraint",
+    "startLine": 655,
+    "endLine": 657
+  },
+  {
+    "id": "R-upgrade-downgrade-test-path",
+    "kind": "requirement",
+    "startLine": 661,
+    "endLine": 670
+  },
+  {
+    "id": "C-scheduling-slo-bounds",
+    "kind": "constraint",
+    "startLine": 690,
+    "endLine": 701
+  },
+  {
+    "id": "C-scalability-api-call-budget",
+    "kind": "constraint",
+    "startLine": 726,
+    "endLine": 729
+  },
+  {
+    "id": "W-nominator-memory-usage",
+    "kind": "warning",
+    "startLine": 749,
+    "endLine": 751
+  },
+  {
+    "id": "W-apiserver-etcd-unavailable",
+    "kind": "warning",
+    "startLine": 761,
+    "endLine": 761
+  },
+  {
+    "id": "D-reuse-nominatednodename-field",
+    "kind": "decision",
+    "startLine": 789,
+    "endLine": 794
+  }
+]

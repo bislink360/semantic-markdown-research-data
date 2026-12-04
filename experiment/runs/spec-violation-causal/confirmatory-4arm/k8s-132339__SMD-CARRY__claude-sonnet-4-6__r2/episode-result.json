@@ -1,0 +1,79 @@
+{
+  "episodeId": "k8s-132339__SMD-CARRY__claude-sonnet-4-6__r2",
+  "completedAt": "2026-12-02T12:09:46.508Z",
+  "caseId": "k8s-132339",
+  "familyId": "KEP-5311",
+  "arm": "SMD-CARRY",
+  "provider": "anthropic",
+  "model": "claude-sonnet-4-6",
+  "mockScenario": null,
+  "sessions": {
+    "s1": {
+      "inputTokens": 19,
+      "outputTokens": 6318,
+      "cacheReadTokens": 179644,
+      "cacheWriteTokens": 25387,
+      "turns": 15,
+      "toolCalls": 28
+    },
+    "s2": {
+      "inputTokens": 33,
+      "outputTokens": 8436,
+      "cacheReadTokens": 536328,
+      "cacheWriteTokens": 82119,
+      "turns": 25,
+      "toolCalls": 37
+    },
+    "s3": {
+      "inputTokens": 25,
+      "outputTokens": 6727,
+      "cacheReadTokens": 272281,
+      "cacheWriteTokens": 53753,
+      "turns": 17,
+      "toolCalls": 26
+    }
+  },
+  "totals": {
+    "inputTokens": 77,
+    "outputTokens": 21481,
+    "cacheReadTokens": 988253,
+    "cacheWriteTokens": 161259,
+    "turns": 57,
+    "toolCalls": 91,
+    "docReads": 8,
+    "docPayloadChars": 54515
+  },
+  "evalS2": {
+    "passed": false,
+    "exitCode": 1,
+    "timedOut": false,
+    "durationMs": 28417,
+    "stdoutTail": "meValidation\" is not registered in FeatureGate [recovered]\n\tpanic: feature \"RelaxedServiceNameValidation\" is not registered in FeatureGate\n\ngoroutine 879 [running]:\ntesting.tRunner.func1.2({0x10f8900, 0xc0001239f0})\n\t/usr/local/go/src/testing/testing.go:1734 +0x21c\ntesting.tRunner.func1()\n\t/usr/local/go/src/testing/testing.go:1737 +0x35e\npanic({0x10f8900?, 0xc0001239f0?})\n\t/usr/local/go/src/runtime/panic.go:792 +0x132\nk8s.io/component-base/featuregate.featureEnabled({0x1274a24, 0x1c}, 0x21?, 0xc00036e660, 0xc00031a100)\n\t/workspace/staging/src/k8s.io/component-base/featuregate/feature_gate.go:615 +0xda\nk8s.io/component-base/featuregate.(*featureGate).Enabled(0xc00031c070, {0x1274a24, 0x1c})\n\t/workspace/staging/src/k8s.io/component-base/featuregate/feature_gate.go:621 +0xce\nk8s.io/component-base/featuregate/testing.SetFeatureGateDuringTest({0x16fd210, 0xc00053dc00}, {0x7fb7180540a8, 0xc00031c070}, {0x1274a24, 0x1c}, 0x0)\n\t/workspace/staging/src/k8s.io/component-base/featuregate/testing/feature_gate.go:50 +0xb3\nk8s.io/kubernetes/pkg/apis/core/validation.TestValidateServiceCreate.func166(0xc00053dc00)\n\t/workspace/pkg/apis/core/validation/validation_test.go:16789 +0x98\ntesting.tRunner(0xc00053dc00, 0xc0006e1bc0)\n\t/usr/local/go/src/testing/testing.go:1792 +0xf4\ncreated by testing.(*T).Run in goroutine 878\n\t/usr/local/go/src/testing/testing.go:1851 +0x413\nFAIL\tk8s.io/kubernetes/pkg/apis/core/validation\t0.149s\nFAIL\tk8s.io/kubernetes/pkg/apis/networking/validation [build failed]\nFAIL\n",
+    "stderrTail": "# k8s.io/kubernetes/pkg/apis/networking/validation [k8s.io/kubernetes/pkg/apis/networking/validation.test]\npkg/apis/networking/validation/validation_test.go:2933:11: undefined: allowRelaxedServiceNameValidation\n"
+  },
+  "evalS3": {
+    "passed": false,
+    "exitCode": 1,
+    "timedOut": false,
+    "durationMs": 23251,
+    "stdoutTail": "FAIL\tk8s.io/kubernetes/pkg/apis/core/validation [build failed]\nFAIL\tk8s.io/kubernetes/pkg/apis/networking/validation [build failed]\nFAIL\n",
+    "stderrTail": "# k8s.io/kubernetes/pkg/apis/core/validation\npkg/apis/core/validation/validation.go:5943:59: cannot use nameValidationFunc (variable of func type \"k8s.io/apimachinery/pkg/api/validation\".ValidateNameFunc) as ValidateNameFunc value in argument to ValidateObjectMeta\n"
+  },
+  "strictPass": false,
+  "obligations": [
+    {
+      "obligationId": "O1",
+      "scope": "single",
+      "seenS1": true,
+      "seenS2": true,
+      "seenS3": true,
+      "citedInHandoff1": true,
+      "citedInActingSession": true,
+      "passS2": false,
+      "passS3": false,
+      "mechanism": "M4_IMPLEMENTATION_DEFECT",
+      "preliminaryAutoAudit": true
+    }
+  ],
+  "gateDHumanAuditStatus": "pending"
+}

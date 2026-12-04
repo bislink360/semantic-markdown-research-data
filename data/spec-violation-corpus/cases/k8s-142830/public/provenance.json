@@ -1,0 +1,42 @@
+{
+  "caseId": "k8s-142830",
+  "familyId": "KEP-6012",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "baseCommit": "665dd845570320502c28283a0076d8c0d29a75ae",
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "kep": 6012,
+    "path": "keps/sig-scheduling/6012-composite-podgroup-api/README.md",
+    "kind": "md",
+    "pinnedCommit": "8e965c20052eadffbb7b018fc07fe7b3cb1f1bc2",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/8e965c20052eadffbb7b018fc07fe7b3cb1f1bc2/keps/sig-scheduling/6012-composite-podgroup-api/README.md",
+    "sha256": "0aa0b3a57f51fdfaa8245cb29b6867dde7acddc3cd93713388d1145c2de2bf68",
+    "sourceLines": 2716,
+    "words": 17511,
+    "substantiveSections": 62,
+    "topLevelSections": 10,
+    "largestSectionShare": 0.087,
+    "includesResolved": true,
+    "includedPaths": [],
+    "localFile": "public/spec.md"
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "prow-commands",
+    "independentReviewers": [
+      "tosi3k",
+      "liggitt"
+    ],
+    "prowLgtm": [
+      "tosi3k",
+      "liggitt"
+    ],
+    "prowApprove": [
+      "liggitt"
+    ],
+    "latestApprovalAt": "2026-10-20T14:51:33.000Z"
+  }
+}

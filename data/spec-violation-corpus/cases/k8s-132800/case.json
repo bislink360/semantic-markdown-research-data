@@ -1,0 +1,71 @@
+{
+  "caseId": "k8s-132800",
+  "familyId": "KEP-5018",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 132800,
+    "url": "https://github.com/kubernetes/kubernetes/pull/132800",
+    "title": "DRAAdminAccess: update resourceclaim_controller metrics",
+    "author": "ritazh",
+    "createdAt": "2025-07-08T04:38:30Z",
+    "mergedAt": "2025-07-18T17:54:25Z",
+    "baseCommit": "963a9acb6d88cc37733140d140bffa8966f4d90d",
+    "resultCommit": "768407a30d22085ed2d8a0333dd94aa83e5c2073",
+    "headCommit": "d42a1d58d0ec99a7f8a375b39ef7bf3ad4b6c3aa",
+    "kind": "merge",
+    "changedFiles": 3,
+    "coreLines": 161
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-auth/5018-dra-adminaccess/README.md",
+    "kind": "md",
+    "pinnedCommit": "63d4f6f2aa0e2eb0b83067b067c4949643b1b24c",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/63d4f6f2aa0e2eb0b83067b067c4949643b1b24c/keps/sig-auth/5018-dra-adminaccess/README.md",
+    "sha256": "70fa5668a6b208b5b0aa0cc2a1648c3bcc87e97245d88e4d949bcd1c280a6b91",
+    "words": 3704,
+    "substantiveSections": 19,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "both",
+    "independentReviewers": [
+      "pohly",
+      "enj"
+    ],
+    "latestApprovalAt": "2025-07-18T15:50:57.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": null,
+    "status": "pending"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.24-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './pkg/controller/resourceclaim'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "caseId": "k8s-143226",
+  "familyId": "KEP-4671",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 143226,
+    "url": "https://github.com/kubernetes/kubernetes/pull/143226",
+    "title": "scheduler: only evaluate gated pods when requeuing a gated pod group",
+    "author": "GFilipek",
+    "createdAt": "2026-10-20T12:59:44Z",
+    "mergedAt": "2026-11-05T12:29:15Z",
+    "baseCommit": "dd27dfa8cca09bc463fb5ca30e4566bed9bcaabf",
+    "resultCommit": "79821ed676bd33ec150780ced1993c060ec8fa19",
+    "headCommit": "2456058a501737db99d2415b50c4deffb852929d",
+    "kind": "merge",
+    "changedFiles": 2,
+    "coreLines": 19
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-scheduling/4671-gang-scheduling/README.md",
+    "kind": "md",
+    "pinnedCommit": "5b503a75369bdfdd494a2c2c72107a41bf6dd1a8",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/5b503a75369bdfdd494a2c2c72107a41bf6dd1a8/keps/sig-scheduling/4671-gang-scheduling/README.md",
+    "sha256": "e7a4da9da1974b95329bdec209843513f4789bceed63fd3ff891017c94d23d5c",
+    "words": 14387,
+    "substantiveSections": 57,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "prow-commands",
+    "independentReviewers": [
+      "iomarsayed",
+      "dom4ha"
+    ],
+    "latestApprovalAt": "2026-11-05T10:34:17.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": null,
+    "status": "pending"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.27-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './pkg/scheduler/backend/queue'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

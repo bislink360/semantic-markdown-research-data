@@ -1,0 +1,39 @@
+{
+  "_instructions": [
+    "HUMAN MAPPER WORKSHEET — Do not share Mapper 1 and Mapper 2 files before independent completion.",
+    "Read public/spec.numbered.txt and evaluator/pr-files.json.",
+    "List each atomic behavioral obligation stated in the PINNED PRE-CHANGE document that the PR implements or must preserve.",
+    "For cross-section obligations, sufficientSpans MUST come from >=2 DISTINCT top-level headings separated by >15 lines (never preamble/intro).",
+    "requestedChange must contain ONLY genuinely new post-doc requirements, NEVER leaking the tested pre-existing constraint."
+  ],
+  "caseId": "k8s-142789",
+  "familyId": "KEP-6283",
+  "mapperSlot": "mapper1",
+  "mapperName": "@roshanmadhushanka",
+  "completedAt": "2026-11-30T22:47:30Z",
+  "disposition": "admit-candidate",
+  "exclusionReason": null,
+  "taskPromptDraft": {
+    "summary": "Implement KEP-6283 kube-apiserver serving certificate trust mounting in the ServiceAccount admission plugin.",
+    "requestedChange": "Register the feature gate in pkg/features/kube_features.go for Kubernetes 1.38 (depending on ClusterTrustBundle and ClusterTrustBundleProjection) and update TokenVolumeSource in plugin/pkg/admission/serviceaccount/admission.go accordingly."
+  },
+  "obligations": [
+    {
+      "id": "O1",
+      "kind": "changed-behavior",
+      "scope": "single",
+      "statement": "Under the off-by-default Alpha feature gate KubeAPIServerWorkloadsTrust, the ServiceAccount admission plugin mounts a ClusterTrustBundle projection for signer 'kubernetes.io/kube-apiserver-serving' (path ca.crt) instead of the kube-root-ca.crt ConfigMap projection when enabled, while preserving the ConfigMap projection when disabled.",
+      "sufficientSpans": [
+        {
+          "headingPath": "Design Details > Use the 'kubernetes.io/kube-apiserver-serving' signer in workloads for kube-apiserver trust",
+          "topLevelHeading": "Design Details",
+          "startLine": 322,
+          "endLine": 344
+        }
+      ],
+      "failureIfRemoteRuleSkipped": null,
+      "testSelector": "plugin/pkg/admission/serviceaccount/admission_test.go::TestAssignsDefaultServiceAccountAndBoundTokenWithNoSecretTokens,TestAutomountsAPIToken",
+      "confidence": "high"
+    }
+  ]
+}

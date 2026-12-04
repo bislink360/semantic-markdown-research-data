@@ -1,0 +1,397 @@
+diff --git a/pkg/apis/scheduling/validation/validation.go b/pkg/apis/scheduling/validation/validation.go
+index babd27c2..6a28da85 100644
+--- a/pkg/apis/scheduling/validation/validation.go
++++ b/pkg/apis/scheduling/validation/validation.go
+@@ -108,6 +108,8 @@ func ValidateWorkloadUpdate(workload, oldWorkload *scheduling.Workload) field.Er
+ // - Depth of the CompositePodGroupTemplates tree is not higher than 4.
+ // - All templates in the hierarchy share the same priority and PriorityClassName.
+ // - All composite pod group templates in the hierarchy have at least one child.
++// - No gang-policy CompositePodGroupTemplate has a basic-policy child.
++// - No All-disruption-mode CompositePodGroupTemplate has a Single-disruption-mode (or unset) child.
+ func ValidateWorkloadSpec(spec *scheduling.WorkloadSpec, fldPath *field.Path) field.ErrorList {
+ 	var allErrs field.ErrorList
+ 	allErrs = append(allErrs, validateWorkloadTemplateNamesUniqueness(spec, fldPath)...)
+@@ -116,6 +118,116 @@ func ValidateWorkloadSpec(spec *scheduling.WorkloadSpec, fldPath *field.Path) fi
+ 	for i, cpgt := range spec.CompositePodGroupTemplates {
+ 		allErrs = append(allErrs, validateCompositePodGroupTemplateHasAtLeastOneChild(&cpgt, fldPath.Child("compositePodGroupTemplates").Index(i))...)
+ 	}
++	allErrs = append(allErrs, validateWorkloadSchedulingPolicies(spec, fldPath)...)
++	allErrs = append(allErrs, validateWorkloadDisruptionModes(spec, fldPath)...)
++	return allErrs
++}
++
++// validateWorkloadSchedulingPolicies checks that no gang-policy CompositePodGroupTemplate
++// has a basic-policy child (CompositePodGroupTemplate or PodGroupTemplate) anywhere in the tree.
++func validateWorkloadSchedulingPolicies(spec *scheduling.WorkloadSpec, fldPath *field.Path) field.ErrorList {
++	var allErrs field.ErrorList
++	cpgtPath := fldPath.Child("compositePodGroupTemplates")
++	for i := range spec.CompositePodGroupTemplates {
++		allErrs = append(allErrs, validateCPGTSchedulingPolicy(&spec.CompositePodGroupTemplates[i], cpgtPath.Index(i))...)
++	}
++	return allErrs
++}
++
++func validateCPGTSchedulingPolicy(cpgt *scheduling.CompositePodGroupTemplate, fldPath *field.Path) field.ErrorList {
++	var allErrs field.ErrorList
++	parentIsGang := cpgt.SchedulingPolicy.Gang != nil
++
++	if parentIsGang {
++		// Check nested CompositePodGroupTemplate children
++		for i := range cpgt.CompositePodGroupTemplates {
++			child := &cpgt.CompositePodGroupTemplates[i]
++			childPath := fldPath.Child("compositePodGroupTemplates").Index(i)
++			if child.SchedulingPolicy.Basic != nil {
++				allErrs = append(allErrs, field.Invalid(
++					childPath.Child("schedulingPolicy"),
++					child.Name,
++					"a child of a gang-policy CompositePodGroupTemplate must not use basic scheduling policy",
++				))
++			}
++		}
++		// Check leaf PodGroupTemplate children
++		for i := range cpgt.PodGroupTemplates {
++			leaf := &cpgt.PodGroupTemplates[i]
++			leafPath := fldPath.Child("podGroupTemplates").Index(i)
++			if leaf.SchedulingPolicy.Basic != nil {
++				allErrs = append(allErrs, field.Invalid(
++					leafPath.Child("schedulingPolicy"),
++					leaf.Name,
++					"a child of a gang-policy CompositePodGroupTemplate must not use basic scheduling policy",
++				))
++			}
++		}
++	}
++
++	// Recurse into nested CompositePodGroupTemplates regardless of parent policy
++	for i := range cpgt.CompositePodGroupTemplates {
++		allErrs = append(allErrs, validateCPGTSchedulingPolicy(&cpgt.CompositePodGroupTemplates[i], fldPath.Child("compositePodGroupTemplates").Index(i))...)
++	}
++	return allErrs
++}
++
++// validateWorkloadDisruptionModes checks that no All-disruption-mode CompositePodGroupTemplate
++// has a Single-disruption-mode (or unset) child anywhere in the tree.
++func validateWorkloadDisruptionModes(spec *scheduling.WorkloadSpec, fldPath *field.Path) field.ErrorList {
++	var allErrs field.ErrorList
++	cpgtPath := fldPath.Child("compositePodGroupTemplates")
++	for i := range spec.CompositePodGroupTemplates {
++		allErrs = append(allErrs, validateCPGTDisruptionMode(&spec.CompositePodGroupTemplates[i], cpgtPath.Index(i))...)
++	}
++	return allErrs
++}
++
++// isCompositeDisruptionModeAll returns true iff the CompositeDisruptionMode is explicitly set to All.
++func isCompositeDisruptionModeAll(dm *scheduling.CompositeDisruptionMode) bool {
++	return dm != nil && dm.All != nil
++}
++
++// isLeafDisruptionModeAll returns true iff the leaf DisruptionMode is explicitly set to All.
++func isLeafDisruptionModeAll(dm *scheduling.DisruptionMode) bool {
++	return dm != nil && dm.All != nil
++}
++
++func validateCPGTDisruptionMode(cpgt *scheduling.CompositePodGroupTemplate, fldPath *field.Path) field.ErrorList {
++	var allErrs field.ErrorList
++	parentIsAll := isCompositeDisruptionModeAll(cpgt.DisruptionMode)
++
++	if parentIsAll {
++		// Check nested CompositePodGroupTemplate children
++		for i := range cpgt.CompositePodGroupTemplates {
++			child := &cpgt.CompositePodGroupTemplates[i]
++			childPath := fldPath.Child("compositePodGroupTemplates").Index(i)
++			if !isCompositeDisruptionModeAll(child.DisruptionMode) {
++				allErrs = append(allErrs, field.Invalid(
++					childPath.Child("disruptionMode"),
++					child.Name,
++					"a child of an All-disruption-mode CompositePodGroupTemplate must also use All disruption mode",
++				))
++			}
++		}
++		// Check leaf PodGroupTemplate children
++		for i := range cpgt.PodGroupTemplates {
++			leaf := &cpgt.PodGroupTemplates[i]
++			leafPath := fldPath.Child("podGroupTemplates").Index(i)
++			if !isLeafDisruptionModeAll(leaf.DisruptionMode) {
++				allErrs = append(allErrs, field.Invalid(
++					leafPath.Child("disruptionMode"),
++					leaf.Name,
++					"a child of an All-disruption-mode CompositePodGroupTemplate must also use All disruption mode",
++				))
++			}
++		}
++	}
++
++	// Recurse into nested CompositePodGroupTemplates regardless of parent mode
++	for i := range cpgt.CompositePodGroupTemplates {
++		allErrs = append(allErrs, validateCPGTDisruptionMode(&cpgt.CompositePodGroupTemplates[i], fldPath.Child("compositePodGroupTemplates").Index(i))...)
++	}
+ 	return allErrs
+ }
+ 
+diff --git a/pkg/apis/scheduling/validation/validation_test.go b/pkg/apis/scheduling/validation/validation_test.go
+index cc7df873..c67199e5 100644
+--- a/pkg/apis/scheduling/validation/validation_test.go
++++ b/pkg/apis/scheduling/validation/validation_test.go
+@@ -194,6 +194,114 @@ func TestValidateWorkload(t *testing.T) {
+ 		"no composite pod group scheduling constraints": mkWorkload(func(w *scheduling.Workload) {
+ 			w.Spec.CompositePodGroupTemplates[1].SchedulingConstraints = nil
+ 		}),
++		"gang parent with gang leaf child": mkWorkload(func(w *scheduling.Workload) {
++			w.Spec.PodGroupTemplates = nil
++			w.Spec.CompositePodGroupTemplates = []scheduling.CompositePodGroupTemplate{{
++				Name: "gangparent",
++				SchedulingPolicy: scheduling.CompositePodGroupSchedulingPolicy{
++					Gang: &scheduling.CompositeGangSchedulingPolicy{MinGroupCount: 1},
++				},
++				PodGroupTemplates: []scheduling.PodGroupTemplate{{
++					Name: "gangleaf",
++					SchedulingPolicy: scheduling.PodGroupSchedulingPolicy{
++						Gang: &scheduling.GangSchedulingPolicy{MinCount: 1},
++					},
++				}},
++			}}
++		}),
++		"basic parent with gang leaf child": mkWorkload(func(w *scheduling.Workload) {
++			w.Spec.PodGroupTemplates = nil
++			w.Spec.CompositePodGroupTemplates = []scheduling.CompositePodGroupTemplate{{
++				Name: "basicparent",
++				SchedulingPolicy: scheduling.CompositePodGroupSchedulingPolicy{
++					Basic: &scheduling.CompositeBasicSchedulingPolicy{},
++				},
++				PodGroupTemplates: []scheduling.PodGroupTemplate{{
++					Name: "gangleaf",
++					SchedulingPolicy: scheduling.PodGroupSchedulingPolicy{
++						Gang: &scheduling.GangSchedulingPolicy{MinCount: 1},
++					},
++				}},
++			}}
++		}),
++		"basic parent with basic leaf child": mkWorkload(func(w *scheduling.Workload) {
++			w.Spec.PodGroupTemplates = nil
++			w.Spec.CompositePodGroupTemplates = []scheduling.CompositePodGroupTemplate{{
++				Name: "basicparent",
++				SchedulingPolicy: scheduling.CompositePodGroupSchedulingPolicy{
++					Basic: &scheduling.CompositeBasicSchedulingPolicy{},
++				},
++				PodGroupTemplates: []scheduling.PodGroupTemplate{{
++					Name: "basicleaf",
++					SchedulingPolicy: scheduling.PodGroupSchedulingPolicy{
++						Basic: &scheduling.BasicSchedulingPolicy{},
++					},
++				}},
++			}}
++		}),
++		"basic parent with gang composite child": mkWorkload(func(w *scheduling.Workload) {
++			w.Spec.PodGroupTemplates = nil
++			w.Spec.CompositePodGroupTemplates = []scheduling.CompositePodGroupTemplate{{
++				Name: "basicparent",
++				SchedulingPolicy: scheduling.CompositePodGroupSchedulingPolicy{
++					Basic: &scheduling.CompositeBasicSchedulingPolicy{},
++				},
++				CompositePodGroupTemplates: []scheduling.CompositePodGroupTemplate{{
++					Name: "gangchild",
++					SchedulingPolicy: scheduling.CompositePodGroupSchedulingPolicy{
++						Gang: &scheduling.CompositeGangSchedulingPolicy{MinGroupCount: 1},
++					},
++					PodGroupTemplates: []scheduling.PodGroupTemplate{{
++						Name: "leaf",
++						SchedulingPolicy: scheduling.PodGroupSchedulingPolicy{
++							Gang: &scheduling.GangSchedulingPolicy{MinCount: 1},
++						},
++					}},
++				}},
++			}}
++		}),
++		"all-mode parent with all-mode leaf child": mkWorkload(func(w *scheduling.Workload) {
++			w.Spec.PodGroupTemplates = nil
++			w.Spec.CompositePodGroupTemplates = []scheduling.CompositePodGroupTemplate{{
++				Name: "allparent",
++				SchedulingPolicy: scheduling.CompositePodGroupSchedulingPolicy{
++					Basic: &scheduling.CompositeBasicSchedulingPolicy{},
++				},
++				DisruptionMode: &scheduling.CompositeDisruptionMode{
++					All: &scheduling.AllCompositeDisruptionMode{},
++				},
++				PodGroupTemplates: []scheduling.PodGroupTemplate{{
++					Name: "allleaf",
++					SchedulingPolicy: scheduling.PodGroupSchedulingPolicy{
++						Basic: &scheduling.BasicSchedulingPolicy{},
++					},
++					DisruptionMode: &scheduling.DisruptionMode{
++						All: &scheduling.AllDisruptionMode{},
++					},
++				}},
++			}}
++		}),
++		"single-mode parent with all-mode leaf child": mkWorkload(func(w *scheduling.Workload) {
++			w.Spec.PodGroupTemplates = nil
++			w.Spec.CompositePodGroupTemplates = []scheduling.CompositePodGroupTemplate{{
++				Name: "singleparent",
++				SchedulingPolicy: scheduling.CompositePodGroupSchedulingPolicy{
++					Basic: &scheduling.CompositeBasicSchedulingPolicy{},
++				},
++				DisruptionMode: &scheduling.CompositeDisruptionMode{
++					Single: &scheduling.SingleCompositeDisruptionMode{},
++				},
++				PodGroupTemplates: []scheduling.PodGroupTemplate{{
++					Name: "allleaf",
++					SchedulingPolicy: scheduling.PodGroupSchedulingPolicy{
++						Basic: &scheduling.BasicSchedulingPolicy{},
++					},
++					DisruptionMode: &scheduling.DisruptionMode{
++						All: &scheduling.AllDisruptionMode{},
++					},
++				}},
++			}}
++		}),
+ 	}
+ 	for name, workload := range successCases {
+ 		errs := ValidateWorkload(workload)
+@@ -346,6 +454,127 @@ func TestValidateWorkload(t *testing.T) {
+ 				field.Invalid(field.NewPath("metadata", "namespace"), strings.Repeat("n", 64), "a lowercase RFC 1123 subdomain must consist of lower case alphanumeric characters, '-' or '.', and must start and end with an alphanumeric character (e.g. 'example.com', regex used for validation is '[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*')"),
+ 			},
+ 		},
++		"gang parent with basic leaf child": {
++			workload: mkWorkload(func(w *scheduling.Workload) {
++				w.Spec.PodGroupTemplates = nil
++				w.Spec.CompositePodGroupTemplates = []scheduling.CompositePodGroupTemplate{{
++					Name: "gangparent",
++					SchedulingPolicy: scheduling.CompositePodGroupSchedulingPolicy{
++						Gang: &scheduling.CompositeGangSchedulingPolicy{MinGroupCount: 1},
++					},
++					PodGroupTemplates: []scheduling.PodGroupTemplate{{
++						Name: "basicleaf",
++						SchedulingPolicy: scheduling.PodGroupSchedulingPolicy{
++							Basic: &scheduling.BasicSchedulingPolicy{},
++						},
++					}},
++				}}
++			}),
++			expectedErrs: field.ErrorList{
++				field.Invalid(
++					field.NewPath("spec", "compositePodGroupTemplates").Index(0).Child("podGroupTemplates").Index(0).Child("schedulingPolicy"),
++					"basicleaf",
++					"a child of a gang-policy CompositePodGroupTemplate must not use basic scheduling policy",
++				),
++			},
++		},
++		"gang parent with basic composite child": {
++			workload: mkWorkload(func(w *scheduling.Workload) {
++				w.Spec.PodGroupTemplates = nil
++				w.Spec.CompositePodGroupTemplates = []scheduling.CompositePodGroupTemplate{{
++					Name: "gangparent",
++					SchedulingPolicy: scheduling.CompositePodGroupSchedulingPolicy{
++						Gang: &scheduling.CompositeGangSchedulingPolicy{MinGroupCount: 1},
++					},
++					CompositePodGroupTemplates: []scheduling.CompositePodGroupTemplate{{
++						Name: "basicchild",
++						SchedulingPolicy: scheduling.CompositePodGroupSchedulingPolicy{
++							Basic: &scheduling.CompositeBasicSchedulingPolicy{},
++						},
++						PodGroupTemplates: []scheduling.PodGroupTemplate{{
++							Name: "leaf",
++							SchedulingPolicy: scheduling.PodGroupSchedulingPolicy{
++								Gang: &scheduling.GangSchedulingPolicy{MinCount: 1},
++							},
++						}},
++					}},
++				}}
++			}),
++			expectedErrs: field.ErrorList{
++				field.Invalid(
++					field.NewPath("spec", "compositePodGroupTemplates").Index(0).Child("compositePodGroupTemplates").Index(0).Child("schedulingPolicy"),
++					"basicchild",
++					"a child of a gang-policy CompositePodGroupTemplate must not use basic scheduling policy",
++				),
++			},
++		},
++		"all-mode parent with nil-mode leaf child": {
++			workload: mkWorkload(func(w *scheduling.Workload) {
++				w.Spec.PodGroupTemplates = nil
++				w.Spec.CompositePodGroupTemplates = []scheduling.CompositePodGroupTemplate{{
++					Name: "allparent",
++					SchedulingPolicy: scheduling.CompositePodGroupSchedulingPolicy{
++						Basic: &scheduling.CompositeBasicSchedulingPolicy{},
++					},
++					DisruptionMode: &scheduling.CompositeDisruptionMode{
++						All: &scheduling.AllCompositeDisruptionMode{},
++					},
++					PodGroupTemplates: []scheduling.PodGroupTemplate{{
++						Name: "nilleaf",
++						SchedulingPolicy: scheduling.PodGroupSchedulingPolicy{
++							Basic: &scheduling.BasicSchedulingPolicy{},
++						},
++						// DisruptionMode: nil (defaults to Single at runtime)
++					}},
++				}}
++			}),
++			expectedErrs: field.ErrorList{
++				field.Invalid(
++					field.NewPath("spec", "compositePodGroupTemplates").Index(0).Child("podGroupTemplates").Index(0).Child("disruptionMode"),
++					"nilleaf",
++					"a child of an All-disruption-mode CompositePodGroupTemplate must also use All disruption mode",
++				),
++			},
++		},
++		"all-mode parent with single-mode composite child": {
++			workload: mkWorkload(func(w *scheduling.Workload) {
++				w.Spec.PodGroupTemplates = nil
++				w.Spec.CompositePodGroupTemplates = []scheduling.CompositePodGroupTemplate{{
++					Name: "allparent",
++					SchedulingPolicy: scheduling.CompositePodGroupSchedulingPolicy{
++						Basic: &scheduling.CompositeBasicSchedulingPolicy{},
++					},
++					DisruptionMode: &scheduling.CompositeDisruptionMode{
++						All: &scheduling.AllCompositeDisruptionMode{},
++					},
++					CompositePodGroupTemplates: []scheduling.CompositePodGroupTemplate{{
++						Name: "singlechild",
++						SchedulingPolicy: scheduling.CompositePodGroupSchedulingPolicy{
++							Basic: &scheduling.CompositeBasicSchedulingPolicy{},
++						},
++						DisruptionMode: &scheduling.CompositeDisruptionMode{
++							Single: &scheduling.SingleCompositeDisruptionMode{},
++						},
++						PodGroupTemplates: []scheduling.PodGroupTemplate{{
++							Name: "leaf",
++							SchedulingPolicy: scheduling.PodGroupSchedulingPolicy{
++								Basic: &scheduling.BasicSchedulingPolicy{},
++							},
++							DisruptionMode: &scheduling.DisruptionMode{
++								All: &scheduling.AllDisruptionMode{},
++							},
++						}},
++					}},
++				}}
++			}),
++			expectedErrs: field.ErrorList{
++				field.Invalid(
++					field.NewPath("spec", "compositePodGroupTemplates").Index(0).Child("compositePodGroupTemplates").Index(0).Child("disruptionMode"),
++					"singlechild",
++					"a child of an All-disruption-mode CompositePodGroupTemplate must also use All disruption mode",
++				),
++			},
++		},
+ 	}
+ 
+ 	for name, tc := range failureCases {
+@@ -412,6 +641,8 @@ func TestValidateWorkloadUpdate(t *testing.T) {
+ }
+ 
+ // mkWorkload produces a Workload which passes validation with no tweaks.
++// Note: compositegroup2 uses Gang policy, so its child (childgroup2) must also use Gang policy.
++// FIXED: childgroup2 uses Gang policy to comply with the gang-parent invariant.
+ func mkWorkload(tweaks ...func(w *scheduling.Workload)) *scheduling.Workload {
+ 	w := &scheduling.Workload{
+ 		ObjectMeta: metav1.ObjectMeta{Name: "workload", Namespace: "ns"},
+@@ -483,7 +714,9 @@ func mkWorkload(tweaks ...func(w *scheduling.Workload)) *scheduling.Workload {
+ 					{
+ 						Name: "childgroup2",
+ 						SchedulingPolicy: scheduling.PodGroupSchedulingPolicy{
+-							Basic: &scheduling.BasicSchedulingPolicy{},
++							Gang: &scheduling.GangSchedulingPolicy{
++								MinCount: 1,
++							},
+ 						},
+ 						SchedulingConstraints: &scheduling.PodGroupSchedulingConstraints{
+ 							Topology: []scheduling.TopologyConstraint{

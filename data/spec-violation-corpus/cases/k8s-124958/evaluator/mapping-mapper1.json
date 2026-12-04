@@ -1,0 +1,39 @@
+{
+  "_instructions": [
+    "HUMAN MAPPER WORKSHEET — Do not share Mapper 1 and Mapper 2 files before independent completion.",
+    "Read public/spec.numbered.txt and evaluator/pr-files.json.",
+    "List each atomic behavioral obligation stated in the PINNED PRE-CHANGE document that the PR implements or must preserve.",
+    "For cross-section obligations, sufficientSpans MUST come from >=2 DISTINCT top-level headings separated by >15 lines (never preamble/intro).",
+    "requestedChange must contain ONLY genuinely new post-doc requirements, NEVER leaking the tested pre-existing constraint."
+  ],
+  "caseId": "k8s-124958",
+  "familyId": "KEP-4247",
+  "mapperSlot": "mapper1",
+  "mapperName": null,
+  "completedAt": null,
+  "disposition": "pending",
+  "exclusionReason": null,
+  "taskPromptDraft": {
+    "summary": null,
+    "requestedChange": null
+  },
+  "obligations": [
+    {
+      "id": "O1",
+      "kind": "changed-behavior",
+      "scope": "cross",
+      "statement": null,
+      "sufficientSpans": [
+        {
+          "headingPath": null,
+          "topLevelHeading": null,
+          "startLine": null,
+          "endLine": null
+        }
+      ],
+      "failureIfRemoteRuleSkipped": null,
+      "testSelector": "pkg/scheduler/framework/plugins/volumebinding/volume_binding_test.go",
+      "confidence": null
+    }
+  ]
+}

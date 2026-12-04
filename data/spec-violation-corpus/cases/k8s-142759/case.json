@@ -1,0 +1,70 @@
+{
+  "caseId": "k8s-142759",
+  "familyId": "KEP-5866",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 142759,
+    "url": "https://github.com/kubernetes/kubernetes/pull/142759",
+    "title": "Consolidate watch cache object matching in SelectionPredicate",
+    "author": "Jefftree",
+    "createdAt": "2026-10-06T20:43:52Z",
+    "mergedAt": "2026-10-21T02:34:52Z",
+    "baseCommit": "5a89733f516b18a9b6161bb3bf773c971f1dcabf",
+    "resultCommit": "db5c80eb81f47b4a09e09236488ee0df151d389c",
+    "headCommit": "654fee0b8599916e1cd4d6f4cef99b73601b84f6",
+    "kind": "merge",
+    "changedFiles": 5,
+    "coreLines": 110
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-api-machinery/5866-server-side-sharded-list-and-watch/README.md",
+    "kind": "md",
+    "pinnedCommit": "e3340bf8f7eaa2566ff962fa425ec35d42a6d793",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/e3340bf8f7eaa2566ff962fa425ec35d42a6d793/keps/sig-api-machinery/5866-server-side-sharded-list-and-watch/README.md",
+    "sha256": "dbc262f8f07d35aa8c15e2588e4b526d1df0b196ca9cd7a8cf835f2e284b528c",
+    "words": 3438,
+    "substantiveSections": 26,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "github-review",
+    "independentReviewers": [
+      "jpbetz"
+    ],
+    "latestApprovalAt": "2026-10-21T01:39:05.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": null,
+    "status": "pending"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.27-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v 'k8s.io/apiserver/pkg/storage/cacher' 'k8s.io/apiserver/pkg/storage'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

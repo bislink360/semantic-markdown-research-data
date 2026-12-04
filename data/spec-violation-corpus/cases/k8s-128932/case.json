@@ -1,0 +1,72 @@
+{
+  "caseId": "k8s-128932",
+  "familyId": "KEP-4381",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "historical-pre-2025",
+  "pr": {
+    "number": 128932,
+    "url": "https://github.com/kubernetes/kubernetes/pull/128932",
+    "title": "DRA API: validate node selector labels",
+    "author": "pohly",
+    "createdAt": "2024-11-22T08:34:13Z",
+    "mergedAt": "2024-11-22T20:22:55Z",
+    "baseCommit": "40f222b6201d5c6476e5b20f57a4a7d8b2d71845",
+    "resultCommit": "e4c1f980b76fecece30c2f77885a7117192170a6",
+    "headCommit": "3075a9ae968bb995bc170b966a48e052d18c75c0",
+    "kind": "merge",
+    "changedFiles": 4,
+    "coreLines": 32
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-node/4381-dra-structured-parameters/README.md",
+    "kind": "md",
+    "pinnedCommit": "290206ddfc50c84166268262e68bffda5b5eb109",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/290206ddfc50c84166268262e68bffda5b5eb109/keps/sig-node/4381-dra-structured-parameters/README.md",
+    "sha256": "da32017b67e1f3f654152ccd127df5ea1db46a625e7f7af71def00ed87c93ea5",
+    "words": 18804,
+    "substantiveSections": 64,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "both",
+    "independentReviewers": [
+      "fsmunoz",
+      "liggitt",
+      "thockin"
+    ],
+    "latestApprovalAt": "2024-11-22T19:10:42.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": null,
+    "status": "pending"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.23-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './pkg/apis/resource/validation'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

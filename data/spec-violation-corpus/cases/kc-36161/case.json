@@ -1,0 +1,68 @@
+{
+  "caseId": "kc-36161",
+  "familyId": "docs/guides/server/reverseproxy.adoc",
+  "repository": "keycloak/keycloak",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 36161,
+    "url": "https://github.com/keycloak/keycloak/pull/36161",
+    "title": "Client cert lookup provider compliant to RFC 9440",
+    "author": "seiferma",
+    "createdAt": "2024-12-29T17:54:30Z",
+    "mergedAt": "2025-12-19T11:38:54Z",
+    "baseCommit": "efc75f09b089eb438b4ec5da8e37fa9132f7494e",
+    "resultCommit": "aefecade5c068b29dfd0e1804fd1ba7fc738c89f",
+    "kind": "squash",
+    "changedFiles": 10,
+    "coreLines": 568
+  },
+  "document": {
+    "repository": "keycloak/keycloak",
+    "path": "docs/guides/server/reverseproxy.adoc",
+    "kind": "adoc",
+    "pinnedCommit": "efc75f09b089eb438b4ec5da8e37fa9132f7494e",
+    "pinnedBefore": "squash.parent",
+    "url": "https://github.com/keycloak/keycloak/blob/efc75f09b089eb438b4ec5da8e37fa9132f7494e/docs/guides/server/reverseproxy.adoc",
+    "sha256": "31a2a789d0e0b7ea5c74e783a538f312910c7d7ed9b67852760540ff9324d45f",
+    "words": 1953,
+    "substantiveSections": 8,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "github-review",
+    "independentReviewers": [
+      "vmuzikar"
+    ],
+    "latestApprovalAt": "2025-12-19T11:38:53.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE.txt",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": "@roshanmadhushanka",
+    "status": "cleared"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "maven:3.9.9-eclipse-temurin-21",
+    "testCommand": "rm -rf /tmp/src && mkdir -p /tmp/src && tar -xzf /tars/keycloak_keycloak_aefecade5c06.tar.gz --strip-components=1 -C /tmp/src && cd /tmp/src && mvn -o -B -Dmaven.repo.local=/m2 -DskipITs -Dcheckstyle.skip=true -Denforcer.skip=true -Dspotbugs.skip=true -Djacoco.skip=true -T 1C -pl 'services' -am install -DskipTests && mvn -o -B -Dmaven.repo.local=/m2 -DskipITs -Dcheckstyle.skip=true -Denforcer.skip=true -Dspotbugs.skip=true -Djacoco.skip=true -pl 'services' -DfailIfNoTests=true -Dtest='Rfc9440ClientCertificateLookupTest' test-compile surefire:test",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

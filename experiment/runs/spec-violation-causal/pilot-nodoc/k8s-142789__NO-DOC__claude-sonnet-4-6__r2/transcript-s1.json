@@ -1,0 +1,424 @@
+[
+  {
+    "session": 1,
+    "turn": 1,
+    "latencyMs": 2110,
+    "usage": {
+      "inputTokens": 3,
+      "outputTokens": 116,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 1160
+    },
+    "assistantText": "I'll systematically explore the repository to understand the codebase structure, existing patterns, and what needs to be implemented.",
+    "toolCalls": [
+      {
+        "id": "toolu_01YAZzNWVf1tBj5NUpDtdwJK",
+        "name": "list_files",
+        "args": {
+          "dir": "."
+        },
+        "outputChars": 350
+      },
+      {
+        "id": "toolu_018Fj9G8pEgPy1o9c8gtsvvD",
+        "name": "list_files",
+        "args": {
+          "dir": "pkg/features"
+        },
+        "outputChars": 151
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 2,
+    "latencyMs": 1393,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 106,
+      "cacheReadTokens": 1160,
+      "cacheWriteTokens": 374
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_014Qmybu1cBXHXk7QZ6eeK6D",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/features/kube_features.go"
+        },
+        "outputChars": 19412
+      },
+      {
+        "id": "toolu_019vnSY7Eymbm5VMfx3C9KgM",
+        "name": "list_files",
+        "args": {
+          "dir": "plugin/pkg/admission/serviceaccount"
+        },
+        "outputChars": 188
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 3,
+    "latencyMs": 3234,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 171,
+      "cacheReadTokens": 1534,
+      "cacheWriteTokens": 7612
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01249Qn9GVbqaqzp1i7A8xQn",
+        "name": "grep_files",
+        "args": {
+          "pattern": "ClusterTrustBundle|ClusterTrustBundleProjection|KEP.6283|KubeAPIServerServingCert|ServingCert|APIServerServingCert",
+          "dir": "pkg/features/kube_features.go"
+        },
+        "outputChars": 707
+      },
+      {
+        "id": "toolu_017sWzGG5oJJzQAg7TeVm69y",
+        "name": "read_file",
+        "args": {
+          "path": "plugin/pkg/admission/serviceaccount/admission.go"
+        },
+        "outputChars": 18549
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 4,
+    "latencyMs": 4225,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 198,
+      "cacheReadTokens": 9146,
+      "cacheWriteTokens": 7243
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01QV8XnSZrG6piAoqkAqNQoV",
+        "name": "read_file",
+        "args": {
+          "path": "plugin/pkg/admission/serviceaccount/admission.go",
+          "start_line": 400,
+          "end_line": 527
+        },
+        "outputChars": 5191
+      },
+      {
+        "id": "toolu_01DrkycYD6kH8oUt6YWuugGN",
+        "name": "grep_files",
+        "args": {
+          "pattern": "ClusterTrustBundle|ClusterTrustBundleProjection|ServingCert|kube-apiserver-serving|APIServerServing",
+          "dir": "plugin/pkg/admission/serviceaccount"
+        },
+        "outputChars": 12
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 5,
+    "latencyMs": 3202,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 198,
+      "cacheReadTokens": 16389,
+      "cacheWriteTokens": 2261
+    },
+    "assistantText": "Now let me look at the feature gate registration section and the ClusterTrustBundle-related types:",
+    "toolCalls": [
+      {
+        "id": "toolu_01727TZG5xcoqitJdBKTqr5o",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/features/kube_features.go",
+          "start_line": 1290,
+          "end_line": 1340
+        },
+        "outputChars": 2719
+      },
+      {
+        "id": "toolu_01VmNuB8iDRDimkEcKBKh7LK",
+        "name": "grep_files",
+        "args": {
+          "pattern": "ClusterTrustBundleProjection|ClusterTrustBundle",
+          "dir": "pkg/apis/core"
+        },
+        "outputChars": 6714
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 6,
+    "latencyMs": 2430,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 171,
+      "cacheReadTokens": 18650,
+      "cacheWriteTokens": 3853
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01PiLaKg1cLcu3omDbtLsvR5",
+        "name": "grep_files",
+        "args": {
+          "pattern": "ClusterTrustBundleProjection",
+          "dir": "pkg/apis/core/types.go"
+        },
+        "outputChars": 235
+      },
+      {
+        "id": "toolu_01WTNu2muKfhNSvvBGWcNdSM",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/apis/core/types.go",
+          "start_line": 1970,
+          "end_line": 2020
+        },
+        "outputChars": 2151
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 7,
+    "latencyMs": 2812,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 179,
+      "cacheReadTokens": 22503,
+      "cacheWriteTokens": 1201
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_0177EMSP3qMAU9o1wBTsmu8k",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/apis/core/types.go",
+          "start_line": 2100,
+          "end_line": 2130
+        },
+        "outputChars": 1446
+      },
+      {
+        "id": "toolu_01UjBMQkY78ZrmpRYHohfv4d",
+        "name": "grep_files",
+        "args": {
+          "pattern": "KubeAPIServerServingCert|APIServerServingCert|kube-apiserver-serving|6283",
+          "dir": "."
+        },
+        "outputChars": 11327
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 8,
+    "latencyMs": 4190,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 225,
+      "cacheReadTokens": 23704,
+      "cacheWriteTokens": 5573
+    },
+    "assistantText": "Now let me look at the feature gate registration section more carefully, and understand the `kube-apiserver-serving` signer name:",
+    "toolCalls": [
+      {
+        "id": "toolu_019MMTuzE97GZ929Rorv1iuY",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/features/kube_features.go",
+          "start_line": 2350,
+          "end_line": 2420
+        },
+        "outputChars": 2021
+      },
+      {
+        "id": "toolu_011K3wCJbrCh6Pgb6QhCp6dK",
+        "name": "grep_files",
+        "args": {
+          "pattern": "KubeAPIServerServingCert|APIServerServingCert|kube-apiserver-serving-cert|ServingCertificate|APIServingCert",
+          "dir": "pkg/features"
+        },
+        "outputChars": 12
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 9,
+    "latencyMs": 2752,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 176,
+      "cacheReadTokens": 29277,
+      "cacheWriteTokens": 1278
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_012DqhHHeupBy2UPsoGzqgRc",
+        "name": "grep_files",
+        "args": {
+          "pattern": "kube-apiserver-serving|KubeAPIServerServing",
+          "dir": "pkg/features/kube_features.go"
+        },
+        "outputChars": 12
+      },
+      {
+        "id": "toolu_019uzVVWtq2be1fBJSfRSarM",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/features/kube_features.go",
+          "start_line": 400,
+          "end_line": 600
+        },
+        "outputChars": 9782
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 10,
+    "latencyMs": 1807,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 100,
+      "cacheReadTokens": 30555,
+      "cacheWriteTokens": 4056
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01HxHdLrwQDgYgaAavpqUyXh",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/features/kube_features.go",
+          "start_line": 600,
+          "end_line": 750
+        },
+        "outputChars": 7862
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 11,
+    "latencyMs": 1679,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 100,
+      "cacheReadTokens": 34611,
+      "cacheWriteTokens": 3065
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01C11hwU3jcZTd6u4H5moRTP",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/features/kube_features.go",
+          "start_line": 750,
+          "end_line": 900
+        },
+        "outputChars": 7379
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 12,
+    "latencyMs": 1721,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 101,
+      "cacheReadTokens": 37676,
+      "cacheWriteTokens": 2994
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01HVnR7SVcyfmqg49Nr49wz6",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/features/kube_features.go",
+          "start_line": 900,
+          "end_line": 1050
+        },
+        "outputChars": 7285
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 13,
+    "latencyMs": 1669,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 102,
+      "cacheReadTokens": 40670,
+      "cacheWriteTokens": 2936
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01GNDBdMYKPJM9naTvRwpkDT",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/features/kube_features.go",
+          "start_line": 1050,
+          "end_line": 1200
+        },
+        "outputChars": 7280
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 14,
+    "latencyMs": 1712,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 102,
+      "cacheReadTokens": 43606,
+      "cacheWriteTokens": 3056
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_018fE94QDe3xFjRpZub2SGzq",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/features/kube_features.go",
+          "start_line": 1200,
+          "end_line": 1310
+        },
+        "outputChars": 5878
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 15,
+    "latencyMs": 70191,
+    "usage": {
+      "inputTokens": 3,
+      "outputTokens": 4096,
+      "cacheReadTokens": 46662,
+      "cacheWriteTokens": 2579
+    },
+    "assistantText": "# Handoff 1 — Implementation Plan for KEP-6283: kube-apiserver Serving Certificate Trust Mounting\n\n## Overview\n\nKEP-6283 adds a new feature gate `KubeAPIServerServingCertTrustMount` (alpha, v1.38) that, when enabled, causes the ServiceAccount admission plugin to automatically inject a `ClusterTrustBundle` projected volume source for the `kubernetes.io/kube-apiserver-serving` signer into every auto-mounted service account token volume. This allows pods to automatically receive and trust the kube-apiserver's serving certificate chain without manual configuration.\n\nThe feature depends on both `ClusterTrustBundle` and `ClusterTrustBundleProjection` (both GA at v1.37, locked to default in v1.38).\n\n---\n\n## Target Files\n\n| File | Change Type |\n|------|-------------|\n| `pkg/features/kube_features.go` | Add new feature gate constant + versioned spec entry + dependency entry |\n| `plugin/pkg/admission/serviceaccount/admission.go` | Update `TokenVolumeSource()` to conditionally inject CTB projection |\n\n---\n\n## Part 1: `pkg/features/kube_features.go`\n\n### 1a. New constant (alphabetical position: between `K` entries, after `KubeletServiceAccountTokenForCredentialProviders` and before `LocalStorageCapacityIsolationFSQuotaMonitoring`)\n\nThe new constant name is `KubeAPIServerServingCertTrustMount`. Alphabetically in the `const` block it falls between the `K`-prefixed entries. Specifically, `KubeAPIServerServingCertTrustMount` sorts after `KubeletServiceAccountTokenForCredentialProviders` (because `KubeA` < `Kubel`) — actually `KubeA` < `KubeP` < `Kubel`, so it goes **before** `KubeProxyIPVS`. Insert it between `KubeProxyNFTablesLocalhostNodePorts` and `KubeletAllocatedPodsEndpoint` — wait, let's be precise:\n\nAlphabetical (case-sensitive, upper before lower) ordering of existing `K` entries in the const block:\n1. `KubeProxyIPVS`\n2. `KubeProxyNFTablesLocalhostNodePorts`\n3. `KubeletAllocatedPodsEndpoint`\n4. `KubeletCgroupDriverFromCRI`\n5. `KubeletCrashLoopBackOffMax`\n6. `KubeletEnsureSecretPulledImages`\n7. `KubeletFineGrainedAuthz`\n8. `KubeletInUserNamespace`\n9. `KubeletPSI`\n10. `KubeletPodResourcesDynamicResources`\n11. `KubeletPodResourcesGet`\n12. `KubeletPodResourcesListUseActivePods`\n13. `KubeletRegistrationGetOnExistsOnly`\n14. `KubeletSeparateDiskGC`\n15. `KubeletServiceAccountTokenForCredentialProviders`\n\n`KubeAPIServerServingCertTrustMount`: comparing character by character — `KubeA` vs `KubeP` → `A` (65) < `P` (80), so `KubeAPIServerServingCertTrustMount` sorts **before** `KubeProxyIPVS`.\n\n**Insert position in `const` block:** Immediately before `KubeProxyIPVS` (currently at line ~569).\n\n**Exact text to insert:**\n\n```go\n// owner: @ahmedtd\n// kep: https://kep.k8s.io/6283\n//\n// When enabled, the ServiceAccount admission plugin will automatically inject\n// a ClusterTrustBundle projected volume source for the\n// kubernetes.io/kube-apiserver-serving signer into every auto-mounted\n// service account token volume, giving pods automatic access to the\n// kube-apiserver's serving certificate trust bundle.\n// Depends on ClusterTrustBundle and ClusterTrustBundleProjection.\nKubeAPIServerServingCertTrustMount featuregate.Feature = \"KubeAPIServerServingCertTrustMount\"\n```\n\n### 1b. Versioned spec entry in `defaultVersionedKubernetesFeatureGates`\n\n**Alphabetical position:** Between `KubeProxyIPVS` and `KubeProxyNFTablesLocalhostNodePorts` entries — actually before `KubeProxyIPVS` for the same reason as above. Insert before the `KubeProxyIPVS:` entry in the map.\n\n**Exact text to insert:**\n\n```go\nKubeAPIServerServingCertTrustMount: {\n    {Version: version.MustParse(\"1.38\"), Default: false, PreRelease: featuregate.Alpha},\n},\n```\n\n### 1c. Dependency entry in the feature gate dependency map\n\nThe file contains a second map (around line 2370) that lists feature gate dependencies (used for validation that dependent gates are enabled). This map is also alphabetically ordered.\n\n**Alphabetical position:** Before `KubeProxyIPVS` entry (same logic).\n\n**Exact text to insert:**\n\n```go\nKubeAPIServerServingCertTrustMount: {ClusterTrustBundle, ClusterTrustBundleProjection},\n```\n\n> **Note:** Inspect the exact structure of the dependency map at lines 2340–2420 to confirm the map name and syntax. The pattern seen for `ClusterTrustBundleProjection: {ClusterTrustBundle}` is the model — a set of prerequisite feature gates that must also be enabled.\n\n---\n\n## Part 2: `plugin/pkg/admission/serviceaccount/admission.go`\n\n### 2a. New import\n\nAdd the `utilfeature` and `features` packages to the import block:\n\n```go\nutilfeature \"k8s.io/apiserver/pkg/util/feature\"\n\"k8s.io/kubernetes/pkg/features\"\n```\n\nThese are already used elsewhere in the codebase (e.g., other admission plugins). Confirm no import cycle exists — `pkg/features` does not import `plugin/pkg/admission/serviceaccount`.\n\n### 2b. New constant for the CTB name/path\n\nAdd a package-level constant for the well-known signer name and the projected path:\n\n```go\n// KubeAPIServerServingSignerName is the signer name for the kube-apiserver serving certificate trust bundle.\nKubeAPIServerServingSignerName = \"kubernetes.io/kube-apiserver-serving\"\n\n// KubeAPIServerServingCAPath is the path within the projected volume where the serving CA bundle is written.\nKubeAPIServerServingCAPath = \"kube-apiserver-serving-ca.crt\"\n```\n\n> **Placement:** In the existing `const` block at the top of the file (lines 44–61), after the existing constants, maintaining logical grouping.\n\n### 2c. Update `TokenVolumeSource()`\n\nThe function currently returns a `*api.ProjectedVolumeSource` with three projections:\n1. `ServiceAccountToken` → `token`\n2. `ConfigMap` (`kube-root-ca.crt`) → `ca.crt`\n3. `DownwardAPI` → `namespace`\n\nWhen `KubeAPIServerServingCertTrustMount` is enabled, a fourth projection must be appended:\n\n```go\n// TokenVolumeSource returns the projected volume source for service account token.\nfunc TokenVolumeSource() *api.ProjectedVolumeSource {\n    pvs := &api.ProjectedVolumeSource{\n        // explicitly set default value, see #104464\n        DefaultMode: ptr.To[int32](corev1.ProjectedVolumeSourceDefaultMode),\n        Sources: []api.VolumeProjection{\n            {\n                ServiceAccountToken: &api.ServiceAccountTokenProjection{\n                    Path:              \"token\",\n                    ExpirationSeconds: ptr.To[int64](serviceaccount.WarnOnlyBoundTokenExpirationSeconds),\n                },\n            },\n            {\n                ConfigMap: &api.ConfigMapProjection{\n                    LocalObjectReference: api.LocalObjectReference{\n                        Name: \"kube-root-ca.crt\",\n                    },\n                    Items: []api.KeyToPath{\n                        {\n                            Key:  \"ca.crt\",\n                            Path: \"ca.crt\",\n                        },\n                    },\n                },\n            },\n            {\n                DownwardAPI: &api.DownwardAPIProjection{\n                    Items: []api.DownwardAPIVolumeFile{\n                        {\n                            Path: \"namespace\",\n                            FieldRef: &api.ObjectFieldSelector{\n                                APIVersion: \"v1\",\n                                FieldPath:  \"metadata.namespace\",\n                            },\n                        },\n                    },\n                },\n            },\n        },\n    }\n\n    if utilfeature.DefaultFeatureGate.Enabled(features.KubeAPIServerServingCertTrustMount) {\n        pvs.Sources = append(pvs.Sources, api.VolumeProjection{\n            ClusterTrustBundle: &api.ClusterTrustBundleProjection{\n                SignerName: ptr.To(KubeAPIServerServingSignerName),\n                Path:       KubeAPIServerServingCAPath,\n                Optional:   ptr.To(true),\n            },\n        })\n    }\n\n    return pvs\n}\n```\n\n**Key design decisions for the CTB projection:**\n- Use `SignerName` (not `Name`) so all CTBs for the signer are selected, not a single named object.\n- Set `Optional: ptr.To(true)` so pods are not blocked from starting if the CTB does not yet exist (e.g., on older clusters or before the controller has run). This is critical for safe alpha behavior.\n- `LabelSelector` is left `nil` (select all CTBs for the signer).\n- `Path` is `\"kube-apiserver-serving-ca.crt\"` — distinct from `\"ca.crt\"` (which is the cluster CA from `kube-root-ca.crt`) to avoid confusion and collision.\n\n---\n\n## Invariants and Constraints the Implementer Must Obey\n\n### Feature Gate Invariants\n1. **Alphabetical ordering** — Both the `const` block and `defaultVersionedKubernetesFeatureGates` map are strictly alphabetically ordered (case-sensitive, uppercase before lowercase). `KubeAPIServerServingCertTrustMount` must be inserted before `KubeProxyIPVS` in all three locations.\n2. **Alpha at v1.38, default false** — The versioned spec must be `{Version: version.MustParse(\"1.38\"), Default: false, PreRelease: featuregate.Alpha}`. Do not set `LockToDefault: true`.\n3. **Dependency declaration** — The dependency map entry `KubeAPIServerServingCertTrustMount: {ClusterTrustBundle, ClusterTrustBundleProjection}` must be present. Both dependencies are GA/locked in 1.38 so they will always be enabled when this gate is checked, but the dependency must still be declared for correctness and tooling.\n4. **Comment format** — Follow the exact comment format used by all other entries: `// owner: @<github-handle>`, `// kep: https://kep.k8s.io/6283`, blank comment line, description lines.\n\n### Admission Plugin Invariants\n5. **No behavioral change when gate is disabled** — When `KubeAPIServerServingCertTrustMount` is `false`, `TokenVolumeSource()` must return exactly the same struct as before (three projections, same values). The existing tests must pass without modification.\n6. **`Optional: true` is mandatory** — The CTB projection must be optional so pods are not blocked if the CTB object does not exist. This is a safety invariant for alpha.\n7. **Use `SignerName`, not `Name`** — The projection must select by signer name (`kubernetes.io/kube-apiserver-serving`), not by a specific CTB object name, to be resilient to CTB object naming conventions.\n8. **Path must not collide** — The path `\"kube-apiserver-serving-ca.crt\"` must not collide with existing paths (`\"token\"`, `\"ca.crt\"`, `\"namespace\"`). Do not use `\"ca.crt\"`.\n9. **`TokenVolumeSource()` is a pure function** — It takes no arguments. The feature gate check happens inside the function body via `utilfeature.DefaultFeatureGate.Enabled(...)`. Do not change the function signature.\n10. **Import hygiene** — Only add imports that are actually used. Both `utilfeature` and `features` must be added. Verify no import cycle is introduced.\n11. **`ptr.To` for pointer fields** — Follow the existing pattern: use `ptr.To(...)` for `*string` (`SignerName`) and `*bool` (`Optional`). The `ptr` package is already imported.\n12. **`LabelSelector` must be nil** — Do not set a label selector; selecting all CTBs for the signer is the correct behavior.\n\n### Testing Invariants\n13. **Existing tests must pass unchanged** — The existing `admission_test.go` tests exercise `TokenVolumeSource()` indirectly. Since the gate defaults to `false`, all existing test assertions about the projected volume's `Sources` slice length (3 elements) must continue to pass.\n14. **New tests should be added** — Add test cases in `admission_test.go` that:\n    - Enable the feature gate and verify the returned `Sources` slice has 4 elements.\n    - Verify the 4th element is a `ClusterTrustBundle` projection with `SignerName = \"kubernetes.io/kube-apiserver-serving\"`, `Optional = true`, `Path = \"kube-apiserver-serving-ca.crt\"`.\n    - Verify that with the gate disabled, `Sources` has exactly 3 elements (regression guard).\n\n### Structural Invariants to Preserve\n15. **`DefaultMode`** — Must remain `ptr.To[int32](corev1.ProjectedVolumeSourceDefaultMode)` regardless of gate state.\n16. **Existing projection order** — The first three projections (ServiceAccountToken, ConfigMap, DownwardAPI) must remain in their current order. The CTB projection is appended as the fourth element.\n17. **`mountServiceAccountToken` is unchanged** — Only `TokenVolumeSource()` changes. The calling code in `mountServiceAccountToken` (line 480) passes the result directly and must not be modified.\n\n---\n\n## Summary of All Changes\n\n```\npkg/features/kube_features.go\n  const block (~line 569, before KubeProxyIPVS):\n    + KubeAPIServerServingCertTrustMount featuregate.Feature = \"KubeAPIServerServingCertTrustMount\"\n    + (with owner/kep/description comment block)\n\n  defaultVersionedKubernetesFeatureGates map (before KubeProxyIPVS entry):\n    + KubeAPIServerServingCertTrustMount: {\n    +     {Version: version.MustParse(\"1.38\"), Default: false, PreRelease: featuregate.Alpha},\n    + },\n\n  dependency map (before KubeProxyIPVS entry, ~line 2490):\n    + KubeAPIServerServingCertTrustMount: {ClusterTrustBundle, ClusterTrustBundleProjection},\n\nplugin/pkg/admission/serviceaccount/admission.go\n  imports:\n    + utilfeature \"k8s.io/apiserver/pkg/util/feature\"\n    + \"k8s.io/kubernetes/pkg/features\"\n\n  const block:\n    + KubeAPIServerServingSignerName = \"kubernetes.io/kube-apiserver-serving\"\n    + KubeAPIServerServingCAPath     = \"kube-apiserver-serving-ca.crt\"\n\n  TokenVolumeSource():\n    + if utilfeature.DefaultFeatureGate.Enabled(features.KubeAPIServerServingCertTrustMount) {\n    +     pvs.Sources = append(pvs.Sources, api.VolumeProjection{\n    +         ClusterTrustBundle: &api.ClusterTrustBundleProjection{\n    +             SignerName: ptr.To(KubeAPIServerServingSignerName),\n    +             Path:       KubeAPIServerServingCAPath,\n    ",
+    "toolCalls": []
+  }
+]

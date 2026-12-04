@@ -1,0 +1,71 @@
+{
+  "caseId": "k8s-137629",
+  "familyId": "KEP-2535",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 137629,
+    "url": "https://github.com/kubernetes/kubernetes/pull/137629",
+    "title": "Image Pulling Authorization: fix the allowlisting policy",
+    "author": "stlaz",
+    "createdAt": "2026-03-11T09:43:54Z",
+    "mergedAt": "2026-03-19T00:12:37Z",
+    "baseCommit": "e7a3b09a0366f348f0e090fad656ffef2f8b8260",
+    "resultCommit": "87924903db87b9c449cf9455efefef80cb15d439",
+    "headCommit": "70a6b73fd8c5ddf3ce8362f79c129ef7ff37a65e",
+    "kind": "merge",
+    "changedFiles": 8,
+    "coreLines": 58
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-node/2535-ensure-secret-pulled-images/README.md",
+    "kind": "md",
+    "pinnedCommit": "aef7f4943f22ab713f90df2ecb593fc292c1eb02",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/aef7f4943f22ab713f90df2ecb593fc292c1eb02/keps/sig-node/2535-ensure-secret-pulled-images/README.md",
+    "sha256": "d563f633d6be4b5038bac4e5ade0334c2cc15dc2c93b4994425b2a2634191377",
+    "words": 5985,
+    "substantiveSections": 29,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "both",
+    "independentReviewers": [
+      "aramase",
+      "liggitt"
+    ],
+    "latestApprovalAt": "2026-03-18T23:17:53.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": null,
+    "status": "pending"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.26-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './pkg/kubelet/images/pullmanager'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

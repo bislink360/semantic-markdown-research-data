@@ -1,0 +1,17 @@
+diff --git a/pkg/features/kube_features.go b/pkg/features/kube_features.go
+index 9acaa620..ab48ba78 100644
+--- a/pkg/features/kube_features.go
++++ b/pkg/features/kube_features.go
+@@ -700,6 +700,12 @@ const (
+ 	// Relaxed DNS search string validation.
+ 	RelaxedDNSSearchValidation featuregate.Feature = "RelaxedDNSSearchValidation"
+ 
++	// owner: @thockin
++	// kep: https://kep.k8s.io/5311
++	//
++	// Relaxed validation for Service names, allowing names to start with a digit.
++	RelaxedServiceNameValidation featuregate.Feature = "RelaxedServiceNameValidation"
++
+ 	// owner: @HirazawaUi
+ 	// kep: https://kep.k8s.io/4369
+ 	//

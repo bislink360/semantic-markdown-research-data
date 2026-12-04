@@ -1,0 +1,70 @@
+{
+  "caseId": "k8s-144273",
+  "familyId": "KEP-2837",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 144273,
+    "url": "https://github.com/kubernetes/kubernetes/pull/144273",
+    "title": "quota: enforce per-resource pod constraints when pod-level resources partially set",
+    "author": "ndixita",
+    "createdAt": "2026-11-18T05:46:07Z",
+    "mergedAt": "2026-11-19T00:30:47Z",
+    "baseCommit": "b86a4b80d366e646afcce3c8d837c67eeeb20130",
+    "resultCommit": "9f5397d5ca1474bc0916c33ef28c17ca858e2f3d",
+    "headCommit": "68405c4ad5311fc546ede4a8ad080aaccb6af6ac",
+    "kind": "merge",
+    "changedFiles": 3,
+    "coreLines": 22
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-node/2837-pod-level-resource-spec/README.md",
+    "kind": "md",
+    "pinnedCommit": "87a45686fc8d95445c6de04cf2b07b7aeb2e4a09",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/87a45686fc8d95445c6de04cf2b07b7aeb2e4a09/keps/sig-node/2837-pod-level-resource-spec/README.md",
+    "sha256": "15370cd852e7f5f9114d8abb84c433a071393992d6224f493dac7dcc3d94e543",
+    "words": 14663,
+    "substantiveSections": 58,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "prow-commands",
+    "independentReviewers": [
+      "liggitt"
+    ],
+    "latestApprovalAt": "2026-11-18T18:05:54.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": "@roshanmadhushanka",
+    "status": "cleared"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.27-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './pkg/quota/v1/evaluator/core'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

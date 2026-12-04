@@ -1,0 +1,143 @@
+{
+  "updatedAt": "2026-12-02T05:25:53.409Z",
+  "rows": [
+    {
+      "epId": "k8s-108400__NO-DOC__claude-sonnet-4-6__r1",
+      "caseId": "k8s-108400",
+      "familyId": "KEP-2644",
+      "arm": "NO-DOC",
+      "repeat": 1,
+      "passS2": false,
+      "passS3": false,
+      "strictPass": false,
+      "totals": {
+        "inputTokens": 77,
+        "outputTokens": 26595,
+        "cacheReadTokens": 2065519,
+        "cacheWriteTokens": 307121,
+        "turns": 57,
+        "toolCalls": 89,
+        "docReads": 0,
+        "docPayloadChars": 0
+      },
+      "mechanisms": [
+        "M1_UNSEEN"
+      ]
+    },
+    {
+      "epId": "k8s-108400__NO-DOC__claude-sonnet-4-6__r2",
+      "caseId": "k8s-108400",
+      "familyId": "KEP-2644",
+      "arm": "NO-DOC",
+      "repeat": 2,
+      "passS2": false,
+      "passS3": false,
+      "strictPass": false,
+      "totals": {
+        "inputTokens": 77,
+        "outputTokens": 26687,
+        "cacheReadTokens": 2065519,
+        "cacheWriteTokens": 307121,
+        "turns": 57,
+        "toolCalls": 89,
+        "docReads": 0,
+        "docPayloadChars": 0
+      },
+      "mechanisms": [
+        "M1_UNSEEN"
+      ]
+    },
+    {
+      "epId": "k8s-142837__NO-DOC__claude-sonnet-4-6__r1",
+      "caseId": "k8s-142837",
+      "familyId": "KEP-6252",
+      "arm": "NO-DOC",
+      "repeat": 1,
+      "passS2": false,
+      "passS3": false,
+      "strictPass": false,
+      "totals": {
+        "inputTokens": 57,
+        "outputTokens": 16097,
+        "cacheReadTokens": 693233,
+        "cacheWriteTokens": 74391,
+        "turns": 47,
+        "toolCalls": 72,
+        "docReads": 0,
+        "docPayloadChars": 0
+      },
+      "mechanisms": [
+        "M1_UNSEEN"
+      ]
+    },
+    {
+      "epId": "k8s-142837__NO-DOC__claude-sonnet-4-6__r2",
+      "caseId": "k8s-142837",
+      "familyId": "KEP-6252",
+      "arm": "NO-DOC",
+      "repeat": 2,
+      "passS2": false,
+      "passS3": false,
+      "strictPass": false,
+      "totals": {
+        "inputTokens": 57,
+        "outputTokens": 16097,
+        "cacheReadTokens": 693233,
+        "cacheWriteTokens": 74391,
+        "turns": 47,
+        "toolCalls": 72,
+        "docReads": 0,
+        "docPayloadChars": 0
+      },
+      "mechanisms": [
+        "M1_UNSEEN"
+      ]
+    },
+    {
+      "epId": "k8s-105908__NO-DOC__claude-sonnet-4-6__r1",
+      "caseId": "k8s-105908",
+      "familyId": "KEP-2579",
+      "arm": "NO-DOC",
+      "repeat": 1,
+      "passS2": false,
+      "passS3": false,
+      "strictPass": false,
+      "totals": {
+        "inputTokens": 68,
+        "outputTokens": 19216,
+        "cacheReadTokens": 1532584,
+        "cacheWriteTokens": 142399,
+        "turns": 54,
+        "toolCalls": 67,
+        "docReads": 0,
+        "docPayloadChars": 0
+      },
+      "mechanisms": [
+        "M1_UNSEEN"
+      ]
+    },
+    {
+      "epId": "k8s-105908__NO-DOC__claude-sonnet-4-6__r2",
+      "caseId": "k8s-105908",
+      "familyId": "KEP-2579",
+      "arm": "NO-DOC",
+      "repeat": 2,
+      "passS2": false,
+      "passS3": false,
+      "strictPass": false,
+      "totals": {
+        "inputTokens": 68,
+        "outputTokens": 19216,
+        "cacheReadTokens": 1532584,
+        "cacheWriteTokens": 142399,
+        "turns": 54,
+        "toolCalls": 67,
+        "docReads": 0,
+        "docPayloadChars": 0
+      },
+      "mechanisms": [
+        "M1_UNSEEN"
+      ]
+    }
+  ]
+}

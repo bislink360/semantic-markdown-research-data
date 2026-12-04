@@ -1,0 +1,71 @@
+{
+  "caseId": "k8s-137637",
+  "familyId": "KEP-2570",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 137637,
+    "url": "https://github.com/kubernetes/kubernetes/pull/137637",
+    "title": "KEP-2570: setMemoryQoS clears memory.min when requests 0",
+    "author": "QiWang19",
+    "createdAt": "2026-03-11T14:47:14Z",
+    "mergedAt": "2026-03-12T01:45:43Z",
+    "baseCommit": "55909d5cb487d716603ef1e170fc70f59c2fd1be",
+    "resultCommit": "2f921a72b213e7bf3565b51b7c8c1ffebb4c131d",
+    "headCommit": "3af0ef22c954099e43d44c0d37cf9b5f6c4cfbac",
+    "kind": "merge",
+    "changedFiles": 2,
+    "coreLines": 26
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-node/2570-memory-qos/README.md",
+    "kind": "md",
+    "pinnedCommit": "9c07594499e03e20cac821e96f33f7432a0fa66b",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/9c07594499e03e20cac821e96f33f7432a0fa66b/keps/sig-node/2570-memory-qos/README.md",
+    "sha256": "c8fed64bb2ea2349ba79ca107221bd7b18ebe297fa7cb09f0e1696d8d141f85c",
+    "words": 6619,
+    "substantiveSections": 27,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "github-review",
+    "independentReviewers": [
+      "mrunalp",
+      "haircommander"
+    ],
+    "latestApprovalAt": "2026-03-11T23:46:04.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": "@roshanmadhushanka",
+    "status": "cleared"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.26-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './pkg/kubelet/cm'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "mapper1-excluded",
+    "humanMapper1": "@roshanmadhushanka",
+    "humanMapper2": null,
+    "exclusionReason": "Implementation bug fix (deleting two >0 guards in setMemoryQoS so Unified[\"memory.min\"]=\"0\" is written) with severe NO-DOC leakage and no KEP-specific obligation tested beyond general formula already implemented on base."
+  }
+}

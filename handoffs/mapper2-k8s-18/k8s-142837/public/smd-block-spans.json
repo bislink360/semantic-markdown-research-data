@@ -1,0 +1,137 @@
+{
+  "B1": {
+    "startLine": 114,
+    "endLine": 116,
+    "kind": "non-goals"
+  },
+  "C-reserved-memory-equality": {
+    "startLine": 161,
+    "endLine": 178,
+    "kind": "constraint"
+  },
+  "C-node-status-totals": {
+    "startLine": 180,
+    "endLine": 181,
+    "kind": "constraint"
+  },
+  "L-numa-exhaustion-policy-none": {
+    "startLine": 183,
+    "endLine": 190,
+    "kind": "limitation"
+  },
+  "C-host-preallocation": {
+    "startLine": 192,
+    "endLine": 193,
+    "kind": "constraint"
+  },
+  "C-kep-5894-orthogonal": {
+    "startLine": 196,
+    "endLine": 201,
+    "kind": "constraint"
+  },
+  "RK-over-reservation": {
+    "startLine": 205,
+    "endLine": 209,
+    "kind": "risk"
+  },
+  "RK-memory-manager-mismatch": {
+    "startLine": 211,
+    "endLine": 214,
+    "kind": "risk"
+  },
+  "R-parse-hugepage-keys": {
+    "startLine": 226,
+    "endLine": 229,
+    "kind": "requirement"
+  },
+  "C-hugepage-divisibility": {
+    "startLine": 231,
+    "endLine": 233,
+    "kind": "constraint"
+  },
+  "R-flag-help-text": {
+    "startLine": 235,
+    "endLine": 236,
+    "kind": "requirement"
+  },
+  "C-flag-independence-and-capacity": {
+    "startLine": 239,
+    "endLine": 243,
+    "kind": "constraint"
+  },
+  "C-allocatable-key-universe": {
+    "startLine": 251,
+    "endLine": 257,
+    "kind": "constraint"
+  },
+  "C-allocatable-eviction-zero": {
+    "startLine": 260,
+    "endLine": 267,
+    "kind": "constraint"
+  },
+  "C-separate-cgroup-controllers": {
+    "startLine": 305,
+    "endLine": 310,
+    "kind": "constraint"
+  },
+  "R-qos-cgroup-hugepage-limits": {
+    "startLine": 319,
+    "endLine": 326,
+    "kind": "requirement"
+  },
+  "C-memory-manager-validation": {
+    "startLine": 330,
+    "endLine": 338,
+    "kind": "constraint"
+  },
+  "D-no-feature-gate": {
+    "startLine": 356,
+    "endLine": 363,
+    "kind": "decision"
+  },
+  "C-upgrade-opt-in": {
+    "startLine": 452,
+    "endLine": 454,
+    "kind": "constraint"
+  },
+  "C-upgrade-overcommitted-pods": {
+    "startLine": 465,
+    "endLine": 487,
+    "kind": "constraint"
+  },
+  "W-downgrade-remove-flags": {
+    "startLine": 489,
+    "endLine": 491,
+    "kind": "warning"
+  },
+  "C-no-default-behavior-change": {
+    "startLine": 514,
+    "endLine": 519,
+    "kind": "constraint"
+  },
+  "C-rollback-mechanism": {
+    "startLine": 524,
+    "endLine": 525,
+    "kind": "constraint"
+  },
+  "C-stateless-reenable": {
+    "startLine": 530,
+    "endLine": 532,
+    "kind": "constraint"
+  },
+  "C-enforcement-daemon-failure-modes": {
+    "startLine": 543,
+    "endLine": 562,
+    "kind": "constraint"
+  },
+  "W-rollback-older-kubelet": {
+    "startLine": 565,
+    "endLine": 568,
+    "kind": "warning"
+  },
+  "C-startup-failure-modes": {
+    "startLine": 675,
+    "endLine": 695,
+    "kind": "constraint"
+  }
+}

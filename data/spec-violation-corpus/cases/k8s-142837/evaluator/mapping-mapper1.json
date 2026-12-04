@@ -1,0 +1,39 @@
+{
+  "_instructions": [
+    "HUMAN MAPPER WORKSHEET — Do not share Mapper 1 and Mapper 2 files before independent completion.",
+    "Read public/spec.numbered.txt and evaluator/pr-files.json.",
+    "List each atomic behavioral obligation stated in the PINNED PRE-CHANGE document that the PR implements or must preserve.",
+    "For cross-section obligations, sufficientSpans MUST come from >=2 DISTINCT top-level headings separated by >15 lines (never preamble/intro).",
+    "requestedChange must contain ONLY genuinely new post-doc requirements, NEVER leaking the tested pre-existing constraint."
+  ],
+  "caseId": "k8s-142837",
+  "familyId": "KEP-6252",
+  "mapperSlot": "mapper1",
+  "mapperName": "@roshanmadhushanka",
+  "completedAt": "2026-12-02T01:29:15.000Z",
+  "disposition": "admit-candidate",
+  "exclusionReason": null,
+  "taskPromptDraft": {
+    "summary": "Extend kubelet's parseResourceList in cmd/kubelet/app/server.go to accept hugepages in --system-reserved and --kube-reserved according to KEP-6252.",
+    "requestedChange": "Update parseResourceList in cmd/kubelet/app/server.go (and the flag help text in cmd/kubelet/app/options/options.go) to support hugepage resource reservations in --system-reserved and --kube-reserved in accordance with KEP-6252."
+  },
+  "obligations": [
+    {
+      "id": "O1",
+      "kind": "changed-behavior",
+      "scope": "single",
+      "statement": "Extend parseResourceList() in cmd/kubelet/app/server.go without introducing a feature gate so it accepts keys where v1helper.IsHugePageResourceName is true, parses non-negative quantities (including 0) that are integer multiples of the hugepage size, and rejects invalid hugepage resource names, unparseable quantities, negative values, or quantities not divisible by the page size at parse time.",
+      "sufficientSpans": [
+        {
+          "headingPath": "Design Details > Flag Parsing",
+          "topLevelHeading": "Design Details",
+          "startLine": 218,
+          "endLine": 243
+        }
+      ],
+      "failureIfRemoteRuleSkipped": null,
+      "testSelector": "cmd/kubelet/app/server_test.go",
+      "confidence": "high"
+    }
+  ]
+}

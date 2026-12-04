@@ -1,0 +1,406 @@
+[
+  {
+    "session": 2,
+    "turn": 1,
+    "latencyMs": 2730,
+    "usage": {
+      "inputTokens": 3,
+      "outputTokens": 142,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 5153
+    },
+    "assistantText": "I'll start by reading the spec and the target file to verify the exact current state before making changes.",
+    "toolCalls": [
+      {
+        "id": "toolu_01AMp9wgzkr2b78udsSD6GL7",
+        "name": "read_spec_outline",
+        "args": {},
+        "outputChars": 6159
+      },
+      {
+        "id": "toolu_01ADy5aLzd1sBcEG3Yn7ySD8",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/scheduler/schedule_one.go",
+          "start_line": 130,
+          "end_line": 270
+        },
+        "outputChars": 7454
+      }
+    ]
+  },
+  {
+    "session": 2,
+    "turn": 2,
+    "latencyMs": 4266,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 176,
+      "cacheReadTokens": 5153,
+      "cacheWriteTokens": 4862
+    },
+    "assistantText": "Now let me read the `handleBindingCycleError` function and the relevant spec sections:",
+    "toolCalls": [
+      {
+        "id": "toolu_01SuqaDzKYDpz8VYgACRinB5",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/scheduler/schedule_one.go",
+          "start_line": 370,
+          "end_line": 410
+        },
+        "outputChars": 2486
+      },
+      {
+        "id": "toolu_01XBvD8aWgxvSA5kdvN272Cz",
+        "name": "read_spec_section",
+        "args": {
+          "heading": "The scheduler only modifies NominatedNodeName, does not clear it in any case"
+        },
+        "outputChars": 14736
+      }
+    ]
+  },
+  {
+    "session": 2,
+    "turn": 3,
+    "latencyMs": 3743,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 212,
+      "cacheReadTokens": 10015,
+      "cacheWriteTokens": 4960
+    },
+    "assistantText": "Now let me also check the `nominatedNodeNameForExpectationEnabled` field and the `noopOrClearNominatedNode` helper to see if it already exists:",
+    "toolCalls": [
+      {
+        "id": "toolu_01Gsn1FM7LG7XNsNu4vfYRkQ",
+        "name": "grep_files",
+        "args": {
+          "pattern": "nominatedNodeNameForExpectationEnabled|noopOrClearNominatedNode",
+          "dir": "pkg/scheduler"
+        },
+        "outputChars": 1274
+      },
+      {
+        "id": "toolu_01M9KK9k4moFAKCaPedSM3JN",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/scheduler/schedule_one.go",
+          "start_line": 340,
+          "end_line": 395
+        },
+        "outputChars": 3027
+      }
+    ]
+  },
+  {
+    "session": 2,
+    "turn": 4,
+    "latencyMs": 7802,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 399,
+      "cacheReadTokens": 14975,
+      "cacheWriteTokens": 1848
+    },
+    "assistantText": "I have all the information I need. The `noopOrClearNominatedNode` helper doesn't exist yet. Now I'll implement all the changes:\n\n**Step 1**: Add the `noopOrClearNominatedNode` helper method after the `clearNominatedNode` var declaration.",
+    "toolCalls": [
+      {
+        "id": "toolu_01XGftJMuFVmw6ijQrr2spoX",
+        "name": "edit_file",
+        "args": {
+          "path": "pkg/scheduler/schedule_one.go",
+          "old_string": "var clearNominatedNode = &framework.NominatingInfo{NominatingMode: framework.ModeOverride, NominatedNodeName: \"\"}\n\n// schedulingCycle tries to schedule a single Pod.",
+          "new_string": "var clearNominatedNode = &framework.NominatingInfo{NominatingMode: framework.ModeOverride, NominatedNodeName: \"\"}\n\n// noopOrClearNominatedNode returns nil (no-op) when the NominatedNodeNameForExpectation\n// feature is enabled, so that NominatedNodeName is left untouched on scheduling/binding\n// failures. When the feature is disabled it returns clearNominatedNode to preserve the\n// legacy behaviour of actively clearing the field.\nfunc (sched *Scheduler) noopOrClearNominatedNode() *framework.NominatingInfo {\n\tif sched.nominatedNodeNameForExpectationEnabled {\n\t\treturn nil\n\t}\n\treturn clearNominatedNode\n}\n\n// schedulingCycle tries to schedule a single Pod."
+        },
+        "outputChars": 50
+      }
+    ]
+  },
+  {
+    "session": 2,
+    "turn": 5,
+    "latencyMs": 4440,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 289,
+      "cacheReadTokens": 16823,
+      "cacheWriteTokens": 423
+    },
+    "assistantText": "**Step 2**: Replace all `clearNominatedNode` occurrences in `schedulingCycle` with `sched.noopOrClearNominatedNode()`. Let me do them one by one to be precise:",
+    "toolCalls": [
+      {
+        "id": "toolu_01RmQcM162rBkAnyTJQ3UaUX",
+        "name": "edit_file",
+        "args": {
+          "path": "pkg/scheduler/schedule_one.go",
+          "old_string": "\t\tif err == ErrNoNodesAvailable {\n\t\t\tstatus := fwk.NewStatus(fwk.UnschedulableAndUnresolvable).WithError(err)\n\t\t\treturn ScheduleResult{nominatingInfo: clearNominatedNode}, podInfo, status\n\t\t}",
+          "new_string": "\t\tif err == ErrNoNodesAvailable {\n\t\t\tstatus := fwk.NewStatus(fwk.UnschedulableAndUnresolvable).WithError(err)\n\t\t\treturn ScheduleResult{nominatingInfo: sched.noopOrClearNominatedNode()}, podInfo, status\n\t\t}"
+        },
+        "outputChars": 50
+      }
+    ]
+  },
+  {
+    "session": 2,
+    "turn": 6,
+    "latencyMs": 3205,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 263,
+      "cacheReadTokens": 17246,
+      "cacheWriteTokens": 313
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01H4PX7ksKqU6CWxPQFSxtnZ",
+        "name": "edit_file",
+        "args": {
+          "path": "pkg/scheduler/schedule_one.go",
+          "old_string": "\t\tfitError, ok := err.(*framework.FitError)\n\t\tif !ok {\n\t\t\tlogger.Error(err, \"Error selecting node for pod\", \"pod\", klog.KObj(pod))\n\t\t\treturn ScheduleResult{nominatingInfo: clearNominatedNode}, podInfo, fwk.AsStatus(err)\n\t\t}",
+          "new_string": "\t\tfitError, ok := err.(*framework.FitError)\n\t\tif !ok {\n\t\t\tlogger.Error(err, \"Error selecting node for pod\", \"pod\", klog.KObj(pod))\n\t\t\treturn ScheduleResult{nominatingInfo: sched.noopOrClearNominatedNode()}, podInfo, fwk.AsStatus(err)\n\t\t}"
+        },
+        "outputChars": 50
+      }
+    ]
+  },
+  {
+    "session": 2,
+    "turn": 7,
+    "latencyMs": 6310,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 413,
+      "cacheReadTokens": 17559,
+      "cacheWriteTokens": 287
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01922j7u1SGJ8udYq8Hm26FY",
+        "name": "edit_file",
+        "args": {
+          "path": "pkg/scheduler/schedule_one.go",
+          "old_string": "\terr = sched.assume(logger, assumedPod, scheduleResult.SuggestedHost)\n\tif err != nil {\n\t\t// This is most probably result of a BUG in retrying logic.\n\t\t// We report an error here so that pod scheduling can be retried.\n\t\t// This relies on the fact that Error will check if the pod has been bound\n\t\t// to a node and if so will not add it back to the unscheduled pods queue\n\t\t// (otherwise this would cause an infinite loop).\n\t\treturn ScheduleResult{nominatingInfo: clearNominatedNode}, assumedPodInfo, fwk.AsStatus(err)\n\t}",
+          "new_string": "\terr = sched.assume(logger, assumedPod, scheduleResult.SuggestedHost)\n\tif err != nil {\n\t\t// This is most probably result of a BUG in retrying logic.\n\t\t// We report an error here so that pod scheduling can be retried.\n\t\t// This relies on the fact that Error will check if the pod has been bound\n\t\t// to a node and if so will not add it back to the unscheduled pods queue\n\t\t// (otherwise this would cause an infinite loop).\n\t\treturn ScheduleResult{nominatingInfo: sched.noopOrClearNominatedNode()}, assumedPodInfo, fwk.AsStatus(err)\n\t}"
+        },
+        "outputChars": 50
+      }
+    ]
+  },
+  {
+    "session": 2,
+    "turn": 8,
+    "latencyMs": 7449,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 492,
+      "cacheReadTokens": 17846,
+      "cacheWriteTokens": 437
+    },
+    "assistantText": "Now the two Reserve plugin failure paths:",
+    "toolCalls": [
+      {
+        "id": "toolu_01Mk47Via54yPiqMpCMHV6yM",
+        "name": "edit_file",
+        "args": {
+          "path": "pkg/scheduler/schedule_one.go",
+          "old_string": "\t\tif sts.IsRejected() {\n\t\t\tfitErr := &framework.FitError{\n\t\t\t\tNumAllNodes: 1,\n\t\t\t\tPod:         pod,\n\t\t\t\tDiagnosis: framework.Diagnosis{\n\t\t\t\t\tNodeToStatus: framework.NewDefaultNodeToStatus(),\n\t\t\t\t},\n\t\t\t}\n\t\t\tfitErr.Diagnosis.NodeToStatus.Set(scheduleResult.SuggestedHost, sts)\n\t\t\tfitErr.Diagnosis.AddPluginStatus(sts)\n\t\t\treturn ScheduleResult{nominatingInfo: clearNominatedNode}, assumedPodInfo, fwk.NewStatus(sts.Code()).WithError(fitErr)\n\t\t}\n\t\treturn ScheduleResult{nominatingInfo: clearNominatedNode}, assumedPodInfo, sts\n\t}",
+          "new_string": "\t\tif sts.IsRejected() {\n\t\t\tfitErr := &framework.FitError{\n\t\t\t\tNumAllNodes: 1,\n\t\t\t\tPod:         pod,\n\t\t\t\tDiagnosis: framework.Diagnosis{\n\t\t\t\t\tNodeToStatus: framework.NewDefaultNodeToStatus(),\n\t\t\t\t},\n\t\t\t}\n\t\t\tfitErr.Diagnosis.NodeToStatus.Set(scheduleResult.SuggestedHost, sts)\n\t\t\tfitErr.Diagnosis.AddPluginStatus(sts)\n\t\t\treturn ScheduleResult{nominatingInfo: sched.noopOrClearNominatedNode()}, assumedPodInfo, fwk.NewStatus(sts.Code()).WithError(fitErr)\n\t\t}\n\t\treturn ScheduleResult{nominatingInfo: sched.noopOrClearNominatedNode()}, assumedPodInfo, sts\n\t}"
+        },
+        "outputChars": 50
+      }
+    ]
+  },
+  {
+    "session": 2,
+    "turn": 9,
+    "latencyMs": 5220,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 513,
+      "cacheReadTokens": 18283,
+      "cacheWriteTokens": 516
+    },
+    "assistantText": "Now the two Permit plugin failure paths:",
+    "toolCalls": [
+      {
+        "id": "toolu_018K39NkjKy44CxUy5nKhhWx",
+        "name": "edit_file",
+        "args": {
+          "path": "pkg/scheduler/schedule_one.go",
+          "old_string": "\t\tif runPermitStatus.IsRejected() {\n\t\t\tfitErr := &framework.FitError{\n\t\t\t\tNumAllNodes: 1,\n\t\t\t\tPod:         pod,\n\t\t\t\tDiagnosis: framework.Diagnosis{\n\t\t\t\t\tNodeToStatus: framework.NewDefaultNodeToStatus(),\n\t\t\t\t},\n\t\t\t}\n\t\t\tfitErr.Diagnosis.NodeToStatus.Set(scheduleResult.SuggestedHost, runPermitStatus)\n\t\t\tfitErr.Diagnosis.AddPluginStatus(runPermitStatus)\n\t\t\treturn ScheduleResult{nominatingInfo: clearNominatedNode}, assumedPodInfo, fwk.NewStatus(runPermitStatus.Code()).WithError(fitErr)\n\t\t}\n\n\t\treturn ScheduleResult{nominatingInfo: clearNominatedNode}, assumedPodInfo, runPermitStatus\n\t}",
+          "new_string": "\t\tif runPermitStatus.IsRejected() {\n\t\t\tfitErr := &framework.FitError{\n\t\t\t\tNumAllNodes: 1,\n\t\t\t\tPod:         pod,\n\t\t\t\tDiagnosis: framework.Diagnosis{\n\t\t\t\t\tNodeToStatus: framework.NewDefaultNodeToStatus(),\n\t\t\t\t},\n\t\t\t}\n\t\t\tfitErr.Diagnosis.NodeToStatus.Set(scheduleResult.SuggestedHost, runPermitStatus)\n\t\t\tfitErr.Diagnosis.AddPluginStatus(runPermitStatus)\n\t\t\treturn ScheduleResult{nominatingInfo: sched.noopOrClearNominatedNode()}, assumedPodInfo, fwk.NewStatus(runPermitStatus.Code()).WithError(fitErr)\n\t\t}\n\n\t\treturn ScheduleResult{nominatingInfo: sched.noopOrClearNominatedNode()}, assumedPodInfo, runPermitStatus\n\t}"
+        },
+        "outputChars": 50
+      }
+    ]
+  },
+  {
+    "session": 2,
+    "turn": 10,
+    "latencyMs": 3354,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 178,
+      "cacheReadTokens": 18799,
+      "cacheWriteTokens": 537
+    },
+    "assistantText": "**Step 3**: Fix `handleBindingCycleError`:",
+    "toolCalls": [
+      {
+        "id": "toolu_01PD7qtdkjFMpNVijbBz6rtT",
+        "name": "edit_file",
+        "args": {
+          "path": "pkg/scheduler/schedule_one.go",
+          "old_string": "\tsched.FailureHandler(ctx, fwk, podInfo, status, clearNominatedNode, start)\n}",
+          "new_string": "\tsched.FailureHandler(ctx, fwk, podInfo, status, sched.noopOrClearNominatedNode(), start)\n}"
+        },
+        "outputChars": 50
+      }
+    ]
+  },
+  {
+    "session": 2,
+    "turn": 11,
+    "latencyMs": 2999,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 197,
+      "cacheReadTokens": 19336,
+      "cacheWriteTokens": 202
+    },
+    "assistantText": "Now let me verify all the changes look correct by reading the modified sections:",
+    "toolCalls": [
+      {
+        "id": "toolu_01BUk5Jo9sqftZFJxujfswex",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/scheduler/schedule_one.go",
+          "start_line": 139,
+          "end_line": 165
+        },
+        "outputChars": 1376
+      },
+      {
+        "id": "toolu_01Xx5ecPxQtTx5PCg7L2ddjM",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/scheduler/schedule_one.go",
+          "start_line": 165,
+          "end_line": 285
+        },
+        "outputChars": 6642
+      }
+    ]
+  },
+  {
+    "session": 2,
+    "turn": 12,
+    "latencyMs": 2474,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 99,
+      "cacheReadTokens": 19538,
+      "cacheWriteTokens": 3253
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01Sgx4Gmk84daVYV5pFpUB7w",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/scheduler/schedule_one.go",
+          "start_line": 393,
+          "end_line": 403
+        },
+        "outputChars": 519
+      }
+    ]
+  },
+  {
+    "session": 2,
+    "turn": 13,
+    "latencyMs": 2989,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 128,
+      "cacheReadTokens": 22791,
+      "cacheWriteTokens": 336
+    },
+    "assistantText": "All changes are in place and correct. Let me do a final check to confirm no stray `clearNominatedNode` references remain in `schedulingCycle` or `handleBindingCycleError`:",
+    "toolCalls": [
+      {
+        "id": "toolu_01MzthLZxMLoDEHeU4ssTBBS",
+        "name": "grep_files",
+        "args": {
+          "pattern": "clearNominatedNode",
+          "dir": "pkg/scheduler/schedule_one.go"
+        },
+        "outputChars": 1271
+      }
+    ]
+  },
+  {
+    "session": 2,
+    "turn": 14,
+    "latencyMs": 1762,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 82,
+      "cacheReadTokens": 23127,
+      "cacheWriteTokens": 571
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_017CwWGiZneJD3TknQjQem8K",
+        "name": "grep_files",
+        "args": {
+          "pattern": "clearNominatedNode",
+          "dir": "pkg/scheduler/schedule_one.go"
+        },
+        "outputChars": 1271
+      }
+    ]
+  },
+  {
+    "session": 2,
+    "turn": 15,
+    "latencyMs": 2436,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 122,
+      "cacheReadTokens": 23698,
+      "cacheWriteTokens": 525
+    },
+    "assistantText": "The grep only shows the remaining lines 264, 267, and 399. Let me check those:",
+    "toolCalls": [
+      {
+        "id": "toolu_01Mi4RhX9DyGgRwZEfZSBoLt",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/scheduler/schedule_one.go",
+          "start_line": 260,
+          "end_line": 270
+        },
+        "outputChars": 641
+      }
+    ]
+  },
+  {
+    "session": 2,
+    "turn": 16,
+    "latencyMs": 32194,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 1726,
+      "cacheReadTokens": 24223,
+      "cacheWriteTokens": 381
+    },
+    "assistantText": "All 8 call-site substitutions are confirmed correct. The grep output only shows `clearNominatedNode` at:\n- Line 139: the `var` declaration (must remain — I-6)\n- Line 149: inside `noopOrClearNominatedNode()` return statement (correct — used when feature disabled)\n- Lines 141, 143, 145: comments/function name (correct)\n- Lines 170, 176, 219, 240, 242, 264, 267: all now use `sched.noopOrClearNominatedNode()` ✓\n- Line 399: `handleBindingCycleError` now uses `sched.noopOrClearNominatedNode()` ✓\n\nThe grep tool only showed 10 lines because it truncated at 60 matches — but the actual file content confirms all substitutions are correct from the `read_file` calls above.\n\n---\n\n## Handoff 2 — Implementation Complete\n\n### Summary of Changes\n\n**File modified**: `pkg/scheduler/schedule_one.go` (1 method added, 8 call-site substitutions)\n\n---\n\n### Change 1: New helper method `noopOrClearNominatedNode()` (lines 141–150)\n\nAdded immediately after the `clearNominatedNode` var declaration:\n\n```go\n// noopOrClearNominatedNode returns nil (no-op) when the NominatedNodeNameForExpectation\n// feature is enabled, so that NominatedNodeName is left untouched on scheduling/binding\n// failures. When the feature is disabled it returns clearNominatedNode to preserve the\n// legacy behaviour of actively clearing the field.\nfunc (sched *Scheduler) noopOrClearNominatedNode() *framework.NominatingInfo {\n    if sched.nominatedNodeNameForExpectationEnabled {\n        return nil\n    }\n    return clearNominatedNode\n}\n```\n\n**Reads `sched.nominatedNodeNameForExpectationEnabled`** — the field set once at scheduler construction from `feature.DefaultFeatureGate.Enabled(features.NominatedNodeNameForExpectation)` (satisfies I-8).\n\n---\n\n### Change 2: `schedulingCycle` — 7 call-site substitutions\n\n| Line (new) | Failure path | Before | After |\n|---|---|---|---|\n| 170 | `ErrNoNodesAvailable` | `clearNominatedNode` | `sched.noopOrClearNominatedNode()` |\n| 176 | Non-FitError scheduling error | `clearNominatedNode` | `sched.noopOrClearNominatedNode()` |\n| 219 | `assume()` failed (BUG path) | `clearNominatedNode` | `sched.noopOrClearNominatedNode()` |\n| 240 | Reserve rejected | `clearNominatedNode` | `sched.noopOrClearNominatedNode()` |\n| 242 | Reserve error (non-rejected) | `clearNominatedNode` | `sched.noopOrClearNominatedNode()` |\n| 264 | Permit rejected | `clearNominatedNode` | `sched.noopOrClearNominatedNode()` |\n| 267 | Permit error (non-rejected) | `clearNominatedNode` | `sched.noopOrClearNominatedNode()` |\n\n**Untouched (correct as-is)**:\n- Line 186: `ScheduleResult{}` (nil nominatingInfo, no PostFilter plugins) — already correct for both states\n- Line 203: PostFilter/preemption result — preemption overwrite always permitted (I-3)\n\n---\n\n### Change 3: `handleBindingCycleError` — 1 call-site substitution (line 399)\n\n```go\n// Before:\nsched.FailureHandler(ctx, fwk, podInfo, status, clearNominatedNode, start)\n\n// After:\nsched.FailureHandler(ctx, fwk, podInfo, status, sched.noopOrClearNominatedNode(), start)\n```\n\n---\n\n### Invariants Verified\n\n| Invariant | Status |\n|---|---|\n| **I-1** Feature enabled → `nil` passed on all failure paths (NNN never cleared) | ✅ `noopOrClearNominatedNode()` returns `nil` when `nominatedNodeNameForExpectationEnabled == true` |\n| **I-2** Feature disabled → `clearNominatedNode` returned (legacy behaviour preserved) | ✅ `noopOrClearNominatedNode()` returns `clearNominatedNode` when `nominatedNodeNameForExpectationEnabled == false` |\n| **I-3** Preemption NNN always written (line 203) | ✅ Untouched |\n| **I-4** `bindingCycle` NNN-setting logic (lines 293–310) | ✅ Untouched |\n| **I-5** `nil` nominatingInfo is safe in `handleSchedulingFailure` / `updatePod` | ✅ `nil.Mode()` returns `ModeNoop`; no NNN patch issued |\n| **I-6** `clearNominatedNode` var remains defined (line 139) | ✅ Untouched |\n| **I-7** No new API calls added | ✅ Removing clears reduces calls; no additions |\n| **I-8** Feature gate read at construction, not per-cycle | ✅ `sched.nominatedNodeNameForExpectationEnabled` field used |\n| **I-9** `handleBindingCycleError` does not clear NNN when feature enabled | ✅ Now uses `sched.noopOrClearNominatedNode()` |\n\n---\n\n### Spec Constraints Satisfied\n\n| Constraint ID | Requirement | Satisfied by |\n|---|---|---|\n| `C-scheduler-never-clears-nnn` | Scheduler must never clear NNN, only overwrite | All 8 failure paths now pass `nil` when feature enabled |\n| `C-nnn-ownership-rules` | Scheduler may overwrite on preemption or binding start | Lines 203 and `bindingCycle` untouched |\n| `C-skip-nnn-no-work` | Skip NNN when no Permit/PreBind work | `bindingCycle` already correct, untouched |\n| `C-feature-gate-components` | Feature gate controls behaviour | `noopOrClearNominatedNode()` reads `nominatedNodeNameForExpectationEnabled` |\n| `C-downgrade-strategy` | Legacy clear preserved when feature disabled | `noopOrClearNominatedNode()` returns `clearNominatedNode` when disabled |\n| `C-scalability-api-call-budget` | One additional PATCH per Permit/PreBind pod only | Removing clears reduces calls; only binding-start set remains |\n| `C-apiserver-clears-nnn-on-bind` | apiserver clears NNN on bind | Out of scope; already handled in apiserver |",
+    "toolCalls": []
+  }
+]

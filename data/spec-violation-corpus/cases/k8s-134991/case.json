@@ -1,0 +1,70 @@
+{
+  "caseId": "k8s-134991",
+  "familyId": "KEP-5004",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 134991,
+    "url": "https://github.com/kubernetes/kubernetes/pull/134991",
+    "title": "added device class add/update events to noderesources plugin when DRAExtendedResource feature is enabled",
+    "author": "yliaog",
+    "createdAt": "2025-10-30T20:18:48Z",
+    "mergedAt": "2025-11-05T22:16:52Z",
+    "baseCommit": "2a48a78fcb9f0574f2cd7e453fcf56d5ff1c0daa",
+    "resultCommit": "738475f9e29b17bcae4fa96f40545ba992dd0359",
+    "headCommit": "a181fd2eb81e628de09b8090bbf040f02d7f8801",
+    "kind": "merge",
+    "changedFiles": 3,
+    "coreLines": 44
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-scheduling/5004-dra-extended-resource/README.md",
+    "kind": "md",
+    "pinnedCommit": "363d884be5f231049767237926dfade5febdd4ca",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/363d884be5f231049767237926dfade5febdd4ca/keps/sig-scheduling/5004-dra-extended-resource/README.md",
+    "sha256": "01ed2fef997547456c3ac4e18ccf038eb8928f939ce69566a08cb2783ceca301",
+    "words": 6703,
+    "substantiveSections": 28,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "prow-commands",
+    "independentReviewers": [
+      "dom4ha"
+    ],
+    "latestApprovalAt": "2025-11-05T17:10:38.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": null,
+    "status": "pending"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.25-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './pkg/scheduler/framework/plugins/noderesources'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

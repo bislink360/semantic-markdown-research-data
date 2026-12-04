@@ -1,0 +1,72 @@
+{
+  "caseId": "k8s-132551",
+  "familyId": "KEP-2837",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 132551,
+    "url": "https://github.com/kubernetes/kubernetes/pull/132551",
+    "title": "fix: improve the pod level request validation",
+    "author": "chao-liang",
+    "createdAt": "2025-06-26T04:40:20Z",
+    "mergedAt": "2025-07-08T20:25:27Z",
+    "baseCommit": "b3e438aef96fe1397a4e40000438406b43e79b28",
+    "resultCommit": "c6fef9752c2b8d184772b43e66371ee8034c2a35",
+    "headCommit": "9d1d05b820b81157a075883c07c41221e405b7c6",
+    "kind": "merge",
+    "changedFiles": 2,
+    "coreLines": 10
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-node/2837-pod-level-resource-spec/README.md",
+    "kind": "md",
+    "pinnedCommit": "d551d4518db24addd3cec5cf9ec1874087b14e99",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/d551d4518db24addd3cec5cf9ec1874087b14e99/keps/sig-node/2837-pod-level-resource-spec/README.md",
+    "sha256": "6e24707c1a82341b6acb33c273bdaed56fad9e9fb6ed3434ea0ddf7f77f6998f",
+    "words": 11888,
+    "substantiveSections": 50,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "prow-commands",
+    "independentReviewers": [
+      "toVersus",
+      "ndixita",
+      "deads2k"
+    ],
+    "latestApprovalAt": "2025-07-08T19:08:47.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": null,
+    "status": "pending"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.24-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './pkg/apis/core/validation'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

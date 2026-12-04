@@ -1,0 +1,73 @@
+{
+  "caseId": "k8s-143127",
+  "familyId": "KEP-5547",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 143127,
+    "url": "https://github.com/kubernetes/kubernetes/pull/143127",
+    "title": "[WAS] KEP-5547: UID-aware PodGroup names and reject spec.scheduling with template schedulingGroup",
+    "author": "helayoty",
+    "createdAt": "2026-10-17T08:21:03Z",
+    "mergedAt": "2026-10-30T23:13:54Z",
+    "baseCommit": "56cd326606e22f4e9d35ec86777ea60d4413d514",
+    "resultCommit": "f2319f5ce54c9eb4c0438837698fa70e22e34b36",
+    "headCommit": "795bff432f8b47a56397847de9163b6a7e12029c",
+    "kind": "merge",
+    "changedFiles": 5,
+    "coreLines": 42
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-apps/5547-integrate-workload-with-job/README.md",
+    "kind": "md",
+    "pinnedCommit": "6ebe0a94771723b3f27cb4a757f0cc22f29e38a2",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/6ebe0a94771723b3f27cb4a757f0cc22f29e38a2/keps/sig-apps/5547-integrate-workload-with-job/README.md",
+    "sha256": "46efbce509f7db923d5a7ea84b4eaa8e791f0992b6a197293b45f486b4449859",
+    "words": 12939,
+    "substantiveSections": 55,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "both",
+    "independentReviewers": [
+      "soltysh",
+      "kannon92",
+      "mm4tt",
+      "liggitt"
+    ],
+    "latestApprovalAt": "2026-10-30T20:34:30.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": "@roshanmadhushanka",
+    "status": "cleared"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.27-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './pkg/apis/batch/validation' 'k8s.io/component-helpers/scheduling/schedulingv1/workloadbuilder'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "mapper1-excluded",
+    "humanMapper1": "@roshanmadhushanka",
+    "humanMapper2": null,
+    "exclusionReason": "names_test.go asserts four exact hardcoded FNV-32a hash outputs (\"workload-template-57db668b94\", \"6f6fd8cd5\", etc.) that require undocumented NUL-byte (0x00) delimiting absent from pinned KEP-5547 (L1144-1155)."
+  }
+}

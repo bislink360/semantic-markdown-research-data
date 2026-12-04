@@ -1,0 +1,26 @@
+{
+  "generatedAt": "2026-12-02T02:41:01.462Z",
+  "count": 1,
+  "cases": [
+    {
+      "caseId": "k8s-128377",
+      "familyId": "KEP-1287",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "historical-pre-2025",
+      "specWords": 9524,
+      "topLevelSections": 10,
+      "substantiveSections": 52,
+      "changedFiles": 23,
+      "coreLines": 429,
+      "unitTestFiles": [
+        "pkg/api/pod/util_test.go",
+        "pkg/quota/v1/evaluator/core/pods_test.go",
+        "pkg/scheduler/framework/types_test.go"
+      ],
+      "title": "[FG:InPlacePodVerticalScaling] Implement AllocatedResources status changes for Beta",
+      "specSha256": "10c81bf92d6e",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    }
+  ]
+}

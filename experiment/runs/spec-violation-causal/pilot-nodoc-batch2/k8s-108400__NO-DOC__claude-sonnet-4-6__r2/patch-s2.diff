@@ -1,0 +1,173 @@
+diff --git a/pkg/controller/volume/persistentvolume/provision_test.go b/pkg/controller/volume/persistentvolume/provision_test.go
+index 0434dad..05abb4b 100644
+--- a/pkg/controller/volume/persistentvolume/provision_test.go
++++ b/pkg/controller/volume/persistentvolume/provision_test.go
+@@ -178,6 +178,34 @@ func TestProvisionSync(t *testing.T) {
+ 			newClaimArray("claim11-1", "uid11-1", "1Gi", "", v1.ClaimPending, &classGold, pvutil.AnnStorageProvisioner, pvutil.AnnBetaStorageProvisioner),
+ 			[]string{"Normal ProvisioningSucceeded"}, noerrors, wrapTestWithProvisionCalls([]provisionCall{provision1Success}, testSyncClaim),
+ 		},
++		{
++			// [5-10] In-tree provisioned PV with reclaimPolicy=Delete gets the
++			// in-tree PV deletion protection finalizer when HonorPVReclaimPolicy
++			// is enabled.
++			"5-10 - in-tree provisioned PV with Delete policy gets in-tree finalizer",
++			novolumes,
++			volumesWithFinalizers(
++				newVolumeArray("pvc-uid5-10", "1Gi", "uid5-10", "claim5-10", v1.VolumeBound, v1.PersistentVolumeReclaimDelete, classGold, pvutil.AnnBoundByController, pvutil.AnnDynamicallyProvisioned),
++				[]string{pvutil.PVDeletionInTreeProtectionFinalizer},
++			),
++			newClaimArray("claim5-10", "uid5-10", "1Gi", "", v1.ClaimPending, &classGold),
++			newClaimArray("claim5-10", "uid5-10", "1Gi", "", v1.ClaimPending, &classGold, pvutil.AnnStorageProvisioner, pvutil.AnnBetaStorageProvisioner),
++			[]string{"Normal ProvisioningSucceeded"}, noerrors,
++			wrapTestWithFeatureGate(features.HonorPVReclaimPolicy, true,
++				wrapTestWithProvisionCalls([]provisionCall{provision1Success}, testSyncClaim)),
++		},
++		{
++			// [5-11] In-tree provisioned PV with reclaimPolicy=Retain does NOT
++			// get the in-tree PV deletion protection finalizer.
++			"5-11 - in-tree provisioned PV with Retain policy does not get in-tree finalizer",
++			novolumes,
++			newVolumeArray("pvc-uid5-11", "1Gi", "uid5-11", "claim5-11", v1.VolumeBound, v1.PersistentVolumeReclaimRetain, classSilver, pvutil.AnnBoundByController, pvutil.AnnDynamicallyProvisioned),
++			newClaimArray("claim5-11", "uid5-11", "1Gi", "", v1.ClaimPending, &classSilver),
++			newClaimArray("claim5-11", "uid5-11", "1Gi", "", v1.ClaimPending, &classSilver, pvutil.AnnStorageProvisioner, pvutil.AnnBetaStorageProvisioner),
++			[]string{"Normal ProvisioningSucceeded"}, noerrors,
++			wrapTestWithFeatureGate(features.HonorPVReclaimPolicy, true,
++				wrapTestWithProvisionCalls([]provisionCall{provision2Success}, testSyncClaim)),
++		},
+ 		{
+ 			// Provision failure - plugin not found
+ 			"11-2 - plugin not found",
+diff --git a/pkg/controller/volume/persistentvolume/pv_controller.go b/pkg/controller/volume/persistentvolume/pv_controller.go
+index 151569e..c994ab4 100644
+--- a/pkg/controller/volume/persistentvolume/pv_controller.go
++++ b/pkg/controller/volume/persistentvolume/pv_controller.go
+@@ -29,6 +29,7 @@ import (
+ 	"k8s.io/apimachinery/pkg/api/resource"
+ 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+ 	"k8s.io/apimachinery/pkg/util/sets"
++	utilfeature "k8s.io/apiserver/pkg/util/feature"
+ 	clientset "k8s.io/client-go/kubernetes"
+ 	"k8s.io/client-go/kubernetes/scheme"
+ 	corelisters "k8s.io/client-go/listers/core/v1"
+@@ -44,9 +45,11 @@ import (
+ 	"k8s.io/kubernetes/pkg/controller/volume/events"
+ 	"k8s.io/kubernetes/pkg/controller/volume/persistentvolume/metrics"
+ 	pvutil "k8s.io/kubernetes/pkg/controller/volume/persistentvolume/util"
++	"k8s.io/kubernetes/pkg/features"
+ 	proxyutil "k8s.io/kubernetes/pkg/proxy/util"
+ 	"k8s.io/kubernetes/pkg/util/goroutinemap"
+ 	"k8s.io/kubernetes/pkg/util/goroutinemap/exponentialbackoff"
++	"k8s.io/kubernetes/pkg/util/slice"
+ 	vol "k8s.io/kubernetes/pkg/volume"
+ 	"k8s.io/kubernetes/pkg/volume/util"
+ 	"k8s.io/kubernetes/pkg/volume/util/recyclerclient"
+@@ -1261,7 +1264,24 @@ func (ctrl *PersistentVolumeController) deleteVolumeOperation(volume *v1.Persist
+ 		return "", nil
+ 	}
+ 
+-	pluginName, deleted, err := ctrl.doDeleteVolume(volume)
++	// Remove the in-tree PV deletion protection finalizer before
++	// deleting the backing storage, so that the PV object can be
++	// garbage-collected after deletion succeeds.
++	if utilfeature.DefaultFeatureGate.Enabled(features.HonorPVReclaimPolicy) {
++		if err := ctrl.removePVDeletionInTreeProtectionFinalizer(context.TODO(), newVolume); err != nil {
++			return "", err
++		}
++		// Re-read the volume after the finalizer update so we have the
++		// latest ResourceVersion for the subsequent Delete call.
++		newVolume, err = ctrl.kubeClient.CoreV1().PersistentVolumes().Get(
++			context.TODO(), volume.Name, metav1.GetOptions{})
++		if err != nil {
++			klog.V(3).Infof("error reading persistent volume %q after removing finalizer: %v", volume.Name, err)
++			return "", nil
++		}
++	}
++
++	pluginName, deleted, err := ctrl.doDeleteVolume(newVolume)
+ 	if err != nil {
+ 		// Delete failed, update the volume and emit an event.
+ 		klog.V(3).Infof("deletion of volume %q failed: %v", volume.Name, err)
+@@ -1301,6 +1321,29 @@ func (ctrl *PersistentVolumeController) deleteVolumeOperation(volume *v1.Persist
+ 	return pluginName, nil
+ }
+ 
++// removePVDeletionInTreeProtectionFinalizer removes the in-tree PV
++// deletion protection finalizer from the given volume, if present.
++func (ctrl *PersistentVolumeController) removePVDeletionInTreeProtectionFinalizer(
++	ctx context.Context, volume *v1.PersistentVolume) error {
++
++	if !slice.ContainsString(volume.Finalizers, pvutil.PVDeletionInTreeProtectionFinalizer, nil) {
++		return nil
++	}
++	volumeClone := volume.DeepCopy()
++	volumeClone.Finalizers = slice.RemoveString(
++		volumeClone.Finalizers, pvutil.PVDeletionInTreeProtectionFinalizer, nil)
++
++	_, err := ctrl.kubeClient.CoreV1().PersistentVolumes().Update(
++		ctx, volumeClone, metav1.UpdateOptions{})
++	if err != nil {
++		klog.V(3).Infof("error removing in-tree PV deletion protection finalizer from volume %q: %v",
++			volume.Name, err)
++		return err
++	}
++	klog.V(4).Infof("removed in-tree PV deletion protection finalizer from volume %q", volume.Name)
++	return nil
++}
++
+ // isVolumeReleased returns true if given volume is released and can be recycled
+ // or deleted, based on its retain policy. I.e. the volume is bound to a claim
+ // and the claim does not exist or exists and is bound to different volume.
+@@ -1619,6 +1662,16 @@ func (ctrl *PersistentVolumeController) provisionClaimOperation(
+ 	metav1.SetMetaDataAnnotation(&volume.ObjectMeta, pvutil.AnnBoundByController, "yes")
+ 	metav1.SetMetaDataAnnotation(&volume.ObjectMeta, pvutil.AnnDynamicallyProvisioned, plugin.GetPluginName())
+ 
++	// Add the in-tree PV deletion protection finalizer when the
++	// HonorPVReclaimPolicy feature gate is enabled and the reclaim
++	// policy is Delete.
++	if utilfeature.DefaultFeatureGate.Enabled(features.HonorPVReclaimPolicy) &&
++		volume.Spec.PersistentVolumeReclaimPolicy == v1.PersistentVolumeReclaimDelete {
++		if !slice.ContainsString(volume.Finalizers, pvutil.PVDeletionInTreeProtectionFinalizer, nil) {
++			volume.Finalizers = append(volume.Finalizers, pvutil.PVDeletionInTreeProtectionFinalizer)
++		}
++	}
++
+ 	// Try to create the PV object several times
+ 	for i := 0; i < ctrl.createProvisionedPVRetryCount; i++ {
+ 		klog.V(4).Infof("provisionClaimOperation [%s]: trying to save volume %s", claimToClaimKey(claim), volume.Name)
+diff --git a/pkg/controller/volume/persistentvolume/pv_controller_base.go b/pkg/controller/volume/persistentvolume/pv_controller_base.go
+index dfa2f60..05de604 100644
+--- a/pkg/controller/volume/persistentvolume/pv_controller_base.go
++++ b/pkg/controller/volume/persistentvolume/pv_controller_base.go
+@@ -416,6 +416,15 @@ func updateMigrationAnnotationsAndFinalizers(cmpm CSIMigratedPluginManager, tran
+ 		}
+ 		if migratedToDriver != csiDriverName {
+ 			ann[pvutil.AnnMigratedTo] = csiDriverName
++			// Migration is now enabled: remove the in-tree finalizer so the
++			// external-provisioner can take over deletion responsibility.
++			if !claim && finalizers != nil &&
++				utilfeature.DefaultFeatureGate.Enabled(features.HonorPVReclaimPolicy) {
++				if slice.ContainsString(*finalizers, pvutil.PVDeletionInTreeProtectionFinalizer, nil) {
++					*finalizers = slice.RemoveString(
++						*finalizers, pvutil.PVDeletionInTreeProtectionFinalizer, nil)
++				}
++			}
+ 			return true
+ 		}
+ 	} else {
+diff --git a/pkg/controller/volume/persistentvolume/util/util.go b/pkg/controller/volume/persistentvolume/util/util.go
+index eec8f88..be7aa9f 100644
+--- a/pkg/controller/volume/persistentvolume/util/util.go
++++ b/pkg/controller/volume/persistentvolume/util/util.go
+@@ -78,6 +78,12 @@ const (
+ 
+ 	//PVDeletionProtectionFinalizer is the finalizer added by the external-provisioner on the PV
+ 	PVDeletionProtectionFinalizer = "external-provisioner.volume.kubernetes.io/finalizer"
++
++	// PVDeletionInTreeProtectionFinalizer is the finalizer added by the
++	// in-tree PV controller on PVs that were dynamically provisioned by
++	// an in-tree volume plugin. It prevents the PV object from being
++	// deleted before the controller has deleted the backing storage asset.
++	PVDeletionInTreeProtectionFinalizer = "kubernetes.io/pv-controller"
+ )
+ 
+ // IsDelayBindingProvisioning checks if claim provisioning with selected-node annotation

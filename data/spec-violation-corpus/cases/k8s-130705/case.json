@@ -1,0 +1,71 @@
+{
+  "caseId": "k8s-130705",
+  "familyId": "KEP-5073",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 130705,
+    "url": "https://github.com/kubernetes/kubernetes/pull/130705",
+    "title": "[Declarative Validation] feat: add declarative validation metrics and associated runtime verification tests",
+    "author": "aaron-prindle",
+    "createdAt": "2025-03-10T23:38:45Z",
+    "mergedAt": "2025-03-12T18:29:54Z",
+    "baseCommit": "34349e735caff12ef343daca2e9d70629616b90f",
+    "resultCommit": "21f7eaa8e2b9c1a70b607cc42d0f038a9efc1906",
+    "headCommit": "de904f8099252fd740b4d93e5a661b20aad12ef1",
+    "kind": "merge",
+    "changedFiles": 8,
+    "coreLines": 328
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-api-machinery/5073-declarative-validation-with-validation-gen/README.md",
+    "kind": "md",
+    "pinnedCommit": "66a23dbda468230aad30c6e2d8f2215f7796a0c3",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/66a23dbda468230aad30c6e2d8f2215f7796a0c3/keps/sig-api-machinery/5073-declarative-validation-with-validation-gen/README.md",
+    "sha256": "fdc3b04d48d6503fc8675236596243d24560f09233b2f0ac16fc5bc3ce58a1be",
+    "words": 10827,
+    "substantiveSections": 42,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "prow-commands",
+    "independentReviewers": [
+      "deads2k",
+      "richabanker"
+    ],
+    "latestApprovalAt": "2025-03-12T15:58:06.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": null,
+    "status": "pending"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.24-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './pkg/apis/core/validation' 'k8s.io/apimachinery/pkg/runtime' 'k8s.io/apiserver/pkg/registry/rest' 'k8s.io/apiserver/pkg/validation'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

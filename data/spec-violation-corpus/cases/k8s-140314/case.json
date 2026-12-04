@@ -1,0 +1,70 @@
+{
+  "caseId": "k8s-140314",
+  "familyId": "KEP-5554",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 140314,
+    "url": "https://github.com/kubernetes/kubernetes/pull/140314",
+    "title": "[FG: InPlacePodVerticalScalingExclusiveCPUs] Add state management to support resize in checkpoint v4",
+    "author": "esotsal",
+    "createdAt": "2026-07-08T12:20:22Z",
+    "mergedAt": "2026-07-14T12:37:21Z",
+    "baseCommit": "4b502f08714bcb575dd33b8dc8835ac34d3d89c1",
+    "resultCommit": "1425224d04598ec1863a06998feac6e69eb9b92f",
+    "headCommit": "a23535bee646854af38f73453bca31f87465eaee",
+    "kind": "merge",
+    "changedFiles": 7,
+    "coreLines": 188
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-node/5554-in-place-update-pod-resources-alongside-static-cpu-manager-policy/README.md",
+    "kind": "md",
+    "pinnedCommit": "481e3710995d9996e27c7364b14d9ab870b65e74",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/481e3710995d9996e27c7364b14d9ab870b65e74/keps/sig-node/5554-in-place-update-pod-resources-alongside-static-cpu-manager-policy/README.md",
+    "sha256": "305acb20b10b561e33c42e573d58eea4dfe031d7974a9b2977970e25ebc546a2",
+    "words": 8971,
+    "substantiveSections": 28,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "github-review",
+    "independentReviewers": [
+      "lukaszwojciechowski"
+    ],
+    "latestApprovalAt": "2026-07-14T05:56:18.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": null,
+    "status": "pending"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.26-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './pkg/kubelet/cm/cpumanager' './pkg/kubelet/cm/cpumanager/state'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

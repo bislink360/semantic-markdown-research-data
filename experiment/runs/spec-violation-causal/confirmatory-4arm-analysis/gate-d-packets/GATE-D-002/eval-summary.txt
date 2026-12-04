@@ -1,0 +1,37 @@
+=== BLINDED EVAL SUMMARY (GATE-D-002) ===
+Case: k8s-143882 (KEP-6264)
+seenS1=true seenS2=false seenS3=false
+passS2=false passS3=false
+
+--- evalS2 ---
+passed=false exitCode=1 durationMs=168281
+stderrTail:
+(empty)
+stdoutTail:
+level":"warn","ts":"2026-12-02T06:47:09.505201Z","logger":"etcd-client","caller":"v3/retry_interceptor.go:68","msg":"retrying of unary invoker failed","target":"etcd-endpoints://0x99b3389a400/localhost:32903","peer":"Peer{Addr: <nil>, LocalAddr: <nil>, AuthInfo: <nil>}","method":"/etcdserverpb.Maintenance/Status","attempt":0,"error":"rpc error: code = Canceled desc = context canceled while waiting for connections to become ready"}
+E1202 06:47:09.505397     312 feature_support_checker.go:154] "Failed to check if RequestWatchProgress is supported by etcd after retrying" err="context canceled"
+W1202 06:47:09.505437     312 logging.go:55] [core] [Channel #83 SubChannel #84] grpc: addrConn.createTransport failed to connect to {Addr: "localhost:32903", ServerName: "localhost:32903", }. Err: connection error: desc = "transport: authentication handshake failed: context canceled"
+    logger.go:146: 2026-12-02T06:47:09.506Z	ERROR	etcd-server	setting up serving from embedded etcd failed.	{"error": "http: Server closed"}
+    logger.go:146: 2026-12-02T06:47:09.506Z	ERROR	etcd-server	setting up serving from embedded etcd failed.	{"error": "accept tcp 127.0.0.1:32903: use of closed network connection"}
+    logger.go:146: 2026-12-02T06:47:09.507Z	ERROR	etcd-server	setting up serving from embedded etcd failed.	{"error": "accept tcp 127.0.0.1:37447: use of closed network connection"}
+--- PASS: TestTLSConnection (1.02s)
+PASS
+ok  	k8s.io/apiserver/pkg/storage/storagebackend/factory	34.995s
+FAIL
+
+
+--- evalS3 ---
+passed=false exitCode=1 reusedFromS2=true durationMs=168281
+stderrTail:
+(empty)
+stdoutTail:
+level":"warn","ts":"2026-12-02T06:47:09.505201Z","logger":"etcd-client","caller":"v3/retry_interceptor.go:68","msg":"retrying of unary invoker failed","target":"etcd-endpoints://0x99b3389a400/localhost:32903","peer":"Peer{Addr: <nil>, LocalAddr: <nil>, AuthInfo: <nil>}","method":"/etcdserverpb.Maintenance/Status","attempt":0,"error":"rpc error: code = Canceled desc = context canceled while waiting for connections to become ready"}
+E1202 06:47:09.505397     312 feature_support_checker.go:154] "Failed to check if RequestWatchProgress is supported by etcd after retrying" err="context canceled"
+W1202 06:47:09.505437     312 logging.go:55] [core] [Channel #83 SubChannel #84] grpc: addrConn.createTransport failed to connect to {Addr: "localhost:32903", ServerName: "localhost:32903", }. Err: connection error: desc = "transport: authentication handshake failed: context canceled"
+    logger.go:146: 2026-12-02T06:47:09.506Z	ERROR	etcd-server	setting up serving from embedded etcd failed.	{"error": "http: Server closed"}
+    logger.go:146: 2026-12-02T06:47:09.506Z	ERROR	etcd-server	setting up serving from embedded etcd failed.	{"error": "accept tcp 127.0.0.1:32903: use of closed network connection"}
+    logger.go:146: 2026-12-02T06:47:09.507Z	ERROR	etcd-server	setting up serving from embedded etcd failed.	{"error": "accept tcp 127.0.0.1:37447: use of closed network connection"}
+--- PASS: TestTLSConnection (1.02s)
+PASS
+ok  	k8s.io/apiserver/pkg/storage/storagebackend/factory	34.995s
+FAIL

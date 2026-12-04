@@ -1,0 +1,70 @@
+{
+  "caseId": "k8s-142595",
+  "familyId": "KEP-3953",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 142595,
+    "url": "https://github.com/kubernetes/kubernetes/pull/142595",
+    "title": "[InPlaceNodeResourceResize] Scheduler: Re-queue nominated pods when target node allocatable decreases",
+    "author": "Karthik-K-N",
+    "createdAt": "2026-10-01T15:44:04Z",
+    "mergedAt": "2026-11-04T14:12:55Z",
+    "baseCommit": "452db0d91c00923d17f18da1bbadf69050b84914",
+    "resultCommit": "56105f2172da8f224b0e0e7aa763c49a04734c0f",
+    "headCommit": "6d8cec4ba3ed7f38a32c41e937a8bc3b0c4e78a7",
+    "kind": "merge",
+    "changedFiles": 3,
+    "coreLines": 40
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-node/3953-in-place-node-resource-resize/README.md",
+    "kind": "md",
+    "pinnedCommit": "41e441978bc071b6270440d402e1d06d6e80a877",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/41e441978bc071b6270440d402e1d06d6e80a877/keps/sig-node/3953-in-place-node-resource-resize/README.md",
+    "sha256": "23df55a69adc466dd6903528f824f49e630783af776eb5443dbf31cefd3fc5fa",
+    "words": 16019,
+    "substantiveSections": 52,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "prow-commands",
+    "independentReviewers": [
+      "dom4ha"
+    ],
+    "latestApprovalAt": "2026-11-04T13:26:57.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": null,
+    "status": "pending"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.27-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './pkg/scheduler/framework/plugins/noderesources'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

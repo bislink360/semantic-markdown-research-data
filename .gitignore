@@ -1,0 +1,4 @@
+verify-analysis/
+node_modules/
+.env
+.env.*

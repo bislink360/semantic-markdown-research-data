@@ -1,0 +1,21 @@
+{
+  "_instructions": [
+    "BLINDED MAPPER 2 WORKSHEET — Complete independently without viewing Mapper 1 decisions.",
+    "Read public/spec.numbered.txt and evaluator/pr-files.json.",
+    "Decide disposition (\"admit-candidate\" or \"exclude\").",
+    "If \"exclude\", provide a concise exclusionReason.",
+    "If \"admit-candidate\", list each atomic behavioral obligation stated in the PINNED PRE-CHANGE spec with exact sufficientSpans (startLine, endLine, headingPath, topLevelHeading), scope (\"single\" or \"cross\"), and failureIfRemoteRuleSkipped (for cross)."
+  ],
+  "caseId": "k8s-143882",
+  "familyId": "KEP-6264",
+  "mapperSlot": "mapper2",
+  "mapperName": null,
+  "completedAt": null,
+  "disposition": "pending",
+  "exclusionReason": null,
+  "taskPromptDraft": {
+    "summary": "",
+    "requestedChange": ""
+  },
+  "obligations": []
+}

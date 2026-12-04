@@ -1,0 +1,70 @@
+{
+  "caseId": "k8s-123431",
+  "familyId": "KEP-3331",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "historical-pre-2025",
+  "pr": {
+    "number": 123431,
+    "url": "https://github.com/kubernetes/kubernetes/pull/123431",
+    "title": "Support multiple JWT authenticators with structured authn config",
+    "author": "aramase",
+    "createdAt": "2024-02-21T23:23:17Z",
+    "mergedAt": "2024-03-07T01:37:29Z",
+    "baseCommit": "e0621034bedeeabe83383e5c300cf2d4fb616f36",
+    "resultCommit": "c726b2b3a3519309afbac68e0358c99977d1c805",
+    "headCommit": "39e1c9108c0802024ebb01ad2286b2f09f63798e",
+    "kind": "merge",
+    "changedFiles": 3,
+    "coreLines": 37
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-auth/3331-structured-authentication-configuration/README.md",
+    "kind": "md",
+    "pinnedCommit": "cf6ee34e37f00d838872d368ec66d7a0b40ee4e6",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/cf6ee34e37f00d838872d368ec66d7a0b40ee4e6/keps/sig-auth/3331-structured-authentication-configuration/README.md",
+    "sha256": "3246b44baabacbe14726aef913913be15a8796a7d50a1a1389da7fc3ae280c5b",
+    "words": 5314,
+    "substantiveSections": 22,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "prow-commands",
+    "independentReviewers": [
+      "liggitt"
+    ],
+    "latestApprovalAt": "2024-03-06T22:51:05.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": "@roshanmadhushanka",
+    "status": "cleared"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.22-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v 'k8s.io/apiserver/pkg/apis/apiserver/validation'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "mapper1-excluded",
+    "humanMapper1": "@roshanmadhushanka",
+    "humanMapper2": null,
+    "exclusionReason": "Guaranteed NO-DOC leakage: base validation.go already has inline TODO(aramase) comments stating allow 0, limit 64, and duplicate issuers, and base types.go (L184, L211) already states URL and DiscoveryURL must be unique; meanwhile pinned KEP-3331 omits the 0-allowed and 64-max rules."
+  }
+}

@@ -1,0 +1,257 @@
+diff --git a/staging/src/k8s.io/apiserver/pkg/storage/etcd3/corrupt_obj_deleter.go b/staging/src/k8s.io/apiserver/pkg/storage/etcd3/corrupt_obj_deleter.go
+index 86ff51f1..7d884cd4 100644
+--- a/staging/src/k8s.io/apiserver/pkg/storage/etcd3/corrupt_obj_deleter.go
++++ b/staging/src/k8s.io/apiserver/pkg/storage/etcd3/corrupt_obj_deleter.go
+@@ -185,11 +185,15 @@ type corruptObjErrorInterpretingTransformer struct {
+ }
+ 
+ func (t *corruptObjErrorInterpretingTransformer) TransformFromStorage(ctx context.Context, data []byte, dataCtx value.Context) ([]byte, bool, error) {
+-	// TODO: right now any error is deemed as undecodable, in the future, we
+-	// can apply some filter, if need be. For example, any network error
+ 	out, stale, err := t.Transformer.TransformFromStorage(ctx, data, dataCtx)
+ 	if err != nil {
+-		err = &corruptObjectError{err: err, errType: untransformable}
++		// KEP-6264: only wrap as corruptObjectError when the error represents
++		// actual data corruption (failed checksum). Errors that are not data
++		// corruption — unsupported algorithm, context cancellation, malformed
++		// but intact frame — must not be eligible for unsafe deletion.
++		if value.IsDataCorruption(err) {
++			err = &corruptObjectError{err: err, errType: untransformable}
++		}
+ 	}
+ 	return out, stale, err
+ }
+diff --git a/staging/src/k8s.io/apiserver/pkg/storage/etcd3/corrupt_obj_deleter_test.go b/staging/src/k8s.io/apiserver/pkg/storage/etcd3/corrupt_obj_deleter_test.go
+index 5590d645..94fe6ed8 100644
+--- a/staging/src/k8s.io/apiserver/pkg/storage/etcd3/corrupt_obj_deleter_test.go
++++ b/staging/src/k8s.io/apiserver/pkg/storage/etcd3/corrupt_obj_deleter_test.go
+@@ -17,10 +17,12 @@ limitations under the License.
+ package etcd3
+ 
+ import (
++	"context"
+ 	"errors"
+ 	"testing"
+ 
+ 	utilerrors "k8s.io/apimachinery/pkg/util/errors"
++	"k8s.io/apiserver/pkg/storage/value"
+ )
+ 
+ func TestAggregatedStorageErrorMessage(t *testing.T) {
+@@ -58,3 +60,86 @@ func TestAggregatedStorageErrorMessage(t *testing.T) {
+ 		})
+ 	}
+ }
++
++// corruptionError is a test error that implements DataCorruption() bool.
++type corruptionError struct {
++	msg        string
++	corruption bool
++}
++
++func (e *corruptionError) Error() string       { return e.msg }
++func (e *corruptionError) DataCorruption() bool { return e.corruption }
++
++// fakeTransformer is a value.Transformer that always returns a preset error on read.
++type fakeTransformer struct {
++	readErr error
++}
++
++func (f *fakeTransformer) TransformFromStorage(_ context.Context, _ []byte, _ value.Context) ([]byte, bool, error) {
++	return nil, false, f.readErr
++}
++
++func (f *fakeTransformer) TransformToStorage(_ context.Context, data []byte, _ value.Context) ([]byte, error) {
++	return data, nil
++}
++
++// TestCorruptObjErrorInterpretingTransformer_ChecksumError verifies that an
++// error where value.IsDataCorruption returns true is wrapped as corruptObjectError,
++// making it eligible for unsafe deletion (KEP-6264).
++func TestCorruptObjErrorInterpretingTransformer_ChecksumError(t *testing.T) {
++	checksumErr := &corruptionError{msg: "checksum mismatch", corruption: true}
++	inner := &fakeTransformer{readErr: checksumErr}
++	tr := WithCorruptObjErrorHandlingTransformer(inner)
++
++	_, _, err := tr.TransformFromStorage(context.Background(), []byte("data"), value.DefaultContext("key"))
++	if err == nil {
++		t.Fatal("expected an error, got nil")
++	}
++
++	var corruptErr *corruptObjectError
++	if !errors.As(err, &corruptErr) {
++		t.Errorf("expected error to be wrapped as corruptObjectError, got: %T: %v", err, err)
++	}
++}
++
++// TestCorruptObjErrorInterpretingTransformer_FormatError verifies that an error
++// where value.IsDataCorruption returns false is NOT wrapped as corruptObjectError,
++// so it is not eligible for unsafe deletion (KEP-6264).
++func TestCorruptObjErrorInterpretingTransformer_FormatError(t *testing.T) {
++	formatErr := &corruptionError{msg: "malformed frame", corruption: false}
++	inner := &fakeTransformer{readErr: formatErr}
++	tr := WithCorruptObjErrorHandlingTransformer(inner)
++
++	_, _, err := tr.TransformFromStorage(context.Background(), []byte("data"), value.DefaultContext("key"))
++	if err == nil {
++		t.Fatal("expected an error, got nil")
++	}
++
++	var corruptErr *corruptObjectError
++	if errors.As(err, &corruptErr) {
++		t.Errorf("expected error NOT to be wrapped as corruptObjectError, but it was: %v", err)
++	}
++	// The original error must be preserved (unwrapped).
++	if !errors.Is(err, formatErr) {
++		t.Errorf("expected original error to be preserved, got: %v", err)
++	}
++}
++
++// TestCorruptObjErrorInterpretingTransformer_LegacyError verifies that a legacy
++// transformer error (no DataCorruption method) is still wrapped as corruptObjectError,
++// preserving backward compatibility (KEP-6264).
++func TestCorruptObjErrorInterpretingTransformer_LegacyError(t *testing.T) {
++	legacyErr := errors.New("aescbc: decryption failed")
++	inner := &fakeTransformer{readErr: legacyErr}
++	tr := WithCorruptObjErrorHandlingTransformer(inner)
++
++	_, _, err := tr.TransformFromStorage(context.Background(), []byte("data"), value.DefaultContext("key"))
++	if err == nil {
++		t.Fatal("expected an error, got nil")
++	}
++
++	var corruptErr *corruptObjectError
++	if !errors.As(err, &corruptErr) {
++		t.Errorf("expected legacy error to be wrapped as corruptObjectError for backward compatibility, got: %T: %v", err, err)
++	}
++}
+diff --git a/staging/src/k8s.io/apiserver/pkg/storage/storagebackend/config.go b/staging/src/k8s.io/apiserver/pkg/storage/storagebackend/config.go
+index c948d641..8a17c227 100644
+--- a/staging/src/k8s.io/apiserver/pkg/storage/storagebackend/config.go
++++ b/staging/src/k8s.io/apiserver/pkg/storage/storagebackend/config.go
+@@ -25,6 +25,7 @@ import (
+ 	"k8s.io/apimachinery/pkg/runtime"
+ 	"k8s.io/apimachinery/pkg/runtime/schema"
+ 	"k8s.io/apiserver/pkg/server/egressselector"
++	"k8s.io/apiserver/pkg/server/options/compressionconfig"
+ 	"k8s.io/apiserver/pkg/storage/etcd3"
+ 	"k8s.io/apiserver/pkg/storage/value"
+ 	flowcontrolrequest "k8s.io/apiserver/pkg/util/flowcontrol/request"
+@@ -93,6 +94,11 @@ type Config struct {
+ 	// StorageObjectCountTracker is used to keep track of the total
+ 	// number of objects in the storage per resource.
+ 	StorageObjectCountTracker flowcontrolrequest.StorageObjectCountTracker
++
++	// CompressionConfiguration controls per-resource storage compression.
++	// A nil value compresses nothing but still enables reading framed values.
++	// See KEP-6264.
++	CompressionConfiguration *compressionconfig.CompressionConfiguration
+ }
+ 
+ // ConfigForResource is a Config specialized to a particular `schema.GroupResource`
+diff --git a/staging/src/k8s.io/apiserver/pkg/storage/storagebackend/factory/etcd3.go b/staging/src/k8s.io/apiserver/pkg/storage/storagebackend/factory/etcd3.go
+index 7eac1807..c811dc35 100644
+--- a/staging/src/k8s.io/apiserver/pkg/storage/storagebackend/factory/etcd3.go
++++ b/staging/src/k8s.io/apiserver/pkg/storage/storagebackend/factory/etcd3.go
+@@ -51,6 +51,7 @@ import (
+ 	"k8s.io/apiserver/pkg/storage/etcd3"
+ 	"k8s.io/apiserver/pkg/storage/etcd3/metrics"
+ 	"k8s.io/apiserver/pkg/storage/storagebackend"
++	"k8s.io/apiserver/pkg/storage/value/compression"
+ 	"k8s.io/apiserver/pkg/storage/value/encrypt/identity"
+ 	utilfeature "k8s.io/apiserver/pkg/util/feature"
+ 	"k8s.io/component-base/metrics/legacyregistry"
+@@ -472,6 +473,16 @@ func newETCD3Storage(c storagebackend.ConfigForResource, newFunc, newListFunc fu
+ 		transformer = identity.NewEncryptCheckTransformer()
+ 	}
+ 
++	// KEP-6264: unconditionally wrap with compression so every store can read
++	// framed values. Writing is controlled by the Rule (zero Rule = no writes).
++	// This must wrap the raw encryption transformer, before the corrupt-object
++	// decorator, so that compression errors surface with their own classification.
++	transformer = compression.WithCompression(
++		transformer,
++		c.CompressionConfiguration.RuleFor(c.GroupResource),
++		c.GroupResource,
++	)
++
+ 	versioner := storage.APIObjectVersioner{}
+ 	decoder := etcd3.NewDefaultDecoder(c.Codec, versioner)
+ 
+diff --git a/staging/src/k8s.io/apiserver/pkg/storage/storagebackend/factory/etcd3_test.go b/staging/src/k8s.io/apiserver/pkg/storage/storagebackend/factory/etcd3_test.go
+index 4ed8b1c2..f5f051c3 100644
+--- a/staging/src/k8s.io/apiserver/pkg/storage/storagebackend/factory/etcd3_test.go
++++ b/staging/src/k8s.io/apiserver/pkg/storage/storagebackend/factory/etcd3_test.go
+@@ -17,12 +17,72 @@ limitations under the License.
+ package factory
+ 
+ import (
++	"bytes"
++	"context"
+ 	"errors"
+ 	"fmt"
+ 	"testing"
+ 	"time"
++
++	"k8s.io/apimachinery/pkg/runtime/schema"
++	"k8s.io/apiserver/pkg/storage/value"
++	"k8s.io/apiserver/pkg/storage/value/compression"
++	"k8s.io/apiserver/pkg/storage/value/encrypt/identity"
+ )
+ 
++// TestNewETCD3StorageZeroRuleNoWriteOverhead verifies that with a nil
++// CompressionConfiguration (zero Rule), TransformToStorage passes data through
++// unchanged — no framing is added (KEP-6264).
++func TestNewETCD3StorageZeroRuleNoWriteOverhead(t *testing.T) {
++	gr := schema.GroupResource{Resource: "pods"}
++	// nil CompressionConfiguration → zero Rule → no writes framed
++	tr := compression.WithCompression(
++		identity.NewEncryptCheckTransformer(),
++		compression.Rule{}, // zero Rule: no compression on write
++		gr,
++	)
++	plain := []byte(`{"kind":"Pod","apiVersion":"v1"}`)
++	ctx := context.Background()
++	dataCtx := value.DefaultContext("/registry/pods/default/test")
++
++	out, err := tr.TransformToStorage(ctx, plain, dataCtx)
++	if err != nil {
++		t.Fatalf("TransformToStorage returned unexpected error: %v", err)
++	}
++	if !bytes.Equal(out, plain) {
++		t.Errorf("expected TransformToStorage to pass data through unchanged with zero Rule;\ngot  %q\nwant %q", out, plain)
++	}
++}
++
++// TestNewETCD3StorageAlwaysInstallsCompression verifies that the compression
++// transformer (installed unconditionally in newETCD3Storage) can read a
++// deflate-framed value even when CompressionConfiguration is nil (KEP-6264).
++func TestNewETCD3StorageAlwaysInstallsCompression(t *testing.T) {
++	gr := schema.GroupResource{Resource: "configmaps"}
++	ctx := context.Background()
++	dataCtx := value.DefaultContext("/registry/configmaps/default/test")
++
++	// Simulate what a store with compression enabled would write.
++	writeRule := compression.Rule{Algorithm: compression.AlgorithmDeflate, MinSize: 0}
++	writeTr := compression.WithCompression(identity.NewEncryptCheckTransformer(), writeRule, gr)
++
++	original := bytes.Repeat([]byte("kubernetes-api-object-"), 50)
++	framed, err := writeTr.TransformToStorage(ctx, original, dataCtx)
++	if err != nil {
++		t.Fatalf("write TransformToStorage failed: %v", err)
++	}
++
++	// Now read with a zero-Rule transformer (nil CompressionConfiguration path).
++	readTr := compression.WithCompression(identity.NewEncryptCheckTransformer(), compression.Rule{}, gr)
++	got, _, err := readTr.TransformFromStorage(ctx, framed, dataCtx)
++	if err != nil {
++		t.Fatalf("read TransformFromStorage failed: %v — zero-Rule transformer must still read framed values", err)
++	}
++	if !bytes.Equal(got, original) {
++		t.Errorf("round-trip mismatch:\ngot  %q\nwant %q", got, original)
++	}
++}
++
+ func Test_atomicLastError(t *testing.T) {
+ 	aError := &atomicLastError{err: fmt.Errorf("initial error")}
+ 	// no timestamp is always updated

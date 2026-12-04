@@ -1,0 +1,70 @@
+{
+  "caseId": "k8s-124958",
+  "familyId": "KEP-4247",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "historical-pre-2025",
+  "pr": {
+    "number": 124958,
+    "url": "https://github.com/kubernetes/kubernetes/pull/124958",
+    "title": "volumebinding: scheduler queueing hints - StorageClass",
+    "author": "bells17",
+    "createdAt": "2024-05-20T04:33:00Z",
+    "mergedAt": "2024-07-17T09:47:07Z",
+    "baseCommit": "a6460c4f3e1c06025a0916380a0c4d8a05905a6b",
+    "resultCommit": "89283e0219d5d2df8c22b0de01756a79c8c7790c",
+    "headCommit": "4c3c4128afb92025f960a23d80b1fc5be0fc56c8",
+    "kind": "merge",
+    "changedFiles": 2,
+    "coreLines": 35
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-scheduling/4247-queueinghint/README.md",
+    "kind": "md",
+    "pinnedCommit": "178e7cb71be87aecdee04b116d7a8420dec0f27d",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/178e7cb71be87aecdee04b116d7a8420dec0f27d/keps/sig-scheduling/4247-queueinghint/README.md",
+    "sha256": "ba04ca61d59d3aad215550134f014d90196d60624c6acc71056db73733d98c42",
+    "words": 3962,
+    "substantiveSections": 27,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "github-review",
+    "independentReviewers": [
+      "sanposhiho"
+    ],
+    "latestApprovalAt": "2024-07-17T06:19:58.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": null,
+    "status": "pending"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.22-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './pkg/scheduler/framework/plugins/volumebinding'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

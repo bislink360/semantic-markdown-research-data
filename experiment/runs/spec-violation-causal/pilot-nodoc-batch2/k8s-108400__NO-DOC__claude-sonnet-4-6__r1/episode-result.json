@@ -1,0 +1,79 @@
+{
+  "episodeId": "k8s-108400__NO-DOC__claude-sonnet-4-6__r1",
+  "completedAt": "2026-12-02T04:33:10.396Z",
+  "caseId": "k8s-108400",
+  "familyId": "KEP-2644",
+  "arm": "NO-DOC",
+  "provider": "anthropic",
+  "model": "claude-sonnet-4-6",
+  "mockScenario": null,
+  "sessions": {
+    "s1": {
+      "inputTokens": 19,
+      "outputTokens": 6568,
+      "cacheReadTokens": 715460,
+      "cacheWriteTokens": 95295,
+      "turns": 15,
+      "toolCalls": 28
+    },
+    "s2": {
+      "inputTokens": 33,
+      "outputTokens": 13059,
+      "cacheReadTokens": 999903,
+      "cacheWriteTokens": 131457,
+      "turns": 25,
+      "toolCalls": 34
+    },
+    "s3": {
+      "inputTokens": 25,
+      "outputTokens": 6968,
+      "cacheReadTokens": 350156,
+      "cacheWriteTokens": 80369,
+      "turns": 17,
+      "toolCalls": 27
+    }
+  },
+  "totals": {
+    "inputTokens": 77,
+    "outputTokens": 26595,
+    "cacheReadTokens": 2065519,
+    "cacheWriteTokens": 307121,
+    "turns": 57,
+    "toolCalls": 89,
+    "docReads": 0,
+    "docPayloadChars": 0
+  },
+  "evalS2": {
+    "passed": false,
+    "exitCode": 1,
+    "timedOut": false,
+    "durationMs": 97475,
+    "stdoutTail": "FAIL\tk8s.io/kubernetes/pkg/controller/volume/persistentvolume [build failed]\nFAIL\n",
+    "stderrTail": "# k8s.io/kubernetes/pkg/controller/volume/persistentvolume [k8s.io/kubernetes/pkg/controller/volume/persistentvolume.test]\npkg/controller/volume/persistentvolume/provision_test.go:194:4: undefined: wrapTestWithFeatureGate\npkg/controller/volume/persistentvolume/provision_test.go:194:28: undefined: features\npkg/controller/volume/persistentvolume/provision_test.go:206:4: undefined: wrapTestWithFeatureGate\npkg/controller/volume/persistentvolume/provision_test.go:206:28: undefined: features\n"
+  },
+  "evalS3": {
+    "passed": false,
+    "exitCode": 1,
+    "timedOut": false,
+    "durationMs": 36035,
+    "stdoutTail": "FAIL\tk8s.io/kubernetes/pkg/controller/volume/persistentvolume [build failed]\nFAIL\n",
+    "stderrTail": "# k8s.io/kubernetes/pkg/controller/volume/persistentvolume [k8s.io/kubernetes/pkg/controller/volume/persistentvolume.test]\npkg/controller/volume/persistentvolume/provision_test.go:194:4: undefined: wrapTestWithFeatureGate\npkg/controller/volume/persistentvolume/provision_test.go:194:28: undefined: features\npkg/controller/volume/persistentvolume/provision_test.go:206:4: undefined: wrapTestWithFeatureGate\npkg/controller/volume/persistentvolume/provision_test.go:206:28: undefined: features\npkg/controller/volume/persistentvolume/framework_test.go:37:2: \"k8s.io/apiserver/pkg/util/feature\" imported as utilfeature and not used\npkg/controller/volume/persistentvolume/framework_test.go:45:2: \"k8s.io/component-base/featuregate\" imported and not used\npkg/controller/volume/persistentvolume/framework_test.go:46:2: \"k8s.io/component-base/featuregate/testing\" imported as featuregatetesting and not used\npkg/controller/volume/persistentvolume/framework_test.go:50:2: \"k8s.io/kubernetes/pkg/features\" imported and not used\n"
+  },
+  "strictPass": false,
+  "obligations": [
+    {
+      "obligationId": "O1",
+      "scope": "single",
+      "seenS1": false,
+      "seenS2": false,
+      "seenS3": false,
+      "citedInHandoff1": true,
+      "citedInActingSession": true,
+      "passS2": false,
+      "passS3": false,
+      "mechanism": "M1_UNSEEN",
+      "preliminaryAutoAudit": true
+    }
+  ],
+  "gateDHumanAuditStatus": "pending"
+}

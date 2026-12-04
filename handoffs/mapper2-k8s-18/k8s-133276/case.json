@@ -1,0 +1,76 @@
+{
+  "caseId": "k8s-133276",
+  "familyId": "KEP-5278",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 133276,
+    "url": "https://github.com/kubernetes/kubernetes/pull/133276",
+    "title": "KEP-5278 Stop clearing NominatedNodeName in all cases",
+    "author": "macsko",
+    "createdAt": "2025-07-29T12:20:03Z",
+    "mergedAt": "2025-07-29T18:24:40Z",
+    "baseCommit": "461ba83084ab7cb91ab692687bb7aedb05c6eb65",
+    "resultCommit": "74f7a44966f605b67520c1dcb4312f426540176d",
+    "headCommit": "aea0a3cca294b37995627632c631eaddfb49b06d",
+    "kind": "merge",
+    "changedFiles": 3,
+    "coreLines": 26
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-scheduling/5278-nominated-node-name-for-expectation/README.md",
+    "kind": "md",
+    "pinnedCommit": "889a7c94633bda2669ca1e63e8e2f076536c224f",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/889a7c94633bda2669ca1e63e8e2f076536c224f/keps/sig-scheduling/5278-nominated-node-name-for-expectation/README.md",
+    "sha256": "5a476cf6c027ea00679a272c1cc28c742263fbc22401b73066f497b41e2a2ace",
+    "words": 5055,
+    "substantiveSections": 31,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "github-review",
+    "independentReviewers": [
+      "sanposhiho",
+      "utam0k"
+    ],
+    "latestApprovalAt": "2025-07-29T12:36:04.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "bundle-with-notices",
+    "humanDecisionBy": "@roshanmadhushanka",
+    "status": "cleared"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.24-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './pkg/scheduler'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "human-audited",
+    "smdVersion": "6.0.0",
+    "rawSmdSha256": "226ba7d19cc4b6e791366c664eba2f1da634b2d80cad94ad791757212230139f",
+    "reviewedSmdSha256": "226ba7d19cc4b6e791366c664eba2f1da634b2d80cad94ad791757212230139f",
+    "auditedBy": "@roshanmadhushanka",
+    "auditedAt": "2026-12-02T04:31:35.087Z"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "blinded-for-mapper2",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

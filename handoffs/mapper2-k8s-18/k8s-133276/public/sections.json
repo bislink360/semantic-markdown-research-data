@@ -1,0 +1,519 @@
+{
+  "caseId": "k8s-133276",
+  "sourceLines": 803,
+  "words": 5055,
+  "substantiveSections": 31,
+  "topLevelSections": 11,
+  "sections": [
+    {
+      "title": "(preamble)",
+      "level": 1,
+      "topLevelHeading": "(preamble)",
+      "headingPath": "(preamble)",
+      "startLine": 1,
+      "endLine": 131,
+      "bodyLines": 53,
+      "words": 282
+    },
+    {
+      "title": "Release Signoff Checklist",
+      "level": 2,
+      "topLevelHeading": "Release Signoff Checklist",
+      "headingPath": "Release Signoff Checklist",
+      "startLine": 132,
+      "endLine": 173,
+      "bodyLines": 19,
+      "words": 196
+    },
+    {
+      "title": "Summary",
+      "level": 2,
+      "topLevelHeading": "Summary",
+      "headingPath": "Summary",
+      "startLine": 174,
+      "endLine": 199,
+      "bodyLines": 3,
+      "words": 67
+    },
+    {
+      "title": "Motivation",
+      "level": 2,
+      "topLevelHeading": "Motivation",
+      "headingPath": "Motivation",
+      "startLine": 200,
+      "endLine": 201,
+      "bodyLines": 0,
+      "words": 0
+    },
+    {
+      "title": "External components need to know where the pod is going to be bound",
+      "level": 3,
+      "topLevelHeading": "Motivation",
+      "headingPath": "Motivation > External components need to know where the pod is going to be bound",
+      "startLine": 202,
+      "endLine": 214,
+      "bodyLines": 8,
+      "words": 113
+    },
+    {
+      "title": "External components want to specify a preferred pod placement",
+      "level": 3,
+      "topLevelHeading": "Motivation",
+      "headingPath": "Motivation > External components want to specify a preferred pod placement",
+      "startLine": 215,
+      "endLine": 224,
+      "bodyLines": 6,
+      "words": 71
+    },
+    {
+      "title": "Retain the scheduling decision",
+      "level": 3,
+      "topLevelHeading": "Motivation",
+      "headingPath": "Motivation > Retain the scheduling decision",
+      "startLine": 225,
+      "endLine": 233,
+      "bodyLines": 5,
+      "words": 79
+    },
+    {
+      "title": "Goals",
+      "level": 3,
+      "topLevelHeading": "Motivation",
+      "headingPath": "Motivation > Goals",
+      "startLine": 234,
+      "endLine": 239,
+      "bodyLines": 3,
+      "words": 64
+    },
+    {
+      "title": "Non-Goals",
+      "level": 3,
+      "topLevelHeading": "Motivation",
+      "headingPath": "Motivation > Non-Goals",
+      "startLine": 240,
+      "endLine": 244,
+      "bodyLines": 2,
+      "words": 29
+    },
+    {
+      "title": "Proposal",
+      "level": 2,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal",
+      "startLine": 245,
+      "endLine": 246,
+      "bodyLines": 0,
+      "words": 0
+    },
+    {
+      "title": "User Stories (Optional)",
+      "level": 3,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > User Stories (Optional)",
+      "startLine": 247,
+      "endLine": 257,
+      "bodyLines": 7,
+      "words": 101
+    },
+    {
+      "title": "Story 1: Prevent inappropriate scale downs by Cluster Autoscaler",
+      "level": 4,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > User Stories (Optional) > Story 1: Prevent inappropriate scale downs by Cluster Autoscaler",
+      "startLine": 258,
+      "endLine": 266,
+      "bodyLines": 5,
+      "words": 86
+    },
+    {
+      "title": "Story 2: Scheduler can resume its work after restart",
+      "level": 4,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > User Stories (Optional) > Story 2: Scheduler can resume its work after restart",
+      "startLine": 267,
+      "endLine": 276,
+      "bodyLines": 6,
+      "words": 100
+    },
+    {
+      "title": "Story 3: ClusterAutoscaler or Karpenter can influence scheduling decisions",
+      "level": 4,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > User Stories (Optional) > Story 3: ClusterAutoscaler or Karpenter can influence scheduling decisions",
+      "startLine": 277,
+      "endLine": 287,
+      "bodyLines": 7,
+      "words": 78
+    },
+    {
+      "title": "Story 4: Kueue specifies `NominatedNodeName` to indicate where it prefers pods being scheduled to",
+      "level": 4,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > User Stories (Optional) > Story 4: Kueue specifies `NominatedNodeName` to indicate where it prefers pods being scheduled to",
+      "startLine": 288,
+      "endLine": 294,
+      "bodyLines": 4,
+      "words": 100
+    },
+    {
+      "title": "Risks and Mitigations",
+      "level": 3,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > Risks and Mitigations",
+      "startLine": 295,
+      "endLine": 296,
+      "bodyLines": 0,
+      "words": 0
+    },
+    {
+      "title": "NominatedNodeName can already be set by other components now.",
+      "level": 4,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > Risks and Mitigations > NominatedNodeName can already be set by other components now.",
+      "startLine": 297,
+      "endLine": 304,
+      "bodyLines": 4,
+      "words": 44
+    },
+    {
+      "title": "Confusing semantics of `NominatedNodeName`",
+      "level": 4,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > Risks and Mitigations > Confusing semantics of `NominatedNodeName`",
+      "startLine": 305,
+      "endLine": 359,
+      "bodyLines": 43,
+      "words": 536
+    },
+    {
+      "title": "Increasing the load to kube-apiserver",
+      "level": 4,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > Risks and Mitigations > Increasing the load to kube-apiserver",
+      "startLine": 360,
+      "endLine": 374,
+      "bodyLines": 10,
+      "words": 128
+    },
+    {
+      "title": "Race condition",
+      "level": 4,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > Risks and Mitigations > Race condition",
+      "startLine": 375,
+      "endLine": 382,
+      "bodyLines": 4,
+      "words": 60
+    },
+    {
+      "title": "Confusion if `NominatedNodeName` is different from `NodeName` after all",
+      "level": 4,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > Risks and Mitigations > Confusion if `NominatedNodeName` is different from `NodeName` after all",
+      "startLine": 383,
+      "endLine": 395,
+      "bodyLines": 7,
+      "words": 90
+    },
+    {
+      "title": "What if there are multiple components that could set `NominatedNodeName` on the same pod",
+      "level": 4,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > Risks and Mitigations > What if there are multiple components that could set `NominatedNodeName` on the same pod",
+      "startLine": 396,
+      "endLine": 411,
+      "bodyLines": 10,
+      "words": 123
+    },
+    {
+      "title": "Invalid `NominatedNodeName` prevents the pod from scheduling",
+      "level": 4,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > Risks and Mitigations > Invalid `NominatedNodeName` prevents the pod from scheduling",
+      "startLine": 412,
+      "endLine": 431,
+      "bodyLines": 15,
+      "words": 235
+    },
+    {
+      "title": "Design Details",
+      "level": 2,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details",
+      "startLine": 432,
+      "endLine": 439,
+      "bodyLines": 0,
+      "words": 0
+    },
+    {
+      "title": "The scheduler puts `NominatedNodeName`",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > The scheduler puts `NominatedNodeName`",
+      "startLine": 440,
+      "endLine": 472,
+      "bodyLines": 22,
+      "words": 300
+    },
+    {
+      "title": "External components put `NominatedNodeName`",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > External components put `NominatedNodeName`",
+      "startLine": 473,
+      "endLine": 485,
+      "bodyLines": 9,
+      "words": 156
+    },
+    {
+      "title": "The scheduler's cache for `NominatedNodeName`",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > The scheduler's cache for `NominatedNodeName`",
+      "startLine": 486,
+      "endLine": 501,
+      "bodyLines": 10,
+      "words": 108
+    },
+    {
+      "title": "The scheduler only modifies `NominatedNodeName`, does not clear it in any case",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > The scheduler's cache for `NominatedNodeName` > The scheduler only modifies `NominatedNodeName`, does not clear it in any case",
+      "startLine": 502,
+      "endLine": 525,
+      "bodyLines": 18,
+      "words": 287
+    },
+    {
+      "title": "Kube-apiserver clears `NominatedNodeName` when receiving binding requests",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Kube-apiserver clears `NominatedNodeName` when receiving binding requests",
+      "startLine": 526,
+      "endLine": 530,
+      "bodyLines": 2,
+      "words": 24
+    },
+    {
+      "title": "Test Plan",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Test Plan",
+      "startLine": 531,
+      "endLine": 536,
+      "bodyLines": 3,
+      "words": 31
+    },
+    {
+      "title": "Prerequisite testing updates",
+      "level": 5,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Test Plan > Prerequisite testing updates",
+      "startLine": 537,
+      "endLine": 538,
+      "bodyLines": 0,
+      "words": 0
+    },
+    {
+      "title": "Unit tests",
+      "level": 5,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Test Plan > Unit tests",
+      "startLine": 539,
+      "endLine": 542,
+      "bodyLines": 1,
+      "words": 5
+    },
+    {
+      "title": "Integration tests",
+      "level": 5,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Test Plan > Integration tests",
+      "startLine": 543,
+      "endLine": 557,
+      "bodyLines": 11,
+      "words": 208
+    },
+    {
+      "title": "e2e tests",
+      "level": 5,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Test Plan > e2e tests",
+      "startLine": 558,
+      "endLine": 562,
+      "bodyLines": 2,
+      "words": 25
+    },
+    {
+      "title": "Graduation Criteria",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Graduation Criteria",
+      "startLine": 563,
+      "endLine": 564,
+      "bodyLines": 0,
+      "words": 0
+    },
+    {
+      "title": "Beta",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Graduation Criteria > Beta",
+      "startLine": 565,
+      "endLine": 569,
+      "bodyLines": 2,
+      "words": 14
+    },
+    {
+      "title": "GA",
+      "level": 2,
+      "topLevelHeading": "GA",
+      "headingPath": "GA",
+      "startLine": 570,
+      "endLine": 576,
+      "bodyLines": 4,
+      "words": 32
+    },
+    {
+      "title": "Upgrade / Downgrade Strategy",
+      "level": 3,
+      "topLevelHeading": "GA",
+      "headingPath": "GA > Upgrade / Downgrade Strategy",
+      "startLine": 577,
+      "endLine": 590,
+      "bodyLines": 7,
+      "words": 107
+    },
+    {
+      "title": "Version Skew Strategy",
+      "level": 3,
+      "topLevelHeading": "GA",
+      "headingPath": "GA > Version Skew Strategy",
+      "startLine": 591,
+      "endLine": 610,
+      "bodyLines": 14,
+      "words": 167
+    },
+    {
+      "title": "Production Readiness Review Questionnaire",
+      "level": 2,
+      "topLevelHeading": "Production Readiness Review Questionnaire",
+      "headingPath": "Production Readiness Review Questionnaire",
+      "startLine": 611,
+      "endLine": 612,
+      "bodyLines": 0,
+      "words": 0
+    },
+    {
+      "title": "Feature Enablement and Rollback",
+      "level": 3,
+      "topLevelHeading": "Production Readiness Review Questionnaire",
+      "headingPath": "Production Readiness Review Questionnaire > Feature Enablement and Rollback",
+      "startLine": 613,
+      "endLine": 639,
+      "bodyLines": 15,
+      "words": 172
+    },
+    {
+      "title": "Rollout, Upgrade and Rollback Planning",
+      "level": 3,
+      "topLevelHeading": "Production Readiness Review Questionnaire",
+      "headingPath": "Production Readiness Review Questionnaire > Rollout, Upgrade and Rollback Planning",
+      "startLine": 640,
+      "endLine": 675,
+      "bodyLines": 23,
+      "words": 225
+    },
+    {
+      "title": "Monitoring Requirements",
+      "level": 3,
+      "topLevelHeading": "Production Readiness Review Questionnaire",
+      "headingPath": "Production Readiness Review Questionnaire > Monitoring Requirements",
+      "startLine": 676,
+      "endLine": 712,
+      "bodyLines": 21,
+      "words": 242
+    },
+    {
+      "title": "Dependencies",
+      "level": 3,
+      "topLevelHeading": "Production Readiness Review Questionnaire",
+      "headingPath": "Production Readiness Review Questionnaire > Dependencies",
+      "startLine": 713,
+      "endLine": 720,
+      "bodyLines": 3,
+      "words": 15
+    },
+    {
+      "title": "Scalability",
+      "level": 3,
+      "topLevelHeading": "Production Readiness Review Questionnaire",
+      "headingPath": "Production Readiness Review Questionnaire > Scalability",
+      "startLine": 721,
+      "endLine": 756,
+      "bodyLines": 20,
+      "words": 219
+    },
+    {
+      "title": "Troubleshooting",
+      "level": 3,
+      "topLevelHeading": "Production Readiness Review Questionnaire",
+      "headingPath": "Production Readiness Review Questionnaire > Troubleshooting",
+      "startLine": 757,
+      "endLine": 768,
+      "bodyLines": 5,
+      "words": 47
+    },
+    {
+      "title": "Implementation History",
+      "level": 2,
+      "topLevelHeading": "Implementation History",
+      "headingPath": "Implementation History",
+      "startLine": 769,
+      "endLine": 772,
+      "bodyLines": 1,
+      "words": 9
+    },
+    {
+      "title": "Drawbacks",
+      "level": 2,
+      "topLevelHeading": "Drawbacks",
+      "headingPath": "Drawbacks",
+      "startLine": 773,
+      "endLine": 778,
+      "bodyLines": 0,
+      "words": 0
+    },
+    {
+      "title": "Alternatives",
+      "level": 2,
+      "topLevelHeading": "Alternatives",
+      "headingPath": "Alternatives",
+      "startLine": 779,
+      "endLine": 786,
+      "bodyLines": 0,
+      "words": 0
+    },
+    {
+      "title": "Introduce a new field",
+      "level": 4,
+      "topLevelHeading": "Alternatives",
+      "headingPath": "Alternatives > Introduce a new field",
+      "startLine": 787,
+      "endLine": 795,
+      "bodyLines": 6,
+      "words": 80
+    },
+    {
+      "title": "Infrastructure Needed (Optional)",
+      "level": 2,
+      "topLevelHeading": "Infrastructure Needed (Optional)",
+      "headingPath": "Infrastructure Needed (Optional)",
+      "startLine": 796,
+      "endLine": 803,
+      "bodyLines": 0,
+      "words": 0
+    }
+  ]
+}

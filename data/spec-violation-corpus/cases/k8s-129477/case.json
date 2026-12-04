@@ -1,0 +1,70 @@
+{
+  "caseId": "k8s-129477",
+  "familyId": "KEP-1287",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 129477,
+    "url": "https://github.com/kubernetes/kubernetes/pull/129477",
+    "title": "[FG:InPlacePodVerticalScaling] Improve allocated resources checkpointing",
+    "author": "felipeagger",
+    "createdAt": "2025-01-05T11:56:08Z",
+    "mergedAt": "2025-02-11T20:06:10Z",
+    "baseCommit": "491a23f0793a16a3036d17494c29b7a403b604d6",
+    "resultCommit": "c81431de59a3bf516489317433a165b050322339",
+    "headCommit": "14c0bc19ac2c697c9cd561cbde69ce3077f863bf",
+    "kind": "merge",
+    "changedFiles": 5,
+    "coreLines": 37
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-node/1287-in-place-update-pod-resources/README.md",
+    "kind": "md",
+    "pinnedCommit": "62039f1b315a370210af4c8a19618855af9d70ae",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/62039f1b315a370210af4c8a19618855af9d70ae/keps/sig-node/1287-in-place-update-pod-resources/README.md",
+    "sha256": "10c81bf92d6e29e26f239e771d0a660c04843e24e19ed60094999a6b9c72d309",
+    "words": 9524,
+    "substantiveSections": 52,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "prow-commands",
+    "independentReviewers": [
+      "tallclair"
+    ],
+    "latestApprovalAt": "2025-02-11T18:47:06.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": null,
+    "status": "pending"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.23-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './pkg/kubelet/status/state'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

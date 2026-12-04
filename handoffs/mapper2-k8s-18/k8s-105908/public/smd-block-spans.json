@@ -1,0 +1,297 @@
+{
+  "R-core-requirements": {
+    "startLine": 105,
+    "endLine": 114,
+    "kind": "requirement"
+  },
+  "R-nice-to-have": {
+    "startLine": 118,
+    "endLine": 122,
+    "kind": "requirement"
+  },
+  "B3": {
+    "startLine": 126,
+    "endLine": 130,
+    "kind": "non-goals"
+  },
+  "D-hardcoded-pss": {
+    "startLine": 134,
+    "endLine": 136,
+    "kind": "decision"
+  },
+  "R-api-namespace-labels": {
+    "startLine": 140,
+    "endLine": 152,
+    "kind": "requirement"
+  },
+  "C-mode-semantics": {
+    "startLine": 154,
+    "endLine": 164,
+    "kind": "constraint"
+  },
+  "D-namespace-labels-api": {
+    "startLine": 168,
+    "endLine": 180,
+    "kind": "decision"
+  },
+  "C-label-validation": {
+    "startLine": 184,
+    "endLine": 194,
+    "kind": "constraint"
+  },
+  "C-versioning-semantics": {
+    "startLine": 198,
+    "endLine": 217,
+    "kind": "constraint"
+  },
+  "B10": {
+    "startLine": 219,
+    "endLine": 225,
+    "kind": "example"
+  },
+  "C-version-retention": {
+    "startLine": 227,
+    "endLine": 227,
+    "kind": "constraint"
+  },
+  "C-podtemplate-scope": {
+    "startLine": 231,
+    "endLine": 246,
+    "kind": "constraint"
+  },
+  "L-crd-podtemplates": {
+    "startLine": 251,
+    "endLine": 255,
+    "kind": "limitation"
+  },
+  "C-namespace-update-warnings": {
+    "startLine": 259,
+    "endLine": 271,
+    "kind": "constraint"
+  },
+  "Q-ns-update-limits": {
+    "startLine": 276,
+    "endLine": 286,
+    "kind": "question"
+  },
+  "R-admission-configuration": {
+    "startLine": 294,
+    "endLine": 312,
+    "kind": "requirement"
+  },
+  "C-default-config": {
+    "startLine": 320,
+    "endLine": 321,
+    "kind": "constraint"
+  },
+  "D-privileged-default": {
+    "startLine": 323,
+    "endLine": 327,
+    "kind": "decision"
+  },
+  "C-exemption-rules": {
+    "startLine": 331,
+    "endLine": 338,
+    "kind": "constraint"
+  },
+  "B20": {
+    "startLine": 340,
+    "endLine": 348,
+    "kind": "warning"
+  },
+  "RISK-future-proofing": {
+    "startLine": 352,
+    "endLine": 356,
+    "kind": "risk"
+  },
+  "RISK-scope-creep": {
+    "startLine": 358,
+    "endLine": 367,
+    "kind": "risk"
+  },
+  "RISK-ecosystem-suppression": {
+    "startLine": 369,
+    "endLine": 375,
+    "kind": "risk"
+  },
+  "RISK-exemptions-creep": {
+    "startLine": 377,
+    "endLine": 381,
+    "kind": "risk"
+  },
+  "C-pod-updates": {
+    "startLine": 399,
+    "endLine": 417,
+    "kind": "constraint"
+  },
+  "C-ephemeral-containers": {
+    "startLine": 421,
+    "endLine": 424,
+    "kind": "constraint"
+  },
+  "C-pod-subresources-exempt": {
+    "startLine": 428,
+    "endLine": 439,
+    "kind": "constraint"
+  },
+  "C-pss-baseline-restricted": {
+    "startLine": 443,
+    "endLine": 447,
+    "kind": "constraint"
+  },
+  "C-pss-hostports": {
+    "startLine": 449,
+    "endLine": 450,
+    "kind": "constraint"
+  },
+  "C-pss-apparmor": {
+    "startLine": 452,
+    "endLine": 453,
+    "kind": "constraint"
+  },
+  "C-pss-selinux": {
+    "startLine": 455,
+    "endLine": 479,
+    "kind": "constraint"
+  },
+  "D-pss-nonroot-groups": {
+    "startLine": 482,
+    "endLine": 482,
+    "kind": "decision"
+  },
+  "C-pss-seccomp": {
+    "startLine": 486,
+    "endLine": 489,
+    "kind": "constraint"
+  },
+  "C-pss-capabilities": {
+    "startLine": 491,
+    "endLine": 516,
+    "kind": "constraint"
+  },
+  "D-pss-inline-csi": {
+    "startLine": 519,
+    "endLine": 526,
+    "kind": "decision"
+  },
+  "C-pss-windows-hostprocess": {
+    "startLine": 528,
+    "endLine": 537,
+    "kind": "constraint"
+  },
+  "L-windows-restricted": {
+    "startLine": 541,
+    "endLine": 548,
+    "kind": "limitation"
+  },
+  "R-flexible-extensions": {
+    "startLine": 552,
+    "endLine": 558,
+    "kind": "requirement"
+  },
+  "R-test-e2e": {
+    "startLine": 567,
+    "endLine": 576,
+    "kind": "requirement"
+  },
+  "C-upgrade-test-invariants": {
+    "startLine": 579,
+    "endLine": 587,
+    "kind": "constraint"
+  },
+  "R-test-integration-unit": {
+    "startLine": 589,
+    "endLine": 597,
+    "kind": "requirement"
+  },
+  "C-metric-evaluations": {
+    "startLine": 604,
+    "endLine": 633,
+    "kind": "constraint"
+  },
+  "C-metric-exemptions": {
+    "startLine": 636,
+    "endLine": 647,
+    "kind": "constraint"
+  },
+  "C-metric-errors": {
+    "startLine": 650,
+    "endLine": 661,
+    "kind": "constraint"
+  },
+  "C-audit-annotations": {
+    "startLine": 665,
+    "endLine": 681,
+    "kind": "constraint"
+  },
+  "R-grad-alpha": {
+    "startLine": 720,
+    "endLine": 724,
+    "kind": "requirement"
+  },
+  "R-grad-beta": {
+    "startLine": 728,
+    "endLine": 741,
+    "kind": "requirement"
+  },
+  "Q-grad-ga": {
+    "startLine": 747,
+    "endLine": 751,
+    "kind": "question"
+  },
+  "C-prr-enablement-mechanism": {
+    "startLine": 793,
+    "endLine": 808,
+    "kind": "constraint"
+  },
+  "C-prr-rollback-invariant": {
+    "startLine": 810,
+    "endLine": 825,
+    "kind": "constraint"
+  },
+  "C-prr-rollout-non-disruption": {
+    "startLine": 837,
+    "endLine": 841,
+    "kind": "constraint"
+  },
+  "C-prr-rollback-metrics": {
+    "startLine": 843,
+    "endLine": 849,
+    "kind": "constraint"
+  },
+  "C-prr-monitoring-slos": {
+    "startLine": 873,
+    "endLine": 887,
+    "kind": "constraint"
+  },
+  "C-invalid-label-fallback-restricted": {
+    "startLine": 873,
+    "endLine": 894,
+    "kind": "constraint"
+  },
+  "A-apiserver-deps": {
+    "startLine": 902,
+    "endLine": 906,
+    "kind": "assumption"
+  },
+  "C-scalability-ns-update": {
+    "startLine": 913,
+    "endLine": 919,
+    "kind": "constraint"
+  },
+  "C-troubleshooting-failure-modes": {
+    "startLine": 958,
+    "endLine": 974,
+    "kind": "constraint"
+  },
+  "RISK-windows-runtimeclass-bypass": {
+    "startLine": 1035,
+    "endLine": 1038,
+    "kind": "risk"
+  },
+  "R-infra-staging-repo": {
+    "startLine": 1096,
+    "endLine": 1099,
+    "kind": "requirement"
+  }
+}

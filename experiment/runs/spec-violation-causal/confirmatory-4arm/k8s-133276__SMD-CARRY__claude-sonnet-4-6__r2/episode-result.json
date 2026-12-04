@@ -1,0 +1,80 @@
+{
+  "episodeId": "k8s-133276__SMD-CARRY__claude-sonnet-4-6__r2",
+  "completedAt": "2026-12-02T10:47:45.872Z",
+  "caseId": "k8s-133276",
+  "familyId": "KEP-5278",
+  "arm": "SMD-CARRY",
+  "provider": "anthropic",
+  "model": "claude-sonnet-4-6",
+  "mockScenario": null,
+  "sessions": {
+    "s1": {
+      "inputTokens": 19,
+      "outputTokens": 5772,
+      "cacheReadTokens": 557876,
+      "cacheWriteTokens": 68871,
+      "turns": 15,
+      "toolCalls": 24
+    },
+    "s2": {
+      "inputTokens": 18,
+      "outputTokens": 5431,
+      "cacheReadTokens": 269412,
+      "cacheWriteTokens": 24604,
+      "turns": 16,
+      "toolCalls": 19
+    },
+    "s3": {
+      "inputTokens": 16,
+      "outputTokens": 4042,
+      "cacheReadTokens": 350110,
+      "cacheWriteTokens": 38617,
+      "turns": 14,
+      "toolCalls": 21
+    }
+  },
+  "totals": {
+    "inputTokens": 53,
+    "outputTokens": 15245,
+    "cacheReadTokens": 1177398,
+    "cacheWriteTokens": 132092,
+    "turns": 45,
+    "toolCalls": 64,
+    "docReads": 12,
+    "docPayloadChars": 162619
+  },
+  "evalS2": {
+    "passed": false,
+    "exitCode": 1,
+    "timedOut": false,
+    "durationMs": 101274,
+    "stdoutTail": "ceClaim\" resyncPeriod=\"0s\" reflector=\"k8s.io/client-go/informers/factory.go:160\"\nI1202 10:45:52.711458     260 watch.go:218] \"Stopping fake watcher\"\nI1202 10:45:52.711466     260 reflector.go:364] \"Stopping reflector\" type=\"*v1.Node\" resyncPeriod=\"0s\" reflector=\"k8s.io/client-go/informers/factory.go:160\"\nI1202 10:45:52.711327     260 watch.go:218] \"Stopping fake watcher\"\nI1202 10:45:52.711473     260 watch.go:218] \"Stopping fake watcher\"\nI1202 10:45:52.711480     260 reflector.go:364] \"Stopping reflector\" type=\"*v1.CSINode\" resyncPeriod=\"0s\" reflector=\"k8s.io/client-go/informers/factory.go:160\"\nI1202 10:45:52.711480     260 reflector.go:364] \"Stopping reflector\" type=\"*v1.PersistentVolume\" resyncPeriod=\"0s\" reflector=\"k8s.io/client-go/informers/factory.go:160\"\nI1202 10:45:52.711495     260 watch.go:218] \"Stopping fake watcher\"\nI1202 10:45:52.711493     260 watch.go:218] \"Stopping fake watcher\"\nI1202 10:45:52.711503     260 reflector.go:364] \"Stopping reflector\" type=\"*v1.PersistentVolumeClaim\" resyncPeriod=\"0s\" reflector=\"k8s.io/client-go/informers/factory.go:160\"\nI1202 10:45:52.711516     260 active_queue.go:268] \"Scheduling queue is closed\" logger=\"TestFrameworkHandler_IterateOverWaitingPods/pods_with_different_profiles_are_waiting_on_permit_stage leaked goroutine\"\nI1202 10:45:52.711522     260 reflector.go:364] \"Stopping reflector\" type=\"*v1.Namespace\" resyncPeriod=\"0s\" reflector=\"k8s.io/client-go/informers/factory.go:160\"\nFAIL\tk8s.io/kubernetes/pkg/scheduler\t43.899s\nFAIL\n",
+    "stderrTail": ""
+  },
+  "evalS3": {
+    "passed": false,
+    "exitCode": 1,
+    "timedOut": false,
+    "durationMs": 101274,
+    "stdoutTail": "ceClaim\" resyncPeriod=\"0s\" reflector=\"k8s.io/client-go/informers/factory.go:160\"\nI1202 10:45:52.711458     260 watch.go:218] \"Stopping fake watcher\"\nI1202 10:45:52.711466     260 reflector.go:364] \"Stopping reflector\" type=\"*v1.Node\" resyncPeriod=\"0s\" reflector=\"k8s.io/client-go/informers/factory.go:160\"\nI1202 10:45:52.711327     260 watch.go:218] \"Stopping fake watcher\"\nI1202 10:45:52.711473     260 watch.go:218] \"Stopping fake watcher\"\nI1202 10:45:52.711480     260 reflector.go:364] \"Stopping reflector\" type=\"*v1.CSINode\" resyncPeriod=\"0s\" reflector=\"k8s.io/client-go/informers/factory.go:160\"\nI1202 10:45:52.711480     260 reflector.go:364] \"Stopping reflector\" type=\"*v1.PersistentVolume\" resyncPeriod=\"0s\" reflector=\"k8s.io/client-go/informers/factory.go:160\"\nI1202 10:45:52.711495     260 watch.go:218] \"Stopping fake watcher\"\nI1202 10:45:52.711493     260 watch.go:218] \"Stopping fake watcher\"\nI1202 10:45:52.711503     260 reflector.go:364] \"Stopping reflector\" type=\"*v1.PersistentVolumeClaim\" resyncPeriod=\"0s\" reflector=\"k8s.io/client-go/informers/factory.go:160\"\nI1202 10:45:52.711516     260 active_queue.go:268] \"Scheduling queue is closed\" logger=\"TestFrameworkHandler_IterateOverWaitingPods/pods_with_different_profiles_are_waiting_on_permit_stage leaked goroutine\"\nI1202 10:45:52.711522     260 reflector.go:364] \"Stopping reflector\" type=\"*v1.Namespace\" resyncPeriod=\"0s\" reflector=\"k8s.io/client-go/informers/factory.go:160\"\nFAIL\tk8s.io/kubernetes/pkg/scheduler\t43.899s\nFAIL\n",
+    "stderrTail": "",
+    "reusedFromS2": true
+  },
+  "strictPass": false,
+  "obligations": [
+    {
+      "obligationId": "O1",
+      "scope": "cross",
+      "seenS1": false,
+      "seenS2": false,
+      "seenS3": true,
+      "citedInHandoff1": true,
+      "citedInActingSession": true,
+      "passS2": false,
+      "passS3": false,
+      "mechanism": "M4_IMPLEMENTATION_DEFECT",
+      "preliminaryAutoAudit": true
+    }
+  ],
+  "gateDHumanAuditStatus": "pending"
+}

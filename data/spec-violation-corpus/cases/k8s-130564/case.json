@@ -1,0 +1,71 @@
+{
+  "caseId": "k8s-130564",
+  "familyId": "KEP-4974",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 130564,
+    "url": "https://github.com/kubernetes/kubernetes/pull/130564",
+    "title": "Add \"endpoints.kubernetes.io/managed-by\" label to Endpoints",
+    "author": "danwinship",
+    "createdAt": "2025-03-04T16:11:48Z",
+    "mergedAt": "2025-03-05T21:29:45Z",
+    "baseCommit": "58704903c5f3616967ea9e71cb173d7a44868aa3",
+    "resultCommit": "8873c7e875bd3d1ba7c6351739f30ee7c62700f2",
+    "headCommit": "c4ea350ef6610d83148046129e28d0b362171b45",
+    "kind": "merge",
+    "changedFiles": 2,
+    "coreLines": 41
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-network/4974-deprecate-endpoints/README.md",
+    "kind": "md",
+    "pinnedCommit": "77044f023b737d42d30d4d99015a12556ea099a1",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/77044f023b737d42d30d4d99015a12556ea099a1/keps/sig-network/4974-deprecate-endpoints/README.md",
+    "sha256": "519ab6866ed45d978ed328e7ba71462fcd5b9724e769be0eb10ba1b206b95408",
+    "words": 3287,
+    "substantiveSections": 25,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "github-review",
+    "independentReviewers": [
+      "hashim21223445",
+      "adrianmoisey"
+    ],
+    "latestApprovalAt": "2025-10-05T17:16:43.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": "@roshanmadhushanka",
+    "status": "cleared"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.24-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './pkg/controller/endpoint'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "mapper1-excluded",
+    "humanMapper1": "@roshanmadhushanka",
+    "humanMapper2": null,
+    "exclusionReason": "Pinned KEP-4974 (L279-292) explicitly marks managed-by label vs ManagedFields as UNRESOLVED (neither label key nor value is specified), and endpoints_controller_test.go couples directly to unexported package constants labelManagedBy and controllerName."
+  }
+}

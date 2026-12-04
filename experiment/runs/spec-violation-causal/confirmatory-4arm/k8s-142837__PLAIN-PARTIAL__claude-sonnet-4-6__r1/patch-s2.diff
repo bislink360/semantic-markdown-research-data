@@ -1,0 +1,62 @@
+diff --git a/cmd/kubelet/app/server.go b/cmd/kubelet/app/server.go
+index dcd25b1d..f733a13d 100644
+--- a/cmd/kubelet/app/server.go
++++ b/cmd/kubelet/app/server.go
+@@ -95,6 +95,7 @@ import (
+ 	kubeletconfigv1beta1 "k8s.io/kubelet/config/v1beta1"
+ 	"k8s.io/kubernetes/cmd/kubelet/app/options"
+ 	"k8s.io/kubernetes/pkg/api/legacyscheme"
++	v1helper "k8s.io/kubernetes/pkg/apis/core/v1/helper"
+ 	"k8s.io/kubernetes/pkg/capabilities"
+ 	"k8s.io/kubernetes/pkg/credentialprovider"
+ 	"k8s.io/kubernetes/pkg/features"
+@@ -1439,12 +1440,48 @@ func parseResourceList(m map[string]string) (v1.ResourceList, error) {
+ 			}
+ 			rl[v1.ResourceName(k)] = q
+ 		default:
+-			return nil, fmt.Errorf("cannot reserve %q resource", k)
++			if v1helper.IsHugePageResourceName(v1.ResourceName(k)) {
++				q, err := resource.ParseQuantity(v)
++				if err != nil {
++					return nil, fmt.Errorf("failed to parse quantity %q for %q resource: %w", v, k, err)
++				}
++				if q.Sign() == -1 {
++					return nil, fmt.Errorf("resource quantity for %q cannot be negative: %v", k, v)
++				}
++				if !isHugePageValueDivisible(v1.ResourceName(k), q) {
++					return nil, fmt.Errorf("resource quantity for %q must be divisible by page size: %v", k, v)
++				}
++				rl[v1.ResourceName(k)] = q
++			} else {
++				return nil, fmt.Errorf("cannot reserve %q resource", k)
++			}
+ 		}
+ 	}
+ 	return rl, nil
+ }
+ 
++// isHugePageValueDivisible returns true if the quantity is an integer multiple
++// of the hugepage size encoded in the resource name (e.g. "hugepages-2Mi").
++// It mirrors the semantics of corehelper.IsHugePageResourceValueDivisible but
++// operates on v1.ResourceName so that server.go need not import the internal
++// core API package.
++func isHugePageValueDivisible(name v1.ResourceName, quantity resource.Quantity) bool {
++	pageSize, err := v1helper.HugePageSizeFromResourceName(name)
++	if err != nil {
++		return false
++	}
++	milli, ok := pageSize.AsMilliInt64()
++	if pageSize.Sign() <= 0 || !ok || milli%1000 != 0 {
++		return false
++	}
++	size := milli / 1000
++	value, ok := quantity.AsScaledInt64(0)
++	if !ok {
++		return false
++	}
++	return value%size == 0
++}
++
+ func newTracerProvider(s *options.KubeletServer) (oteltrace.TracerProvider, error) {
+ 	if s.KubeletConfiguration.Tracing == nil {
+ 		return noopoteltrace.NewTracerProvider(), nil

@@ -1,0 +1,70 @@
+{
+  "caseId": "k8s-132876",
+  "familyId": "KEP-4988",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 132876,
+    "url": "https://github.com/kubernetes/kubernetes/pull/132876",
+    "title": "Compact watch cache based on last observed etcd compaction",
+    "author": "serathius",
+    "createdAt": "2025-07-10T18:42:29Z",
+    "mergedAt": "2025-07-11T18:25:28Z",
+    "baseCommit": "9822e51403e46cc0aeae49cf64eae653eff29f9e",
+    "resultCommit": "e44ddbf1dae532b00999970ffe078c2d06920309",
+    "headCommit": "bfeaae3310fcc4c20ed3c8f2c1afebf059699e22",
+    "kind": "merge",
+    "changedFiles": 14,
+    "coreLines": 289
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-api-machinery/4988-snapshottable-api-server-cache/README.md",
+    "kind": "md",
+    "pinnedCommit": "63d4f6f2aa0e2eb0b83067b067c4949643b1b24c",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/63d4f6f2aa0e2eb0b83067b067c4949643b1b24c/keps/sig-api-machinery/4988-snapshottable-api-server-cache/README.md",
+    "sha256": "20b69f800f4484ab7a8efec9c52f748d3ce2d58dc599fb16228d6014aeaf8fa6",
+    "words": 2718,
+    "substantiveSections": 17,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "github-review",
+    "independentReviewers": [
+      "jpbetz"
+    ],
+    "latestApprovalAt": "2025-07-11T16:47:28.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": "@roshanmadhushanka",
+    "status": "cleared"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.24-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v 'k8s.io/apiserver/pkg/storage/cacher' 'k8s.io/apiserver/pkg/storage/etcd3'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

@@ -1,0 +1,14 @@
+diff --git a/pkg/scheduler/schedule_one.go b/pkg/scheduler/schedule_one.go
+index 1ea22206..8fa5ff0d 100644
+--- a/pkg/scheduler/schedule_one.go
++++ b/pkg/scheduler/schedule_one.go
+@@ -296,6 +296,9 @@ func (sched *Scheduler) bindingCycle(
+ 				logger.Error(err, "Failed to update the nominated node name in the binding cycle", "pod", klog.KObj(assumedPod), "nominatedNodeName", scheduleResult.SuggestedHost)
+ 				// We continue the processing because it's not critical enough to stop binding cycles here.
+ 			}
++			// Mirror the API patch into the in-memory pod so that handleBindingCycleError can
++			// detect the change and issue a compensating clear-NNN patch if needed.
++			assumedPod.Status.NominatedNodeName = scheduleResult.SuggestedHost
+ 		}
+ 	}
+ 

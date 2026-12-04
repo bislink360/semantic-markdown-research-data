@@ -1,0 +1,76 @@
+{
+  "caseId": "k8s-132339",
+  "familyId": "KEP-5311",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 132339,
+    "url": "https://github.com/kubernetes/kubernetes/pull/132339",
+    "title": "KEP-5311 Relaxed validation for Services names",
+    "author": "adrianmoisey",
+    "createdAt": "2025-06-16T20:22:48Z",
+    "mergedAt": "2025-07-08T16:03:27Z",
+    "baseCommit": "b109e0fe10c07e777d9093aa7765a83d7c3dd9f7",
+    "resultCommit": "9fbd2dae144d21181d441141fbd33fea02ef8f27",
+    "headCommit": "22138ef552b9e380079739daf59bf99fee75f3aa",
+    "kind": "merge",
+    "changedFiles": 8,
+    "coreLines": 91
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-network/5311-relaxed-validation-for-service-names/README.md",
+    "kind": "md",
+    "pinnedCommit": "afc307375e975b0a39570e0b5eeabafeafe770c1",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/afc307375e975b0a39570e0b5eeabafeafe770c1/keps/sig-network/5311-relaxed-validation-for-service-names/README.md",
+    "sha256": "07a0f9c5fe4454303546e24234fb4e2b1c543d3c1fd522d6cb7f968d9e524760",
+    "words": 1606,
+    "substantiveSections": 10,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "prow-commands",
+    "independentReviewers": [
+      "aojea",
+      "thockin"
+    ],
+    "latestApprovalAt": "2025-07-08T14:52:02.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "bundle-with-notices",
+    "humanDecisionBy": "@roshanmadhushanka",
+    "status": "cleared"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.24-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './pkg/apis/core/validation' './pkg/apis/networking/validation'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "human-audited",
+    "smdVersion": "6.0.0",
+    "rawSmdSha256": "d7588e1130d8bb81ed2ff29039db97f5c6d11fec76be1a3be023ab3527d2a8e6",
+    "reviewedSmdSha256": "d7588e1130d8bb81ed2ff29039db97f5c6d11fec76be1a3be023ab3527d2a8e6",
+    "auditedBy": "@roshanmadhushanka",
+    "auditedAt": "2026-12-02T04:32:30.758Z"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "blinded-for-mapper2",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

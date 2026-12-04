@@ -1,0 +1,36 @@
+{
+  "caseId": "k8s-105908",
+  "familyId": "KEP-2579",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "historical-pre-2025",
+  "baseCommit": "657412713b7ef64c42b51ef6152fdd5ae631d8c6",
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "kep": 2579,
+    "path": "keps/sig-auth/2579-psp-replacement/README.md",
+    "kind": "md",
+    "pinnedCommit": "9e5e92ec0a693f114a687f05c909ec3d0ca1ea0a",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/9e5e92ec0a693f114a687f05c909ec3d0ca1ea0a/keps/sig-auth/2579-psp-replacement/README.md",
+    "sha256": "408b195c2db17783c55e299fbd157ee15d514388f2e5f422bfc017ef5a356f39",
+    "sourceLines": 1100,
+    "words": 6769,
+    "substantiveSections": 37,
+    "topLevelSections": 10,
+    "largestSectionShare": 0.069,
+    "includesResolved": true,
+    "includedPaths": [],
+    "localFile": "public/spec.md"
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "github-review",
+    "independentReviewers": [
+      "tallclair"
+    ],
+    "prowLgtm": [],
+    "prowApprove": [],
+    "latestApprovalAt": "2021-11-01T17:28:14.000Z"
+  }
+}

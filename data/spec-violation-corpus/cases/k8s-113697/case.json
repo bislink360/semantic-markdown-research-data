@@ -1,0 +1,71 @@
+{
+  "caseId": "k8s-113697",
+  "familyId": "KEP-3299",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "historical-pre-2025",
+  "pr": {
+    "number": 113697,
+    "url": "https://github.com/kubernetes/kubernetes/pull/113697",
+    "title": "[KMS]: add validation for duplicate kms config name when auto reload is enabled",
+    "author": "aramase",
+    "createdAt": "2022-11-07T20:20:45Z",
+    "mergedAt": "2022-11-08T00:02:07Z",
+    "baseCommit": "0f3ac85d324aba206a08d8fb22d3d724a97a5ce8",
+    "resultCommit": "a236e4ca6f3860a5acbbfc62bb3fdd88ac7e2757",
+    "headCommit": "47f8c4bec63a2c4d6406cd615b41cd16f12be434",
+    "kind": "merge",
+    "changedFiles": 4,
+    "coreLines": 36
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-auth/3299-kms-v2-improvements/README.md",
+    "kind": "md",
+    "pinnedCommit": "adae507daeb490cfeb7f4d520d3d711362090c45",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/adae507daeb490cfeb7f4d520d3d711362090c45/keps/sig-auth/3299-kms-v2-improvements/README.md",
+    "sha256": "229ba7750e0388419c975f14805fa8130e42550d35a92bb8b82a99700e82e8a8",
+    "words": 4283,
+    "substantiveSections": 18,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "prow-commands",
+    "independentReviewers": [
+      "enj",
+      "liggitt"
+    ],
+    "latestApprovalAt": "2022-11-07T20:59:34.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": null,
+    "status": "pending"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.25-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v 'k8s.io/apiserver/pkg/apis/config/validation' 'k8s.io/apiserver/pkg/server/options/encryptionconfig'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

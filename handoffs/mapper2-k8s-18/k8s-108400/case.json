@@ -1,0 +1,73 @@
+{
+  "caseId": "k8s-108400",
+  "familyId": "KEP-2644",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "historical-pre-2025",
+  "pr": {
+    "number": 108400,
+    "url": "https://github.com/kubernetes/kubernetes/pull/108400",
+    "title": "Support for in-tree PV Deletion protection finalizer",
+    "author": "deepakkinni",
+    "createdAt": "2022-02-28T21:08:00Z",
+    "mergedAt": "2022-03-11T11:39:07Z",
+    "baseCommit": "897f2f78a5c7ff659dfce23f53dd36b9261a23c9",
+    "resultCommit": "370b7cc25cc2357eb8cc44774ded599b8529e2e9",
+    "headCommit": "d37f14d0ae092035bd9cadfc0aaaffce8c25b4d3",
+    "kind": "merge",
+    "changedFiles": 6,
+    "coreLines": 82
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-storage/2644-honor-pv-reclaim-policy/README.md",
+    "kind": "md",
+    "pinnedCommit": "4989a15340d8427a54ac2f8ababf38b69a923ad8",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/4989a15340d8427a54ac2f8ababf38b69a923ad8/keps/sig-storage/2644-honor-pv-reclaim-policy/README.md",
+    "sha256": "c47c983eac41f2e3c5e4d1f59196219bbf46c1d27f63ebe3d30b5bf277c7dd87",
+    "words": 3174,
+    "substantiveSections": 11,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "prow-commands",
+    "independentReviewers": [
+      "jsafrane"
+    ],
+    "latestApprovalAt": "2022-03-11T10:34:22.000Z"
+  },
+  "rights": {
+    "status": "cleared",
+    "distributionRoute": "bundle-with-notices",
+    "humanDecisionBy": "@roshanmadhushanka",
+    "humanDecisionAt": "2026-12-01T17:45:56.660Z"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.25-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './pkg/controller/volume/persistentvolume'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "human-audited",
+    "smdVersion": "6.0.0",
+    "rawSmdSha256": "9de3f76c07fdb17108144cebce845441c19773857246873c327580a46f121d15",
+    "reviewedSmdSha256": "9de3f76c07fdb17108144cebce845441c19773857246873c327580a46f121d15",
+    "auditedBy": "@roshanmadhushanka",
+    "auditedAt": "2026-12-02T04:32:31.966Z"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "blinded-for-mapper2",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

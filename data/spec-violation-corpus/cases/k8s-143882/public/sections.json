@@ -1,0 +1,530 @@
+{
+  "sourceLines": 1509,
+  "words": 14733,
+  "headings": 51,
+  "substantiveSections": 43,
+  "topLevelSections": 10,
+  "largestSectionShare": 0.063,
+  "sections": [
+    {
+      "title": "(preamble)",
+      "level": 1,
+      "topLevelHeading": "(preamble)",
+      "headingPath": "(preamble)",
+      "startLine": 1,
+      "endLine": 56,
+      "bodyLines": 54,
+      "words": 206
+    },
+    {
+      "title": "Release Signoff Checklist",
+      "level": 2,
+      "topLevelHeading": "Release Signoff Checklist",
+      "headingPath": "Release Signoff Checklist",
+      "startLine": 57,
+      "endLine": 80,
+      "bodyLines": 19,
+      "words": 214
+    },
+    {
+      "title": "Summary",
+      "level": 2,
+      "topLevelHeading": "Summary",
+      "headingPath": "Summary",
+      "startLine": 81,
+      "endLine": 100,
+      "bodyLines": 14,
+      "words": 190
+    },
+    {
+      "title": "Motivation",
+      "level": 2,
+      "topLevelHeading": "Motivation",
+      "headingPath": "Motivation",
+      "startLine": 101,
+      "endLine": 115,
+      "bodyLines": 9,
+      "words": 91
+    },
+    {
+      "title": "Measured on in-tree fixtures",
+      "level": 3,
+      "topLevelHeading": "Motivation",
+      "headingPath": "Motivation > Measured on in-tree fixtures",
+      "startLine": 116,
+      "endLine": 148,
+      "bodyLines": 26,
+      "words": 410
+    },
+    {
+      "title": "Measured on production data",
+      "level": 3,
+      "topLevelHeading": "Motivation",
+      "headingPath": "Motivation > Measured on production data",
+      "startLine": 149,
+      "endLine": 177,
+      "bodyLines": 22,
+      "words": 321
+    },
+    {
+      "title": "Goals",
+      "level": 3,
+      "topLevelHeading": "Motivation",
+      "headingPath": "Motivation > Goals",
+      "startLine": 178,
+      "endLine": 191,
+      "bodyLines": 11,
+      "words": 128
+    },
+    {
+      "title": "Non-Goals",
+      "level": 3,
+      "topLevelHeading": "Motivation",
+      "headingPath": "Motivation > Non-Goals",
+      "startLine": 192,
+      "endLine": 206,
+      "bodyLines": 12,
+      "words": 153
+    },
+    {
+      "title": "Proposal",
+      "level": 2,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal",
+      "startLine": 207,
+      "endLine": 280,
+      "bodyLines": 59,
+      "words": 650
+    },
+    {
+      "title": "User Stories",
+      "level": 3,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > User Stories",
+      "startLine": 281,
+      "endLine": 282,
+      "bodyLines": 0,
+      "words": 0
+    },
+    {
+      "title": "Story 1: an encrypted cluster with no other lever",
+      "level": 4,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > User Stories > Story 1: an encrypted cluster with no other lever",
+      "startLine": 283,
+      "endLine": 289,
+      "bodyLines": 4,
+      "words": 54
+    },
+    {
+      "title": "Story 2: an unencrypted cluster",
+      "level": 4,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > User Stories > Story 2: an unencrypted cluster",
+      "startLine": 290,
+      "endLine": 295,
+      "bodyLines": 3,
+      "words": 40
+    },
+    {
+      "title": "Story 3: an operator who wants compression but not on Secrets",
+      "level": 4,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > User Stories > Story 3: an operator who wants compression but not on Secrets",
+      "startLine": 296,
+      "endLine": 302,
+      "bodyLines": 3,
+      "words": 41
+    },
+    {
+      "title": "Notes/Constraints/Caveats",
+      "level": 3,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > Notes/Constraints/Caveats",
+      "startLine": 303,
+      "endLine": 350,
+      "bodyLines": 37,
+      "words": 474
+    },
+    {
+      "title": "Risks and Mitigations",
+      "level": 3,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > Risks and Mitigations",
+      "startLine": 351,
+      "endLine": 428,
+      "bodyLines": 65,
+      "words": 922
+    },
+    {
+      "title": "Design Details",
+      "level": 2,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details",
+      "startLine": 429,
+      "endLine": 430,
+      "bodyLines": 0,
+      "words": 0
+    },
+    {
+      "title": "The at-rest byte format",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > The at-rest byte format",
+      "startLine": 431,
+      "endLine": 505,
+      "bodyLines": 62,
+      "words": 834
+    },
+    {
+      "title": "The ordering of compression and encryption",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > The ordering of compression and encryption",
+      "startLine": 506,
+      "endLine": 528,
+      "bodyLines": 17,
+      "words": 150
+    },
+    {
+      "title": "The write path",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > The write path",
+      "startLine": 529,
+      "endLine": 559,
+      "bodyLines": 24,
+      "words": 349
+    },
+    {
+      "title": "Staleness and migration",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Staleness and migration",
+      "startLine": 560,
+      "endLine": 596,
+      "bodyLines": 29,
+      "words": 460
+    },
+    {
+      "title": "The read path",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > The read path",
+      "startLine": 597,
+      "endLine": 612,
+      "bodyLines": 12,
+      "words": 193
+    },
+    {
+      "title": "Bounding decompression",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Bounding decompression",
+      "startLine": 613,
+      "endLine": 633,
+      "bodyLines": 16,
+      "words": 237
+    },
+    {
+      "title": "What authenticates a frame",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > What authenticates a frame",
+      "startLine": 634,
+      "endLine": 663,
+      "bodyLines": 24,
+      "words": 345
+    },
+    {
+      "title": "API Priority and Fairness, and size accounting",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > API Priority and Fairness, and size accounting",
+      "startLine": 664,
+      "endLine": 694,
+      "bodyLines": 24,
+      "words": 383
+    },
+    {
+      "title": "Error classification and version skew",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Error classification and version skew",
+      "startLine": 695,
+      "endLine": 720,
+      "bodyLines": 20,
+      "words": 290
+    },
+    {
+      "title": "Observability",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Observability",
+      "startLine": 721,
+      "endLine": 768,
+      "bodyLines": 40,
+      "words": 509
+    },
+    {
+      "title": "Test Plan",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Test Plan",
+      "startLine": 769,
+      "endLine": 774,
+      "bodyLines": 3,
+      "words": 31
+    },
+    {
+      "title": "Prerequisite testing updates",
+      "level": 5,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Test Plan > Prerequisite testing updates",
+      "startLine": 775,
+      "endLine": 776,
+      "bodyLines": 0,
+      "words": 0
+    },
+    {
+      "title": "Unit tests",
+      "level": 5,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Test Plan > Unit tests",
+      "startLine": 777,
+      "endLine": 850,
+      "bodyLines": 66,
+      "words": 844
+    },
+    {
+      "title": "Integration tests",
+      "level": 5,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Test Plan > Integration tests",
+      "startLine": 851,
+      "endLine": 897,
+      "bodyLines": 40,
+      "words": 550
+    },
+    {
+      "title": "Upgrade and downgrade tests",
+      "level": 5,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Test Plan > Upgrade and downgrade tests",
+      "startLine": 898,
+      "endLine": 907,
+      "bodyLines": 5,
+      "words": 67
+    },
+    {
+      "title": "e2e tests",
+      "level": 5,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Test Plan > e2e tests",
+      "startLine": 908,
+      "endLine": 914,
+      "bodyLines": 4,
+      "words": 63
+    },
+    {
+      "title": "Scale test",
+      "level": 5,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Test Plan > Scale test",
+      "startLine": 915,
+      "endLine": 934,
+      "bodyLines": 14,
+      "words": 185
+    },
+    {
+      "title": "Graduation Criteria",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Graduation Criteria",
+      "startLine": 935,
+      "endLine": 953,
+      "bodyLines": 14,
+      "words": 197
+    },
+    {
+      "title": "Alpha",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Graduation Criteria > Alpha",
+      "startLine": 954,
+      "endLine": 979,
+      "bodyLines": 21,
+      "words": 273
+    },
+    {
+      "title": "Beta",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Graduation Criteria > Beta",
+      "startLine": 980,
+      "endLine": 1012,
+      "bodyLines": 29,
+      "words": 400
+    },
+    {
+      "title": "GA",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Graduation Criteria > GA",
+      "startLine": 1013,
+      "endLine": 1018,
+      "bodyLines": 3,
+      "words": 33
+    },
+    {
+      "title": "Deprecation",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Graduation Criteria > Deprecation",
+      "startLine": 1019,
+      "endLine": 1037,
+      "bodyLines": 14,
+      "words": 193
+    },
+    {
+      "title": "Upgrade / Downgrade Strategy",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Upgrade / Downgrade Strategy",
+      "startLine": 1038,
+      "endLine": 1098,
+      "bodyLines": 50,
+      "words": 713
+    },
+    {
+      "title": "Version Skew Strategy",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Version Skew Strategy",
+      "startLine": 1099,
+      "endLine": 1144,
+      "bodyLines": 38,
+      "words": 549
+    },
+    {
+      "title": "Open Questions",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Open Questions",
+      "startLine": 1145,
+      "endLine": 1156,
+      "bodyLines": 7,
+      "words": 103
+    },
+    {
+      "title": "Production Readiness Review Questionnaire",
+      "level": 2,
+      "topLevelHeading": "Production Readiness Review Questionnaire",
+      "headingPath": "Production Readiness Review Questionnaire",
+      "startLine": 1157,
+      "endLine": 1180,
+      "bodyLines": 0,
+      "words": 0
+    },
+    {
+      "title": "Feature Enablement and Rollback",
+      "level": 3,
+      "topLevelHeading": "Production Readiness Review Questionnaire",
+      "headingPath": "Production Readiness Review Questionnaire > Feature Enablement and Rollback",
+      "startLine": 1181,
+      "endLine": 1229,
+      "bodyLines": 36,
+      "words": 475
+    },
+    {
+      "title": "Rollout, Upgrade and Rollback Planning",
+      "level": 3,
+      "topLevelHeading": "Production Readiness Review Questionnaire",
+      "headingPath": "Production Readiness Review Questionnaire > Rollout, Upgrade and Rollback Planning",
+      "startLine": 1230,
+      "endLine": 1296,
+      "bodyLines": 50,
+      "words": 661
+    },
+    {
+      "title": "Monitoring Requirements",
+      "level": 3,
+      "topLevelHeading": "Production Readiness Review Questionnaire",
+      "headingPath": "Production Readiness Review Questionnaire > Monitoring Requirements",
+      "startLine": 1297,
+      "endLine": 1347,
+      "bodyLines": 39,
+      "words": 409
+    },
+    {
+      "title": "Dependencies",
+      "level": 3,
+      "topLevelHeading": "Production Readiness Review Questionnaire",
+      "headingPath": "Production Readiness Review Questionnaire > Dependencies",
+      "startLine": 1348,
+      "endLine": 1356,
+      "bodyLines": 5,
+      "words": 69
+    },
+    {
+      "title": "Scalability",
+      "level": 3,
+      "topLevelHeading": "Production Readiness Review Questionnaire",
+      "headingPath": "Production Readiness Review Questionnaire > Scalability",
+      "startLine": 1357,
+      "endLine": 1407,
+      "bodyLines": 32,
+      "words": 422
+    },
+    {
+      "title": "Troubleshooting",
+      "level": 3,
+      "topLevelHeading": "Production Readiness Review Questionnaire",
+      "headingPath": "Production Readiness Review Questionnaire > Troubleshooting",
+      "startLine": 1408,
+      "endLine": 1455,
+      "bodyLines": 40,
+      "words": 459
+    },
+    {
+      "title": "Implementation History",
+      "level": 2,
+      "topLevelHeading": "Implementation History",
+      "headingPath": "Implementation History",
+      "startLine": 1456,
+      "endLine": 1468,
+      "bodyLines": 0,
+      "words": 0
+    },
+    {
+      "title": "Drawbacks",
+      "level": 2,
+      "topLevelHeading": "Drawbacks",
+      "headingPath": "Drawbacks",
+      "startLine": 1469,
+      "endLine": 1481,
+      "bodyLines": 10,
+      "words": 145
+    },
+    {
+      "title": "Alternatives",
+      "level": 2,
+      "topLevelHeading": "Alternatives",
+      "headingPath": "Alternatives",
+      "startLine": 1482,
+      "endLine": 1501,
+      "bodyLines": 17,
+      "words": 248
+    },
+    {
+      "title": "Infrastructure Needed (Optional)",
+      "level": 2,
+      "topLevelHeading": "Infrastructure Needed (Optional)",
+      "headingPath": "Infrastructure Needed (Optional)",
+      "startLine": 1502,
+      "endLine": 1509,
+      "bodyLines": 0,
+      "words": 0
+    }
+  ]
+}

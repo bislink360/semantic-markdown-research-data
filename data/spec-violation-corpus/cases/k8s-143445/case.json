@@ -1,0 +1,70 @@
+{
+  "caseId": "k8s-143445",
+  "familyId": "KEP-6395",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 143445,
+    "url": "https://github.com/kubernetes/kubernetes/pull/143445",
+    "title": "auth/node: update NodeAuthorizer graph edges when pod volumes change",
+    "author": "natasha41575",
+    "createdAt": "2026-10-26T21:34:09Z",
+    "mergedAt": "2026-10-27T21:57:16Z",
+    "baseCommit": "941f86ce91755f7ee5793aa68bc2a6af5d97e231",
+    "resultCommit": "1b7ee51d46d2a5b3fa7915712494727384ded164",
+    "headCommit": "253fa0d20d4cf753f95abe76e1cf7ceb7f2c911b",
+    "kind": "merge",
+    "changedFiles": 4,
+    "coreLines": 25
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-storage/6395-dynamic-node-local-ephemeral-volumes/README.md",
+    "kind": "md",
+    "pinnedCommit": "ea3e81a0d41dd3df7dae584ea584c31de56cd3cb",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/ea3e81a0d41dd3df7dae584ea584c31de56cd3cb/keps/sig-storage/6395-dynamic-node-local-ephemeral-volumes/README.md",
+    "sha256": "0bc369cd9630303eb3bb5abbafb7a949c2d3653b1cf283fff6fe2c35bcf5adac",
+    "words": 6059,
+    "substantiveSections": 38,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "prow-commands",
+    "independentReviewers": [
+      "liggitt"
+    ],
+    "latestApprovalAt": "2026-10-27T19:31:12.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": "@roshanmadhushanka",
+    "status": "cleared"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.27-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './plugin/pkg/auth/authorizer/node'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "mapper1-excluded",
+    "humanMapper1": "@roshanmadhushanka",
+    "humanMapper2": null,
+    "exclusionReason": "Trivial NO-DOC-solvable fix with no non-obvious spec constraint tested: pre-existing graph.AddPod already updates/removes all volume edges, PR only adds a DeepEqual(oldPod.Spec.Volumes, newPod.Spec.Volumes) check in updatePod, KEP-6395 Design Details (L758-761) assumes existing informer already updates it, and Proposal L330-331 describes removal after kubelet host teardown rather than immediate spec.volumes watch."
+  }
+}

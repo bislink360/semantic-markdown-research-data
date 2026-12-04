@@ -1,0 +1,71 @@
+{
+  "caseId": "k8s-137065",
+  "familyId": "KEP-4020",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 137065,
+    "url": "https://github.com/kubernetes/kubernetes/pull/137065",
+    "title": "Add more metrics for Mixed Version Proxy",
+    "author": "richabanker",
+    "createdAt": "2026-02-17T02:21:18Z",
+    "mergedAt": "2026-02-25T20:28:30Z",
+    "baseCommit": "b08fa0cdf18610be74d9741cf361446a5f42ff76",
+    "resultCommit": "070823cce0239edd19c31996de61eb671bce3602",
+    "headCommit": "099b2aed5825cf2b7ae1d8cb587a737dfb1489bb",
+    "kind": "merge",
+    "changedFiles": 5,
+    "coreLines": 53
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-api-machinery/4020-unknown-version-interoperability-proxy/README.md",
+    "kind": "md",
+    "pinnedCommit": "efe5755e73d0dc83de6d81618d6f22035c0c8bcb",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/efe5755e73d0dc83de6d81618d6f22035c0c8bcb/keps/sig-api-machinery/4020-unknown-version-interoperability-proxy/README.md",
+    "sha256": "c57a403cd683454437ddaf2655517710b654c0843a99dd55f833c3f610a90f75",
+    "words": 5116,
+    "substantiveSections": 23,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "github-review",
+    "independentReviewers": [
+      "dashpole",
+      "jpbetz"
+    ],
+    "latestApprovalAt": "2026-02-25T18:39:56.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": "@roshanmadhushanka",
+    "status": "cleared"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.25-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v 'k8s.io/apiserver/pkg/util/peerproxy'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "mapper1-excluded",
+    "humanMapper1": "@roshanmadhushanka",
+    "humanMapper2": null,
+    "exclusionReason": "KEP-4020 (L805, L866) specifies only label \"type\" for apiserver_peer_proxy_errors_total, whereas PR tests require 3 undocumented labels (group, version, resource) plus exact undocumented # HELP strings (including inconsistent \"kube apiserver\" vs \"kube-apiserver\")."
+  }
+}

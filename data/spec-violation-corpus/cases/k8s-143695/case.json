@@ -1,0 +1,71 @@
+{
+  "caseId": "k8s-143695",
+  "familyId": "KEP-5710",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 143695,
+    "url": "https://github.com/kubernetes/kubernetes/pull/143695",
+    "title": "scheduler: Require one preemptionPolicy per Workload",
+    "author": "jdzikowski",
+    "createdAt": "2026-11-02T09:58:11Z",
+    "mergedAt": "2026-11-04T09:52:55Z",
+    "baseCommit": "915a1ba09d44208a96987b7e9382a2698e4baff4",
+    "resultCommit": "64dc7059ed1ab699737ecbf6268b9e77c7f548c4",
+    "headCommit": "c9f6754bdea3a336c35154c57f14951e6d7fdc09",
+    "kind": "merge",
+    "changedFiles": 4,
+    "coreLines": 43
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-scheduling/5710-workload-aware-preemption/README.md",
+    "kind": "md",
+    "pinnedCommit": "a904b50283fe82d0d4f46988d0fd9d1a35a86c25",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/a904b50283fe82d0d4f46988d0fd9d1a35a86c25/keps/sig-scheduling/5710-workload-aware-preemption/README.md",
+    "sha256": "9cf8afdabbee26ecc4253158253ada4957235e2db529c39582d132ab7b3fc944",
+    "words": 11472,
+    "substantiveSections": 32,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "prow-commands",
+    "independentReviewers": [
+      "Argh4k",
+      "liggitt"
+    ],
+    "latestApprovalAt": "2026-11-03T15:46:31.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": "@roshanmadhushanka",
+    "status": "cleared"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.27-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './pkg/apis/scheduling/validation' './pkg/registry/scheduling/workload' './test/declarative_validation/scheduling/workload'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "excluded",
+    "humanMapper1": "@roshanmadhushanka",
+    "humanMapper2": null,
+    "exclusionReason": "Unit tests assert an exact undocumented error string and require firing even when PodGroupPreemptionPolicy is disabled (diverging from KEP-5710 L553), creating high false-negative grading risk."
+  }
+}

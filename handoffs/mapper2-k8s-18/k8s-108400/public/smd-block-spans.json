@@ -1,0 +1,152 @@
+{
+  "C-scope-csi-and-intree": {
+    "startLine": 154,
+    "endLine": 154,
+    "kind": "constraint"
+  },
+  "D-csi-finalizer-approach": {
+    "startLine": 156,
+    "endLine": 156,
+    "kind": "decision"
+  },
+  "D-intree-finalizer-approach": {
+    "startLine": 158,
+    "endLine": 158,
+    "kind": "decision"
+  },
+  "C-released-state-deletion-checks": {
+    "startLine": 160,
+    "endLine": 168,
+    "kind": "constraint"
+  },
+  "W-behavior-change-risk": {
+    "startLine": 172,
+    "endLine": 175,
+    "kind": "warning"
+  },
+  "C-feature-gate": {
+    "startLine": 179,
+    "endLine": 179,
+    "kind": "constraint"
+  },
+  "C-csi-finalizer-protection": {
+    "startLine": 183,
+    "endLine": 183,
+    "kind": "constraint"
+  },
+  "C-csi-migration-disabled-finalizer-removal": {
+    "startLine": 185,
+    "endLine": 185,
+    "kind": "constraint"
+  },
+  "R-csi-library-existing-pvs": {
+    "startLine": 192,
+    "endLine": 192,
+    "kind": "requirement"
+  },
+  "C-csi-backend-delete-ordering": {
+    "startLine": 194,
+    "endLine": 196,
+    "kind": "constraint"
+  },
+  "C-csi-migration-compatibility": {
+    "startLine": 198,
+    "endLine": 198,
+    "kind": "constraint"
+  },
+  "C-intree-finalizer-protection": {
+    "startLine": 202,
+    "endLine": 202,
+    "kind": "constraint"
+  },
+  "C-intree-csi-migration-finalizer-toggle": {
+    "startLine": 204,
+    "endLine": 204,
+    "kind": "constraint"
+  },
+  "C-intree-ignore-deletion-timestamp": {
+    "startLine": 213,
+    "endLine": 213,
+    "kind": "constraint"
+  },
+  "W-intree-migration-finalizer-race": {
+    "startLine": 215,
+    "endLine": 215,
+    "kind": "warning"
+  },
+  "C-pv-controller-finalizer-responsibilities": {
+    "startLine": 245,
+    "endLine": 249,
+    "kind": "constraint"
+  },
+  "R-e2e-pv-before-pvc-deletion": {
+    "startLine": 254,
+    "endLine": 254,
+    "kind": "requirement"
+  },
+  "R-alpha-graduation-criteria": {
+    "startLine": 260,
+    "endLine": 262,
+    "kind": "requirement"
+  },
+  "C-upgrade-122-to-123-finalizer": {
+    "startLine": 271,
+    "endLine": 274,
+    "kind": "constraint"
+  },
+  "W-downgrade-123-to-122": {
+    "startLine": 276,
+    "endLine": 278,
+    "kind": "warning"
+  },
+  "C-upgrade-123-to-124-intree": {
+    "startLine": 280,
+    "endLine": 282,
+    "kind": "constraint"
+  },
+  "W-downgrade-124-to-123": {
+    "startLine": 284,
+    "endLine": 286,
+    "kind": "warning"
+  },
+  "W-version-skew-csi-migration-disabled": {
+    "startLine": 303,
+    "endLine": 303,
+    "kind": "warning"
+  },
+  "C-prr-feature-gate-components": {
+    "startLine": 311,
+    "endLine": 313,
+    "kind": "constraint"
+  },
+  "C-prr-default-behavior-change": {
+    "startLine": 317,
+    "endLine": 318,
+    "kind": "constraint"
+  },
+  "C-feature-rollback-finalizer-patching": {
+    "startLine": 321,
+    "endLine": 323,
+    "kind": "constraint"
+  },
+  "C-feature-reenable-behavior": {
+    "startLine": 326,
+    "endLine": 326,
+    "kind": "constraint"
+  },
+  "R-feature-gate-unit-tests": {
+    "startLine": 330,
+    "endLine": 330,
+    "kind": "requirement"
+  },
+  "C-monitoring-finalizer-indicators": {
+    "startLine": 338,
+    "endLine": 340,
+    "kind": "constraint"
+  },
+  "C-scalability-one-time-finalizer-sync": {
+    "startLine": 365,
+    "endLine": 365,
+    "kind": "constraint"
+  }
+}

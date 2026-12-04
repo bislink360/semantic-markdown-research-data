@@ -1,0 +1,70 @@
+{
+  "caseId": "k8s-137284",
+  "familyId": "KEP-5007",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 137284,
+    "url": "https://github.com/kubernetes/kubernetes/pull/137284",
+    "title": "DRA Device Binding Conditions: add metrics for prebind flow",
+    "author": "ttsuuubasa",
+    "createdAt": "2026-02-27T07:50:38Z",
+    "mergedAt": "2026-03-12T10:01:37Z",
+    "baseCommit": "efc8cc256a114ed0a0a3d8038127c3b7e70e7157",
+    "resultCommit": "03d1c996c7d8e08651bc554a95285f8e19b3bcbf",
+    "headCommit": "30b811a99bd9556cb789e01a69ba191d79f13cec",
+    "kind": "merge",
+    "changedFiles": 3,
+    "coreLines": 227
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-scheduling/5007-device-attach-before-pod-scheduled/README.md",
+    "kind": "md",
+    "pinnedCommit": "c68dfb941894fc8859a951fe47a60b2161300b88",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/c68dfb941894fc8859a951fe47a60b2161300b88/keps/sig-scheduling/5007-device-attach-before-pod-scheduled/README.md",
+    "sha256": "6feb3263be5e9a442bdc3ec8746c5905980e74d1d252f9307c66f1599c03fec2",
+    "words": 6566,
+    "substantiveSections": 30,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "prow-commands",
+    "independentReviewers": [
+      "macsko"
+    ],
+    "latestApprovalAt": "2026-03-12T08:27:10.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": null,
+    "status": "pending"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.26-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './pkg/scheduler/framework/plugins/dynamicresources'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

@@ -1,0 +1,2716 @@
+    1 | # KEP-6012: CompositePodGroup API
+    2 | 
+    3 | <!--
+    4 | A table of contents is helpful for quickly jumping to sections of a KEP and for
+    5 | highlighting any additional information provided beyond the standard KEP
+    6 | template.
+    7 | 
+    8 | Ensure the TOC is wrapped with
+    9 |   <code>&lt;!-- toc --&rt;&lt;!-- /toc --&rt;</code>
+   10 | tags, and then generate with `hack/update-toc.sh`.
+   11 | -->
+   12 | 
+   13 | <!-- toc -->
+   14 | - [Release Signoff Checklist](#release-signoff-checklist)
+   15 | - [Summary](#summary)
+   16 | - [Motivation](#motivation)
+   17 |   - [Goals](#goals)
+   18 |   - [Non-Goals](#non-goals)
+   19 | - [Proposal](#proposal)
+   20 |   - [Backward compatibility](#backward-compatibility)
+   21 |   - [User Stories](#user-stories)
+   22 |     - [AI training on TPUs](#ai-training-on-tpus)
+   23 |     - [Disaggregated serving under LeaderWorkerSet](#disaggregated-serving-under-leaderworkerset)
+   24 |     - [Replicated training jobs under JobSet](#replicated-training-jobs-under-jobset)
+   25 |   - [Notes/Constraints/Caveats (Optional)](#notesconstraintscaveats-optional)
+   26 |   - [Risks and Mitigations](#risks-and-mitigations)
+   27 |     - [Suboptimal Placement Decisions due to NP-Hardness of Multi-level Scheduling](#suboptimal-placement-decisions-due-to-np-hardness-of-multi-level-scheduling)
+   28 |     - [Consistency and Validity Across Decoupled Hierarchy Objects](#consistency-and-validity-across-decoupled-hierarchy-objects)
+   29 |     - [API Coverage and Extensibility Gaps](#api-coverage-and-extensibility-gaps)
+   30 | - [Design Details](#design-details)
+   31 |   - [API overview](#api-overview)
+   32 |   - [Changes to the <code>Workload</code> API](#changes-to-the-workload-api)
+   33 |   - [Changes to the <code>PodGroup</code> API](#changes-to-the-podgroup-api)
+   34 |     - [<code>WorkloadReference</code>](#workloadreference)
+   35 |     - [Standalone <code>PodGroup</code> objects](#standalone-podgroup-objects)
+   36 |   - [<code>CompositePodGroup</code> API](#compositepodgroup-api)
+   37 |     - [Spec](#spec)
+   38 |       - [Workload reference](#workload-reference)
+   39 |       - [Scheduling policy](#scheduling-policy)
+   40 |       - [Scheduling constraints](#scheduling-constraints)
+   41 |       - [Disruption mode, priority class name and priority](#disruption-mode-priority-class-name-and-priority)
+   42 |     - [Status](#status)
+   43 |   - [API consumption model](#api-consumption-model)
+   44 |     - [Object ownership and garbage collection](#object-ownership-and-garbage-collection)
+   45 |   - [API validation](#api-validation)
+   46 |     - [<code>Workload</code>](#workload)
+   47 |     - [Group hierarchy](#group-hierarchy)
+   48 |       - [Runtime validation](#runtime-validation)
+   49 |   - [Changes in kube-scheduler](#changes-in-kube-scheduler)
+   50 |     - [Multi-level gang scheduling](#multi-level-gang-scheduling)
+   51 |       - [Prerequisites](#prerequisites)
+   52 |       - [GangScheduling Plugin Changes](#gangscheduling-plugin-changes)
+   53 |       - [Recursive Scheduling Cycle Execution](#recursive-scheduling-cycle-execution)
+   54 |       - [Scheduling sequence for PodGroups](#scheduling-sequence-for-podgroups)
+   55 |       - [Suboptimal scheduling decisions](#suboptimal-scheduling-decisions)
+   56 |     - [Integration with workload-aware preemption](#integration-with-workload-aware-preemption)
+   57 |     - [Multi-level topology-aware scheduling](#multi-level-topology-aware-scheduling)
+   58 |       - [CompositePodGroup Scheduling Algorithm](#compositepodgroup-scheduling-algorithm)
+   59 |       - [Preemption in topology-aware scheduling](#preemption-in-topology-aware-scheduling)
+   60 |   - [Test Plan](#test-plan)
+   61 |       - [Prerequisite testing updates](#prerequisite-testing-updates)
+   62 |       - [Unit tests](#unit-tests)
+   63 |       - [Integration tests](#integration-tests)
+   64 |       - [e2e tests](#e2e-tests)
+   65 |   - [Graduation Criteria](#graduation-criteria)
+   66 |     - [Alpha](#alpha)
+   67 |     - [Beta](#beta)
+   68 |     - [GA](#ga)
+   69 |   - [Upgrade / Downgrade Strategy](#upgrade--downgrade-strategy)
+   70 |   - [Version Skew Strategy](#version-skew-strategy)
+   71 | - [Production Readiness Review Questionnaire](#production-readiness-review-questionnaire)
+   72 |   - [Feature Enablement and Rollback](#feature-enablement-and-rollback)
+   73 |   - [Rollout, Upgrade and Rollback Planning](#rollout-upgrade-and-rollback-planning)
+   74 |   - [Monitoring Requirements](#monitoring-requirements)
+   75 |   - [Dependencies](#dependencies)
+   76 |   - [Scalability](#scalability)
+   77 |   - [Troubleshooting](#troubleshooting)
+   78 | - [Implementation History](#implementation-history)
+   79 | - [Drawbacks](#drawbacks)
+   80 | - [Alternatives](#alternatives)
+   81 |   - [API shape](#api-shape)
+   82 |     - [<code>PodGroup</code> as a recursive API type](#podgroup-as-a-recursive-api-type)
+   83 |     - [New API type per hierarchy level](#new-api-type-per-hierarchy-level)
+   84 |     - [<code>PodSubGroup</code> and <code>PodSet</code>](#podsubgroup-and-podset)
+   85 |   - [Naming of the new API](#naming-of-the-new-api)
+   86 |   - [Validation of <code>CompositePodGroup</code>](#validation-of-compositepodgroup)
+   87 |   - [Mitigations for resource stealing](#mitigations-for-resource-stealing)
+   88 |     - [Double-pass evaluation within a single scheduling cycle](#double-pass-evaluation-within-a-single-scheduling-cycle)
+   89 |     - [Decoupled passes across distinct scheduling cycles](#decoupled-passes-across-distinct-scheduling-cycles)
+   90 |   - [Backtracking in the scheduling algorithm](#backtracking-in-the-scheduling-algorithm)
+   91 | - [Infrastructure Needed (Optional)](#infrastructure-needed-optional)
+   92 | <!-- /toc -->
+   93 | 
+   94 | ## Release Signoff Checklist
+   95 | 
+   96 | <!--
+   97 | **ACTION REQUIRED:** In order to merge code into a release, there must be an
+   98 | issue in [kubernetes/enhancements] referencing this KEP and targeting a release
+   99 | milestone **before the [Enhancement Freeze](https://git.k8s.io/sig-release/releases)
+  100 | of the targeted release**.
+  101 | 
+  102 | For enhancements that make changes to code or processes/procedures in core
+  103 | Kubernetes—i.e., [kubernetes/kubernetes], we require the following Release
+  104 | Signoff checklist to be completed.
+  105 | 
+  106 | Check these off as they are completed for the Release Team to track. These
+  107 | checklist items _must_ be updated for the enhancement to be released.
+  108 | -->
+  109 | 
+  110 | Items marked with (R) are required *prior to targeting to a milestone / release*.
+  111 | 
+  112 | - [X] (R) Enhancement issue in release milestone, which links to KEP dir in [kubernetes/enhancements] (not the initial KEP PR)
+  113 | - [X] (R) KEP approvers have approved the KEP status as `implementable`
+  114 | - [X] (R) Design details are appropriately documented
+  115 | - [X] (R) Test plan is in place, giving consideration to SIG Architecture and SIG Testing input (including test refactors)
+  116 |   - [ ] e2e Tests for all Beta API Operations (endpoints)
+  117 |   - [ ] (R) Ensure GA e2e tests meet requirements for [Conformance Tests](https://github.com/kubernetes/community/blob/master/contributors/devel/sig-architecture/conformance-tests.md)
+  118 |   - [ ] (R) Minimum Two Week Window for GA e2e tests to prove flake free
+  119 | - [X] (R) Graduation criteria is in place
+  120 |   - [ ] (R) [all GA Endpoints](https://github.com/kubernetes/community/pull/1806) must be hit by [Conformance Tests](https://github.com/kubernetes/community/blob/master/contributors/devel/sig-architecture/conformance-tests.md) within one minor version of promotion to GA
+  121 | - [X] (R) Production readiness review completed
+  122 | - [X] (R) Production readiness review approved
+  123 | - [X] "Implementation History" section is up-to-date for milestone
+  124 | - [X] User-facing documentation has been created in [kubernetes/website], for publication to [kubernetes.io]
+  125 | - [X] Supporting documentation—e.g., additional design documents, links to mailing list discussions/SIG meetings, relevant PRs/issues, release notes
+  126 | 
+  127 | <!--
+  128 | **Note:** This checklist is iterative and should be reviewed and updated every time this enhancement is being considered for a milestone.
+  129 | -->
+  130 | 
+  131 | [kubernetes.io]: https://kubernetes.io/
+  132 | [kubernetes/enhancements]: https://git.k8s.io/enhancements
+  133 | [kubernetes/kubernetes]: https://git.k8s.io/kubernetes
+  134 | [kubernetes/website]: https://git.k8s.io/website
+  135 | 
+  136 | ## Summary
+  137 | 
+  138 | This KEP describes the evolution in the workload-aware scheduling architecture
+  139 | that is necessary to support more complex, hierarchical scheduling requirements
+  140 | of modern high-performance distributed workloads. We focus on the API, framework
+  141 | and the basic building blocks - performance optimizations of the underlying
+  142 | algorithms can come as follow-ups.
+  143 | 
+  144 | To achieve this, the KEP builds on the `Workload` and `PodGroup` APIs from
+  145 | [KEP-4671] and introduces a new core API called `CompositePodGroup`. This API
+  146 | allows expressing multi-level topology constraints, gang scheduling and
+  147 | preemption policies for heterogeneous groups of Pods and facilitates extending
+  148 | the Kubernetes scheduler with more policies in the future.
+  149 | 
+  150 | ## Motivation
+  151 | 
+  152 | Kubernetes 1.36 has made great strides in direction of evolving the process of
+  153 | scheduling from a Pod-centric approach towards a workload-centric one. Thanks to
+  154 | these efforts, we are now able to provide simple forms of gang scheduling and
+  155 | gang preemption policies using the `PodGroup` API introduced in [KEP-4671]. This
+  156 | release also added support for single-level topology-aware scheduling using the
+  157 | Node labels-based topology constraints baked into the `PodGroup` and `Workload`
+  158 | APIs ([KEP-5732]). These features already cover the use cases of simple batch
+  159 | workloads that are characterized by a flat structure. [KEP-5547] is an example
+  160 | of a successful integration of the new APIs with the Job controller for a fully
+  161 | parallel static indexed Job.
+  162 | 
+  163 | Many modern distributed workloads (especially AI ones) demand scheduling
+  164 | capabilities that cannot be expressed using today's flat APIs. The primary gap
+  165 | is the ability to model complex, heterogeneous workloads composed of distinct
+  166 | groups with multi-level dependencies.
+  167 | 
+  168 | Multi-level topology-aware scheduling (TAS) is a prominent example. In
+  169 | hardware architectures like TPU slices, a multi-level topology layout is
+  170 | critical to reflecting hardware layouts and obtaining desired performance.
+  171 | Conversely, workloads like disaggregated serving (prefill and decode) rely on
+  172 | single-level network domains but require a multi-level structure to enforce
+  173 | complex lifecycle dependencies (e.g. requiring at least $N$ Prefill and $M$
+  174 | Decode groups).
+  175 | 
+  176 | These workloads often require multi-level gang scheduling. In this model, a
+  177 | parent group dictates that it cannot be scheduled until a specified minimum
+  178 | number of its child groups are schedulable. Essentially, this extends
+  179 | traditional gang scheduling by treating entire child groups, rather than
+  180 | individual Pods, as members of a gang.
+  181 | 
+  182 | In addition, a multi-level workload might tolerate partial disruptions. There
+  183 | should be a way for such workload to express different disruption policies for
+  184 | different portions of that particular workload.
+  185 | 
+  186 | All of these gaps come from the fact that current scheduling APIs do not allow
+  187 | expressing any kind of multi-level hierarchy that many out-of-tree Kubernetes
+  188 | APIs are often characterized with. `JobSet`[^1] and `LeaderWorkerSet`[^2] are
+  189 | probably the most popular instances of a higher-order API where such hierarchy
+  190 | exists which often bring about matching scheduling requirements like the ones
+  191 | mentioned above. To close these gaps, we need to extend the foundational
+  192 | scheduling APIs in a way that the true workload controllers can express their
+  193 | multi-level scheduling requirements that kube-scheduler could understand and act
+  194 | upon accordingly.
+  195 | 
+  196 | ### Goals
+  197 | 
+  198 | - Define a new API that facilitates describing the hierarchy of a workload.
+  199 | - Extend scheduling capabilities to support hierarchical scheduling
+  200 |   requirements, including:
+  201 |   - Multi-level gang scheduling.
+  202 |   - Multi-level preemption policies
+  203 |   - Multi-level topology scheduling constraints.
+  204 | - Ensure future extensibility of the API with new scheduling and disruption
+  205 |   policies.
+  206 | 
+  207 | ### Non-Goals
+  208 | 
+  209 | - Extend topology-aware scheduling with the notion of preferred constraints.
+  210 | - Define the way how to express multi-level scheduling requirements in true
+  211 |   workload APIs.
+  212 |   - This will be addressed in a [KEP-6089](https://kep.k8s.io/6089).
+  213 | - Add support for associating `ResourceClaims` with instances of the new API.
+  214 |   - We will continue supporting sharing `ResourceClaims` among Pods within an
+  215 |     individual `PodGroup`, however.
+  216 | - Guarantee an optimal result of multi-level scheduling algorithms.
+  217 |   - Bin packing is inherently an NP-hard problem and it becomes even more
+  218 |     complex for multi-level structures. While we aim to design efficient
+  219 |     heuristics, guaranteeing an optimal placement is out of scope.
+  220 | - Support differing group-level priorities across a single hierarchy tree.
+  221 | - Separate queueing priority from preemption priority.
+  222 | - Optimize scheduling for cases where `minCount` / `minGroupCount` is below the
+  223 |   actual count of pods / child groups, respectively.
+  224 |   - The proposal focuses on the most common use cases where these values equal
+  225 |     the actual counts of pods and child groups, while leaving the door open for
+  226 |     optimizing other cases in the future.
+  227 | 
+  228 | ## Proposal
+  229 | 
+  230 | The proposal introduces a design of a new API called `CompositePodGroup` and
+  231 | describes what hierarchical scheduling requirements this API solves and in what
+  232 | way. The design outlines the API shape, its lifecycle and validation and the way
+  233 | how true workload controllers can integrate with it. We also discuss adjustments
+  234 | inside the kube-scheduler that are needed to support scheduling requirements
+  235 | that can be expressed through this API.
+  236 | 
+  237 | This proposal builds and depends heavily on the enhancements that have been
+  238 | recently introduced in the workload-aware scheduling space. We assume that the
+  239 | reader is already acquainted with the following KEPs:
+  240 | 
+  241 | - [KEP-4671: Gang Scheduling using Workload Object](https://kep.k8s.io/4671)
+  242 | - [KEP-5710: Workload-aware preemption](https://kep.k8s.io/5710)
+  243 | - [KEP-5732: Topology-aware workload scheduling](https://kep.k8s.io/5732)
+  244 | 
+  245 | Rather than revolutionize the core concepts that these KEPs introduced, the
+  246 | proposal generalizes them and leaves the door open for further extensions.
+  247 | 
+  248 | ### Backward compatibility
+  249 | 
+  250 | The proposal adjusts the structure of the `Workload` and `PodGroup` APIs so that
+  251 | they can be conveniently used in conjunction with the `CompositePodGroup` API.
+  252 | 
+  253 | That said, for flat homogeneous workloads there is no need to use the
+  254 | `CompositePodGroup` API. True workload controllers can continue using the
+  255 | `PodGroup` and `Workload` APIs exclusively in similar way they used to in the
+  256 | past - this consumption pattern will continue to be supported.
+  257 | 
+  258 | ### User Stories
+  259 | 
+  260 | #### AI training on TPUs
+  261 | 
+  262 | As an AI researcher running AI training jobs on newer generation TPUs, I want to
+  263 | schedule a distributed training job such that individual shards run within
+  264 | specific 4x4x4 cubes, while the entire workload is guaranteed to live within a
+  265 | single superslice (e.g., 8x8x16). This allows me to leverage the specific
+  266 | hierarchical network topology of TPU clusters for optimal training performance.
+  267 | 
+  268 | #### Disaggregated serving under LeaderWorkerSet
+  269 | 
+  270 | As a machine learning engineer deploying disaggregated serving (prefill and
+  271 | decode stages) under `LeaderWorkerSet`, I want to express complex dependencies across
+  272 | heterogeneous worker groups. Both stages require single-level high-bandwidth topology
+  273 | co-location, but rely on a hierarchy to enforce holistic workload lifecycle
+  274 | policies: requiring at least $N$ Prefill and $M$ Decode active groups to serve, and
+  275 | ensuring that non-topological components (like frontend pods) share the preemption
+  276 | fate of the core execution engines.
+  277 | 
+  278 | #### Replicated training jobs under JobSet
+  279 | 
+  280 | As an infrastructure operator running complex training pipelines, I want to schedule
+  281 | a multi-stage `TrainJob` under `JobSet` containing replicated sub-jobs with varied
+  282 | scheduling requirements. For instance, the pre-training data and model initialization
+  283 | stage can use a basic scheduling policy (starting as soon as some data-downloaders are
+  284 | ready), while the subsequent core Trainer stage (MPI Launcher and workers) requires
+  285 | strict gang scheduling. Both stages belong to the same parent CPG to coordinate
+  286 | coordinated start and collective preemption fate-sharing.
+  287 | 
+  288 | ### Notes/Constraints/Caveats (Optional)
+  289 | 
+  290 | To ensure cluster stability, control-plane reliability, and to prevent excessive scheduling
+  291 | complexity under nested hierarchies, we introduce explicit structural limits on the workload
+  292 | group-template hierarchy:
+  293 | * **Maximum Nesting Depth:** The group-template hierarchy supports a maximum depth of **4 levels**.
+  294 | * **List Cappings:** The new `CompositePodGroupTemplates` list is strictly capped at **8 items**
+  295 |   (aligning with the pre-existing cap on the `PodGroupTemplates` list).
+  296 | 
+  297 | These constraints are introduced upfront starting from the **Alpha** phase for strategic API safety.
+  298 | While analyzing current and planned distributed use cases suggests that a depth of 4 levels and a
+  299 | branching factor of 8 are more than sufficient, these limits can be easily increased in future
+  300 | releases if new requirements emerge. 
+  301 | 
+  302 | Conversely, shrinking a limit or introducing one retroactively is a breaking API change that can
+  303 | severely disrupt existing workloads. By establishing conservative limits from the very beginning,
+  304 | we safeguard the API and scheduler performance while preserving the flexibility to safely scale up
+  305 | limits in future iterations based on real-world profiling.
+  306 | 
+  307 | ### Risks and Mitigations
+  308 | 
+  309 | #### Suboptimal Placement Decisions due to NP-Hardness of Multi-level Scheduling
+  310 | 
+  311 | While the greedy scheduling heuristic of `kube-scheduler` already introduces suboptimal
+  312 | placements for single-level gangs and topology constraints, these inefficiencies can be
+  313 | significantly amplified when scheduling the much larger, hierarchical workload trees enabled
+  314 | by the `CompositePodGroup` API.
+  315 | 
+  316 | *Mitigation:* This is a fundamental limitation of solving an NP-complete problem within a
+  317 | heuristic-based scheduling loop. In Beta and future releases, we will utilize real-world
+  318 | user feedback to incrementally refine and locally optimize scheduling heuristics for
+  319 | specifically reported use cases.
+  320 | 
+  321 | #### Consistency and Validity Across Decoupled Hierarchy Objects
+  322 | 
+  323 | Because the scheduling hierarchy is represented using separate, decoupled runtime objects
+  324 | (`CompositePodGroup` and `PodGroup`), there is a risk of declaring conflicting, malformed,
+  325 | or cyclic configurations (such as cyclic parent references, excessive nesting depth, or
+  326 | diverging priorities) that cannot be reliably prevented by API admission.
+  327 | 
+  328 | *Mitigation:* The static template definition within `Workload` will enforce unique names and
+  329 | a depth limit of 4 levels at admission time. In the runtime group hierarchy,
+  330 | `kube-scheduler` will detect invalid states (such as cycles, excessive depth, or priority
+  331 | divergence) during the scheduling cycle, immediately mark the affected groups as invalid via
+  332 | status Conditions, and skip scheduling their constituent Pods to maintain cluster stability
+  333 | and raise operator visibility.
+  334 | 
+  335 | #### API Coverage and Extensibility Gaps
+  336 | 
+  337 | The newly introduced `CompositePodGroup` API might fail to cover the scheduling needs of
+  338 | complex, fast-evolving AI and distributed workload classes (such as disaggregated serving,
+  339 | complex leader-worker arrangements, or novel hardware topologies).
+  340 | 
+  341 | *Mitigation:* We are mitigating this by performing extensive upfront research on key
+  342 | state-of-the-art use cases, specifically including `JobSet` (for bulk training) and
+  343 | `LeaderWorkerSet` (for serving/inference). The `CompositePodGroup` API is designed using the
+  344 | composite pattern, ensuring that it is open for future extensions with new scheduling and
+  345 | disruption policies without requiring API schema redesigns.
+  346 | 
+  347 | 
+  348 | 
+  349 | ## Design Details
+  350 | 
+  351 | ### API overview
+  352 | 
+  353 | We introduce the `CompositePodGroup` API as the main building block for
+  354 | representing multi-level, hierarchical workloads. As the naming suggests, this
+  355 | API acts as a composition of one-or-more `PodGroup` and `CompositePodGroup`
+  356 | objects. In other words, hierarchical workloads can be now expressed as a tree
+  357 | of groups where `CompositePodGroup` objects correspond to non-leaf nodes and
+  358 | `PodGroup` objects correspond to leaf nodes. To maintain the tree structure,
+  359 | groups will have an optional reference to the parent group which will be empty
+  360 | for the root group. It is worth noting that in this model, only a
+  361 | `CompositePodGroup` can be a parent to other groups.
+  362 | 
+  363 | Every `CompositePodGroup` object defines scheduling policies and constraints
+  364 | that apply to the workload portion enclosed in the subtree that has this
+  365 | `CompositePodGroup` object as its root. We will discuss precise meaning of those
+  366 | policies and constraints in the following subsections.
+  367 | 
+  368 | `Workload` API, which continues to represent the static policy configuration of
+  369 | a true workload, starts to contain the definition of templates for the
+  370 | `CompositePodGroup` objects, similar to how it already did so for the `PodGroup`
+  371 | objects. To clearly reflect the hierarchical nature of a workload, templates
+  372 | themselves are evolved into a tree-like structure.
+  373 | 
+  374 | For illustration, here is a diagram depicting a sample three-level group
+  375 | hierarchy consisting of `CompositePodGroup` and `PodGroup` objects with the
+  376 | references to the templates within the matching `Workload` object:
+  377 | 
+  378 | ```mermaid
+  379 | flowchart TD
+  380 |     subgraph Instances ["<b>Runtime groups</b>"]
+  381 |         RootCPG["CompositePodGroup:<br/>job-root"]
+  382 | 
+  383 |         subgraph Branch1 [" "]
+  384 |             ChildCPG1["CompositePodGroup: replica-0"]
+  385 |             PG1["PodGroup: workers-0"]
+  386 |             PG2["PodGroup: driver-0"]
+  387 |             ChildCPG1 <--> PG1
+  388 |             ChildCPG1 <--> PG2
+  389 |         end
+  390 | 
+  391 |         subgraph Branch2 [" "]
+  392 |             ChildCPG2["CompositePodGroup: replica-1"]
+  393 |             PG3["PodGroup: workers-1"]
+  394 |             PG4["PodGroup: driver-1"]
+  395 |             ChildCPG2 <--> PG3
+  396 |             ChildCPG2 <--> PG4
+  397 |         end
+  398 | 
+  399 |         RootCPG <--> ChildCPG1
+  400 |         RootCPG <--> ChildCPG2
+  401 |     end
+  402 | 
+  403 |     subgraph Templates ["<b>Workload templates</b>"]
+  404 |         RootCPGT["CompositePodGroupTemplate: Root"]
+  405 |         ChildCPGT["CompositePodGroupTemplate: Replica"]
+  406 |         PGT1["PodGroupTemplate:</br>Workers"]
+  407 |         PGT2["PodGroupTemplate:</br>Driver"]
+  408 | 
+  409 |         RootCPGT --> ChildCPGT
+  410 |         ChildCPGT --> PGT1
+  411 |         ChildCPGT --> PGT2
+  412 |     end
+  413 | 
+  414 |     RootCPG -. "WorkloadRef" .-> RootCPGT
+  415 | 
+  416 |     ChildCPG1 -. "WorkloadRef" .-> ChildCPGT
+  417 |     ChildCPG2 -. "WorkloadRef" .-> ChildCPGT
+  418 | 
+  419 |     PG1 -. "WorkloadRef" .-> PGT1
+  420 |     PG2 -. "WorkloadRef" .-> PGT2
+  421 |     PG3 -. "WorkloadRef" .-> PGT1
+  422 |     PG4 -. "WorkloadRef" .-> PGT2
+  423 | 
+  424 |     classDef composite stroke-width:2px;
+  425 |     classDef podgroup stroke-width:1px;
+  426 |     classDef template stroke-width:1px,stroke-dasharray: 5 5;
+  427 |     
+  428 |     classDef hiddenBranch fill:none,stroke:none;
+  429 | 
+  430 |     class RootCPG,ChildCPG1,ChildCPG2 composite;
+  431 |     class PG1,PG2,PG3,PG4 podgroup;
+  432 |     class RootCPGT,ChildCPGT,PGT1,PGT2 template;
+  433 |     class Branch1,Branch2 hiddenBranch;
+  434 | ```
+  435 | 
+  436 | ### Changes to the `Workload` API
+  437 | 
+  438 | `Workload` spec gets extended with a field called `CompositePodGroupTemplates`.
+  439 | This field contains definitions of templates for the top-level
+  440 | `CompositePodGroup` objects. In addition, this field is a union member field
+  441 | together with the `PodGroupTemplates` field. This will allow the `Workload` API
+  442 | to be continued to be used to represent the scheduling requirements using just
+  443 | the `PodGroupTemplates` field.
+  444 | 
+  445 | ```go
+  446 | // WorkloadSpec defines the desired state of a Workload.
+  447 | type WorkloadSpec struct {
+  448 | 	// ... existing fields ...
+  449 | 
+  450 | 	// CompositePodGroupTemplates is the list of CompositePodGroup templates that make up the Workload.
+  451 | 	// The maximum number of templates is 8. This field is immutable.
+  452 | 	// Exactly one of CompositePodGroupTemplates and PodGroupTemplates must be set.
+  453 | 	//
+  454 | 	// This field is used only when the CompositePodGroup feature gate is enabled.
+  455 | 	//
+  456 | 	// +featureGate=CompositePodGroup
+  457 | 	// +optional
+  458 | 	// +listType=map
+  459 | 	// +listMapKey=name
+  460 | 	// +k8s:ifDisabled("CompositePodGroup")=+k8s:forbidden
+  461 | 	// +k8s:ifEnabled("CompositePodGroup")=+k8s:optional
+  462 | 	// +k8s:ifEnabled("CompositePodGroup")=+k8s:unionMember
+  463 | 	// +k8s:ifEnabled("CompositePodGroup")=+k8s:listType=map
+  464 | 	// +k8s:ifEnabled("CompositePodGroup")=+k8s:listMapKey=name
+  465 | 	// +k8s:ifEnabled("CompositePodGroup")=+k8s:maxItems=8
+  466 | 	// +k8s:ifEnabled("CompositePodGroup")=+k8s:immutable
+  467 | 	CompositePodGroupTemplates []CompositePodGroupTemplate
+  468 | }
+  469 | ```
+  470 | 
+  471 | Similarly to `PodGroupTemplate`, the `CompositePodGroupTemplate` data structure
+  472 | contains all the information necessary to construct a corresponding
+  473 | `CompositePodGroup` object. In addition, `CompositePodGroupTemplate` contains
+  474 | template definitions for the children groups - which can be either
+  475 | `CompositePodGroup` or `PodGroup` objects:
+  476 | 
+  477 | ```go
+  478 | // CompositePodGroupTemplate represents a template for a CompositePodGroup with a scheduling policy.
+  479 | type CompositePodGroupTemplate struct {
+  480 | 	// Name is a unique identifier for the CompositePodGroupTemplate within the Workload.
+  481 | 	// It must be a DNS label. This field is required.
+  482 | 	// This field is immutable.
+  483 | 	//
+  484 | 	// +required
+  485 | 	// +k8s:required
+  486 | 	// +k8s:format=k8s-short-name
+  487 | 	Name string
+  488 | 
+  489 | 	// ...
+  490 | 	// ... scheduling policy, disruption and constraints-related fields ...
+  491 | 	// ...
+  492 | 
+  493 | 	// CompositePodGroupTemplates is the list of templates for children CompositePodGroups.
+  494 | 	// The maximum number of templates is 8. This field is immutable.
+  495 | 	//
+  496 | 	// +optional
+  497 | 	// +listType=map
+  498 | 	// +listMapKey=name
+  499 | 	// +k8s:optional
+  500 | 	// +k8s:listType=map
+  501 | 	// +k8s:listMapKey=name
+  502 | 	// +k8s:maxItems=8
+  503 | 	// +k8s:immutable
+  504 | 	CompositePodGroupTemplates []CompositePodGroupTemplate
+  505 | 
+  506 | 	// PodGroupTemplates is the list of templates for children PodGroups.
+  507 | 	// The maximum number of templates is 8. This field is immutable.
+  508 | 	//
+  509 | 	// +optional
+  510 | 	// +listType=map
+  511 | 	// +listMapKey=name
+  512 | 	// +k8s:optional
+  513 | 	// +k8s:listType=map
+  514 | 	// +k8s:listMapKey=name
+  515 | 	// +k8s:maxItems=8
+  516 | 	// +k8s:immutable
+  517 | 	PodGroupTemplates []PodGroupTemplate
+  518 | }
+  519 | ```
+  520 | 
+  521 | Policy- and constraints-related fields were omitted from the template definition
+  522 | for brevity and clarity - we will discuss them in detail in the deep dive
+  523 | section about the `CompositePodGroup` below. These fields have matching
+  524 | structure and semantics as the fields in `CompositePodGroupTemplate` and their
+  525 | values are supposed to be copied from the template on the `CompositePodGroup`
+  526 | creation.
+  527 | 
+  528 | ### Changes to the `PodGroup` API
+  529 | 
+  530 | There are two changes to the `PodGroup` spec:
+  531 | 
+  532 | - `PodGroupTemplateRef` field gets replaced with an optional `WorkloadRef` that
+  533 |   contains a reference to the `Workload` together with a name of a template
+  534 |   within that `Workload` object.
+  535 | - New field called `ParentCompositePodGroupName` is added which denotes a name
+  536 |   of an optional parent `CompositePodGroup` object.
+  537 | 
+  538 | ```go
+  539 | // PodGroupSpec defines the desired state of a PodGroup.
+  540 | type PodGroupSpec struct {
+  541 | 	// ... existing fields ...
+  542 | 
+  543 | 	// WorkloadRef references an optional PodGroup template within the Workload
+  544 | 	// object that was used to create the PodGroup.
+  545 | 	// This field is immutable.
+  546 | 	//
+  547 | 	// +optional
+  548 | 	// +k8s:optional
+  549 | 	// +k8s:immutable
+  550 | 	WorkloadRef *WorkloadReference `json:"workloadRef"`
+  551 | 
+  552 | 	// ParentCompositePodGroupName contains the name of the parent composite pod group
+  553 | 	// within the same namespace as this pod group.
+  554 | 	// If it's nil, then this pod group is a root of a workload's hierarchy.
+  555 | 	// This field is used only when the CompositePodGroup feature gate is enabled.
+  556 | 	// This field is immutable.
+  557 | 	//
+  558 | 	// +featureGate=CompositePodGroup
+  559 | 	// +optional
+  560 | 	// +k8s:ifDisabled(CompositePodGroup)=+k8s:forbidden
+  561 | 	// +k8s:ifEnabled(CompositePodGroup)=+k8s:optional
+  562 | 	// +k8s:ifEnabled(CompositePodGroup)=+k8s:immutable
+  563 | 	// +k8s:ifEnabled(CompositePodGroup)=+k8s:format=k8s-long-name
+  564 | 	// +k8s:ifEnabled(CompositePodGroup)=+k8s:dependentRequired("workloadRef")
+  565 |   
+  566 | 	ParentCompositePodGroupName *string `json:"parentCompositePodGroupName"`
+  567 | }
+  568 | ```
+  569 | 
+  570 | #### `WorkloadReference`
+  571 | 
+  572 | `WorkloadReference` contains information about the referred `Workload` and the
+  573 | reference to the template definition embedded in that `Workload` object that was
+  574 | used to create that particular `PodGroup`.
+  575 | 
+  576 | ```go
+  577 | // WorkloadReference references the Workload object together with the template
+  578 | // that was used to create a particular PodGroup or CompositePodGroup.
+  579 | type WorkloadReference struct {
+  580 | 	// WorkloadName is the name of the Workload object that contains a template
+  581 | 	// that was used when creating a pod group or a composite pod group. It must
+  582 | 	// be a DNS name.
+  583 | 	// This field is immutable.
+  584 | 	// This field is required.
+  585 | 	//
+  586 | 	// +required
+  587 | 	// +k8s:required
+  588 | 	// +k8s:immutable
+  589 | 	// +k8s:format=k8s-long-name
+  590 | 	WorkloadName string
+  591 | 
+  592 | 	// TemplateName is the name of a template within the Workload object that
+  593 | 	// was used to create a pod group or a composite pod group. It must be a DNS label.
+  594 | 	// This field is immutable.
+  595 | 	// This field is required.
+  596 | 	//
+  597 | 	// +required
+  598 | 	// +k8s:required
+  599 | 	// +k8s:immutable
+  600 | 	// +k8s:format=k8s-short-name
+  601 | 	TemplateName string
+  602 | }
+  603 | ```
+  604 | 
+  605 | #### Standalone `PodGroup` objects
+  606 | 
+  607 | In [KEP-4671], we introduced a notion of standalone `PodGroups` which are
+  608 | `PodGroup` objects that can be created without a matching `Workload` object and
+  609 | their workload reference is hence nil.
+  610 | 
+  611 | This proposal wants to preserve this possibility but limit the use of it to the
+  612 | flat workloads exclusively. In other words, `PodGroup` objects with a non-nil
+  613 | parent reference must have a workload reference.
+  614 | 
+  615 | ### `CompositePodGroup` API
+  616 | 
+  617 | This is the main API change in this proposal. `CompositePodGroup` is a new API
+  618 | resource, hence we need to generate a client for it. In addition, this API
+  619 | supports the status subresource that will be updated with the runtime status
+  620 | information.
+  621 | 
+  622 | ```go
+  623 | // +genclient
+  624 | // +k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object
+  625 | // +k8s:supportsSubresource="/status"
+  626 | 
+  627 | // CompositePodGroup represents a runtime instance of pod groups grouped together.
+  628 | // CompositePodGroups are created by workload controllers (LWS, JobSet, etc...) from
+  629 | // Workload.compositePodGroupTemplates.
+  630 | // CompositePodGroup API enablement is toggled by the CompositePodGroup feature gate.
+  631 | type CompositePodGroup struct {
+  632 | 	metav1.TypeMeta
+  633 | 
+  634 | 	// Standard object's metadata.
+  635 | 	// More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
+  636 | 	//
+  637 | 	// +optional
+  638 | 	metav1.ObjectMeta
+  639 | 
+  640 | 	// Spec defines the desired state of the CompositePodGroup.
+  641 | 	//
+  642 | 	// +required
+  643 | 	Spec CompositePodGroupSpec
+  644 | 
+  645 | 	// Status represents the current observed state of the CompositePodGroup.
+  646 | 	//
+  647 | 	// +optional
+  648 | 	Status CompositePodGroupStatus
+  649 | }
+  650 | ```
+  651 | 
+  652 | #### Spec
+  653 | 
+  654 | `CompositePodGroup` API spec will have a very similar structure to the spec of
+  655 | the `PodGroup` API.
+  656 | 
+  657 | ```go
+  658 | type CompositePodGroupSpec struct {
+  659 | 	// ParentCompositePodGroupName contains the name of the parent composite pod group
+  660 | 	// within the same namespace as this composite pod group. It must be a DNS name.
+  661 | 	// If it's nil, then this composite pod group is a root of a workload's hierarchy.
+  662 | 	// This field is used only when the CompositePodGroup feature gate is enabled.
+  663 | 	// This field is immutable.
+  664 | 	//
+  665 | 	// +optional
+  666 | 	// +k8s:optional
+  667 | 	// +k8s:immutable
+  668 | 	// +k8s:format=k8s-long-name
+  669 | 	ParentCompositePodGroupName *string
+  670 | 
+  671 | 	// WorkloadRef references an optional CompositePodGroup template within the
+  672 | 	// Workload object that was used to create the CompositePodGroup.
+  673 | 	// This field is required.
+  674 | 	// This field is immutable.
+  675 | 	//
+  676 | 	// +required
+  677 | 	// +k8s:required
+  678 | 	// +k8s:immutable
+  679 | 	WorkloadRef *WorkloadReference
+  680 | 
+  681 | 	// SchedulingPolicy defines the scheduling policy for this instance of the CompositePodGroup.
+  682 | 	// Controllers are expected to fill this field by copying it from a CompositePodGroupTemplate.
+  683 | 	// This field is immutable.
+  684 | 	//
+  685 | 	// +required
+  686 | 	// +k8s:required
+  687 | 	// +k8s:immutable
+  688 | 	SchedulingPolicy CompositePodGroupSchedulingPolicy
+  689 | 
+  690 | 	// SchedulingConstraints defines optional scheduling constraints (e.g. topology) for this
+  691 | 	// CompositePodGroup.
+  692 | 	// Controllers are expected to fill this field by copying it from a CompositePodGroupTemplate.
+  693 | 	// This field is immutable.
+  694 | 	// This field is only available when the TopologyAwareWorkloadScheduling feature gate is enabled.
+  695 | 	//
+  696 | 	// +featureGate=TopologyAwareWorkloadScheduling
+  697 | 	// +optional
+  698 | 	// +k8s:ifDisabled(TopologyAwareWorkloadScheduling)=+k8s:forbidden
+  699 | 	// +k8s:ifEnabled(TopologyAwareWorkloadScheduling)=+k8s:optional
+  700 | 	// +k8s:ifEnabled(TopologyAwareWorkloadScheduling)=+k8s:immutable
+  701 | 	SchedulingConstraints *CompositePodGroupSchedulingConstraints
+  702 | 
+  703 | 	// DisruptionMode defines the mode in which a given CompositePodGroup can be disrupted.
+  704 | 	// Controllers are expected to fill this field by copying it from a CompositePodGroupTemplate.
+  705 | 	// One of Single, All. Defaults to Single if unset. This field is immutable.
+  706 | 	//
+  707 | 	// +optional
+  708 | 	// +k8s:optional
+  709 | 	// +k8s:immutable
+  710 | 	// +default={"single": {}}
+  711 | 	DisruptionMode *CompositeDisruptionMode
+  712 | 
+  713 | 	// PriorityClassName defines the priority that should be considered when scheduling this CompositePodGroup.
+  714 | 	// Controllers are expected to fill this field by copying it from a CompositePodGroupTemplate.
+  715 | 	// If left unspecified, it is validated and resolved similarly to the PriorityClassName field in Pods
+  716 | 	// (i.e. if no priority class is specified, admission control can set this to the global default
+  717 | 	// priority class if it exists. Otherwise, the composite pod group's priority will be zero).
+  718 | 	// This field is immutable.
+  719 | 	//
+  720 | 	// +optional
+  721 | 	// +k8s:optional
+  722 | 	// +k8s:format=k8s-long-name
+  723 | 	// +k8s:immutable
+  724 | 	PriorityClassName string
+  725 | 
+  726 | 	// Priority is the value of priority of this composite pod group. Various system components
+  727 | 	// use this field to find the priority of the composite pod group. When Priority Admission
+  728 | 	// Controller is enabled, it prevents users from setting this field. The admission
+  729 | 	// controller populates this field from PriorityClassName.
+  730 | 	// The higher the value, the higher the priority.
+  731 | 	// This field is immutable.
+  732 | 	//
+  733 | 	// +optional
+  734 | 	// +k8s:optional
+  735 | 	// +k8s:immutable
+  736 | 	// +k8s:maximum=1000000000 # HighestUserDefinablePriority
+  737 | 	Priority *int32
+  738 | }
+  739 | ```
+  740 | 
+  741 | ##### Workload reference
+  742 | 
+  743 | The `WorkloadRef` has semantics that matches the meaning of a corresponding
+  744 | field in the `PodGroup` API - with an exception that it is supposed to refer to
+  745 | a `CompositePodGroupTemplate` entry within the `Workload` object, not to a
+  746 | `PodGroupTemplate` entry.
+  747 | 
+  748 | Another difference is that the `WorkloadRef` is required here. Contrary to the
+  749 | `PodGroup` API, we do not support the notion of standalone groups in the
+  750 | `CompositePodGroup` API.
+  751 | 
+  752 | ##### Scheduling policy
+  753 | 
+  754 | Analogous to the scheduling policy defined at the `PodGroup` level for Pods, the
+  755 | `CompositePodGroupSchedulingPolicy` specifies the policy for scheduling child groups
+  756 | belonging to a `CompositePodGroup`. Specifically, this determines whether the nested child
+  757 | groups are admitted and scheduled independently (`Basic`) or treated as an all-or-nothing
+  758 | scheduling unit (`Gang`).
+  759 | 
+  760 | 
+  761 | ```go
+  762 | // CompositePodGroupSchedulingPolicy defines the scheduling configuration for a CompositePodGroup.
+  763 | // Exactly one policy must be set.
+  764 | // +union
+  765 | type CompositePodGroupSchedulingPolicy struct {
+  766 | 	// Basic specifies that the groups of this composite group should be scheduled independently.
+  767 | 	//
+  768 | 	// +optional
+  769 | 	// +k8s:optional
+  770 | 	// +k8s:unionMember
+  771 | 	Basic *BasicGroupSchedulingPolicy
+  772 | 
+  773 | 	// Gang specifies that the groups of this composite group should be scheduled using
+  774 | 	// all-or-nothing semantics.
+  775 | 	//
+  776 | 	// +optional
+  777 | 	// +k8s:optional
+  778 | 	// +k8s:unionMember
+  779 | 	Gang *GangGroupSchedulingPolicy
+  780 | }
+  781 | 
+  782 | // BasicGroupSchedulingPolicy indicates that the groups belonging to the composite group
+  783 | // should be scheduled independently.
+  784 | type BasicGroupSchedulingPolicy struct {
+  785 | 	// This is intentionally empty. Its presence indicates that the basic
+  786 | 	// scheduling policy should be applied. In the future, new fields may appear,
+  787 | 	// describing such constraints on a composite pod group level without
+  788 | 	// "all or nothing" (gang) scheduling.
+  789 | }
+  790 | 
+  791 | // GangGroupSchedulingPolicy indicates that the groups belonging to the composite group
+  792 | // should be scheduled using all-or-nothing semantics.
+  793 | type GangGroupSchedulingPolicy struct {
+  794 | 	// MinGroupCount is the minimum number of child groups that must be schedulable
+  795 | 	// or scheduled at the same time for the scheduler to admit the entire group.
+  796 | 	// It must be a positive integer.
+  797 | 	//
+  798 | 	// +optional
+  799 | 	// +k8s:required
+  800 | 	// +k8s:minimum=1
+  801 | 	MinGroupCount int32
+  802 | }
+  803 | ```
+  804 | 
+  805 | ##### Scheduling constraints
+  806 | 
+  807 | Analogously to `PodGroup`, we can specify topology constraints that need to be
+  808 | taken into account when scheduling a `CompositePodGroup`.
+  809 | 
+  810 | ```go
+  811 | // CompositePodGroupSchedulingConstraints defines scheduling constraints (e.g. topology)
+  812 | // for a CompositePodGroup.
+  813 | type CompositePodGroupSchedulingConstraints struct {
+  814 | 	// Topology defines the topology constraints for the composite pod group.
+  815 | 	// Currently only a single topology constraint can be specified. This may change in the future.
+  816 | 	//
+  817 | 	// +optional
+  818 | 	// +listType=atomic
+  819 | 	// +k8s:optional
+  820 | 	// +k8s:maxItems=1
+  821 | 	// +k8s:listType=atomic
+  822 | 	Topology []TopologyConstraint
+  823 | }
+  824 | ```
+  825 | 
+  826 | Despite having a separate structure storing the constraints for the
+  827 | `CompositePodGroup` API, we will reuse the `TopologyConstraint` struct that is
+  828 | already used in the `PodGroupSchedulingConstraints` type.
+  829 | 
+  830 | When scheduler attempts to schedule a hierarchy of groups that specifies
+  831 | topological constraints on multiple levels, these constraints will be resolved
+  832 | in a top-down manner. This means that such constraints should be ordered from
+  833 | least constrictive ones to to the ones defining the smallest topology domains.
+  834 | 
+  835 | ##### Disruption mode, priority class name and priority
+  836 | 
+  837 | The idea of disruption mode generalizes naturally to the `CompositePodGroup`
+  838 | API:
+  839 | 
+  840 | ```go
+  841 | // DisruptionMode defines how individual entities within a composite pod group can be disrupted.
+  842 | // Exactly one mode must be set.
+  843 | // +union
+  844 | type CompositeDisruptionMode struct {
+  845 | 	// Single specifies that children can be disrupted independently from each other.
+  846 | 	//
+  847 | 	// +optional
+  848 | 	// +k8s:optional
+  849 | 	// +k8s:unionMember
+  850 | 	Single *SingleCompositeDisruptionMode
+  851 | 
+  852 | 	// All specifies that all children can only be disrupted together.
+  853 | 	//
+  854 | 	// +optional
+  855 | 	// +k8s:optional
+  856 | 	// +k8s:unionMember
+  857 | 	All *AllCompositeDisruptionMode
+  858 | }
+  859 | 
+  860 | // SingleCompositeDisruptionMode means that individual children of a CompositePodGroup
+  861 | // can be disrupted or preempted independently.
+  862 | type SingleCompositeDisruptionMode struct {
+  863 | 	// This is intentionally empty.
+  864 | }
+  865 | 
+  866 | // AllCompositeDisruptionMode means that children of a CompositePodGroup can only be
+  867 | // disrupted or preempted together.
+  868 | type AllCompositeDisruptionMode struct {
+  869 | 	// This is intentionally empty.
+  870 | }
+  871 | ```
+  872 | 
+  873 | The nesting of scheduling groups with potentially differing `DisruptionModes` at separate
+  874 | levels of the hierarchy introduces support for complex disruption semantics. 
+  875 | 
+  876 | However, not all hierarchical disruption configurations represent semantically clear runtime
+  877 | states. For example, if a parent `CompositePodGroup` is configured with the `All` disruption
+  878 | mode (requiring the entire subtree to be preempted or disrupted as a single atomic unit) but
+  879 | contains child groups configured with the `Single` disruption mode (allowing their
+  880 | individual elements to be preempted independently), the expected behavior is highly
+  881 | ambiguous. 
+  882 | 
+  883 | To ensure deterministic preemption and eviction behavior, the API will enforce the following
+  884 | structural restrictions on the Workload level API for the Alpha release:
+  885 | 
+  886 | *   A `CompositePodGroupTemplate` configured with the `All` disruption mode can only have
+  887 | children groups (nested `CompositePodGroupTemplates` or leaf `PodGroupTemplates`) that are also
+  888 | configured with the
+  889 | `All` disruption mode.
+  890 | *   A `CompositePodGroupTemplate` configured with the `Single` disruption mode can have children
+  891 | groups configured with either the `Single` or `All` disruption modes.
+  892 | 
+  893 | Runtime structure validation and more complex configurations will be considered for Beta and
+  894 | future releases once concrete production use-cases and community feedback are established.
+  895 | 
+  896 | The `Priority` and the `PriorityClassName` fields are resolved in the exact same
+  897 | way as they already are for Pods and `PodGroups` - specifically, the `Priority`
+  898 | admission controller gets extended to additionally support the
+  899 | `CompositePodGroup` API.
+  900 | 
+  901 | We enforce a strict single-priority constraint: all member groups and pods
+  902 | within a single group hierarchy tree **must share the exact same priority**.
+  903 | Support for differing group-level priorities under basic scheduling policies it
+  904 | will be explored independently of KEP-6012 in a dedicated KEP when we prioritize
+  905 | the relevant usecases.
+  906 | 
+  907 | The value of the `Priority` field is being used in the following two contexts:
+  908 | 
+  909 | - `CompositePodGroup` objects without a parent reference are being put in the
+  910 |   scheduling queue. Their priority is taken into account by the PrioritySort
+  911 |   plugin when determining the importance of scheduling unit.
+  912 | - When running preemption to fit a `CompositePodGroup` in the cluster, only
+  913 |   preemption units (individual `Pods` or `PodGroups` or `CompositePodGroups`) with a
+  914 |   lower priority than the preemptor can be selected as prospective victims.
+  915 | 
+  916 | #### Status
+  917 | 
+  918 | Analogous to `PodGroupStatus`, `CompositePodGroupStatus` represents the observed state of a `CompositePodGroup`.
+  919 | 
+  920 | ```go
+  921 | // CompositePodGroupStatus represents information about the status of a composite pod group.
+  922 | type CompositePodGroupStatus struct {
+  923 | 	// Conditions represent the latest observations of the CompositePodGroup's state.
+  924 | 	//
+  925 | 	// Known condition types:
+  926 | 	// - "CompositePodGroupInitiallyScheduled": Indicates whether the overall scheduling requirement
+  927 | 	//   for the subtree under this CompositePodGroup has been satisfied. Once this condition
+  928 | 	//   transitions to True, it serves as a terminal state and will never revert to False,
+  929 | 	//   even if pods are subsequently deleted and group constraints are no longer met.
+  930 | 	// - "DisruptionTarget": Indicates whether the CompositePodGroup is about to be terminated
+  931 | 	//   due to disruption such as preemption.
+  932 | 	//
+  933 | 	// Known reasons for the CompositePodGroupInitiallyScheduled condition:
+  934 | 	// - "Unschedulable": The CompositePodGroup's subtree could not be placed due to resource constraints,
+  935 | 	//   affinity/anti-affinity, or topological constraints.
+  936 | 	// - "SchedulerError": The CompositePodGroup cannot be scheduled due to some internal error
+  937 | 	//   that occurred during scheduling.
+  938 | 	// - "Invalid": Set to True when kube-scheduler detects an invalid group layout during
+  939 | 	//   runtime validation. The `message` field details the specific layout violation (such as
+  940 | 	//   a detected cycle, exceeding the maximum depth of 4, or referencing multiple distinct Workloads).
+  941 | 	//
+  942 | 	// Known reasons for the DisruptionTarget condition:
+  943 | 	// - "PreemptionByScheduler": The CompositePodGroup was targeted by the scheduler's preemption loop
+  944 | 	//   to free up capacity for higher-priority preemptors.
+  945 | 	//
+  946 | 	// +optional
+  947 | 	// +patchMergeKey=type
+  948 | 	// +patchStrategy=merge
+  949 | 	// +listType=map
+  950 | 	// +listMapKey=type
+  951 | 	Conditions []metav1.Condition
+  952 | }
+  953 | ```
+  954 | 
+  955 | ### API consumption model
+  956 | 
+  957 | The `CompositePodGroup` API is intended to be used in a similar way to how the
+  958 | `PodGroup` API is supposed to be used according to [KEP-4671].
+  959 | 
+  960 | The following sequence of events describes the lifecycle and responsibilities of
+  961 | various actors in the cluster in a happy path:
+  962 | 
+  963 | 1. User creates a true workload (e.g. `JobSet`),
+  964 | 2. Controller (e.g. `JobSet` controller) creates the Workload object,
+  965 | 3. Controller creates all groups in the scheduling hierarchy, from root
+  966 |    (`CompositePodGroup`) to leaves (`PodGroups`),
+  967 | 4. Workload's Pods are getting created (by e.g. the Job controller),
+  968 | 5. kube-scheduler tends to scheduling the Pods,
+  969 | 6. User deletes the true workload,
+  970 | 7. Pods are deleted by the GC controller in kube-controller-manager,
+  971 | 8. Groups in the scheduling hierarchy are deleted by the GC controller, from
+  972 |    leaves to the root.
+  973 | 
+  974 | #### Object ownership and garbage collection
+  975 | 
+  976 | `Workload` and `PodGroup` objects continue to be owned by true workloads. Same
+  977 | approach is applied to the `CompositePodGroup` objects.
+  978 | 
+  979 | To ensure "bottom-up" garbage collection of the scheduling groups hierarchy, we
+  980 | extend the idea introduced in [KEP-4671] that leverages finalizers to
+  981 | additionally take `CompositePodGroups` into account. Specifically:
+  982 | 
+  983 | - the `PodGroupProtection` admission plugin adds a dedicated finalizer to newly
+  984 |   created `CompositePodGroups`,
+  985 | - the `PodGroup` protection controller removes that finalizer from a
+  986 |   `CompositePodGroup` when it has a deletion timestamp and no child groups exist
+  987 |   for that `CompositePodGroup` anymore.
+  988 | 
+  989 | ### API validation
+  990 | 
+  991 | This section contains complicated validation that need to be executed when the
+  992 | new API is being used. Simple and obvious checks that can be easily covered
+  993 | today by the declarative validation are left out on purpose here since they are
+  994 | already embedded in the API snippets in paragraphs above.
+  995 | 
+  996 | #### `Workload`
+  997 | 
+  998 | `Workload` object now contains a hierarchy of templates that could have a large
+  999 | depth. While some workloads might have convoluted hierarchy, we do not want to
+ 1000 | allow arbitrarily large tree structures. We start with supporting the depth of
+ 1001 | group template hierarchy of up to 4 levels. This should suffice for all use
+ 1002 | cases that we are aware of today - if future proves otherwise, however, we could
+ 1003 | revisit this limit and bump it up further.
+ 1004 | 
+ 1005 | Apart from that, we also need to validate uniqueness of template names within
+ 1006 | the whole template hierarchy in a single `Workload` object - otherwise, template
+ 1007 | references would be ambiguous.
+ 1008 | 
+ 1009 | To verify both of these conditions, we will add a new hand-written validation that
+ 1010 | targets new `Workload` objects and performs both of these checks.
+ 1011 | 
+ 1012 | #### Group hierarchy
+ 1013 | 
+ 1014 | Because `Workload` API embeds the whole template hierarchy, we can statically
+ 1015 | verify its depth in kube-apiserver. Unfortunately, we cannot perform analogous
+ 1016 | checks for the group hierarchy in a way that completely eliminates race
+ 1017 | conditions - due to the eventually consistent nature of Kubernetes, cross-object
+ 1018 | validation can be performed only in a best-effort manner.
+ 1019 | 
+ 1020 | That said, a misbehaving controller might create a `Workload` object and a set
+ 1021 | of group objects that form a hierarchy which is not reflected in that
+ 1022 | `Workload`. In such case, the controller can create a group hierarchy that:
+ 1023 | 
+ 1024 | - Is deeper than allowed,
+ 1025 | - Contains a cyclical parent reference relationship,
+ 1026 | - References to more than a single `Workload`,
+ 1027 | - Contains differing priorities or preemption policies,
+ 1028 | - Contains semantically improper parent-child relationships:
+ 1029 |   - A `gang` parent group with a `basic` child group,
+ 1030 |   - A parent group with `All` disruption mode that has a child group with the
+ 1031 |     `Single` disruption mode.
+ 1032 | 
+ 1033 | Each of these should be treated as a failure mode since it is essentially a
+ 1034 | manifestation of the API misuse. Because of that we will make kube-scheduler
+ 1035 | responsible for discovering them at runtime and preventing invalid hierarchies
+ 1036 | from being scheduled. For rooted hierarchies that enter the scheduling cycle,
+ 1037 | the scheduler will also update the status of all groups within the hierarchy
+ 1038 | accordingly (deeming those groups invalid).
+ 1039 | 
+ 1040 | ##### Runtime validation
+ 1041 | 
+ 1042 | In Alpha, we initially envisioned watching `Workload` objects in `kube-scheduler`
+ 1043 | to verify that the runtime group hierarchy matches the template tree defined in
+ 1044 | the `Workload` specification, executed via a dedicated background loop in the
+ 1045 | scheduling queue. That loop would periodically scan stalled/incomplete structures
+ 1046 | in the queue (such as `workloadForest` and `incompletePodGroupPods`), validate
+ 1047 | hierarchies retained there for an extended period, and update group statuses to
+ 1048 | report misconfigurations.
+ 1049 | 
+ 1050 | However, upon deeper evaluation for Beta, we decided against watching `Workload`
+ 1051 | objects in the scheduler and against running a background validation loop in the
+ 1052 | scheduling queue:
+ 1053 | 
+ 1054 | * **Unnecessary `Workload` watch overhead:** Watching `Workload` objects in
+ 1055 |   kube-scheduler solely to compare runtime group trees against `Workload`
+ 1056 |   templates adds cache overhead and cross-resource synchronization races without
+ 1057 |   being necessary for safe scheduling. Enforcing self-contained structural and
+ 1058 |   semantic invariants on the group hierarchy itself is sufficient.
+ 1059 | * **Unclear performance implications:** A background queue scan would need to
+ 1060 |   hold the scheduling queue lock while traversing hierarchies, potentially for a
+ 1061 |   longer period of time, negatively impacting the scheduling throughput.
+ 1062 | * **Increased complexity of the queue:** Making the scheduling queue execute API
+ 1063 |   status updates would require non-trivial synchronization to prevent races with
+ 1064 |   the scheduling cycle, as well as arbitrary tuning of scan intervals and
+ 1065 |   retention thresholds in `incompletePodGroupPods`.
+ 1066 | * **Validation in the scheduling cycle is necessary regardless:** Because group
+ 1067 |   and pod objects are created and updated asynchronously, a hierarchy can be or
+ 1068 |   become invalid at any point while residing in the scheduling queue. Even if
+ 1069 |   the queue attempted to validate hierarchies, the scheduling cycle would still
+ 1070 |   need to re-validate every popped hierarchy before scheduling it, rendering
+ 1071 |   queue-level validation redundant.
+ 1072 | 
+ 1073 | Consequently, we do not enforce queued hierarchies to be valid in the scheduling
+ 1074 | queue. An invalid hierarchy can be queued and popped normally; instead, runtime
+ 1075 | hierarchy validation in Beta is performed exclusively at the beginning of the
+ 1076 | scheduling cycle each time a hierarchy is popped. Concretely, we extend the
+ 1077 | `validatePodGroup` method to verify the structural and semantic conditions
+ 1078 | listed in the previous section. If any check fails, the scheduling cycle aborts
+ 1079 | early and updates the statuses of all groups and pods within the hierarchy to
+ 1080 | mark them as invalid.
+ 1081 | 
+ 1082 | Note that group hierarchies containing parent reference cycles cannot resolve a
+ 1083 | root group. While queue insertion and `PreEnqueue` traversal must guard against
+ 1084 | cycles to prevent infinite loops in the scheduling queue, cyclical hierarchies
+ 1085 | will remain in `workloadForest` and `incompletePodGroupPods` without ever
+ 1086 | entering the scheduling cycle. As a result, `validatePodGroup` will not execute
+ 1087 | for cycles and the scheduler will not update their status conditions. Because
+ 1088 | creating cyclical references requires a severe bug in a workload controller,
+ 1089 | this edge case is unlikely in practice; if operational experience proves
+ 1090 | otherwise, we can revisit adding out-of-band cycle reporting in the future.
+ 1091 | 
+ 1092 | ### Changes in kube-scheduler
+ 1093 | 
+ 1094 | #### Multi-level gang scheduling
+ 1095 | 
+ 1096 | Below we describe the high-level changes in `kube-scheduler` required to
+ 1097 | support multi-level gang scheduling.
+ 1098 | 
+ 1099 | ##### Prerequisites
+ 1100 | To enable multi-level gang scheduling, we must generalize internal data
+ 1101 | structures, extend the core scheduling queue, and adapt plugin extension
+ 1102 | points:
+ 1103 | 
+ 1104 | 1. **Polymorphic `PodGroupInfo` Generalization:** In the internal scheduler
+ 1105 |    implementation, the existing `PodGroupInfo` struct (which represents a
+ 1106 |    scheduling group in queue memory and cache) is generalized to
+ 1107 |    polymorphically represent both leaf `PodGroups` and `CompositePodGroups`.
+ 1108 |    This unified representation significantly reduces code and interface
+ 1109 |    duplication, allowing scheduling plugins to process all hierarchy levels
+ 1110 |    uniformly.
+ 1111 | 2. **Scheduling Queue Support for CPGs:** The core scheduling queue is
+ 1112 |    extended to natively support root `CompositePodGroups` (CPGs without a
+ 1113 |    parent reference) and standalone `PodGroups` as the sole root scheduling
+ 1114 |    units. To support this, the `QueuedEntityInfo` wrapper struct (introduced
+ 1115 |    in [PR #138567](https://github.com/kubernetes/kubernetes/pull/138567)) is
+ 1116 |    generalized polymorphically to wrap either a standalone Pod, a standalone
+ 1117 |    `PodGroupInfo`, or a nested parent `CompositePodGroup` hierarchy, allowing
+ 1118 |    the queue to sort and pop them uniformly. To preserve this root-only
+ 1119 |    queue property in the presence of asynchronous, potentially out-of-order
+ 1120 |    object arrivals:
+ 1121 |    * Observed groups are stored in a dedicated `workloadForest` structure. When
+ 1122 |      a child group is added, it proactively registers itself in a `children` map
+ 1123 |      under its parent key even if the parent has not yet been observed, avoiding
+ 1124 |      retroactive scans. A group with any ancestor missing cannot resolve a root
+ 1125 |      and stays in `workloadForest` without entering the active, backoff or
+ 1126 |      unschedulable queue.
+ 1127 |    * Member pods whose root group cannot be resolved are held in the
+ 1128 |      `incompletePodGroupPods` structure. These pods are bypassed during
+ 1129 |      scheduling passes while remaining receptive to informer updates and
+ 1130 |      deletions. Once the root group arrives and the hierarchy is complete, leaf
+ 1131 |      pods are drained from `incompletePodGroupPods` and dispatched to join the
+ 1132 |      queued root entity (or grafted into an already-queued root subtree).
+ 1133 | 3. **`PreEnqueue` Extension Point:** Currently, this extension point is
+ 1134 |    defined strictly at the individual `Pod` level. Under KEP-6012, this
+ 1135 |    prerequisite remains unchanged: `PreEnqueue` will operate strictly at the
+ 1136 |    Pod level (where the Pod-level plugin check recursively resolves parent CPG
+ 1137 |    tree admissibility for the member pod's hierarchy).
+ 1138 | 
+ 1139 |    *(Note: Alternatively, one could introduce a group-level PreEnqueue
+ 1140 |    extension point. However, this would require adding support for group-level
+ 1141 |    queuing hints in the scheduler queue backend to react only to relevant
+ 1142 |    events. Due to high complexity of this approach, we stick to the Pod-level
+ 1143 |    PreEnqueue given it was deemed sufficient in Alpha. At the same time, this
+ 1144 |    design choice can be revisited in the future independently of the KEP if
+ 1145 |    needed).*
+ 1146 | 4. **`PlacementFeasible` Extension Point:** Currently, this extension point exists
+ 1147 |    at the `PodGroup` level (introduced in
+ 1148 |    [PR #138643](https://github.com/kubernetes/kubernetes/pull/138643)).
+ 1149 |    Under KEP-6012, we extend this extension point under our polymorphic `PodGroupInfo`
+ 1150 |    representation to support the validation of hierarchical constraints at the
+ 1151 |    `CompositePodGroup` level.
+ 1152 | 
+ 1153 |    To support this cleanly, we refactor the return statuses of `PlacementFeasible` to be
+ 1154 |    more semantically precise and aligned with scheduling framework conventions.
+ 1155 |    This refactoring is highly beneficial for both flat `PodGroup` and hierarchical
+ 1156 |    `CompositePodGroup` workloads. In the existing flat gang scheduling design, the
+ 1157 |    `PlacementFeasible` check merges preemptable and unpreemptable scheduling failures
+ 1158 |    under a single `Unschedulable` status. As a result, the scheduler cannot distinguish
+ 1159 |    between a soft failure (e.g., a PodGroup or CompositePodGroup can be scheduled if
+ 1160 |    we preempt other workloads in the cluster) and a hard failure (e.g., the group is
+ 1161 |    mathematically impossible to schedule even if we preempt all other workloads).
+ 1162 |    This leads to unnecessary resource simulation and costly preemption sweeps that are
+ 1163 |    mathematically guaranteed to fail.
+ 1164 | 
+ 1165 |    By introducing the refactored status space, the scheduler immediately aborts the
+ 1166 |    evaluation of a nested `PodGroupInfo` subtree as soon as its `PlacementFeasible`
+ 1167 |    check returns `Unschedulable` or `UnschedulableAndUnresolvable`. The parent CPG then
+ 1168 |    receives this status, which may or may not trigger a further cascading abort up the
+ 1169 |    hierarchy stack, potentially terminating the entire active scheduling cycle early and
+ 1170 |    saving significant CPU cycles.
+ 1171 |    
+ 1172 |    Additionally, these statuses explicitly dictate preemption behavior:
+ 1173 |    * **`Success`:** Constraints are fully satisfied (simulated scheduled count
+ 1174 |      $\ge MinCount$ or $MinGroupCount$).
+ 1175 |    * **`Wait`:** Currently unsatisfied, but possible to satisfy purely with free
+ 1176 |      capacity as remaining members are simulated.
+ 1177 |    * **`Unschedulable`:** Unsatisfied with free capacity, but resolvable via preemption.
+ 1178 |      This indicates that the group should be actively considered during the workload
+ 1179 |      preemption phase.
+ 1180 |    * **`UnschedulableAndUnresolvable`:** Irreversibly unsatisfied; preemption cannot
+ 1181 |      help. This indicates that the group should not be considered for preemption,
+ 1182 |      allowing the scheduler to completely skip preemption evaluation.
+ 1183 | 
+ 1184 |    For the exact algorithm determining how these statuses are returned and evaluated
+ 1185 |    during recursive scheduling, see [GangScheduling Plugin Changes](#gangscheduling-plugin-changes).
+ 1186 | 
+ 1187 | ##### GangScheduling Plugin Changes
+ 1188 | 
+ 1189 | 1. **`PreEnqueue`:**
+ 1190 |    Executed at the Pod-level during the enqueue stage for each member pod of
+ 1191 |    a popped hierarchy unit. The plugin climbs parent references up to the
+ 1192 |    root CPG ancestor, traversing the tree to recursively verify that the
+ 1193 |    subtree contains the required minimum quantities:
+ 1194 |    * **For a leaf `PodGroup`:** Verifies if the group is `admissible`
+ 1195 |      (total pending or running member pods in the cluster $\ge$ `minCount`).
+ 1196 |    * **For a `CompositePodGroup`:** Verifies that the number of `admissible`
+ 1197 |      child groups in its subtree $\ge$ `minGroupCount`.
+ 1198 |    * If the admissibility check for the root CPG fails, the individual
+ 1199 |      pod's enqueuing is rejected, and it remains inside the scheduling queue.
+ 1200 | 
+ 1201 | 2. **`PlacementFeasible`:**
+ 1202 |    Executed for each `PodGroupInfo` node in the popped hierarchy tree as a part
+ 1203 |    of the `groupRecursiveSchedulingDefaultAlgorithm` routine during in-memory
+ 1204 |    simulation. Under this KEP, we extend `PlacementFeasible` to support both flat
+ 1205 |    `PodGroups` and hierarchical `CompositePodGroups` using a unified status
+ 1206 |    evaluation model.
+ 1207 | 
+ 1208 |    To define the status transition logic uniformly for both `PodGroup` and
+ 1209 |    `CompositePodGroup`, we introduce the following variables evaluated during the
+ 1210 |    in-memory scheduling iteration:
+ 1211 |    * **`M`**: The required minimum count. For a flat `PodGroup`, $M = $ `minCount`.
+ 1212 |      For a `CompositePodGroup`, $M = $ `minGroupCount`.
+ 1213 |    * **`S`**: The count of child elements successfully scheduled in memory with the
+ 1214 |      `Success` status.
+ 1215 |    * **`R`**: The count of remaining, untried child elements that are potentially
+ 1216 |      admissible.
+ 1217 |    * **`U`**: The count of child elements that returned an `Unschedulable` status.
+ 1218 |    * **`UU`**: The count of child elements that returned `UnschedulableAndUnresolvable`.
+ 1219 | 
+ 1220 |    > [!NOTE]
+ 1221 |    > Historically, pod-level `UnschedulableAndUnresolvable` may have been used to denote
+ 1222 |    > pods that cannot be scheduled even if other pods in the cluster are deleted (preempted).
+ 1223 |    > In the context of pod groups, preemption may also cause some pods to be assigned to different
+ 1224 |    > nodes, which may break plugin assumptions. Until that contract is explicitly defined,
+ 1225 |    > at the leaf level, `U` will be the count of pods that returned `Unschedulable`
+ 1226 |    > **or `UnschedulableAndUnresolvable`**, and `UU` will be 0.
+ 1227 | 
+ 1228 |    Using these variables, the `PlacementFeasible` status is resolved as follows:
+ 1229 |    * **`Success`**: $S \ge M$. The constraints are fully satisfied.
+ 1230 |    * **`Wait`**: $S < M$, but $S + R \ge M$. Currently unsatisfied, but satisfying the
+ 1231 |      constraints purely with free capacity remains possible.
+ 1232 |    * **`Unschedulable`**: $S + R < M$, but $S + R + U \ge M$. The constraints cannot
+ 1233 |      be satisfied purely with free capacity, but triggering preemption on behalf of
+ 1234 |      the `Unschedulable` child elements can resolve the constraints.
+ 1235 |    * **`UnschedulableAndUnresolvable`**: $S + R + U < M$. Even with maximum preemption
+ 1236 |      of all `Unschedulable` elements, it is mathematically impossible to satisfy the
+ 1237 |      minimum constraints because there are not enough child elements to schedule
+ 1238 |      or too many child elements failed with the `UnschedulableAndUnresolvable` status.
+ 1239 | 
+ 1240 | 
+ 1241 |    This status logic is applied identically at all levels of the tree:
+ 1242 |    * **For a leaf `PodGroup`:** The child elements are the individual member pods.
+ 1243 |      The status of each pod is checked (whether it successfully placed, failed due
+ 1244 |      to soft resource constraints, or failed due to hard selector/topology mismatches).
+ 1245 |    * **For a `CompositePodGroup`:** The child elements are its nested child groups,
+ 1246 |      and their status is checked recursively using the returned `PlacementFeasible`
+ 1247 |      values.
+ 1248 | 
+ 1249 | 3. **`EventsToRegister`:**
+ 1250 |    Currently, the flat `GangScheduling` plugin's `EventsToRegister` method
+ 1251 |    registers a subscription for `PodGroup` ADD events to promote blocked units.
+ 1252 |    To support multi-level hierarchies, we extend this method to additionally
+ 1253 |    subscribe to `CompositePodGroup` ADD events.
+ 1254 | 
+ 1255 |    In Beta, we are going to support elastic multi-level workloads by making the
+ 1256 |    `minGroupCount` field mutable. In case of a group hierarchy held in the
+ 1257 |    unschedulable queue, decreasing the value of `minGroupCount` for one of its
+ 1258 |    groups might make the whole group admissible to the active queue. Because of
+ 1259 |    that, the `GangScheduling` plugin will also subscribe to the
+ 1260 |    `CompositePodGroup` UPDATE events.
+ 1261 | 
+ 1262 | ##### Recursive Scheduling Cycle Execution
+ 1263 | In `schedule_one_podgroup.go`, the scheduler processes a popped root unit (a root
+ 1264 | `PodGroupInfo`) by running **`groupRecursiveSchedulingDefaultAlgorithm`**, which is
+ 1265 | the recursive version of **`podGroupSchedulingDefaultAlgorithm`** routine.
+ 1266 | Throughout this recursive simulation phase, all pod-to-node assignments
+ 1267 | are tracked strictly **in memory** in the `nodeInfoSnapshot` as temporary state
+ 1268 | before final binding:
+ 1269 | 
+ 1270 | 1. **If the active node is a leaf `PodGroup`:** Runs the same logic as in the standard,
+ 1271 |    flat, single-level `podGroupSchedulingDefaultAlgorithm` routine to simulate member
+ 1272 |    pod placements in memory, but uses the refactored `PlacementFeasible` status interpretation
+ 1273 |    logic. The scheduling loop reacts to the `Wait`, `Success`, `Unschedulable`, and
+ 1274 |    `UnschedulableAndUnresolvable` statuses in an identical, analogical manner to
+ 1275 |    the recursive child-group simulation described below for `CompositePodGroups`.
+ 1276 | 2. **If the active node is a `CompositePodGroup`:** It iterates through its nested
+ 1277 |    child groups in their pre-sorted order, executing the recursive
+ 1278 |    `groupRecursiveSchedulingDefaultAlgorithm` sequentially. After in-memory scheduling
+ 1279 |    each child group, the scheduler invokes the extended `PlacementFeasible` checker
+ 1280 |    under the parent CPG's `PodGroupInfo` to evaluate its overall state:
+ 1281 |    * **`Success`:** The CPG's nested minimum constraints (`minGroupCount`) are met.
+ 1282 |      Under the greedy **Alpha** phase, the scheduler continues simulating subsequent
+ 1283 |      sibling groups to maximize cluster utilization.
+ 1284 |    * **`Wait`:** The `minGroupCount` is not yet satisfied, but satisfying the constraint
+ 1285 |      purely with free capacity remains possible. The scheduler continues processing.
+ 1286 |    * **`Unschedulable`:** The parent CPG constraints cannot be met with free capacity,
+ 1287 |      but are resolvable via preemption. The scheduler immediately aborts its child-group
+ 1288 |      evaluation loop, reverts all of its in-memory changes, and returns `Unschedulable`
+ 1289 |      up the stack.
+ 1290 |    * **`UnschedulableAndUnresolvable`:** The parent CPG is mathematically impossible
+ 1291 |      to satisfy. The scheduler immediately aborts its child-group evaluation loop,
+ 1292 |      reverts all of its in-memory changes, and returns `UnschedulableAndUnresolvable`
+ 1293 |      up the stack.
+ 1294 | 3. **Commit Bindings:** If the root-level recursion resolves and returns
+ 1295 |    `Success`, the scheduler commits and writes the entire tree's resolved pod
+ 1296 |    bindings from memory to the API server.
+ 1297 | 
+ 1298 | > [!NOTE]
+ 1299 | > **No-Backtracking:** Sibling child groups under a `CompositePodGroup` are
+ 1300 | > simulated sequentially in their pre-sorted order without backtracking. If a
+ 1301 | > child group placement (e.g. `PG-1`) consumes resources in a way that
+ 1302 | > subsequently blocks its sibling (e.g. `PG-2`) from meeting its `minCount`
+ 1303 | > requirement, which in turn prevents the parent CPG from satisfying its
+ 1304 | > `minGroupCount` threshold, the scheduler does not retroactively evaluate
+ 1305 | > alternative placements or orderings for the earlier child group.
+ 1306 | >
+ 1307 | > While we considered bounded backtracking heuristics for **Beta**, we decided
+ 1308 | > against implementing it in the scope of this KEP. Because search heuristics
+ 1309 | > can be introduced in a backward-compatible manner, this decision can be
+ 1310 | > revisited in future releases if production demand arises. See
+ 1311 | > [Backtracking in the scheduling algorithm](#backtracking-in-the-scheduling-algorithm)
+ 1312 | > for further details.
+ 1313 | 
+ 1314 | ###### In-memory simulation state revert across the recursion stack
+ 1315 | 
+ 1316 | In the existing flat gang scheduling implementation,
+ 1317 | `podGroupSchedulingDefaultAlgorithm` is fully self-contained. When a member
+ 1318 | pod is assumed, a `revertFn` is registered and executed via `defer` upon
+ 1319 | function exit, restoring the `nodeInfoSnapshot` to its pre-execution state.
+ 1320 | 
+ 1321 | Under a nested `CompositePodGroup` hierarchy, deferred local reverts on
+ 1322 | function exit would prematurely clear assumed pod allocations of a
+ 1323 | successfully simulated child group (e.g. `PG-1`) before its sibling (e.g.
+ 1324 | `PG-2`) is evaluated. Sibling groups would fail to see the consumed capacity
+ 1325 | in the memory snapshot, leading to resource over-commitments and deadlocks.
+ 1326 | 
+ 1327 | To resolve this, the recursive algorithm does not defer execution of the
+ 1328 | revert closures locally. Instead, as each child group runs its in-memory
+ 1329 | simulation, the registered `revertFn` closures are returned and accumulated
+ 1330 | (`[]revertFn`) up the recursion stack to the root CPG. Upon exit from the
+ 1331 | top-level `runRootSchedulingAlgorithm` execution pass, the accumulated revert
+ 1332 | closures are always executed all-at-once, cleanly restoring the shared
+ 1333 | `nodeInfoSnapshot` to its pre-execution state before the separate, asynchronous
+ 1334 | binding cycle triggers. To preserve the cache's transactional integrity, these
+ 1335 | accumulated reverts must be executed in the exact reverse order of their
+ 1336 | registration (matching how native deferred execution operates), ensuring the
+ 1337 | last registered revert is called first to cleanly roll back node allocations.
+ 1338 | 
+ 1339 | ##### Scheduling sequence for PodGroups
+ 1340 | 
+ 1341 | To ensure a deterministic processing sequence, child groups under a
+ 1342 | `CompositePodGroup` are sorted and cached inside the scheduling queue when the
+ 1343 | group objects are added to queue memory. During the scheduling cycle, the
+ 1344 | scheduler evaluates descendant child groups in this pre-sorted order.
+ 1345 | 
+ 1346 | Since Alpha, the order of evaluation of child groups is induced by their
+ 1347 | creation timestamps which is consistent with the order in which Pods in leaf
+ 1348 | `PodGroups` are evaluated in the scheduling algorithm.
+ 1349 | 
+ 1350 | ###### Preemption triggering rules
+ 1351 | Preemption is strictly evaluated and executed only at the root level of the
+ 1352 | group hierarchy, preventing isolated and competing preemption passes at
+ 1353 | intermediate levels.
+ 1354 | 
+ 1355 | Consistent with flat gang scheduling ([KEP-4671]), binding and preemption
+ 1356 | never occur inside the same scheduling cycle. The preemption triggering
+ 1357 | rules under this KEP are updated to align with the refactored `PlacementFeasible`
+ 1358 | statuses:
+ 1359 | * **If the root-level `PlacementFeasible` returns `Success`:** If the recursive
+ 1360 |   in-memory simulation successfully satisfies the minimum scheduling requirements
+ 1361 |   (at least `minGroupCount` child groups under a CPG tree, or `minCount` pods under
+ 1362 |   a flat `PodGroup`), the scheduling cycle succeeds. The scheduler does not
+ 1363 |   trigger preemption. Instead, it commits bindings for all successfully placed
+ 1364 |   member pods (comprising the minimal gang and any extra pods that placed under
+ 1365 |   Alpha's greedy pass). Any remaining member pods that failed scheduling are
+ 1366 |   returned to the scheduling queue, which subsequently places the entire hierarchy
+ 1367 |   back into the queue for re-evaluation.
+ 1368 | * **If the root-level `PlacementFeasible` returns `Unschedulable`:** If the simulation
+ 1369 |   fails to satisfy the minimum requirements purely with free capacity, but the
+ 1370 |   failure is resolvable (i.e. `Unschedulable`), no pod bindings are committed.
+ 1371 |   The scheduler triggers the workload preemption engine at the root level of
+ 1372 |   the hierarchy to release cluster capacity for the failed member pods.
+ 1373 | * **If the root-level `PlacementFeasible` returns `UnschedulableAndUnresolvable`:** If
+ 1374 |   the simulation reveals that the constraints are mathematically impossible to
+ 1375 |   satisfy (even if maximum preemption is used, e.g. due to hard node selectors or
+ 1376 |   lack of admissible member pods), the scheduler does not commit any bindings
+ 1377 |   and does NOT trigger preemption. The scheduling cycle aborts early, saving
+ 1378 |   wasteful CPU processing, and the hierarchy is sent back to the queue.
+ 1379 | * **During subsequent cycles:** In subsequent scheduling cycles, when the root CPG
+ 1380 |   with pending extra or newly scaled member pods pops from the queue, the
+ 1381 |   standard recursive scheduling algorithm is executed for the root CPG
+ 1382 |   hierarchy. If at least one pending member pod is placed, the scheduler commits
+ 1383 |   the bindings for the newly placed pods without triggering preemption, and any
+ 1384 |   remaining unscheduled pods are returned to the queue for the next cycle. If the
+ 1385 |   recursive algorithm fails to place even a single pending member pod, the
+ 1386 |   scheduler triggers the preemption engine at the root CPG level to release
+ 1387 |   capacity for the unschedulable pods.
+ 1388 | 
+ 1389 | In summary, workload preemption is triggered at the root level if and only if:
+ 1390 | the root-level `PlacementFeasible` returns `Unschedulable` (i.e., the scheduling
+ 1391 | policy is not satisfied but is resolvable via preemption), OR the scheduling
+ 1392 | policy is satisfied, the hierarchy was already scheduled in a previous cycle,
+ 1393 | and the scheduler failed to place any of the pending member pods in the current
+ 1394 | cycle.
+ 1395 | 
+ 1396 | For Beta, we considered adjustments to the logic responsible for deciding
+ 1397 | whether to trigger preemption during subsequent scheduling attempts if not all
+ 1398 | pending pods are successfully placed. We brainstormed an approach that extends
+ 1399 | the notion of "partially scheduled" groups originally proposed in the gang
+ 1400 | scheduling [KEP-4671](https://github.com/kubernetes/enhancements/pull/6194) to
+ 1401 | CPGs and implemented a proof-of-concept in
+ 1402 | [PR #142314](https://github.com/kubernetes/kubernetes/pull/142314). However,
+ 1403 | after closer inspection of the POC, we noticed various problems with this
+ 1404 | approach:
+ 1405 | - Properly determining whether the cycle handles an initial or subsequent
+ 1406 |   scheduling attempt for a root CPG would require leaking the business logic of
+ 1407 |   the `GangScheduling` plugin to policy-agnostic layers of the scheduler.
+ 1408 | - Reasoning about when a root CPG with basic policy is partially scheduled
+ 1409 |   becomes difficult when the group hierarchy consists of a combination of basic
+ 1410 |   and gang groups.
+ 1411 | - The control flow around `PlacementFeasible` and `PodGroupPostFilter` becomes
+ 1412 |   much more complex in the scheduling cycle, additionally making these two
+ 1413 |   interfaces more difficult for out-of-tree plugins to implement.
+ 1414 | - It is unclear which candidate placements to prefer in TAS, as it might make
+ 1415 |   more sense to select a lower-scoring fully scheduled placement over a
+ 1416 |   higher-scoring partially scheduled one in order to reduce the chance of
+ 1417 |   invoking preemption unnecessarily.
+ 1418 | 
+ 1419 | The issues above significantly raise the complexity of a prospective adjustment
+ 1420 | to the current rules governing the preemption decision inside the scheduling
+ 1421 | cycle for subsequent scheduling attempts. Because of this, we decided to retain
+ 1422 | the current logic implemented in the Alpha phase, favoring its simplicity. This
+ 1423 | decision can be revisited as a new follow-up feature if we gather more feedback
+ 1424 | from users that the current behavior does not satisfy their needs.
+ 1425 | 
+ 1426 | ###### Inadmissible child groups
+ 1427 | A root `CompositePodGroup` might successfully pass the `PreEnqueue` queue filter,
+ 1428 | yet contain child groups that are currently inadmissible (e.g., they do not
+ 1429 | have enough active member pods in the cluster queue to reach their `minCount`).
+ 1430 | 
+ 1431 | For example, consider a root CPG (`minGroupCount=2`) containing three nested child
+ 1432 | groups: `CPG-1`, `PG-2`, and `PG-3`. Both `PG-2` and `PG-3` are fully admissible and
+ 1433 | schedulable. However, `CPG-1` has `minGroupCount=2` and contains only one active child
+ 1434 | group in the cluster: `PG-11` (`minCount=100`) with 100 pending member pods.
+ 1435 | 
+ 1436 | Without a pre-simulation check, the scheduling algorithm would execute as follows:
+ 1437 | 1. The scheduler starts simulating the root CPG's children, starting with `CPG-1`.
+ 1438 | 2. To simulate `CPG-1`, the scheduler sequentially places all 100 member pods of its
+ 1439 |    first child, `PG-11`, in memory.
+ 1440 | 3. After `PG-11` finishes, the scheduler invokes `PlacementFeasible` on `CPG-1`. Since
+ 1441 |    `CPG-1` only scheduled 1 child group ($S=1$) but requires $M=2$, and has no more
+ 1442 |    remaining children ($R=0$), `PlacementFeasible` returns `UnschedulableAndUnresolvable`.
+ 1443 | 4. The simulation of `CPG-1` aborts, and the status is returned up to the root CPG.
+ 1444 | 5. The scheduler invokes `PlacementFeasible` on the root CPG. One child failed with
+ 1445 |    `UU=1`, but two remain untried ($R=2$). Since $S+R \ge M$ ($0+2 \ge 2$), the root
+ 1446 |    status is `Wait`. The scheduler continues processing sibling groups.
+ 1447 | 6. The scheduler successfully simulates `PG-2` and `PG-3`. The root CPG satisfies its
+ 1448 |    `minGroupCount` and the cycle succeeds, committing bindings for `PG-2` and `PG-3`.
+ 1449 |    However, immense CPU cycles were completely wasted simulating the 100 pods of `PG-11`.
+ 1450 | 
+ 1451 | Under the refactored `PlacementFeasible` status model, preemption triggering is
+ 1452 | already handled correctly in these scenarios: the status evaluation will naturally
+ 1453 | resolve to `UnschedulableAndUnresolvable` once it determines that the minimum
+ 1454 | threshold cannot be satisfied, preventing futile preemption loops entirely.
+ 1455 | 
+ 1456 | In addition, as a performance optimization, we can skip evaluating the simulation
+ 1457 | of inadmissible branches entirely. In v1.37, we implemented an optimized
+ 1458 | pre-simulation check which invokes the `PlacementFeasible` checker *before*
+ 1459 | starting the recursive in-memory simulation of child groups. If the
+ 1460 | pre-simulation check determines that a subtree is inadmissible (e.g., a nested
+ 1461 | child group is missing too many member pods to ever satisfy its `minCount`), it
+ 1462 | immediately returns `UnschedulableAndUnresolvable` early, bypassing all child
+ 1463 | pod placements entirely and saving costly CPU cycles.
+ 1464 | 
+ 1465 | ###### Resource stealing under greedy evaluation
+ 1466 | 
+ 1467 | When a `CompositePodGroup` is evaluated, child groups are processed sequentially
+ 1468 | in their pre-sorted order. Under greedy evaluation, child groups attempt to
+ 1469 | schedule as many member pods as possible, potentially exceeding their `minCount`
+ 1470 | requirements.
+ 1471 | 
+ 1472 | This can lead to **resource stealing** in capacity-constrained clusters: an
+ 1473 | early, greedy child group consumes all available slots, preventing a sibling
+ 1474 | child group from reaching its `minCount` and causing the entire root CPG gang
+ 1475 | to fail scheduling.
+ 1476 | 
+ 1477 | To mitigate this problem, we initially planned to introduce a non-greedy mode to
+ 1478 | the scheduling algorithm in Beta. After exploring this direction more deeply, we
+ 1479 | decided to retain the greedy evaluation for the time being and to defer the
+ 1480 | prospect of adjusting the evaluation logic in the algorithm to the future
+ 1481 | releases.
+ 1482 | 
+ 1483 | The primary rationale is that we prioritize the most common distributed workload
+ 1484 | use cases, where `minCount` equals the total pod count and `minGroupCount`
+ 1485 | equals the total child group count. In this common model, all pods and groups
+ 1486 | are strictly required, so resource stealing between siblings cannot occur.
+ 1487 | Retaining greedy evaluation allows us to deliver the core `CompositePodGroup`
+ 1488 | API and framework as soon as possible without introducing premature complexity.
+ 1489 | 
+ 1490 | For a detailed analysis of the possible solutions, their trade-offs, and more
+ 1491 | detailed rationale for deferral, see
+ 1492 | [this section](#mitigations-for-resource-stealing) in the alternatives.
+ 1493 | 
+ 1494 | ###### Handling new pods for scheduled hierarchies
+ 1495 | If a controller scales up a scheduled `CompositePodGroup` hierarchy by
+ 1496 | creating new member pods, the queue backend places the root CPG back into the
+ 1497 | scheduling queue. When this root CPG pops from the queue, the scheduler
+ 1498 | executes the standard recursive scheduling algorithm starting at this root
+ 1499 | level. Sibling child groups are evaluated in greedy mode, meaning that
+ 1500 | successfully scheduled child groups are allowed to exceed their `minCount`
+ 1501 | limits, accommodating the new member pods.
+ 1502 | 
+ 1503 | If the recursive algorithm succeeds in placing these new pods, they are bound to nodes.
+ 1504 | However, if the recursive algorithm fails to schedule them (due to saturated capacity):
+ 1505 | * The root CPG scheduling policy remains satisfied (since the minimal gang was
+ 1506 |   already successfully scheduled and remains active in the cluster).
+ 1507 | * The individual member pods fail scheduling and trigger the preemption
+ 1508 |   engine at the root CPG level.
+ 1509 | 
+ 1510 | ##### Suboptimal scheduling decisions
+ 1511 | 
+ 1512 | As already mentioned, optimal multi-level scheduling is an NP-hard computational
+ 1513 | problem underneath, so solving it at a large scale is infeasible.
+ 1514 | `kube-scheduler` mitigates this through operating on a single Pod at a time
+ 1515 | while making scheduling decisions for a whole group hierarchy. This is
+ 1516 | essentially a heuristic that relaxes the requirement for global optimum in
+ 1517 | exchange for drastically reduced computational complexity.
+ 1518 | 
+ 1519 | In particular, this implies that `kube-scheduler` might fail to find a placement
+ 1520 | for a multi-level gang even when sufficient resources exist in the cluster.
+ 1521 | This can be a side effect of suboptimal placement decisions made for individual
+ 1522 | Pods or child groups—for example, when evaluating heterogeneous sibling child
+ 1523 | groups in a fixed, pre-sorted sequence without exploring alternative orderings.
+ 1524 | While this issue already exists when scheduling a heterogeneous flat `PodGroup`
+ 1525 | gang, it can manifest more acutely in multi-level hierarchies where early child
+ 1526 | group placements consume resources needed by later siblings.
+ 1527 | 
+ 1528 | That said, we decided not to implement any search heuristics like backtracking
+ 1529 | in the scope of this KEP. Any backtracking mechanism would incur a non-trivial
+ 1530 | overhead to the scheduling latency and substantially complicate the logic of the
+ 1531 | scheduling algorithm. In addition, a potential return on investment seems
+ 1532 | unclear at the moment.
+ 1533 | 
+ 1534 | Further rationale for this decision, together with an analysis of trade-offs, is
+ 1535 | covered in the [alternatives section](#backtracking-in-the-scheduling-algorithm)
+ 1536 | about backtracking.
+ 1537 | 
+ 1538 | ###### Diagnostics and workload recommendations
+ 1539 | 
+ 1540 | Because `kube-scheduler` evaluates sibling child groups sequentially in a
+ 1541 | greedy, single-pass manner without backtracking, any hierarchy containing
+ 1542 | heterogeneous groups or pods that compete for the same nodes or shared topology
+ 1543 | domains can experience order-dependent placement failures.
+ 1544 | 
+ 1545 | To alleviate this limitation in Beta without introducing backtracking in the
+ 1546 | scheduling algorithm, we combine hierarchical status diagnostics in the
+ 1547 | scheduler with user-facing workload design guidance in the Kubernetes
+ 1548 | documentation:
+ 1549 | 
+ 1550 | 1. **Hierarchical Failure Diagnostics (Status Propagation):**
+ 1551 |    When an ancestor `CompositePodGroup` fails to satisfy its scheduling policy
+ 1552 |    or constraints, any descendant child groups and member Pods that succeeded
+ 1553 |    during their own isolated in-memory simulation (or were skipped due to an
+ 1554 |    early abort) cannot proceed to binding. To prevent silent or misleading
+ 1555 |    states where a leaf group appears schedulable or unevaluated while its pods
+ 1556 |    remain pending, the scheduler propagates the nearest failed ancestor's status
+ 1557 |    down the hierarchy. Specifically, relevant conditions on affected descendant
+ 1558 |    groups and pods are updated with the `Unschedulable` reason and a message
+ 1559 |    identifying the failed ancestor `CompositePodGroup` and the underlying
+ 1560 |    failure cause.
+ 1561 | 
+ 1562 | 2. **Workload Design Recommendations:**
+ 1563 |    While scheduling success cannot be guaranteed when heterogeneous groups
+ 1564 |    compete for shared capacity, users and workload controllers can optimize the
+ 1565 |    chance of finding a successful placement by following three structural best
+ 1566 |    practices:
+ 1567 |    * **Keep individual `PodGroups` homogeneous:** Group pods with identical
+ 1568 |      resource requests, node selectors, and scheduling constraints into the same
+ 1569 |      leaf `PodGroup`. When all pods within a `PodGroup` (or all replicated child
+ 1570 |      groups within a `CompositePodGroup`) are homogeneous, greedy placement is
+ 1571 |      mathematically invariant to evaluation order. Distinct pod roles (e.g.,
+ 1572 |      driver vs. workers) should be split into separate homogeneous `PodGroups`
+ 1573 |      under a parent `CompositePodGroup`.
+ 1574 |    * **Segregate non-competing heterogeneous groups onto disjoint node pools:**
+ 1575 |      When heterogeneous child groups do not require the same physical node
+ 1576 |      hardware (for example, CPU-only coordinator/driver pods vs. GPU/TPU worker
+ 1577 |      pods), use `nodeSelector`, node affinity, or taints and tolerations to
+ 1578 |      prevent flexible pods from landing on specialized nodes required by
+ 1579 |      stricter sibling groups. When sibling groups target disjoint sets of
+ 1580 |      candidate nodes, evaluation order between them cannot cause resource
+ 1581 |      stealing or order-induced deadlocks.
+ 1582 |    * **Scope topology constraints to the minimal required subtree:** Attach
+ 1583 |      topological constraints (`SchedulingConstraints.Topology`) only to the
+ 1584 |      specific `CompositePodGroup` or `PodGroup` subtrees that strictly require
+ 1585 |      high-bandwidth physical co-location, rather than placing them on the root
+ 1586 |      `CompositePodGroup` by default. Using a root `CompositePodGroup` without
+ 1587 |      topology constraints provides coordinated gang scheduling and collective
+ 1588 |      preemption fate-sharing across the entire workload without forcing
+ 1589 |      non-topological components to compete for capacity inside constrained
+ 1590 |      topology domains.
+ 1591 | 
+ 1592 | #### Integration with workload-aware preemption
+ 1593 | 
+ 1594 | If a root `PodGroupInfo` (representing a root CPG or standalone PG) is
+ 1595 | unschedulable and triggers preemption (according to the conditions defined in
+ 1596 | [Preemption triggering rules](#preemption-triggering-rules)), the scheduler
+ 1597 | performs the standard preemption steps to calculate victims and spawn
+ 1598 | evictions. To support multi-level workloads under this unified preemption
+ 1599 | framework:
+ 1600 | 
+ 1601 | * **Group running pods into collective preemption victims:** When evaluating
+ 1602 |   preemption costs, the preemption algorithm groups victim pods into collective
+ 1603 |   victim objects. For each victim pod candidate, the scheduler traverses up its
+ 1604 |   parent group hierarchy (following parent references under the `PodGroupInfo`
+ 1605 |   cache) to resolve the highest ancestor configured with the `All` disruption
+ 1606 |   mode. This highest ancestor CPG node defines the indivisible preemption unit.
+ 1607 | * **Adapt PreEnqueue and plugin lifecycles:** The `PreEnqueue` method of the
+ 1608 |   `DefaultPreemption` plugin and internal queue backoff structures are extended
+ 1609 |   to track pending root `PodGroupInfo` preemptors while they wait in the queue for
+ 1610 |   their calculated victim evictions to successfully delete and free up cluster
+ 1611 |   capacity.
+ 1612 | 
+ 1613 | #### Multi-level topology-aware scheduling
+ 1614 | 
+ 1615 | In single-level topology-aware scheduling ([KEP-5732]), the scheduler generates a flat list
+ 1616 | of candidate placements for a leaf `PodGroup`, runs in-memory simulations across these
+ 1617 | placements, and scores them using `PlacementScorerPlugins` to select the optimal placement.
+ 1618 | 
+ 1619 | For multi-level scheduling using `CompositePodGroups` (which do not own pods directly but
+ 1620 | instead act as parents for nested `CompositePodGroups` or leaf `PodGroups`), the scheduler
+ 1621 | resolves placements **recursively** down the hierarchy tree:
+ 1622 | 
+ 1623 | ##### CompositePodGroup Scheduling Algorithm
+ 1624 | 
+ 1625 | The multi-level topology-aware scheduling (TAS) algorithm
+ 1626 | (`groupRecursiveSchedulingPlacementAlgorithm`) is a direct extension of the recursive
+ 1627 | `groupRecursiveSchedulingDefaultAlgorithm` execution cycle defined in
+ 1628 | [Multi-level gang scheduling](#multi-level-gang-scheduling), augmented to
+ 1629 | determine appropriate topology placements.
+ 1630 | 
+ 1631 | The algorithm recursively evaluates and identifies feasible placements (topology
+ 1632 | domains satisfying the CPG's topology constraints), scoring and selecting the
+ 1633 | best resolved configuration:
+ 1634 | 
+ 1635 | 1. **Placement Generation:** The scheduler generates candidate topology domains
+ 1636 |    matching the CPG's topology constraint. If a parent CPG has already been
+ 1637 |    assumed in a specific topology domain (e.g., `net-block-A`), candidate
+ 1638 |    placement generation for its descendants is strictly restricted to domains
+ 1639 |    located within that parent domain (e.g., racks within `net-block-A`).
+ 1640 | 2. **Candidate Placement Evaluation & Filtering:** For each candidate parent
+ 1641 |    domain, the scheduler:
+ 1642 |    * Temporarily assumes the candidate parent domain in the `nodeInfoSnapshot`
+ 1643 |      as the active scheduling context.
+ 1644 |    * **Recursive Child Group Resolution:** Sequentially invokes the recursive
+ 1645 |      `groupRecursiveSchedulingPlacementAlgorithm` cycle for each child group,
+ 1646 |      confining their placement candidates strictly to nodes within the assumed
+ 1647 |      parent domain scope. Sibling child groups are evaluated in their
+ 1648 |      pre-sorted order without sibling backtracking, taking into account the
+ 1649 |      assumed pod assignments of already simulated siblings inside the
+ 1650 |      `nodeInfoSnapshot`. These sibling assignments are automatically reverted
+ 1651 |      when the parent domain assumption is reverted.
+ 1652 |    * **Group Constraint Verification:** Invokes the extended `PlacementFeasible`
+ 1653 |      checker under `PodGroupInfo`. If it returns `Success` after processing all
+ 1654 |      children, the parent placement is marked as **feasible** and stored in the
+ 1655 |      list of feasible placements.
+ 1656 |    * Reverts the temporary parent domain assumption in the `nodeInfoSnapshot`.
+ 1657 | 3. **Best Placement Selection:** The scheduler runs the registered
+ 1658 |    `PodGroupInfo` placement scorer plugins, which are extended to support
+ 1659 |    `CompositePodGroups` alongside `PodGroups`, over the **entire list of saved
+ 1660 |    feasible placements** and selects the one with the highest score. The method
+ 1661 |    returns pod-to-node assignments from the best placement together with the
+ 1662 |    `Success` status to the parent group.
+ 1663 | 
+ 1664 | 
+ 1665 | At the root level, the scheduler commits and writes the entire tree's resolved pod bindings
+ 1666 | to the API server. Analogous to multi-level gang scheduling, if direct scheduling fails for
+ 1667 | the root CPG, the scheduler invokes the preemption algorithm strictly at the root CPG level
+ 1668 | (if needed).
+ 1669 | 
+ 1670 | > [!NOTE]
+ 1671 | > **Backtracking Search Space in TAS:** Compared to flat capacity evaluations under
+ 1672 | > gang scheduling, the topology placement search space under TAS is multidimensional
+ 1673 | > and exponentially larger, as each tree level generates and evaluates multiple
+ 1674 | > physical topology domains.
+ 1675 | >
+ 1676 | > To manage the scheduling latency trade-off, the scheduling cycle avoids
+ 1677 | > backtracking when evaluating child groups under a target parent candidate
+ 1678 | > domain. At any single level in the tree, this reduces the search complexity
+ 1679 | > for placing $C$ child groups, each with $D$ placement options, from
+ 1680 | > exponential ($\mathcal{O}(D^C)$) to linear ($\mathcal{O}(C \cdot D)$).
+ 1681 | >
+ 1682 | > While avoiding backtracking can increase placement failures in the
+ 1683 | > capacity-constrained clusters, we decided not to implement backtracking in
+ 1684 | > the TAS algorithm in scope of this KEP. Adding multi-level topology rollback
+ 1685 | > logic and evaluating domain permutations would cripple scheduler throughput
+ 1686 | > for uncertain gains. Backtracking search heuristics can be introduced in a
+ 1687 | > backward-compatible manner in the future if usage patterns warrant them.
+ 1688 | 
+ 1689 | ###### Example
+ 1690 | Consider a workload consisting of a root `CompositePodGroup` (`CPG-root`)
+ 1691 | configured with a gang scheduling policy (`minGroupCount=2`), containing two
+ 1692 | child `PodGroups` (`PG-1` and `PG-2`). Both child groups are gangs requiring a
+ 1693 | minimum pod count (`minCount=5`) of homogeneous pods. `CPG-root` defines a
+ 1694 | topology constraint of `block` (demanding that all groups land inside a single
+ 1695 | net-block), while both `PG-1` and `PG-2` require a `rack` topology constraint.
+ 1696 | 
+ 1697 | The cluster physical topology is configured as follows:
+ 1698 | * `block-A` contains `rack-A1` (has 3 free slots) and `rack-A2` (has 5 free slots).
+ 1699 | * `block-B` contains `rack-B1` (has 5 free slots) and `rack-B2` (has 5 free slots).
+ 1700 | 
+ 1701 | The scheduling algorithm resolves this hierarchy recursively:
+ 1702 | 
+ 1703 | 1. **CPG-root Evaluation:**
+ 1704 |    * Generates block placements for `CPG-root`: `block-A` and `block-B`.
+ 1705 |    * **Evaluate Candidate `block-A`:**
+ 1706 |      1. Temporarily assumes `block-A` in `nodeInfoSnapshot`.
+ 1707 |      2. **Resolve child `PG-1` under `block-A`:**
+ 1708 |         * Restricted to `block-A`. Invokes standard flat PG scheduling cycle.
+ 1709 |         * `PG-1` generates rack candidate placements in `block-A`: `rack-A1` and
+ 1710 |           `rack-A2`.
+ 1711 |         * The scheduler simulates `PG-1` under candidates in `nodeInfoSnapshot`:
+ 1712 |           - Simulates `PG-1` under `rack-A1` $\to$ fails (only 3 slots free).
+ 1713 |           - Simulates `PG-1` under `rack-A2` $\to$ succeeds (5 slots free).
+ 1714 |         * PG-level scorer plugins evaluate feasible candidates: only `rack-A2`
+ 1715 |           is feasible, and is selected.
+ 1716 |         * The cycle returns `PG-1`'s resolved 5 pod-to-node assignments under
+ 1717 |           `rack-A2` along with `Success` status to `CPG-root`.
+ 1718 |         * `CPG-root` temporarily reserves `PG-1`'s returned assignments under
+ 1719 |           `rack-A2` in memory snapshot.
+ 1720 |      3. **Resolve child `PG-2` under `block-A`:**
+ 1721 |         * Restricted to `block-A` (under the active memory snapshot containing
+ 1722 |           `PG-1` in `rack-A2`).
+ 1723 |         * `PG-2` generates rack candidates in `block-A`: `rack-A1` and `rack-A2`.
+ 1724 |         * The scheduler simulates `PG-2` under candidates in `nodeInfoSnapshot`:
+ 1725 |           - Simulates `PG-2` under `rack-A1` $\to$ fails (only 3 slots free).
+ 1726 |           - Simulates `PG-2` under `rack-A2` $\to$ fails (0 slots left,
+ 1727 |             greedily assumed by sibling `PG-1` in memory snapshot).
+ 1728 |         * Since `PG-2` cannot find any feasible placement, its scheduling cycle
+ 1729 |           returns a failure.
+ 1730 |         * **No Backtracking:** Sibling child groups are simulated sequentially
+ 1731 |           without backtracking. The scheduler does not evaluate alternative rack
+ 1732 |           configurations for `PG-1` (e.g. attempting to schedule `PG-1` on
+ 1733 |           `rack-A1` to see if `PG-2` could fit on `rack-A2`).
+ 1734 |      4. **CPG Constraint Verification:** The scheduler invokes the CPG-level
+ 1735 |         `PlacementFeasible` checker on candidate `block-A`. Since only `PG-1`
+ 1736 |         succeeded, the total feasible child group count is 1. Because
+ 1737 |         `minGroupCount=2`, `PlacementFeasible` returns failure and candidate
+ 1738 |         `block-A` is marked as **infeasible**.
+ 1739 |      5. Reverts `block-A` assumption in `nodeInfoSnapshot`.
+ 1740 |    * **Evaluate Candidate `block-B`:**
+ 1741 |      1. Temporarily assumes `block-B` in `nodeInfoSnapshot`.
+ 1742 |      2. **Resolve child `PG-1` under `block-B`:**
+ 1743 |         * Restricted to `block-B`. Invokes standard flat PG scheduling.
+ 1744 |         * `PG-1` generates rack candidates in `block-B`: `rack-B1` and `rack-B2`.
+ 1745 |         * The scheduler simulates `PG-1` under candidates in `nodeInfoSnapshot`:
+ 1746 |           - Simulates `PG-1` under `rack-B1` $\to$ succeeds (5 slots free).
+ 1747 |           - Simulates `PG-1` under `rack-B2` $\to$ succeeds (5 slots free).
+ 1748 |         * PG-level scorer plugins scores both feasible candidates:
+ 1749 |           - `rack-B1` scores 90.
+ 1750 |           - `rack-B2` scores 50.
+ 1751 |         * The cycle selects `rack-B1` (highest score), and returns `PG-1`'s
+ 1752 |           resolved assignments under `rack-B1` along with `Success` status.
+ 1753 |         * `CPG-root` temporarily reserves `PG-1`'s returned assignments under
+ 1754 |           `rack-B1` in memory snapshot.
+ 1755 |      3. **Resolve child `PG-2` under `block-B`:**
+ 1756 |         * Restricted to `block-B` (under active memory snapshot containing
+ 1757 |           `PG-1` in `rack-B1`).
+ 1758 |         * `PG-2` generates rack candidates in `block-B`: `rack-B1` and `rack-B2`.
+ 1759 |         * The scheduler simulates `PG-2` under candidates in `nodeInfoSnapshot`:
+ 1760 |           - Simulates `PG-2` under `rack-B1` $\to$ fails (0 slots left,
+ 1761 |             greedily assumed by sibling `PG-1`).
+ 1762 |           - Simulates `PG-2` under `rack-B2` $\to$ succeeds (5 slots free).
+ 1763 |         * PG-level scorer plugins evaluate feasible candidates: only `rack-B2`
+ 1764 |           is feasible, and is selected.
+ 1765 |         * The cycle returns `PG-2`'s resolved assignments under `rack-B2` along
+ 1766 |           with `Success` status.
+ 1767 |         * `CPG-root` temporarily reserves `PG-2`'s returned assignments under
+ 1768 |           `rack-B2` in memory snapshot.
+ 1769 |      4. **CPG Constraint Verification:** The scheduler invokes the CPG-level
+ 1770 |         `PlacementFeasible` checker on candidate `block-B`. Both child groups
+ 1771 |         (`PG-1` and `PG-2`) simulated successfully, so feasible child count is
+ 1772 |         2. Since `minGroupCount=2`, `PlacementFeasible` returns success and
+ 1773 |         candidate `block-B` is saved as a **feasible placement**.
+ 1774 |      5. Reverts `block-B` assumption in `nodeInfoSnapshot`.
+ 1775 | 2. **Feasible Placement Scoring:** The scheduler runs `CPG-root` placement
+ 1776 |    scorer plugins on the saved feasible placement (`block-B`). The scorer
+ 1777 |    plugins evaluate the overall resolved assignments layout (both child groups
+ 1778 |    placed in their respective racks under `block-B`) and return a score (e.g.,
+ 1779 |    `95`).
+ 1780 | 3. **Final Selection:**
+ 1781 |    * The scheduler completes CPG evaluations and selects the feasible placement
+ 1782 |      with the highest score (`block-B`, score: 95).
+ 1783 |    * It locks in the resolved placement path:
+ 1784 |      `[CPG-root: block-B], [PG-1: rack-B1], [PG-2: rack-B2]`.
+ 1785 |    * The scheduler commits the resolved layout and proceeds to bind the pods of
+ 1786 |      `PG-1` and `PG-2` to their physical target nodes inside `block-B`.
+ 1787 | 
+ 1788 | ##### Preemption in topology-aware scheduling
+ 1789 | 
+ 1790 | Workload preemption under topology constraints is the domain of [KEP-5710]
+ 1791 | (Workload-Aware Preemption) and [KEP-5732] (Topology-Aware Workload Scheduling).
+ 1792 | 
+ 1793 | Under KEP-6012, this topology-aware preemption behavior works for `CompositePodGroups`
+ 1794 | out-of-the-box without major changes, based on the following architectural factors:
+ 1795 | 
+ 1796 | 1. **Decoupled Simulation Framework:** The preemption algorithm evaluates victim selection
+ 1797 |    by running in-memory simulations and invoking the workload's scheduling callback. The
+ 1798 |    algorithm is completely decoupled from the scheduling internals: it does not care whether
+ 1799 |    the callback is placing a single flat `PodGroup` or recursively resolving a
+ 1800 |    `CompositePodGroup` hierarchy.
+ 1801 | 2. **Acceptable Complexity Trade-offs:** Resolving a multi-level hierarchical group
+ 1802 |    with nested topology constraints (e.g., parent and child groups requiring specific
+ 1803 |    physical placements) is inherently more computationally complex than scheduling a flat
+ 1804 |    `PodGroup` of the same size, as the scheduler must evaluate parent-child placement
+ 1805 |    combinations. Because preemption relies on the recursive scheduling callback, this
+ 1806 |    increased placement complexity could potentially impact preemption throughput at scale.
+ 1807 |    For Alpha, we believe that no preemption-specific architectural changes are required
+ 1808 |    as the simulation model is fully decoupled. However, if scale testing and performance
+ 1809 |    feedback during the Alpha phase reveal bottlenecks due to recursive CPG checks
+ 1810 |    during preemption, we will address necessary optimizations in the Beta phase.
+ 1811 | 
+ 1812 | Consequently, since topology-aware preemption is designed and implemented to work for a flat
+ 1813 | `PodGroup` as a part of [KEP-5710], it should automatically work for a hierarchical
+ 1814 | `CompositePodGroup` with no significant architectural modifications or new preemption algorithms.
+ 1815 | 
+ 1816 | ### Test Plan
+ 1817 | 
+ 1818 | [X] I/we understand the owners of the involved components may require updates to
+ 1819 | existing tests to make this code solid enough prior to committing the changes necessary
+ 1820 | to implement this enhancement.
+ 1821 | 
+ 1822 | ##### Prerequisite testing updates
+ 1823 | 
+ 1824 | N/A
+ 1825 | 
+ 1826 | ##### Unit tests
+ 1827 | 
+ 1828 | - `k8s.io/kubernetes/pkg/apis/scheduling/validation`: `2026-05-20` - 90.6%
+ 1829 | - `k8s.io/kubernetes/pkg/registry/scheduling/workload`: `2026-05-20` - 95.1%
+ 1830 | - `k8s.io/kubernetes/pkg/registry/scheduling/podgroup`: `2026-05-20` - 90.9%
+ 1831 | - `k8s.io/kubernetes/pkg/scheduler`: `2026-05-20` - 76.8%
+ 1832 | - `k8s.io/kubernetes/pkg/scheduler/backend/queue`: `2026-05-20` - 92.1%
+ 1833 | - `k8s.io/kubernetes/pkg/scheduler/backend/cache`: `2026-05-20` - 84.9%
+ 1834 | - `k8s.io/kubernetes/pkg/scheduler/framework`: `2026-05-20` - 73.0%
+ 1835 | - `k8s.io/kubernetes/pkg/scheduler/framework/preemption`: `2026-05-20` - 76.5%
+ 1836 | - `k8s.io/kubernetes/pkg/scheduler/framework/plugins/defaultpreemption`: `2026-05-20` - 89.6%
+ 1837 | - `k8s.io/kubernetes/pkg/scheduler/framework/plugins/topologyaware`: `2026-05-20` - 91.5%
+ 1838 | - `k8s.io/kubernetes/pkg/scheduler/framework/plugins/queuesort`: `2026-05-20` - 60.0%
+ 1839 | - `k8s.io/kubernetes/pkg/scheduler/framework/runtime`: `2026-05-20` - 82.8%
+ 1840 | 
+ 1841 | ##### Integration tests
+ 1842 | 
+ 1843 | We will create new integration tests (and extend the existing `PodGroup` integration test
+ 1844 | suite in `test/integration/scheduler/`) to cover the hierarchical and multi-level aspects of
+ 1845 | the CPG API and the recursive scheduling resolutions:
+ 1846 | 
+ 1847 | - **CPG Queueing and Requeueing:**
+ 1848 |   - Verify that CPG hierarchies with unobserved parents are not promoted to the
+ 1849 |     active scheduling queue until the root CPG object is observed.
+ 1850 |   - Verify that the arrival of cluster events successfully triggers queueing
+ 1851 |     hints to move blocked CPG hierarchies from the unschedulable queue back
+ 1852 |     to the active queue (`activeQ`) or backoff queue (`backoffQ`).
+ 1853 | - **Multi-level Gang Scheduling:**
+ 1854 |   - Verify that CPG hierarchies satisfying their nested child group `minCount` and
+ 1855 |     `minGroupCount` requirements are enqueued, and those failing are rejected
+ 1856 |     and remain in the unschedulable queue.
+ 1857 |   - Verify that CPG parent nodes satisfy simulation checks and successfully
+ 1858 |     schedule when the simulated child group count $\ge$ `minGroupCount`, and
+ 1859 |     fail when they fall below this threshold.
+ 1860 | - **Workload-Aware Preemption for Multi-level Workloads:**
+ 1861 |   - Verify that the preemption victim selection logic correctly respects
+ 1862 |     disruption boundaries across different hierarchical layouts (under various
+ 1863 |     configurations of `All`, `Single`, and mixed nested combinations), ensuring
+ 1864 |     correct cascading subtree evictions or allowing partial on-demand preemption.
+ 1865 |   - Verify that preemption is evaluated and triggered strictly at the root CPG
+ 1866 |     level when direct scheduling fails, and that the `PreEnqueue` method of
+ 1867 |     `DefaultPreemption` successfully backs off and queues CPG preemptors awaiting
+ 1868 |     evictions.
+ 1869 |   - Verify that if the root CPG is feasible (`PlacementFeasible = Success`) but
+ 1870 |     extra member pods require preemption (`NeedsPreemption = True`), the
+ 1871 |     scheduler successfully commits and writes the minimal gang bindings even if
+ 1872 |     preemption fails to clear space for the extra members.
+ 1873 | - **Multi-level TAS:**
+ 1874 |   - Verify that the scheduler successfully schedules a hierarchical CPG workload's pods
+ 1875 |     strictly on nodes satisfying the nested combination of topology constraints when valid
+ 1876 |     placement paths exist.
+ 1877 |   - Verify that scheduling fails for the CPG workload when the cluster state cannot satisfy
+ 1878 |     the nested topology constraints.
+ 1879 | 
+ 1880 | We will also add and extend the existing scheduler performance benchmarks in `test
+ 1881 | integration/scheduler_perf/` to measure the scheduling throghput of multi-level workload
+ 1882 | scheduling, including:
+ 1883 | 
+ 1884 | - Multi-level gang and basic policies
+ 1885 | - Multi-level preemptions
+ 1886 | - Multi-level TAS
+ 1887 | 
+ 1888 | 
+ 1889 | 
+ 1890 | ##### e2e tests
+ 1891 | 
+ 1892 | We will add basic API tests for the new `CompositePodGroup` API, that will later
+ 1893 | be promoted to conformance. These tests will cover `CompositePodGroup` creation,
+ 1894 | validation, status updates and lifecycle management.
+ 1895 | 
+ 1896 | More tests will be added for beta release.
+ 1897 | 
+ 1898 | ### Graduation Criteria
+ 1899 | 
+ 1900 | #### Alpha
+ 1901 | 
+ 1902 | - New `CompositePodGroup` API is introduced behind the `CompositePodGroup`
+ 1903 |   feature gate.
+ 1904 | - New fields in `Workload` and `PodGroup` APIs are introduced behind the
+ 1905 |   `CompositePodGroup` feature gate.
+ 1906 | - Multi-level gang scheduling is supported.
+ 1907 | - Multi-level gang disruption mode is supported.
+ 1908 | - Multi-level topology-aware scheduling is supported.
+ 1909 | - Initial e2e tests are implemented and enabled.
+ 1910 | 
+ 1911 | #### Beta
+ 1912 | 
+ 1913 | - `CompositePodGroup` object is protected against deletion if any group refers
+ 1914 |   to it.
+ 1915 | - At least one true workload controller (e.g. `JobSet`) has designed the
+ 1916 |   integration with the `CompositePodGroup` API.
+ 1917 | - Scheduler detects invalid runtime group hierarchies (i.e. hierarchies which
+ 1918 |   are too deep, have a cycle, refer to two or more Workloads, or have an
+ 1919 |   invalid combination of scheduling policies or disruption modes at different
+ 1920 |   levels of the hierarchy).
+ 1921 | - Trade-offs related to the introduction of backtracking heuristics in the
+ 1922 |   scheduling algorithm are analyzed, supporting the decision to not introduce
+ 1923 |   backtracking.
+ 1924 | - Scheduler bypasses futile scheduling cycles for inadmissible nested child
+ 1925 |   groups during recursion by extending `PlacementFeasible` to execute checks
+ 1926 |   prior to in-memory scheduling (to protect performance and avoid redundant
+ 1927 |   preemption passes).
+ 1928 | - Resource stealing-related trade-offs are analyzed, supporting the decision to
+ 1929 |   not make adjustments to the greedy scheduling cycle algorithm.
+ 1930 | - The `minGroupCount` field of the `CompositePodGroup` objects becomes
+ 1931 |   mutable at runtime (aligning with the pre-existing mutable `minCount` field
+ 1932 |   in `PodGroup` objects).
+ 1933 | - Scheduler diagnostics and recommendations with regards to the scheduling order
+ 1934 |   are analyzed and documented to improve troubleshooting and scheduling success
+ 1935 |   rates.
+ 1936 | - Trade-offs related to adjusting the preemption triggering rules for subsequent
+ 1937 |   scheduling attempts are analyzed, supporting the decision to retain the
+ 1938 |   preemption triggering logic implemented in Alpha.
+ 1939 | 
+ 1940 | #### GA
+ 1941 | 
+ 1942 | - All e2e tests for the `CompositePodGroup` API are added and graduated to
+ 1943 |   conformance tests.
+ 1944 | - All issues identified during Beta are resolved.
+ 1945 | 
+ 1946 | ### Upgrade / Downgrade Strategy
+ 1947 | 
+ 1948 | Standard procedures for features introducing new APIs and API fields should be used.
+ 1949 | The components involved in this feature are:
+ 1950 | - **Alpha:** `kube-apiserver` and `kube-scheduler`.
+ 1951 | - **Beta:** `kube-controller-manager` (KCM) will also be involved (e.g., for adding
+ 1952 |   and deleting `CompositePodGroup` finalizers).
+ 1953 | 
+ 1954 | For details about the required feature gates and their dependencies, see the
+ 1955 | [Feature Enablement and Rollback](#feature-enablement-and-rollback) section.
+ 1956 | 
+ 1957 | Upgrade sequence:
+ 1958 | - `kube-apiserver` must be upgraded first before any other components that use
+ 1959 |   the new API (such as `kube-scheduler` and, in Beta, `kube-controller-manager`).
+ 1960 | 
+ 1961 | Downgrade sequence:
+ 1962 | - On downgrade, `kube-scheduler` (and in Beta, `kube-controller-manager`) must be
+ 1963 |   downgraded first (to stop processing the new fields and objects) before
+ 1964 |   `kube-apiserver` is downgraded.
+ 1965 | 
+ 1966 | Upon downgrading `kube-apiserver` or disabling the `CompositePodGroup` feature gate:
+ 1967 | - Existing `CompositePodGroup` objects will remain in etcd but will be ignored by the
+ 1968 |   control plane components.
+ 1969 | - Newly introduced fields within `PodGroup` and `Workload` objects will remain in etcd
+ 1970 |   but will not be processed.
+ 1971 | 
+ 1972 | ### Version Skew Strategy
+ 1973 | 
+ 1974 | The feature is limited to the control plane, so the version skew with nodes
+ 1975 | (kubelets) doesn't matter.
+ 1976 | 
+ 1977 | For the API changes (introduction of `CompositePodGroup` API and the field
+ 1978 | changes in the `PodGroup` and the `Workload` APIs), the old version of
+ 1979 | components (in particular kube-apiserver) may not handle those. Thus, users
+ 1980 | should not set those fields before confirming all control plane instances were
+ 1981 | upgraded to the version supporting those.
+ 1982 | 
+ 1983 | For the multi-level scheduling features themselves, the version skew across
+ 1984 | multiple `kube-scheduler` instances (e.g., during a rolling upgrade where the active
+ 1985 | leader might run the old version while `kube-apiservers` are already upgraded and
+ 1986 | the feature is in use) behaves as follows:
+ 1987 | - The old version of `kube-scheduler` does not recognize the new `CompositePodGroup`
+ 1988 |   objects or fields. It will ignore the parent references and fall back to
+ 1989 |   scheduling member pods strictly at the flat, individual or standalone `PodGroup`
+ 1990 |   level.
+ 1991 | - While the old scheduler will continue to run safely and will not crash, it will
+ 1992 |   not satisfy the multi-level topology, gang, or preemption constraints. In
+ 1993 |   particular, the placement it chooses when considering each `PodGroup` as a flat,
+ 1994 |   independent group may not satisfy the constraints of its ancestor
+ 1995 |   `CompositePodGroups` (e.g., member pods of a `CompositePodGroup` constrained to a
+ 1996 |   single rack may be spread across different racks). These placements are
+ 1997 |   irreversible by the scheduler itself; once pods are bound to nodes, the
+ 1998 |   scheduler cannot reschedule them on its own, even after a new scheduler leader
+ 1999 |   is upgraded to the new version.
+ 2000 | - Crucially, once a `kube-scheduler` instance supporting `CompositePodGroups`
+ 2001 |   takes over, it may not be possible to schedule any other pod of such a group
+ 2002 |   hierarchy. The scheduler takes the already bound pods of the hierarchy into
+ 2003 |   account - candidate placements for a `CompositePodGroup` are restricted to
+ 2004 |   those that include all the nodes where the already scheduled pods from its
+ 2005 |   subtree are running (consistent with how [KEP-5732] handles partially
+ 2006 |   scheduled `PodGroups`). If these pods violate the `CompositePodGroup`'s
+ 2007 |   topology constraint (i.e., they span multiple topology domains), no such
+ 2008 |   placement exists. As a result, the pending pods of the hierarchy (e.g., pods
+ 2009 |   that were still pending during the upgrade, pods added by a scale-up, or pods
+ 2010 |   recreated after a failure or eviction) may remain `Pending` indefinitely.
+ 2011 |   Other workloads are not affected. In such case, the operator is expected to
+ 2012 |   manually delete the faulty pods to unblock further scheduling.
+ 2013 | 
+ 2014 | Note that this is analogous to the pre-existing version skew behavior for flat
+ 2015 | `PodGroup` features (e.g., flat topology-aware scheduling in [KEP-5732]) during
+ 2016 | control plane rolling upgrades. Therefore, the standard recommendation applies:
+ 2017 | users should not use the new APIs/fields until the rolling upgrade of
+ 2018 | `kube-scheduler` is fully completed.
+ 2019 | 
+ 2020 | ## Production Readiness Review Questionnaire
+ 2021 | 
+ 2022 | ### Feature Enablement and Rollback
+ 2023 | 
+ 2024 | <!--
+ 2025 | This section must be completed when targeting alpha to a release.
+ 2026 | -->
+ 2027 | 
+ 2028 | ###### How can this feature be enabled / disabled in a live cluster?
+ 2029 | 
+ 2030 | - [X] Feature gate (also fill in values in `kep.yaml`)
+ 2031 |   - Feature gate name: `CompositePodGroup`
+ 2032 |   - Components depending on the feature gate:
+ 2033 |     - `kube-apiserver`
+ 2034 |     - `kube-controller-manager` (starting from Beta)
+ 2035 |     - `kube-scheduler`
+ 2036 |   - **Dependencies:**
+ 2037 |     - The `CompositePodGroup` API relies directly on both the `GenericWorkload` and
+ 2038 |       `TopologyAwareWorkloadScheduling` feature gates being enabled. All three feature
+ 2039 |       gates must be enabled in order for the API and multi-level scheduling features to be
+ 2040 |       fully functional.
+ 2041 |     - This dependency is programmatically verified during component initialization (the
+ 2042 |       components will log a configuration error and disable `CompositePodGroup` processing
+ 2043 |       if any required dependency gate is missing).
+ 2044 | 
+ 2045 | ###### Does enabling the feature change any default behavior?
+ 2046 | 
+ 2047 | No. Any scheduling behavior changes that this KEP introduces require creating
+ 2048 | a `CompositePodGroup` object in the first place or using non-default values in
+ 2049 | the new fields in the `Workload` or `PodGroup` APIs and no core Kubernetes
+ 2050 | component will do that.
+ 2051 | 
+ 2052 | ###### Can the feature be disabled once it has been enabled (i.e. can we roll back the enablement)?
+ 2053 | 
+ 2054 | Yes - behavior changes in the workload scheduling algorithm can be disabled by
+ 2055 | simply disabling the feature gate in kube-scheduler.
+ 2056 | 
+ 2057 | The new API changes can also be disabled by disabling the feature gate in
+ 2058 | kube-apiserver. That doesn't result in clearing out the new fields in PodGroups
+ 2059 | or Workloads that already have them set in the storage, however. Similarly,
+ 2060 | CompositePodGroup objects would be preserved in storage as well.
+ 2061 | 
+ 2062 | ###### What happens if we reenable the feature if it was previously rolled back?
+ 2063 | 
+ 2064 | The feature starts working again.
+ 2065 | 
+ 2066 | However, while the feature was disabled in kube-scheduler, pods belonging to
+ 2067 | existing group hierarchies might have been scheduled as members of flat,
+ 2068 | independent `PodGroups`, and their placement may not satisfy the constraints of
+ 2069 | their ancestor `CompositePodGroups` (e.g., pods of a `CompositePodGroup`
+ 2070 | constrained to a single rack might have been spread across multiple racks).
+ 2071 | This is the same failure mode as described in the
+ 2072 | [Version Skew Strategy](#version-skew-strategy) section: after the feature is
+ 2073 | reenabled, it may not be possible to schedule any other pod belonging to such a
+ 2074 | group hierarchy, since no candidate placement of the affected
+ 2075 | `CompositePodGroup` can include all the nodes where its already scheduled pods
+ 2076 | are running.
+ 2077 | 
+ 2078 | In such case, the operator is expected to delete the faulty pods manually to
+ 2079 | unblock further scheduling, i.e. the pods of the affected `CompositePodGroup`
+ 2080 | subtree whose placement violates its constraints (in the simplest case, all of
+ 2081 | its bound pods). Once recreated (typically by the workload controller), these
+ 2082 | pods can be scheduled together with the remaining pods of the hierarchy in a way
+ 2083 | that satisfies the multi-level constraints.
+ 2084 | 
+ 2085 | ###### Are there any tests for feature enablement/disablement?
+ 2086 | 
+ 2087 | The scheduler algorithm changes are purely in-memory and don't require any dedicated
+ 2088 | enablement/disablement tests - the logic will be covered by regular feature tests.
+ 2089 | 
+ 2090 | For the newly introduced API fields, dedicated enablement/disablement tests at the
+ 2091 | kube-apiserver registry layer will be added in Beta.
+ 2092 | 
+ 2093 | ### Rollout, Upgrade and Rollback Planning
+ 2094 | 
+ 2095 | <!--
+ 2096 | This section must be completed when targeting beta to a release.
+ 2097 | -->
+ 2098 | 
+ 2099 | ###### How can a rollout or rollback fail? Can it impact already running workloads?
+ 2100 | 
+ 2101 | Workloads that do not use the `Workload` and `PodGroup` APIs should not be
+ 2102 | impacted, since the functionality remains unchanged for them. During a rolling
+ 2103 | upgrade, if the active scheduler instance has the feature disabled, it will
+ 2104 | schedule Pods using the single level non-recursive `PodGroup` scheduling
+ 2105 | algorithm (or the standard pod-by-pod method for standalone Pods). This results
+ 2106 | in a fallback to the status quo behavior, meaning that Pods and `PodGroups` will
+ 2107 | be still scheduled, but `CompositePodGroup`-level scheduling constraints won't
+ 2108 | be applied.
+ 2109 | 
+ 2110 | If the feature is subsequently enabled, already running pods of the affected
+ 2111 | group hierarchies continue to run, but the scheduler may be unable to place any
+ 2112 | subsequent pods belonging to these hierarchies due to the newly enforced CPG-level
+ 2113 | constraints (see [Version Skew Strategy](#version-skew-strategy) for details and
+ 2114 | the mitigation).
+ 2115 | 
+ 2116 | ###### What specific metrics should inform a rollback?
+ 2117 | 
+ 2118 | - `scheduler_schedule_attempts_total{result="error"}`: A sudden spike indicates internal errors or
+ 2119 |   panics within the scheduling loop, possibly caused by the new logic.
+ 2120 | - `process_start_time_seconds`: Frequent resets of this metric indicate that the scheduler process
+ 2121 |   is crashing and restarting (crash loop).
+ 2122 | - `scheduler_pod_scheduling_sli_duration_seconds`: A significant regression in P99 latency for
+ 2123 |   standalone Pods (without `spec.schedulingGroup` specified) would indicate that the overhead of the
+ 2124 |   new logic is unacceptable.
+ 2125 | - `scheduler_podgroup_scheduling_algorithm_duration_seconds{type="podgroup"}`: A significant
+ 2126 |   regression in P99 latency for standalone PodGroups would indicate that the overhead of the new
+ 2127 |   logic is unacceptable.
+ 2128 | - `scheduler_podgroup_schedule_attempts_total`: Consistently high failure rates for valid
+ 2129 |   `CompositePodGroups` compared to successful attempts.
+ 2130 | - `scheduler_queued_entities{type="compositepodgroup"}`: Unexpectedly high value may indicate issues
+ 2131 |   with the queueing algorithm.
+ 2132 | 
+ 2133 | ###### Were upgrade and rollback tested? Was the upgrade->downgrade->upgrade path tested?
+ 2134 | 
+ 2135 | <!--
+ 2136 | Describe manual testing that was done and the outcomes.
+ 2137 | Longer term, we may want to require automated upgrade/rollback tests, but we
+ 2138 | are missing a bunch of machinery and tooling and can't do that now.
+ 2139 | -->
+ 2140 | 
+ 2141 | We'll perform manual testing of the upgrade -> downgrade -> upgrade path using the following sequence:
+ 2142 | 
+ 2143 | 1. Start a local Kubernetes v1.38 cluster with `CompositePodGroup` feature gate disabled
+ 2144 |    and both `GenericWorkload` and `TopologyAwareWorkloadScheduling` enabled.
+ 2145 | 2. Attempt to create a PodGroup object with `spec.parentCompositePodGroupName` set.
+ 2146 | 3. The API server rejects the request (using the `spec.parentCompositePodGroupName` field is rejected by the
+ 2147 |    API server's validation when the gate is disabled).
+ 2148 | 4. Restart API Server, Scheduler and Controller Manager with `CompositePodGroup` feature gate enabled.
+ 2149 | 5. Create a Workload object `wl1` defining a template hierarchy with one CompositePodGroup template that has
+ 2150 |    two child PodGroup templates.
+ 2151 |    Create a CompositePodGroup object `cpg1` referencing `wl1` with `minGroupCount=2`.
+ 2152 | 6. Create a PodGroup object `pg1` referencing `wl1`, with `spec.parentCompositePodGroupName` set to `cpg1` and `minCount=2`.
+ 2153 | 7. Create two Pods, each with a `spec.schedulingGroup` set to `pg1`.
+ 2154 | 8. The Pods stay in `Pending` state (waiting for the multi-level gang to assemble). Verify that
+ 2155 |    `scheduler_queued_entities{type="compositepodgroup"}` metric is incremented.
+ 2156 | 9. Create a PodGroup object `pg2` referencing `wl1`, with `spec.parentCompositePodGroupName` set to `cpg1` and `minCount=2`.
+ 2157 | 10. Create a Pod with a `spec.schedulingGroup` set to `pg2`.
+ 2158 | 11. The 3 Pods continue to stay in `Pending` state (waiting for the multi-level gang to assemble).
+ 2159 | 12. Create another Pod with a `spec.schedulingGroup` set to `pg2`.
+ 2160 | 13. All 4 Pods are scheduled successfully in the same cycle (Gang Scheduling works).
+ 2161 | 14. Create a Workload object `wl2` defining a template hierarchy with one CompositePodGroup template that has
+ 2162 |     three child PodGroup templates.
+ 2163 |     Create a CompositePodGroup object `cpg2` referencing `wl2` with `minGroupCount=3`.
+ 2164 | 15. Create a PodGroup object `pg3` referencing `wl2`, with `spec.parentCompositePodGroupName` set to `cpg2` and `minCount=2`.
+ 2165 | 16. Create two Pods with `spec.schedulingGroup` set to `pg3`.
+ 2166 | 17. Verify that the Pods stay in `Pending` state (waiting for the multi-level gang to assemble).
+ 2167 | 18. Update the API Server, Scheduler and Controller Manager with `CompositePodGroup` feature gate being disabled again.
+ 2168 | 19. Verify that the Pods created in step 16 are now scheduled successfully. With `CompositePodGroup` disabled,
+ 2169 |     the scheduler ignores `spec.parentCompositePodGroupName` and evaluates `pg3` as a flat PodGroup,
+ 2170 |     where its `minCount=2` requirement is fully satisfied.
+ 2171 | 20. Update the API Server, Scheduler and Controller Manager with `CompositePodGroup` feature gate being enabled again.
+ 2172 | 21. Create a PodGroup object `pg4` referencing `wl2`, with `spec.parentCompositePodGroupName` set to `cpg2` and `minCount=2`.
+ 2173 | 22. Create two Pods with `spec.schedulingGroup` set to `pg4`.
+ 2174 | 23. Verify that the Pods stay in `Pending` state (waiting for the multi-level gang to assemble).
+ 2175 | 24. Create a PodGroup object `pg5` referencing `wl2`, with `spec.parentCompositePodGroupName` set to `cpg2` and `minCount=2`.
+ 2176 | 25. Create two Pods with `spec.schedulingGroup` set to `pg5`.
+ 2177 | 26. Verify that all 6 Pods belonging to the group hierarchy with `cpg2` as a root group are now scheduled successfully.
+ 2178 | 
+ 2179 | ###### Is the rollout accompanied by any deprecations and/or removals of features, APIs, fields of API types, flags, etc.?
+ 2180 | 
+ 2181 | No.
+ 2182 | 
+ 2183 | ### Monitoring Requirements
+ 2184 | 
+ 2185 | <!--
+ 2186 | This section must be completed when targeting beta to a release.
+ 2187 | 
+ 2188 | For GA, this section is required: approvers should be able to confirm the
+ 2189 | previous answers based on experience in the field.
+ 2190 | -->
+ 2191 | 
+ 2192 | ###### How can an operator determine if the feature is in use by workloads?
+ 2193 | 
+ 2194 | Operators can check the `scheduler_podgroup_schedule_attempts_total{type="compositepodgroup"}`
+ 2195 | metric. A value greater than zero indicates that the scheduler is processing `CompositePodGroups`
+ 2196 | in the PodGroup scheduling cycle.
+ 2197 | 
+ 2198 | Alternatively, checking for the existence of `CompositePodGroups` via
+ 2199 | `kubectl get compositepodgroups` confirms that users are actively using the
+ 2200 | feature.
+ 2201 | 
+ 2202 | ###### How can someone using this feature know that it is working for their instance?
+ 2203 | 
+ 2204 | - [X] API .status
+ 2205 |   - Object: CompositePodGroup
+ 2206 |   - Condition Name: `CompositePodGroupInitiallyScheduled`
+ 2207 | - [X] Metrics
+ 2208 |   - Metric name: `scheduler_podgroup_schedule_attempts_total{type="compositepodgroup"}`
+ 2209 |   - Value is greater than 0.
+ 2210 | 
+ 2211 | ###### What are the reasonable SLOs (Service Level Objectives) for the enhancement?
+ 2212 | 
+ 2213 | Since there are no formal SLOs for the kube-scheduler apart from scalability SLOs, we define the objectives for this
+ 2214 | feature primarily in terms of non-regression to ensure that multi-level recursive scheduling does not degrade the
+ 2215 | performance of the standard pod scheduling loop or flat pod group scheduling:
+ 2216 | 
+ 2217 | - Scheduling Latency for Standalone Pods: There should be no significant regression in scheduling latency
+ 2218 |   (`scheduler_pod_scheduling_sli_duration_seconds`) for standalone Pods (pods without `spec.schedulingGroup`)
+ 2219 |   compared to the baseline with the `CompositePodGroup` feature gate disabled.
+ 2220 | - Scheduling Latency for Flat PodGroups: The algorithm duration for flat, single-level `PodGroups`
+ 2221 |   (`scheduler_podgroup_scheduling_algorithm_duration_seconds{type="podgroup"}`) should not significantly regress
+ 2222 |   compared to the baseline before enabling the `CompositePodGroup` feature gate.
+ 2223 | - System-wide Scheduling Throughput: There should be no significant regression in overall cluster scheduling
+ 2224 |   throughput (pods/s) when scheduling pods attached to a `CompositePodGroup` hierarchy compared to scheduling an
+ 2225 |   equivalent number of pods under flat `PodGroups`. This can be observed via the rate of Pod binding calls arriving
+ 2226 |   at the API server (`apiserver_request_total{resource="pods", subresource="binding"}`).
+ 2227 | 
+ 2228 | ###### What are the SLIs (Service Level Indicators) an operator can use to determine the health of the service?
+ 2229 | 
+ 2230 | <!--
+ 2231 | Pick one more of these and delete the rest.
+ 2232 | -->
+ 2233 | 
+ 2234 | - [x] Metrics
+ 2235 |   - Metric name:
+ 2236 |     - `scheduler_podgroup_schedule_attempts_total{type="compositepodgroup"}`
+ 2237 |     - `scheduler_podgroup_scheduling_attempt_duration_seconds{type="compositepodgroup"}`
+ 2238 |     - `scheduler_podgroup_scheduling_algorithm_duration_seconds{type="compositepodgroup"}`
+ 2239 |   - Components exposing the metric: kube-scheduler
+ 2240 | 
+ 2241 | ###### Are there any missing metrics that would be useful to have to improve observability of this feature?
+ 2242 | 
+ 2243 | Several `PodGroup`-specific metrics were added in scope of the Workload-Aware
+ 2244 | Scheduling KEPs. To maintain parity, the beta version of this feature adjusts
+ 2245 | these metrics by either adding a new label or extending the set of metric labels
+ 2246 | to have a way to distinguish `CompositePodGroups` from other entities like
+ 2247 | `PodGroups` or `Pods`:
+ 2248 | 
+ 2249 | - Scheduling queue:
+ 2250 |   - `scheduler_queue_incoming_entities_total`
+ 2251 |   - `scheduler_queued_entities`
+ 2252 | - PodGroup scheduling cycle:
+ 2253 |   - `scheduler_podgroup_schedule_attempts_total`
+ 2254 |   - `scheduler_podgroup_scheduling_algorithm_duration_seconds`
+ 2255 |   - `scheduler_podgroup_scheduling_attempt_duration_seconds`
+ 2256 | - Workload-Aware Preemption:
+ 2257 |   - `scheduler_workload_preemption_attempts_total`
+ 2258 |   - `scheduler_workload_preemption_victims`
+ 2259 | - Topology-Aware Scheduling:
+ 2260 |   - `scheduler_generated_placements_total`
+ 2261 |   - `scheduler_placement_evaluation_duration_seconds`
+ 2262 |   - `scheduler_placement_evaluations_total`
+ 2263 | 
+ 2264 | ### Dependencies
+ 2265 | 
+ 2266 | <!--
+ 2267 | This section must be completed when targeting beta to a release.
+ 2268 | -->
+ 2269 | 
+ 2270 | ###### Does this feature depend on any specific services running in the cluster?
+ 2271 | 
+ 2272 | No dependencies other than the components where the feature is implemented
+ 2273 | (kube-apiserver, kube-scheduler and kube-controller-manager).
+ 2274 | 
+ 2275 | ### Scalability
+ 2276 | 
+ 2277 | <!--
+ 2278 | For alpha, this section is encouraged: reviewers should consider these questions
+ 2279 | and attempt to answer them.
+ 2280 | 
+ 2281 | For beta, this section is required: reviewers must answer these questions.
+ 2282 | 
+ 2283 | For GA, this section is required: approvers should be able to confirm the
+ 2284 | previous answers based on experience in the field.
+ 2285 | -->
+ 2286 | 
+ 2287 | ###### Will enabling / using this feature result in any new API calls?
+ 2288 | 
+ 2289 | Yes.
+ 2290 | 
+ 2291 | Watching for CompositePodGroups:
+ 2292 |   - API call type: LIST+WATCH CompositePodGroups
+ 2293 |   - estimated throughput: < XX/s
+ 2294 |   - originating component: kube-scheduler, kube-controller-manager (GC
+ 2295 |     controller, PodGroup protection controller)
+ 2296 | 
+ 2297 | Status updates:
+ 2298 |   - API call type: PUT/PATCH CompositePodGroups status
+ 2299 |   - estimated throughput: < XX/s
+ 2300 |   - originating component: kube-scheduler
+ 2301 | 
+ 2302 | Watching for Workloads:
+ 2303 |   - API call type: LIST+WATCH Workloads
+ 2304 |   - estimated throughput: < XX/s
+ 2305 |   - originating component: kube-controller-manager (GC controller)
+ 2306 | 
+ 2307 | ###### Will enabling / using this feature result in introducing new API types?
+ 2308 | 
+ 2309 | Yes:
+ 2310 |   - API type: `CompositePodGroup`
+ 2311 |   - Supported number of objects per cluster: XX,000
+ 2312 |   - Supported number of objects per namespace: XX,000
+ 2313 | 
+ 2314 | The above numbers will eventually depend on the numbers for out-of-tree workload APIs
+ 2315 | that will integrate with the new API (e.g. JobSets, LeaderWorkerSets, ...).
+ 2316 | 
+ 2317 | ###### Will enabling / using this feature result in any new calls to the cloud provider?
+ 2318 | 
+ 2319 | No.
+ 2320 | 
+ 2321 | ###### Will enabling / using this feature result in increasing size or count of the existing API objects?
+ 2322 | 
+ 2323 | Yes - new fields are added to the `Workload` and `PodGroup` APIs.
+ 2324 | 
+ 2325 | The exact size increase will be small, however:
+ 2326 | 
+ 2327 | - `PodGroup` is extended with a single string field,
+ 2328 | - Templates definition in the `Workload` object is evolved into a tree-like
+ 2329 |   structure and we enforce an explicit limit on the depth (4) and width (branching factor of 8) of that
+ 2330 |   tree.
+ 2331 | 
+ 2332 | ###### Will enabling / using this feature result in increasing time taken by any operations covered by existing SLIs/SLOs?
+ 2333 | 
+ 2334 | Although the recursive greedy scheduling algorithm was designed with
+ 2335 | performance in mind, the scheduling latency and Pod Startup SLO may potentially
+ 2336 | increase, especially for large clusters, complex multi-level workloads, and
+ 2337 | fine-grained topology constraints.
+ 2338 | 
+ 2339 | Due to the recursive nature of multi-level scheduling, the latency impact may
+ 2340 | be slightly higher than in the flat scheduling model. We will measure the exact
+ 2341 | impact using performance benchmarks and scalability tests, and update this
+ 2342 | section accordingly.
+ 2343 | 
+ 2344 | 
+ 2345 | ###### Will enabling / using this feature result in non-negligible increase of resource usage (CPU, RAM, disk, IO, ...) in any components?
+ 2346 | 
+ 2347 | For large clusters and fine-grained topology constraints we may observe some
+ 2348 | increase in CPU and RAM usage for kube-scheduler. The exact scale of this
+ 2349 | increase will be explored in the scalability tests.
+ 2350 | 
+ 2351 | ###### Can enabling / using this feature result in resource exhaustion of some node resources (PIDs, sockets, inodes, etc.)?
+ 2352 | 
+ 2353 | No.
+ 2354 | 
+ 2355 | ### Troubleshooting
+ 2356 | 
+ 2357 | <!--
+ 2358 | This section must be completed when targeting beta to a release.
+ 2359 | 
+ 2360 | For GA, this section is required: approvers should be able to confirm the
+ 2361 | previous answers based on experience in the field.
+ 2362 | 
+ 2363 | The Troubleshooting section currently serves the `Playbook` role. We may consider
+ 2364 | splitting it into a dedicated `Playbook` document (potentially with some monitoring
+ 2365 | details). For now, we leave it here.
+ 2366 | -->
+ 2367 | 
+ 2368 | ###### How does this feature react if the API server and/or etcd is unavailable?
+ 2369 | 
+ 2370 | The behavior is consistent with the status quo. Since the scheduler cannot bind
+ 2371 | pods or update statuses without the API server, any in-flight CompositePodGroup
+ 2372 | scheduling will eventually fail at the binding/update stage. These attempts will
+ 2373 | be retried with standard exponential backoff once connectivity is restored.
+ 2374 | 
+ 2375 | ###### What are other known failure modes?
+ 2376 | 
+ 2377 | <!--
+ 2378 | For each of them, fill in the following information by copying the below template:
+ 2379 |   - [Failure mode brief description]
+ 2380 |     - Detection: How can it be detected via metrics? Stated another way:
+ 2381 |       how can an operator troubleshoot without logging into a master or worker node?
+ 2382 |     - Mitigations: What can be done to stop the bleeding, especially for already
+ 2383 |       running user workloads?
+ 2384 |     - Diagnostics: What are the useful log messages and their required logging
+ 2385 |       levels that could help debug the issue?
+ 2386 |       Not required until feature graduated to beta.
+ 2387 |     - Testing: Are there any tests for failure mode? If not, describe why.
+ 2388 | -->
+ 2389 | 
+ 2390 | - Pods Pending Indefinitely - Waiting for Multi-level Gang Assembly (PreEnqueue)
+ 2391 |   - Detection:
+ 2392 |     - Check metric indicating the number of gated CompositePodGroups:
+ 2393 |       `scheduler_queued_entities{type="compositepodgroup", queue="gated"}`.
+ 2394 |       If the metric is non-zero and there are no CompositePodGroups gated for
+ 2395 |       other reasons (e.g., waiting for preemption victim removal), then there
+ 2396 |       are pods waiting for multi-level gang assembly.
+ 2397 |     - Check group statuses:
+ 2398 |       - The number of pending/running pods in one or more leaf `PodGroups` is less
+ 2399 |         than their configured `minCount`, OR
+ 2400 |       - The number of admissible child groups in a `CompositePodGroup` subtree is
+ 2401 |         less than its configured `minGroupCount`.
+ 2402 |   - Mitigations:
+ 2403 |     - Ensure the workload controller (e.g., JobSet, LeaderWorkerSet) created all
+ 2404 |       required `CompositePodGroup`, `PodGroup`, and `Pod` instances.
+ 2405 |     - In Beta, decrease `minGroupCount` on the `CompositePodGroup` (or `minCount`
+ 2406 |       on child `PodGroups`) in-place to match the available capacity/groups.
+ 2407 |     - If gang scheduling is no longer desired, delete the `CompositePodGroup` and
+ 2408 |       `PodGroup` objects and recreate the pods without `spec.schedulingGroup`
+ 2409 |       to fall back to standard best-effort scheduling.
+ 2410 |   - Diagnostics:
+ 2411 |     - Inspect `kubectl describe compositepodgroup <cpg-name>` and
+ 2412 |       `kubectl describe podgroup <pg-name>`.
+ 2413 |     - Verify that the number of child groups matches or exceeds `minGroupCount`,
+ 2414 |       and that pods created for each child `PodGroup` match or exceed `minCount`.
+ 2415 |     - Check scheduler logs at `V=4` searching for `"compositepodgroup"` to trace
+ 2416 |       the `PreEnqueue` admissibility checks across the hierarchy.
+ 2417 |   - Testing:
+ 2418 |     - Covered by integration tests submitting incomplete hierarchies (e.g., fewer
+ 2419 |       child groups than `minGroupCount`, or fewer member pods than `minCount`).
+ 2420 | 
+ 2421 | - Pods Pending Indefinitely - Multi-level Gang cannot fit (Resource or Topology Constraints)
+ 2422 |   - Detection:
+ 2423 |     - Check `CompositePodGroup.status.conditions`: condition
+ 2424 |       `CompositePodGroupInitiallyScheduled` is `False` with `reason: Unschedulable`.
+ 2425 |       The condition `message` details why the tree could not be placed (e.g., insufficient
+ 2426 |       node resources or topology constraint violations across the required child groups).
+ 2427 |     - Metric: `scheduler_podgroup_schedule_attempts_total{type="compositepodgroup", result="unschedulable"}`
+ 2428 |       is incremented.
+ 2429 |     - Pod status: member pods remain in `Pending` state with pod condition
+ 2430 |       `PodScheduled: False`.
+ 2431 |   - Mitigations:
+ 2432 |     - Scale up cluster capacity (add nodes matching the required topology/accelerator constraints)
+ 2433 |       or terminate other lower-priority workloads.
+ 2434 |     - If preemption was expected, verify that the hierarchy's `priorityClassName` / `priority`
+ 2435 |       is strictly higher than prospective victims in the target topology domain.
+ 2436 |     - In Beta, mutate `minGroupCount` (or leaf `minCount`) to allow a smaller sub-gang to schedule.
+ 2437 |     - If acceptable, delete the hierarchy objects and recreate pods without `spec.schedulingGroup`.
+ 2438 |   - Diagnostics:
+ 2439 |     - Check `kubectl describe compositepodgroup <cpg-name>` for the failure reason and message.
+ 2440 |     - Scheduler logs at `V=4` searching for `"compositepodgroup"` to inspect the recursive
+ 2441 |       simulation pass and determine which child groups or topology domains failed placement.
+ 2442 |   - Testing:
+ 2443 |     - Covered by integration tests submitting multi-level CPGs that exceed available cluster
+ 2444 |       capacity or request unsatisfiable multi-level topology constraints.
+ 2445 | 
+ 2446 | ###### What steps should be taken if SLOs are not being met to determine the problem?
+ 2447 | 
+ 2448 | ## Implementation History
+ 2449 | 
+ 2450 | <!--
+ 2451 | Major milestones in the lifecycle of a KEP should be tracked in this section.
+ 2452 | Major milestones might include:
+ 2453 | - the `Summary` and `Motivation` sections being merged, signaling SIG acceptance
+ 2454 | - the `Proposal` section being merged, signaling agreement on a proposed design
+ 2455 | - the date implementation started
+ 2456 | - the first Kubernetes release where an initial version of the KEP was available
+ 2457 | - the version of Kubernetes where the KEP graduated to general availability
+ 2458 | - when the KEP was retired or superseded
+ 2459 | -->
+ 2460 | 
+ 2461 | - 2026-04: Initial KEP-6012 proposal.
+ 2462 | - 2026-06: KEP-6012 created for the CompositePodGroup API alpha release.
+ 2463 | - 2026-09: KEP updated to promote to beta in v1.38.
+ 2464 | 
+ 2465 | ## Drawbacks
+ 2466 | 
+ 2467 | <!--
+ 2468 | Why should this KEP _not_ be implemented?
+ 2469 | -->
+ 2470 | 
+ 2471 | ## Alternatives
+ 2472 | 
+ 2473 | ### API shape
+ 2474 | 
+ 2475 | Numerous discussions took place within the community about the API and how it
+ 2476 | should evolve in the future to support hierarchical workloads. Some of them were
+ 2477 | driven in documents linked below[^5][^6][^7]. WAS Design Summit[^8], which took
+ 2478 | place right before the KubeCon Europe 2026, has helped reach the consensus
+ 2479 | regarding the design - this proposal is essentially a realization of the design
+ 2480 | that was agreed on during the summit.
+ 2481 | 
+ 2482 | For completeness, we distill the main ideas considered previously in those
+ 2483 | discussions below and provide rationale why they were eventually abandoned.
+ 2484 | 
+ 2485 | #### `PodGroup` as a recursive API type
+ 2486 | 
+ 2487 | An alternative approach to model hierarchical workloads would be to evolve the
+ 2488 | `PodGroup` API into a recursive type itself.
+ 2489 | 
+ 2490 | However, the primary drawback of this approach is that a group of Pods and a
+ 2491 | group of nested groups represent semantically distinct concepts. The core issue
+ 2492 | is not necessarily about them having different policies, but that they represent
+ 2493 | fundamentally different concepts at the API level:
+ 2494 | 
+ 2495 | - `PodGroup` represents a group of pods that we should treat as a single entity.
+ 2496 | - `CompositePodGroup` no longer represents a simple group of pods; instead, it
+ 2497 |   represents a complex structure of potentially nested groups.
+ 2498 | 
+ 2499 | Grouping the lowest-level primitives (Pods) is a conceptually different
+ 2500 | operation than grouping more complex structures. While it is true that the
+ 2501 | underlying scheduling algorithm might collapse these hierarchies into a common
+ 2502 | abstraction to process them, this does not mean we should model them with the
+ 2503 | same abstraction at the API level. Introducing a dedicated `CompositePodGroup`
+ 2504 | type preserves this qualitative difference and provides a much clearer semantic
+ 2505 | boundary for users defining complex hierarchical workloads.
+ 2506 | 
+ 2507 | #### New API type per hierarchy level
+ 2508 | 
+ 2509 | Conceptually, this design idea is on the opposite side of the one described
+ 2510 | above. Main advantage of this is having a strongly typed API with validation per
+ 2511 | hierarchy level.
+ 2512 | 
+ 2513 | This approach was eventually abandoned due to the high complexity and cost of
+ 2514 | implementation that is required to add support for every new level in the
+ 2515 | scheduling hierarchy level.
+ 2516 | 
+ 2517 | In principle, our proposal is a tradeoff between this approach and the one that
+ 2518 | proposes to just extending the `PodGroup` API.
+ 2519 | 
+ 2520 | #### `PodSubGroup` and `PodSet`
+ 2521 | 
+ 2522 | The initial idea discussed in the community[^5][^7] was to make the `PodGroup` a
+ 2523 | root of the scheduling group hierarchy and create additional APIs called
+ 2524 | `PodSubGroup` and `PodSet`. `PodGroup` would be a grouping entity for either
+ 2525 | Pods or `PodSubGroup` objects, `PodSubGroup` would be a grouping entity for
+ 2526 | either Pods or `PodSet` objects and the `PodSet` would be a group of homogeneous
+ 2527 | Pods.
+ 2528 | 
+ 2529 | Unfortunately, this approach has drawbacks that are common with both of the
+ 2530 | ideas described above.
+ 2531 | 
+ 2532 | ### Naming of the new API
+ 2533 | 
+ 2534 | Aside from the `CompositePodGroup` name, there were a couple of different naming
+ 2535 | ideas in the past for the API this KEP introduces:
+ 2536 | 
+ 2537 | - `PodGroupSet`
+ 2538 | - `NestedPodGroup`
+ 2539 | - `PodGroupCollection`
+ 2540 | - `PodGroupAggregate`
+ 2541 | 
+ 2542 | The "set" word might suggest that it contains objects of the same type, similar
+ 2543 | to how `StatefulSet`, `DaemonSet` and `ReplicaSet` own the homogeneous replicas.
+ 2544 | `PodGroupSet` could be a grouping entity not just for the `PodGroup` objects but
+ 2545 | also for further `PodGroupSet` objects, so it violates this unwritten rule.
+ 2546 | 
+ 2547 | `NestedPodGroup` would make more sense if the bottom level entity in the group
+ 2548 | hierarchy was called so. That said, even if we did such renaming, it would not
+ 2549 | make sense for the flat workloads using one level hierarchy because there would
+ 2550 | be no nesting at all there.
+ 2551 | 
+ 2552 | `PodGroupCollection` doesn't grasp the hierarchy in its name anyhow which is the
+ 2553 | essence of workloads this proposal aims to extend the support for.
+ 2554 | 
+ 2555 | `PodGroupAggregate` was the runner-up among the naming candidates. In the end,
+ 2556 | `CompositePodGroup` was selected instead because we are essentially following
+ 2557 | the composite design pattern here - and that name expresses this more explicitly
+ 2558 | than `PodGroupAggregate`.
+ 2559 | 
+ 2560 | ### Validation of `CompositePodGroup`
+ 2561 | 
+ 2562 | In 1.36, we introduced an admission plugin called `PodGroupWorkloadExists`. That
+ 2563 | plugin targeted `PodGroup` creations and checked the following two conditions
+ 2564 | for any incoming object:
+ 2565 | 
+ 2566 | 1. If the `PodGroup` has a reference to a `Workload` object, check if this
+ 2567 |    `Workload` actually exists - and if not, reject the `PodGroup`,
+ 2568 | 2. If the referred `Workload` exists, check if that `Workload` actually defines
+ 2569 |    the template that the `PodGroup` object refers - and if not, reject the
+ 2570 |    `PodGroup`.
+ 2571 | 
+ 2572 | Initially, we planned to extend the scope of that admission plugin to perform
+ 2573 | analogous checks for the incoming `CompositePodGroups`. However, this plugin was
+ 2574 | removed in the early stage of the 1.37 release cycle[^9] because of the
+ 2575 | performance-related concerns and the fact that cross-object admission
+ 2576 | enforcement is always best effort.
+ 2577 | 
+ 2578 | ### Mitigations for resource stealing
+ 2579 | 
+ 2580 | To mitigate the issue of resource stealing in greedy child groups evaluation in
+ 2581 | the recursive scheduling algorithm, we considered two distinct approaches that
+ 2582 | were already described in the initial version of the proposal.
+ 2583 | 
+ 2584 | #### Double-pass evaluation within a single scheduling cycle
+ 2585 | 
+ 2586 | We prototyped this model in [PR #141472](https://github.com/kubernetes/kubernetes/pull/141472).
+ 2587 | The idea is to run the recursive simulation twice within a single scheduling cycle:
+ 2588 | 
+ 2589 | 1. **Non-greedy first pass:** Evaluates child groups strictly up to their
+ 2590 |    `minCount` and `minGroupCount` thresholds, ensuring the minimal viable gang
+ 2591 |    can fit without starving any sibling groups.
+ 2592 | 2. **Greedy second pass:** If the first pass succeeds, a second pass evaluates
+ 2593 |    any remaining optional pods against the remaining cluster capacity.
+ 2594 | 
+ 2595 | While the POC verified that this approach works for initial placement, there are
+ 2596 | a couple of drawbacks that make it undesirable for the scheduler's core loop:
+ 2597 | 
+ 2598 | - **High complexity of implementation:** Coordinating speculative simulation
+ 2599 |   state across two sequential passes in a single cycle substantially complicates
+ 2600 |   the scheduling logic. Managing partial rollbacks, resetting plugin state, and
+ 2601 |   keeping the cache synchronized across multiple recursive levels increases
+ 2602 |   maintenance overhead and introduces fragile failure paths.
+ 2603 | - **No support for scale-up:** If a controller creates new member pods or child
+ 2604 |   groups for an already scheduled hierarchy, those pods are handled in separate,
+ 2605 |   subsequent scheduling cycles. Because running pods cannot be displaced without
+ 2606 |   preemption, the double-pass algorithm provides no mechanism to rebalance
+ 2607 |   capacity among groups after initial binding.
+ 2608 | - **Topology reservation conflicts:** Under topology-aware scheduling, the
+ 2609 |   initial non-greedy pass locks in a topological placement for the minimal gang.
+ 2610 |   This placement can inadvertently fragment the remaining topology domain such
+ 2611 |   that optional pods cannot fit—even in scenarios where a unified single-pass
+ 2612 |   greedy evaluation could have found a valid topology for all pods.
+ 2613 | 
+ 2614 | #### Decoupled passes across distinct scheduling cycles
+ 2615 | 
+ 2616 | An alternative design runs a single non-greedy pass during the active cycle to
+ 2617 | bind the minimal gang, leaving any surplus pods in the scheduling queue. These
+ 2618 | remaining pods then trigger subsequent, separate scheduling cycles running in
+ 2619 | greedy mode. While this approach reduces the scheduling latency by avoiding
+ 2620 | running two passes within a single scheduling cycle, it would introduce
+ 2621 | significant challenges:
+ 2622 | 
+ 2623 | - **Mode oscillation:** The transition from non-greedy to greedy cannot be a
+ 2624 |   one-time switch. If running pods are deleted (due to node failure or eviction)
+ 2625 |   and the hierarchy drops below its `minCount` or `minGroupCount`, the scheduler
+ 2626 |   must detect this condition and dynamically revert the group back to non-greedy
+ 2627 |   mode in future cycles to guarantee recovery of the minimal gang. Managing this
+ 2628 |   mode switching across decoupled queue passes introduces complex race
+ 2629 |   conditions.
+ 2630 | - **Interleaving and unpredictability:** Because subsequent passes are
+ 2631 |   decoupled, other workloads in the queue can interleave and consume remaining
+ 2632 |   capacity between passes, leading to non-deterministic, partial scheduling of
+ 2633 |   optional pods.
+ 2634 | - **Topology reservation conflicts:** Same as in the first approach, the
+ 2635 |   non-greedy pass might lock in a topological placement that is suboptimal for
+ 2636 |   the set of all pods in the hierarchy, possibly resulting in failing to
+ 2637 |   schedule optional pods even in the presence of sufficient capacity.
+ 2638 | 
+ 2639 | ### Backtracking in the scheduling algorithm
+ 2640 | 
+ 2641 | Both the standard recursive scheduling algorithm and the multi-level
+ 2642 | topology-aware scheduling algorithm iterate over sibling child groups in a
+ 2643 | pre-sorted order and do not perform backtracking. If an early child group
+ 2644 | placement consumes resources or locks in topology domains in a manner that
+ 2645 | subsequently blocks a sibling from meeting its `minCount`, the scheduler
+ 2646 | terminates the group simulation instead of exploring alternative placements or
+ 2647 | evaluating different sibling orderings.
+ 2648 | 
+ 2649 | This can result in failing to find a placement for heterogeneous multi-level
+ 2650 | groups even when the cluster possesses enough aggregate capacity to host the
+ 2651 | entire workload. The scheduler fails to find a placement because it evaluates
+ 2652 | siblings in a single, pre-determined order, disregarding other possible
+ 2653 | permutations rather than facing a fundamental lack of capacity.
+ 2654 | 
+ 2655 | During the Alpha phase, this behavior was documented as an intended initial
+ 2656 | simplification, with plans to evaluate bounded backtracking heuristics (such as
+ 2657 | restricted search depth or bounded branches) during Beta phase. However, we
+ 2658 | decided **not to implement backtracking in the scheduling algorithm** in scope
+ 2659 | of this proposal.
+ 2660 | 
+ 2661 | This decision is based on several architectural and operational factors:
+ 2662 | 
+ 2663 | - **Increased scheduling latency:** Exploring alternative sibling orderings
+ 2664 |   or candidate placements shifts the algorithmic complexity from linear to
+ 2665 |   combinatorial. Even with bounded search heuristics, backtracking inside the
+ 2666 |   scheduling cycle would increase the number of simulated pod placements and
+ 2667 |   plugin executions at the cost of spikes in the scheduling latency and
+ 2668 |   head-of-line blocking in high-throughput clusters.
+ 2669 | - **High implementation complexity:** Implementing transactional rollback across
+ 2670 |   arbitrary depths of a recursive hierarchy is exceptionally complex. The
+ 2671 |   scheduler would need to track and revert not only pod-to-node assignments in
+ 2672 |   the `nodeInfoSnapshot`, but also plugin cycle states, topology domain
+ 2673 |   assumptions, and preemption estimations across multiple backtrack points. The
+ 2674 |   architectural overhead and maintenance burden of this machinery would be
+ 2675 |   substantially higher than introducing a non-greedy evaluation mode.
+ 2676 | - **Unclear return on investment:** Real-world composite workloads (such as
+ 2677 |   distributed training jobs composed of parameter servers and workers, or
+ 2678 |   disaggregated serving pipelines) are predominantly scheduled in provisioned
+ 2679 |   environments where inter-sibling contention within the same gang is rare.
+ 2680 |   Placement failures caused strictly by the absence of sibling backtracking
+ 2681 |   represent a narrow edge case, making the massive code complexity difficult to
+ 2682 |   justify.
+ 2683 | 
+ 2684 | In addition, any future search heuristics or backtracking strategies can be
+ 2685 | introduced in the scheduling algorithm in a fully backward-compatible manner.
+ 2686 | Because of this, this decision can be safely revisited in future releases if
+ 2687 | production use cases and concrete workload patterns warrant it.
+ 2688 | 
+ 2689 | ## Infrastructure Needed (Optional)
+ 2690 | 
+ 2691 | N/A
+ 2692 | 
+ 2693 | [^1]: `JobSet` API documentation: https://jobset.sigs.k8s.io/docs/overview/.
+ 2694 | 
+ 2695 | [^2]: `LeaderWorkerSet` API documentation: https://lws.sigs.k8s.io/docs/overview/.
+ 2696 | 
+ 2697 | [^3]: https://www.nvidia.com/en-us/data-center/nvlink/.
+ 2698 | 
+ 2699 | [^4]: Details about the disaggregated inference pattern: https://www.nvidia.com/en-us/glossary/disaggregated-serving/.
+ 2700 | 
+ 2701 | [^5]: [PodGroup as top-level object](https://docs.google.com/document/d/1zVdNyMGuSi861Uw16LAKXzKkBgZaICOWdPRQB9YAwTk/edit?tab=t.0).
+ 2702 | 
+ 2703 | [^6]: [Proposed Workload API v2](https://docs.google.com/document/d/14XqPIdFhpgBW8hL8zTQ9KrqJAq_Hy1rOawITWqQ8T9c/edit?tab=t.0).
+ 2704 | 
+ 2705 | [^7]: See the "Part 2: Future Evolution & Compatibility Study" tab for the relevant discussion in [PodGroup as top-level object](https://docs.google.com/document/d/1B3kLWh_U1a2g-VQ6ExokMjmb7pA8lGkF9MafSSg3JmQ/edit?tab=t.0).
+ 2706 | 
+ 2707 | [^8]: [Kubecon Scheduling Summit 03’2026](https://docs.google.com/document/d/1HDj4od6qml71T4lq1ELjfNwKO0xNkqIeHo112z3AEGk/edit?tab=t.0).
+ 2708 | 
+ 2709 | [^9]: https://github.com/kubernetes/kubernetes/pull/139008.
+ 2710 | 
+ 2711 | [KEP-4671]: https://kep.k8s.io/4671
+ 2712 | 
+ 2713 | [KEP-5547]: https://kep.k8s.io/5547
+ 2714 | 
+ 2715 | [KEP-5732]: https://kep.k8s.io/5732
+ 2716 | 

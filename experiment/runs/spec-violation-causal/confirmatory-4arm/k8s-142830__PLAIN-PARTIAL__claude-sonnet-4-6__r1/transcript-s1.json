@@ -1,0 +1,379 @@
+[
+  {
+    "session": 1,
+    "turn": 1,
+    "latencyMs": 1839,
+    "usage": {
+      "inputTokens": 3,
+      "outputTokens": 92,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 1247
+    },
+    "assistantText": "I'll systematically explore the codebase and specification to produce a complete implementation plan.",
+    "toolCalls": [
+      {
+        "id": "toolu_01XBAeiiv8hYLnD4grwY29dc",
+        "name": "read_spec_outline",
+        "args": {},
+        "outputChars": 3981
+      },
+      {
+        "id": "toolu_01DvhmVPg5kqsGGFxm2PBnMF",
+        "name": "list_files",
+        "args": {
+          "dir": "."
+        },
+        "outputChars": 350
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 2,
+    "latencyMs": 1768,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 92,
+      "cacheReadTokens": 1247,
+      "cacheWriteTokens": 1905
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01KDX45cVeSbR9mxchf49qbH",
+        "name": "read_spec_section",
+        "args": {
+          "heading": "API validation"
+        },
+        "outputChars": 5878
+      },
+      {
+        "id": "toolu_01SostjukVfz1MeHV8kXMtTc",
+        "name": "list_files",
+        "args": {
+          "dir": "api"
+        },
+        "outputChars": 6986
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 3,
+    "latencyMs": 2110,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 103,
+      "cacheReadTokens": 3152,
+      "cacheWriteTokens": 4343
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01Vrm6PHsfn8CzRx7qLnymyh",
+        "name": "read_spec_section",
+        "args": {
+          "heading": "Changes to the `Workload` API"
+        },
+        "outputChars": 3385
+      },
+      {
+        "id": "toolu_01EUkTZCCvYBUtmkZCoUZmCd",
+        "name": "read_spec_section",
+        "args": {
+          "heading": "Scheduling policy"
+        },
+        "outputChars": 1886
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 4,
+    "latencyMs": 2730,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 130,
+      "cacheReadTokens": 7495,
+      "cacheWriteTokens": 1721
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01XbYiiSfTt6sqMCoFMJ3vTh",
+        "name": "read_spec_section",
+        "args": {
+          "heading": "Disruption mode, priority class name and priority"
+        },
+        "outputChars": 3579
+      },
+      {
+        "id": "toolu_018XpBnaBV8mmPDuBBC8n2gi",
+        "name": "grep_files",
+        "args": {
+          "pattern": "CompositePodGroup|PodGroupTemplate|WorkloadSpec",
+          "dir": "pkg"
+        },
+        "outputChars": 9103
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 5,
+    "latencyMs": 3497,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 132,
+      "cacheReadTokens": 9216,
+      "cacheWriteTokens": 4127
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_017oqgHSFVQVnCASuA2zKF1v",
+        "name": "list_files",
+        "args": {
+          "dir": "pkg/apis/scheduling"
+        },
+        "outputChars": 1349
+      },
+      {
+        "id": "toolu_013eWK1gsuFmqmmN3mT1mnGY",
+        "name": "grep_files",
+        "args": {
+          "pattern": "ValidateWorkload|validateWorkload|validateCompositePodGroup|ValidateCompositePodGroup",
+          "dir": "pkg"
+        },
+        "outputChars": 3294
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 6,
+    "latencyMs": 1581,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 63,
+      "cacheReadTokens": 13343,
+      "cacheWriteTokens": 1698
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01CXgn4hwyY6eTmCXN8k8kp7",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/apis/scheduling/validation/validation.go"
+        },
+        "outputChars": 16945
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 7,
+    "latencyMs": 2459,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 185,
+      "cacheReadTokens": 15041,
+      "cacheWriteTokens": 6179
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01FhDvxGMbBo9QZ7kTX4yLYS",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/apis/scheduling/types.go",
+          "start_line": 1,
+          "end_line": 120
+        },
+        "outputChars": 6244
+      },
+      {
+        "id": "toolu_014yPTfBmqFtcLqP3fzkhVxF",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/apis/scheduling/validation/validation_test.go",
+          "start_line": 185,
+          "end_line": 420
+        },
+        "outputChars": 10601
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 8,
+    "latencyMs": 2520,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 185,
+      "cacheReadTokens": 21220,
+      "cacheWriteTokens": 6575
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01QrF6uNqw5AShtr9L4QcTy5",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/apis/scheduling/validation/validation_test.go",
+          "start_line": 420,
+          "end_line": 700
+        },
+        "outputChars": 11435
+      },
+      {
+        "id": "toolu_01ULZ1FYgMpDx4su1WWFwjei",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/apis/scheduling/types.go",
+          "start_line": 120,
+          "end_line": 400
+        },
+        "outputChars": 12797
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 9,
+    "latencyMs": 2703,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 185,
+      "cacheReadTokens": 27795,
+      "cacheWriteTokens": 9197
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01BwTSDTsPjGJANWbBRJCx64",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/apis/scheduling/types.go",
+          "start_line": 400,
+          "end_line": 600
+        },
+        "outputChars": 8839
+      },
+      {
+        "id": "toolu_01VkzEXvbnLSvPzY5Qt5NWRE",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/apis/scheduling/validation/validation_test.go",
+          "start_line": 700,
+          "end_line": 950
+        },
+        "outputChars": 11033
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 10,
+    "latencyMs": 3264,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 177,
+      "cacheReadTokens": 36992,
+      "cacheWriteTokens": 7690
+    },
+    "assistantText": "Now let me look at the `CompositeDisruptionMode` type and the scheduling policy types more carefully, and also look at the spec section on parent-child invariants:",
+    "toolCalls": [
+      {
+        "id": "toolu_01DoyQxLLc8Tw1HaaUQ48GrN",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/apis/scheduling/types.go",
+          "start_line": 600,
+          "end_line": 800
+        },
+        "outputChars": 9911
+      },
+      {
+        "id": "toolu_017uGtNLAw6gsA8EkP2gRD6o",
+        "name": "read_spec_section",
+        "args": {
+          "heading": "Group hierarchy"
+        },
+        "outputChars": 4767
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 11,
+    "latencyMs": 2594,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 186,
+      "cacheReadTokens": 44682,
+      "cacheWriteTokens": 4608
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_018hrRVsZybA3hcF5H5xJAQ1",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/apis/scheduling/types.go",
+          "start_line": 800,
+          "end_line": 996
+        },
+        "outputChars": 11288
+      },
+      {
+        "id": "toolu_016npvdNZApGksmA8hGeKECz",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/apis/scheduling/validation/validation_test.go",
+          "start_line": 950,
+          "end_line": 1166
+        },
+        "outputChars": 8630
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 12,
+    "latencyMs": 3409,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 141,
+      "cacheReadTokens": 49290,
+      "cacheWriteTokens": 7267
+    },
+    "assistantText": "Now I have a complete picture. Let me also check the `main` field in the test's `mkWorkload` to understand the default CPGT structure used in tests:",
+    "toolCalls": [
+      {
+        "id": "toolu_01JgxD3XAZExUNGtKonm24Cq",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/apis/scheduling/validation/validation_test.go",
+          "start_line": 1,
+          "end_line": 185
+        },
+        "outputChars": 7251
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 13,
+    "latencyMs": 59077,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 4096,
+      "cacheReadTokens": 56557,
+      "cacheWriteTokens": 3129
+    },
+    "assistantText": "Now I have all the information I need. Let me compile the complete handoff plan.\n\n---\n\n# Handoff 1: Implementation Plan — KEP-6012 Static Workload Validation for CompositePodGroupTemplate Hierarchies\n\n## 1. Context and Scope\n\nThe task is to extend **static (kube-apiserver) validation** in `ValidateWorkloadSpec` to enforce two additional invariants across the entire `CompositePodGroupTemplate` tree embedded in a `Workload` object:\n\n1. **Scheduling-policy parent-child invariant**: A `gang`-policy parent `CompositePodGroupTemplate` must not have a `basic`-policy child (either a nested `CompositePodGroupTemplate` or a leaf `PodGroupTemplate`).\n2. **Disruption-mode parent-child invariant**: A `CompositePodGroupTemplate` with `All` disruption mode must not have any child (nested `CompositePodGroupTemplate` or leaf `PodGroupTemplate`) with `Single` disruption mode.\n\nBoth checks must be applied **recursively** through the full tree depth (up to 4 levels of `CompositePodGroupTemplate`, plus leaf `PodGroupTemplate` nodes).\n\n---\n\n## 2. Target Files\n\n| File | Role |\n|---|---|\n| `pkg/apis/scheduling/validation/validation.go` | **Primary target** — add two new recursive validators and wire them into `ValidateWorkloadSpec` |\n| `pkg/apis/scheduling/validation/validation_test.go` | **Primary target** — add table-driven test cases for both new validators |\n\nNo other files need to change. The type definitions in `pkg/apis/scheduling/types.go` are already complete and correct.\n\n---\n\n## 3. Relevant Type Definitions (read-only reference)\n\n### `CompositePodGroupTemplate` (types.go:283–355)\n```go\ntype CompositePodGroupTemplate struct {\n    Name                     string\n    SchedulingPolicy         CompositePodGroupSchedulingPolicy   // Basic or Gang\n    SchedulingConstraints    *CompositePodGroupSchedulingConstraints\n    DisruptionMode           *CompositeDisruptionMode            // Single or All\n    PriorityClassName        string\n    Priority                 *int32\n    PreemptionPolicy         *PreemptionPolicy\n    PodGroupTemplates        []PodGroupTemplate                  // leaf children\n    CompositePodGroupTemplates []CompositePodGroupTemplate       // composite children\n}\n```\n\n### `PodGroupTemplate` (types.go:212–281)\n```go\ntype PodGroupTemplate struct {\n    Name              string\n    SchedulingPolicy  PodGroupSchedulingPolicy   // Basic or Gang\n    DisruptionMode    *DisruptionMode            // Single or All\n    // ... other fields\n}\n```\n\n### Scheduling policy unions\n```go\n// Composite level\ntype CompositePodGroupSchedulingPolicy struct {\n    Basic *CompositeBasicSchedulingPolicy   // independent scheduling\n    Gang  *CompositeGangSchedulingPolicy    // all-or-nothing\n}\n\n// Leaf level\ntype PodGroupSchedulingPolicy struct {\n    Basic *BasicSchedulingPolicy\n    Gang  *GangSchedulingPolicy\n}\n```\n\n### Disruption mode unions\n```go\n// Composite level\ntype CompositeDisruptionMode struct {\n    Single *SingleCompositeDisruptionMode\n    All    *AllCompositeDisruptionMode\n}\n\n// Leaf level\ntype DisruptionMode struct {\n    Single *SingleDisruptionMode\n    All    *AllDisruptionMode\n}\n```\n\n---\n\n## 4. Specification Invariants to Enforce\n\n### Invariant 1 — Scheduling Policy (KEP-6012 §\"Group hierarchy\")\n> *\"A `gang` parent group with a `basic` child group\"* is a semantically improper parent-child relationship.\n\n**Rule**: If a `CompositePodGroupTemplate` has `SchedulingPolicy.Gang != nil`, then **every** direct child must also use gang scheduling:\n- Each child `CompositePodGroupTemplate` must have `SchedulingPolicy.Gang != nil` (i.e., `SchedulingPolicy.Basic == nil`).\n- Each child `PodGroupTemplate` must have `SchedulingPolicy.Gang != nil` (i.e., `SchedulingPolicy.Basic == nil`).\n\nThe inverse is **not** restricted: a `basic` parent may have children with either `basic` or `gang` policy.\n\nThis check applies **recursively** — every `CompositePodGroupTemplate` node in the tree is checked against its own children.\n\n### Invariant 2 — Disruption Mode (KEP-6012 §\"Disruption mode, priority class name and priority\")\n> *\"A `CompositePodGroupTemplate` configured with the `All` disruption mode can only have children groups (nested `CompositePodGroupTemplates` or leaf `PodGroupTemplates`) that are also configured with the `All` disruption mode.\"*\n> *\"A `CompositePodGroupTemplate` configured with the `Single` disruption mode can have children groups configured with either the `Single` or `All` disruption modes.\"*\n\n**Rule**: If a `CompositePodGroupTemplate` has `DisruptionMode != nil && DisruptionMode.All != nil`, then **every** direct child must also use `All` disruption mode:\n- Each child `CompositePodGroupTemplate` must have `DisruptionMode != nil && DisruptionMode.All != nil`.\n- Each child `PodGroupTemplate` must have `DisruptionMode != nil && DisruptionMode.All != nil`.\n\n**Nil handling**: A `nil` `DisruptionMode` on a parent or child is treated as `Single` (the default per the spec: *\"Defaults to Single if unset\"*). Therefore:\n- A parent with `DisruptionMode == nil` (→ Single) may have children with any disruption mode.\n- A parent with `DisruptionMode.All != nil` must not have children with `DisruptionMode == nil` (→ Single) or `DisruptionMode.Single != nil`.\n\nThis check applies **recursively** — every `CompositePodGroupTemplate` node in the tree is checked against its own children.\n\n---\n\n## 5. Implementation Plan\n\n### 5.1 New functions in `validation.go`\n\n#### Function A: `validateWorkloadSchedulingPolicyInvariant`\n\n```go\n// validateWorkloadSchedulingPolicyInvariant checks that no gang-policy\n// CompositePodGroupTemplate has a basic-policy child anywhere in the tree.\nfunc validateWorkloadSchedulingPolicyInvariant(spec *scheduling.WorkloadSpec, fldPath *field.Path) field.ErrorList\n```\n\n- Iterates `spec.CompositePodGroupTemplates` with index.\n- For each root CPGT, calls a recursive helper `validateCPGTSchedulingPolicy(cpgt, fldPath.Index(i))`.\n\n```go\nfunc validateCPGTSchedulingPolicy(cpgt *scheduling.CompositePodGroupTemplate, fldPath *field.Path) field.ErrorList\n```\n\nLogic:\n1. Determine if this node is `gang` (`cpgt.SchedulingPolicy.Gang != nil`).\n2. If `gang`, iterate `cpgt.CompositePodGroupTemplates` (with index):\n   - If child has `SchedulingPolicy.Basic != nil` → append `field.Invalid(childPath.Child(\"schedulingPolicy\"), child.Name, \"child of a gang-policy CompositePodGroupTemplate must not use basic scheduling policy\")`.\n3. If `gang`, iterate `cpgt.PodGroupTemplates` (with index):\n   - If child has `SchedulingPolicy.Basic != nil` → append `field.Invalid(childPath.Child(\"schedulingPolicy\"), child.Name, \"child of a gang-policy CompositePodGroupTemplate must not use basic scheduling policy\")`.\n4. Recurse into each `cpgt.CompositePodGroupTemplates[i]` regardless of parent policy (children of a `basic` parent still need their own subtrees checked).\n\n**Field paths** (matching existing conventions in the file):\n- Root CPGT: `fldPath.Child(\"compositePodGroupTemplates\").Index(i)`\n- Composite child: `parentPath.Child(\"compositePodGroupTemplates\").Index(j)`\n- Leaf child: `parentPath.Child(\"podGroupTemplates\").Index(j)`\n\n#### Function B: `validateWorkloadDisruptionModeInvariant`\n\n```go\n// validateWorkloadDisruptionModeInvariant checks that no All-disruption-mode\n// CompositePodGroupTemplate has a Single-disruption-mode child anywhere in the tree.\nfunc validateWorkloadDisruptionModeInvariant(spec *scheduling.WorkloadSpec, fldPath *field.Path) field.ErrorList\n```\n\n- Iterates `spec.CompositePodGroupTemplates` with index.\n- For each root CPGT, calls a recursive helper `validateCPGTDisruptionMode(cpgt, fldPath.Index(i))`.\n\n```go\nfunc validateCPGTDisruptionMode(cpgt *scheduling.CompositePodGroupTemplate, fldPath *field.Path) field.ErrorList\n```\n\nLogic:\n1. Determine if this node has `All` disruption mode: `cpgt.DisruptionMode != nil && cpgt.DisruptionMode.All != nil`.\n2. Helper `isCompositeChildSingle(child *scheduling.CompositePodGroupTemplate) bool`: returns `true` if `child.DisruptionMode == nil || child.DisruptionMode.Single != nil`.\n3. Helper `isLeafChildSingle(child *scheduling.PodGroupTemplate) bool`: returns `true` if `child.DisruptionMode == nil || child.DisruptionMode.Single != nil`.\n4. If parent is `All`:\n   - Iterate `cpgt.CompositePodGroupTemplates` (with index): if `isCompositeChildSingle(child)` → append `field.Invalid(childPath.Child(\"disruptionMode\"), child.Name, \"child of an All-disruption-mode CompositePodGroupTemplate must also use All disruption mode\")`.\n   - Iterate `cpgt.PodGroupTemplates` (with index): if `isLeafChildSingle(child)` → append `field.Invalid(childPath.Child(\"disruptionMode\"), child.Name, \"child of an All-disruption-mode CompositePodGroupTemplate must also use All disruption mode\")`.\n5. Recurse into each `cpgt.CompositePodGroupTemplates[i]` regardless of parent mode.\n\n### 5.2 Wire into `ValidateWorkloadSpec`\n\nAdd two new calls in `ValidateWorkloadSpec` (after the existing four checks):\n\n```go\nfunc ValidateWorkloadSpec(spec *scheduling.WorkloadSpec, fldPath *field.Path) field.ErrorList {\n    var allErrs field.ErrorList\n    allErrs = append(allErrs, validateWorkloadTemplateNamesUniqueness(spec, fldPath)...)\n    allErrs = append(allErrs, validateWorkloadTemplatesDepth(spec, fldPath.Child(\"compositePodGroupTemplates\"))...)\n    allErrs = append(allErrs, validateWorkloadPriority(spec, fldPath)...)\n    for i, cpgt := range spec.CompositePodGroupTemplates {\n        allErrs = append(allErrs, validateCompositePodGroupTemplateHasAtLeastOneChild(&cpgt, fldPath.Child(\"compositePodGroupTemplates\").Index(i))...)\n    }\n    // NEW:\n    allErrs = append(allErrs, validateWorkloadSchedulingPolicyInvariant(spec, fldPath.Child(\"compositePodGroupTemplates\"))...)\n    allErrs = append(allErrs, validateWorkloadDisruptionModeInvariant(spec, fldPath.Child(\"compositePodGroupTemplates\"))...)\n    return allErrs\n}\n```\n\n---\n\n## 6. Test Cases to Add in `validation_test.go`\n\nAll new test cases belong in `TestValidateWorkload`. They follow the existing pattern: add entries to `failureCases` (and optionally `successCases`).\n\n### 6.1 Scheduling Policy Invariant Tests\n\n**Success cases** (add to `successCases` map):\n\n| Name | Description |\n|---|---|\n| `\"gang parent with gang composite child\"` | Root CPGT is gang; child CPGT is gang → valid |\n| `\"gang parent with gang leaf child\"` | Root CPGT is gang; child PGT is gang → valid |\n| `\"basic parent with basic composite child\"` | Root CPGT is basic; child CPGT is basic → valid |\n| `\"basic parent with gang composite child\"` | Root CPGT is basic; child CPGT is gang → valid |\n| `\"basic parent with basic leaf child\"` | Root CPGT is basic; child PGT is basic → valid |\n| `\"basic parent with gang leaf child\"` | Root CPGT is basic; child PGT is gang → valid |\n| `\"gang parent with gang child, gang grandchild\"` | Two-level gang chain → valid |\n\n**Failure cases** (add to `failureCases` map):\n\n| Name | Expected error field | Description |\n|---|---|---|\n| `\"gang parent with basic composite child\"` | `spec.compositePodGroupTemplates[i].compositePodGroupTemplates[j].schedulingPolicy` | Root CPGT is gang; direct child CPGT is basic |\n| `\"gang parent with basic leaf child\"` | `spec.compositePodGroupTemplates[i].podGroupTemplates[j].schedulingPolicy` | Root CPGT is gang; direct child PGT is basic |\n| `\"gang grandparent, gang parent, basic leaf child\"` | `spec.compositePodGroupTemplates[i].compositePodGroupTemplates[j].podGroupTemplates[k].schedulingPolicy` | Violation at depth 3 |\n| `\"gang grandparent, basic composite child\"` | `spec.compositePodGroupTemplates[i].compositePodGroupTemplates[j].schedulingPolicy` | Violation at depth 2 |\n\n### 6.2 Disruption Mode Invariant Tests\n\n**Success cases** (add to `successCases` map):\n\n| Name | Description |\n|---|---|\n| `\"All parent with All composite child\"` | Parent CPGT is All; child CPGT is All → valid |\n| `\"All parent with All leaf child\"` | Parent CPGT is All; child PGT is All → valid |\n| `\"Single parent with Single composite child\"` | Parent CPGT is Single; child CPGT is Single → valid |\n| `\"Single parent with All composite child\"` | Parent CPGT is Single; child CPGT is All → valid |\n| `\"nil parent with Single composite child\"` | Parent CPGT has nil DisruptionMode (→ Single); child is Single → valid |\n| `\"nil parent with All composite child\"` | Parent CPGT has nil DisruptionMode (→ Single); child is All → valid |\n| `\"All parent with All child, All grandchild\"` | Two-level All chain → valid |\n\n**Failure cases** (add to `failureCases` map):\n\n| Name | Expected error field | Description |\n|---|---|---|\n| `\"All parent with Single composite child\"` | `spec.compositePodGroupTemplates[i].compositePodGroupTemplates[j].disruptionMode` | Parent All; child CPGT Single |\n| `\"All parent with nil composite child\"` | `spec.compositePodGroupTemplates[i].compositePodGroupTemplates[j].disruptionMode` | Parent All; child CPGT nil (→ Single) |\n| `\"All parent with Single leaf child\"` | `spec.compositePodGroupTemplates[i].podGroupTemplates[j].disruptionMode` | Parent All; child PGT Single |\n| `\"All parent with nil leaf child\"` | `spec.compositePodGroupTemplates[i].podGroupTemplates[j].disruptionMode` | Parent All; child PGT nil (→ Single) |\n| `\"All grandparent, All parent, Single leaf child\"` | `spec.compositePodGroupTemplates[i].compositePodGroupTemplates[j].podGroupTemplates[k].disruptionMode` | Violation at depth 3 |\n| `\"All grandparent, Single composite child\"` | `spec.compositePodGroupTemplates[i].compositePodGroupTemplates[j].disruptionMode` | Violation at depth 2 |\n\n---\n\n## 7. Invariants That Must Be Preserved (Do Not Break)\n\n1. **Existing validators must not be modified** — `validateWorkloadTemplateNamesUniqueness`, `validateWorkloadTemplatesDepth`, `validateWorkloadPriority`, `validateCompositePodGroupTemplateHasAtLeastOneChild` must remain",
+    "toolCalls": []
+  }
+]

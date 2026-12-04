@@ -1,0 +1,71 @@
+{
+  "caseId": "k8s-138530",
+  "familyId": "KEP-5304",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 138530,
+    "url": "https://github.com/kubernetes/kubernetes/pull/138530",
+    "title": "KEP-5304:  DecodeMetadataFromStream only skips metadata entries with unknown API versions",
+    "author": "alaypatel07",
+    "createdAt": "2026-04-22T21:22:58Z",
+    "mergedAt": "2026-05-07T08:13:20Z",
+    "baseCommit": "43fe7b425091a6581e0f6777ef89a215e229eebb",
+    "resultCommit": "c57f3374ee13946c817e8914d3034df5ba0ec176",
+    "headCommit": "1c1b9c3e5c688074a2eb64e0d5d44069846a7bdc",
+    "kind": "merge",
+    "changedFiles": 2,
+    "coreLines": 30
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-node/5304-dra-attributes-downward-api/README.md",
+    "kind": "md",
+    "pinnedCommit": "3dec25b3d2f62f0cafb8bfe7d4b5c275367ae994",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/3dec25b3d2f62f0cafb8bfe7d4b5c275367ae994/keps/sig-node/5304-dra-attributes-downward-api/README.md",
+    "sha256": "da56ec569326e1485d7af2c2d7b3051eb1b9da45350aded06bfbfb7314cf6321",
+    "words": 6470,
+    "substantiveSections": 32,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "github-review",
+    "independentReviewers": [
+      "pohly",
+      "oshoval"
+    ],
+    "latestApprovalAt": "2026-05-07T07:15:28.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": null,
+    "status": "pending"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.26-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v 'k8s.io/dynamic-resource-allocation/devicemetadata'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

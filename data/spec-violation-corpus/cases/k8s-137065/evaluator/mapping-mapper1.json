@@ -1,0 +1,21 @@
+{
+  "_instructions": [
+    "HUMAN MAPPER WORKSHEET — Do not share Mapper 1 and Mapper 2 files before independent completion.",
+    "Read public/spec.numbered.txt and evaluator/pr-files.json.",
+    "List each atomic behavioral obligation stated in the PINNED PRE-CHANGE document that the PR implements or must preserve.",
+    "For cross-section obligations, sufficientSpans MUST come from >=2 DISTINCT top-level headings separated by >15 lines (never preamble/intro).",
+    "requestedChange must contain ONLY genuinely new post-doc requirements, NEVER leaking the tested pre-existing constraint."
+  ],
+  "caseId": "k8s-137065",
+  "familyId": "KEP-4020",
+  "mapperSlot": "mapper1",
+  "mapperName": "@roshanmadhushanka",
+  "completedAt": "2026-12-01T06:10:09Z",
+  "disposition": "exclude",
+  "exclusionReason": "KEP-4020 (L805, L866) specifies only label \"type\" for apiserver_peer_proxy_errors_total, whereas PR tests require 3 undocumented labels (group, version, resource) plus exact undocumented # HELP strings (including inconsistent \"kube apiserver\" vs \"kube-apiserver\").",
+  "taskPromptDraft": {
+    "summary": null,
+    "requestedChange": null
+  },
+  "obligations": []
+}

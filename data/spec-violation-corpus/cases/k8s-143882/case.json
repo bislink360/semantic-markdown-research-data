@@ -1,0 +1,75 @@
+{
+  "caseId": "k8s-143882",
+  "familyId": "KEP-6264",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 143882,
+    "url": "https://github.com/kubernetes/kubernetes/pull/143882",
+    "title": "Read storage-compressed values in every etcd3 store",
+    "author": "mengqiy",
+    "createdAt": "2026-11-06T10:03:43Z",
+    "mergedAt": "2026-11-07T02:31:34Z",
+    "baseCommit": "a5d9d8f270c40ff6880150466ffb35a31828aa69",
+    "resultCommit": "669606250e3141b73169b9b3d5a20cdd3124dae8",
+    "headCommit": "fd70265f45cdfa19f321c489f835158e73711d92",
+    "kind": "merge",
+    "changedFiles": 5,
+    "coreLines": 16
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-api-machinery/6264-storage-object-compression/README.md",
+    "kind": "md",
+    "pinnedCommit": "92eb8a18eb831a21b610dd86053ecab7a663ec46",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/92eb8a18eb831a21b610dd86053ecab7a663ec46/keps/sig-api-machinery/6264-storage-object-compression/README.md",
+    "sha256": "f23e74baf77cfc175b0064777dd413506051422aec499ca40e8eb1c01cc5a561",
+    "words": 14859,
+    "substantiveSections": 14,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "github-review",
+    "independentReviewers": [
+      "jpbetz"
+    ],
+    "latestApprovalAt": "2026-11-06T22:13:41.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "bundle-with-notices",
+    "humanDecisionBy": "@roshanmadhushanka",
+    "status": "cleared"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.27-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v 'k8s.io/apiserver/pkg/storage/etcd3' 'k8s.io/apiserver/pkg/storage/storagebackend/factory'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "human-audited",
+    "smdVersion": "6.0.0",
+    "rawSmdSha256": "a75287403523aeee3f6b596c33d1d1ae7f9702491c46e634a4acb068eaf9e5e9",
+    "reviewedSmdSha256": "a75287403523aeee3f6b596c33d1d1ae7f9702491c46e634a4acb068eaf9e5e9",
+    "auditedBy": "@roshanmadhushanka",
+    "auditedAt": "2026-12-02T04:28:31.898Z"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "mapper1-admit-candidate",
+    "humanMapper1": "@roshanmadhushanka",
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

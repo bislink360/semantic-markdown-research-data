@@ -1,0 +1,76 @@
+{
+  "caseId": "k8s-142837",
+  "familyId": "KEP-6252",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 142837,
+    "url": "https://github.com/kubernetes/kubernetes/pull/142837",
+    "title": "kubelet: support hugepages in `--system-reserved` and `--kube-reserved` flags",
+    "author": "Tal-or",
+    "createdAt": "2026-10-08T14:10:38Z",
+    "mergedAt": "2026-11-18T15:54:33Z",
+    "baseCommit": "e3d37bb9fb1d695daff432925cd44b1452df64e1",
+    "resultCommit": "5ea8f9b0cf014050c06e38be1f7f7d8680653ca7",
+    "headCommit": "840edbd3200104d40830e051ad0039d9bc721efc",
+    "kind": "merge",
+    "changedFiles": 10,
+    "coreLines": 85
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-node/6252-system-reserved-hugepages/README.md",
+    "kind": "md",
+    "pinnedCommit": "8e965c20052eadffbb7b018fc07fe7b3cb1f1bc2",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/8e965c20052eadffbb7b018fc07fe7b3cb1f1bc2/keps/sig-node/6252-system-reserved-hugepages/README.md",
+    "sha256": "4bd4a5e2a67dec866ce9f62755ab1666e3966edb7b9384446f30174f8be58a67",
+    "words": 4117,
+    "substantiveSections": 22,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "prow-commands",
+    "independentReviewers": [
+      "harche",
+      "mrunalp"
+    ],
+    "latestApprovalAt": "2026-11-17T15:07:51.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "bundle-with-notices",
+    "humanDecisionBy": "@roshanmadhushanka",
+    "status": "cleared"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.27-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './cmd/kubelet/app' './pkg/kubelet/cm'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "human-audited",
+    "smdVersion": "6.0.0",
+    "rawSmdSha256": "e238212ffa487ef834abe9a945007754360f198b09e3fdbbd7fb46eb080df47b",
+    "reviewedSmdSha256": "e238212ffa487ef834abe9a945007754360f198b09e3fdbbd7fb46eb080df47b",
+    "auditedBy": "@roshanmadhushanka",
+    "auditedAt": "2026-12-02T04:32:32.093Z"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "mapper1-admit-candidate",
+    "humanMapper1": "@roshanmadhushanka",
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

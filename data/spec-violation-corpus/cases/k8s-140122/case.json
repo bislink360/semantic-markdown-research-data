@@ -1,0 +1,70 @@
+{
+  "caseId": "k8s-140122",
+  "familyId": "KEP-5836",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 140122,
+    "url": "https://github.com/kubernetes/kubernetes/pull/140122",
+    "title": "[InPlacePodVerticalScaling] add metrics to determine deferred resize duration and priority",
+    "author": "natasha41575",
+    "createdAt": "2026-06-30T21:32:10Z",
+    "mergedAt": "2026-07-21T01:24:11Z",
+    "baseCommit": "84b80e039f2f2c767bfb410ab0f785030259d642",
+    "resultCommit": "0ad5530cfdf4125d6b3a1a2cfc694f80570e6914",
+    "headCommit": "ccfdddd2c42591117bfa4da28031f6ff09d30acd",
+    "kind": "merge",
+    "changedFiles": 9,
+    "coreLines": 197
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-scheduling/5836-scheduler-preemption-for-ippr/README.md",
+    "kind": "md",
+    "pinnedCommit": "481e3710995d9996e27c7364b14d9ab870b65e74",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/481e3710995d9996e27c7364b14d9ab870b65e74/keps/sig-scheduling/5836-scheduler-preemption-for-ippr/README.md",
+    "sha256": "c8d71dc78bda71ba9319f1e1f820f728036abbd32f92f6fa1811ac2ba70c0722",
+    "words": 8706,
+    "substantiveSections": 44,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "prow-commands",
+    "independentReviewers": [
+      "tallclair"
+    ],
+    "latestApprovalAt": "2026-07-21T00:36:42.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": null,
+    "status": "pending"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.26-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './pkg/kubelet' './pkg/kubelet/status'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

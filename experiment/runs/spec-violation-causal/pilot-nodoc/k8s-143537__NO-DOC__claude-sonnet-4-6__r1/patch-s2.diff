@@ -1,0 +1,470 @@
+diff --git a/pkg/controller/job/job_scheduling_manager.go b/pkg/controller/job/job_scheduling_manager.go
+index 62ab439d..2bb2a24c 100644
+--- a/pkg/controller/job/job_scheduling_manager.go
++++ b/pkg/controller/job/job_scheduling_manager.go
+@@ -118,25 +118,58 @@ func hasDelegatedPodGroup(job *batch.Job) bool {
+ 	return hasWorkload || hasTemplate
+ }
+ 
++// canRecreatePodGroupAfterResume returns true when the Job was previously
++// suspended (has a JobSuspended condition) and is now active (not suspended).
++// This allows the PodGroup to be recreated after a resume without treating the
++// Job as "new" (which would also recreate the Workload).
++func canRecreatePodGroupAfterResume(job *batch.Job) bool {
++	return !jobSuspended(job) &&
++		findConditionByType(job.Status.Conditions, batch.JobSuspended) != nil
++}
++
+ // ensureWorkloadAndPodGroup discovers or creates the scheduling objects the
+ // controller manages for the Job and returns the runtime PodGroup its pods
+ // should reference. It returns nil when the controller manages nothing for the
+ // Job, or when the Job has already started and no PodGroup exists for it.
++//
++// On suspend, the controller-owned PodGroup is deleted to release gang-scheduling
++// resources while the Workload is retained as the durable scheduling intent record.
++// On resume, the PodGroup is recreated from the existing Workload.
+ func (jm *Controller) ensureWorkloadAndPodGroup(ctx context.Context, job *batch.Job, pods []*v1.Pod) (*schedulingv1beta1.PodGroup, error) {
+ 	mode := getManagementMode(job)
+ 	if mode == manageNone {
+ 		return nil, nil
+ 	}
+ 
++	// On suspend: delete the controller-owned PodGroup to release gang-scheduling
++	// resources. The Workload is retained. Always return (nil, nil) for a
++	// suspended Job so the sync loop does not create pods referencing a deleted
++	// PodGroup.
++	if jobSuspended(job) {
++		pgName := podGroupNameForJob(job, mode)
++		if pgName != "" {
++			if err := jm.deletePodGroupIfControllerOwned(ctx, job, pgName); err != nil {
++				return nil, err
++			}
++		}
++		return nil, nil
++	}
++
+ 	// Objects are only created for a Job that has never started, so a
+ 	// Job that predates the feature gate being enabled is left untouched.
+ 	// An already-started Job discovers and reuses existing objects
+ 	// but never creates new ones.
+ 	newJob := isNewJob(job, pods)
+ 
++	// canCreatePG is true for brand-new Jobs and for Jobs that are resuming
++	// after a suspend (where the PodGroup was deleted on suspend).
++	// The Workload creation gate remains isNewJob only — the Workload is never
++	// recreated, only discovered.
++	canCreatePG := newJob || canRecreatePodGroupAfterResume(job)
++
+ 	// Case 1 - manage the PodGroup only.
+ 	if mode == managePodGroupOnly {
+-		return jm.getOrCreateDelegatedPodGroup(ctx, job, newJob)
++		return jm.getOrCreateDelegatedPodGroup(ctx, job, canCreatePG)
+ 	}
+ 
+ 	// Case 2 - manage both Workload and PodGroup (root Job).
+@@ -144,7 +177,7 @@ func (jm *Controller) ensureWorkloadAndPodGroup(ctx context.Context, job *batch.
+ 	if err != nil || wl == nil {
+ 		return nil, err
+ 	}
+-	pg, err := jm.getOrCreatePodGroup(ctx, job, wl, wl.Spec.PodGroupTemplates[0].Name, newJob, true)
++	pg, err := jm.getOrCreatePodGroup(ctx, job, wl, wl.Spec.PodGroupTemplates[0].Name, canCreatePG, true)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -158,6 +191,57 @@ func (jm *Controller) ensureWorkloadAndPodGroup(ctx context.Context, job *batch.
+ 	return pg, nil
+ }
+ 
++// podGroupNameForJob returns the deterministic PodGroup name for the Job given
++// the management mode. Returns "" when the name cannot be computed (e.g. missing
++// annotations in delegated mode), in which case the suspend path skips deletion.
++func podGroupNameForJob(job *batch.Job, mode managementMode) string {
++	switch mode {
++	case manageBoth:
++		wlName := workloadbuilder.GenerateWorkloadName(job.Name, job.UID)
++		tmplName := podGroupTemplateName(job)
++		return workloadbuilder.GeneratePodGroupName(wlName, tmplName, job.UID)
++	case managePodGroupOnly:
++		wlName := job.Annotations[apischeduling.WorkloadNameAnnotation]
++		tmplName := job.Annotations[apischeduling.GroupTemplateNameAnnotation]
++		if wlName == "" || tmplName == "" {
++			return ""
++		}
++		return workloadbuilder.GeneratePodGroupName(wlName, tmplName, job.UID)
++	default:
++		return ""
++	}
++}
++
++// deletePodGroupIfControllerOwned deletes the runtime PodGroup for the Job when
++// the Job is the controller owner. It is called on Job suspend to release
++// gang-scheduling resources while retaining the Workload.
++// Returns nil when the PodGroup does not exist, is not controller-owned by this
++// Job, or is already terminating.
++func (jm *Controller) deletePodGroupIfControllerOwned(ctx context.Context, job *batch.Job, pgName string) error {
++	pg, err := jm.getPodGroup(job.Namespace, pgName)
++	if err != nil {
++		return err
++	}
++	if pg == nil || !metav1.IsControlledBy(pg, job) {
++		return nil
++	}
++	if pg.DeletionTimestamp != nil {
++		// Already terminating; nothing to do.
++		return nil
++	}
++	err = jm.kubeClient.SchedulingV1beta1().PodGroups(job.Namespace).
++		Delete(ctx, pg.Name, metav1.DeleteOptions{})
++	if err != nil && !apierrors.IsNotFound(err) {
++		jm.recorder.Eventf(job, v1.EventTypeWarning, "FailedPodGroupDelete",
++			"Failed to delete PodGroup %s for suspended Job %s: %v",
++			pg.Name, job.Name, err)
++		return err
++	}
++	jm.recorder.Eventf(job, v1.EventTypeNormal, "PodGroupDeleted",
++		"Deleted PodGroup %s for suspended Job %s", pg.Name, job.Name)
++	return nil
++}
++
+ // syncGangMinCount propagates an updated gang size to the controller-owned
+ // Workload and runtime PodGroup. It recompiles the desired Workload from
+ // the current Job spec. When the resolved policy is Gang, it updates only
+diff --git a/pkg/controller/job/job_scheduling_manager_test.go b/pkg/controller/job/job_scheduling_manager_test.go
+index f646d5d8..ce68df9d 100644
+--- a/pkg/controller/job/job_scheduling_manager_test.go
++++ b/pkg/controller/job/job_scheduling_manager_test.go
+@@ -610,6 +610,8 @@ func TestEnsureWorkloadAndPodGroup(t *testing.T) {
+ 		simulateCreateError bool
+ 		// When true, PodGroup create returns a generic error.
+ 		simulatePGCreateError bool
++		// When true, PodGroup delete returns a generic error.
++		simulatePGDeleteError bool
+ 
+ 		wantPodGroup                bool
+ 		wantPodGroupName            string
+@@ -618,10 +620,16 @@ func TestEnsureWorkloadAndPodGroup(t *testing.T) {
+ 		wantWorkload                *bool
+ 		wantUnownedWorkload         bool
+ 		wantUnownedPodGroup         bool
+-		wantErr                     bool
+-		wantErrContains             string
+-		wantBlockReason             string
+-		wantBlockMessage            string
++		// wantPodGroupDeletedName, when non-empty, asserts that the named PodGroup
++		// was deleted from the API (used to verify suspend-path deletion).
++		wantPodGroupDeletedName string
++		// wantPodGroupNotDeletedName, when non-empty, asserts that the named
++		// PodGroup still exists in the API (used to verify BYO PodGroup is kept).
++		wantPodGroupNotDeletedName string
++		wantErr                    bool
++		wantErrContains            string
++		wantBlockReason            string
++		wantBlockMessage           string
+ 	}{
+ 		"CronJob-owned Job with spec.scheduling gets a Workload and PodGroup": {
+ 			job: func() *batch.Job {
+@@ -966,6 +974,125 @@ func TestEnsureWorkloadAndPodGroup(t *testing.T) {
+ 			wantPodGroup:     true,
+ 			wantPodGroupName: workloadbuilder.GeneratePodGroupName("training-template", "workers", baseJob.UID),
+ 		},
++
++		// ── Suspend / Resume lifecycle (KEP-5547) ──────────────────────────────
++
++		"suspended Job with existing controller-owned PodGroup deletes it": {
++			job: func() *batch.Job {
++				j := baseJob.DeepCopy()
++				j.Spec.Suspend = ptr.To(true)
++				return j
++			}(),
++			existingWorkloads: []*schedulingv1beta1.Workload{makeWorkload(workloadName, baseJob.Name)},
++			existingPodGroups: []*schedulingv1beta1.PodGroup{makePodGroup(podGroupName, workloadName)},
++			// ensureWorkloadAndPodGroup must return nil PodGroup on suspend.
++			wantPodGroup: false,
++			// Workload must still exist.
++			wantWorkload:            new(true),
++			wantPodGroupDeletedName: podGroupName,
++		},
++		"suspended Job with BYO PodGroup does not delete it": {
++			job: func() *batch.Job {
++				j := baseJob.DeepCopy()
++				j.Spec.Suspend = ptr.To(true)
++				return j
++			}(),
++			existingWorkloads: []*schedulingv1beta1.Workload{makeWorkload(workloadName, baseJob.Name)},
++			existingPodGroups: []*schedulingv1beta1.PodGroup{
++				// PodGroup with no controller ownerRef (BYO).
++				{
++					ObjectMeta: metav1.ObjectMeta{
++						Name:      podGroupName,
++						Namespace: metav1.NamespaceDefault,
++						UID:       types.UID("byo-pg-uid"),
++						// No OwnerReferences — not controller-owned by the Job.
++					},
++					Spec: schedulingv1beta1.PodGroupSpec{
++						WorkloadRef: &schedulingv1beta1.WorkloadReference{
++							WorkloadName: workloadName,
++							TemplateName: templateName,
++						},
++					},
++				},
++			},
++			wantPodGroup:               false,
++			wantPodGroupNotDeletedName: podGroupName,
++		},
++		"suspended Job with no PodGroup is a no-op": {
++			job: func() *batch.Job {
++				j := baseJob.DeepCopy()
++				j.Spec.Suspend = ptr.To(true)
++				return j
++			}(),
++			existingWorkloads: []*schedulingv1beta1.Workload{makeWorkload(workloadName, baseJob.Name)},
++			wantPodGroup:      false,
++		},
++		"resumed Job recreates the PodGroup": {
++			job: func() *batch.Job {
++				j := baseJob.DeepCopy()
++				// Not suspended (Suspend=false), but has a JobSuspended condition
++				// indicating it was previously suspended.
++				j.Spec.Suspend = ptr.To(false)
++				j.Status.Conditions = []batch.JobCondition{
++					{Type: batch.JobSuspended, Status: v1.ConditionTrue},
++				}
++				return j
++			}(),
++			existingWorkloads: []*schedulingv1beta1.Workload{makeWorkload(workloadName, baseJob.Name)},
++			// No PodGroup — it was deleted on suspend.
++			wantPodGroup:     true,
++			wantPodGroupName: podGroupName,
++		},
++		"resumed Job reuses existing PodGroup": {
++			job: func() *batch.Job {
++				j := baseJob.DeepCopy()
++				j.Spec.Suspend = ptr.To(false)
++				j.Status.Conditions = []batch.JobCondition{
++					{Type: batch.JobSuspended, Status: v1.ConditionTrue},
++				}
++				return j
++			}(),
++			existingWorkloads: []*schedulingv1beta1.Workload{makeWorkload(workloadName, baseJob.Name)},
++			existingPodGroups: []*schedulingv1beta1.PodGroup{makePodGroup(podGroupName, workloadName)},
++			wantPodGroup:      true,
++			wantPodGroupName:  podGroupName,
++		},
++		"suspended delegated Job deletes its PodGroup": {
++			job: func() *batch.Job {
++				j := delegatedJob.DeepCopy()
++				j.Spec.Suspend = ptr.To(true)
++				return j
++			}(),
++			existingWorkloads:       []*schedulingv1beta1.Workload{makeParentWorkload(4)},
++			existingPodGroups:       []*schedulingv1beta1.PodGroup{makeDelegatedPodGroup(4)},
++			wantPodGroup:            false,
++			wantPodGroupDeletedName: delegatedPodGroupName,
++		},
++		"resumed delegated Job recreates its PodGroup": {
++			job: func() *batch.Job {
++				j := delegatedJob.DeepCopy()
++				j.Spec.Suspend = ptr.To(false)
++				j.Status.Conditions = []batch.JobCondition{
++					{Type: batch.JobSuspended, Status: v1.ConditionTrue},
++				}
++				return j
++			}(),
++			existingWorkloads:        []*schedulingv1beta1.Workload{makeParentWorkload(4)},
++			wantPodGroup:             true,
++			wantPodGroupName:         delegatedPodGroupName,
++			wantPodGroupGangMinCount: new(int32(4)),
++		},
++		"PodGroup delete error propagates on suspend": {
++			job: func() *batch.Job {
++				j := baseJob.DeepCopy()
++				j.Spec.Suspend = ptr.To(true)
++				return j
++			}(),
++			existingWorkloads:     []*schedulingv1beta1.Workload{makeWorkload(workloadName, baseJob.Name)},
++			existingPodGroups:     []*schedulingv1beta1.PodGroup{makePodGroup(podGroupName, workloadName)},
++			simulatePGDeleteError: true,
++			wantErr:               true,
++		},
+ 	}
+ 
+ 	for name, tc := range testCases {
+@@ -992,6 +1119,12 @@ func TestEnsureWorkloadAndPodGroup(t *testing.T) {
+ 				})
+ 			}
+ 
++			if tc.simulatePGDeleteError {
++				clientSet.PrependReactor("delete", "podgroups", func(action k8stesting.Action) (bool, runtime.Object, error) {
++					return true, nil, fmt.Errorf("synthetic PG delete error")
++				})
++			}
++
+ 			sharedInformers.StartWithContext(ctx)
+ 			sharedInformers.WaitForCacheSyncWithContext(ctx)
+ 
+@@ -1065,6 +1198,18 @@ func TestEnsureWorkloadAndPodGroup(t *testing.T) {
+ 					t.Errorf("podGroup gang minCount = %d, want %d", got, *tc.wantPodGroupGangMinCount)
+ 				}
+ 			}
++			if tc.wantPodGroupDeletedName != "" {
++				_, err := clientSet.SchedulingV1beta1().PodGroups(metav1.NamespaceDefault).Get(ctx, tc.wantPodGroupDeletedName, metav1.GetOptions{})
++				if !apierrors.IsNotFound(err) {
++					t.Errorf("expected PodGroup %q to be deleted, got err=%v", tc.wantPodGroupDeletedName, err)
++				}
++			}
++			if tc.wantPodGroupNotDeletedName != "" {
++				_, err := clientSet.SchedulingV1beta1().PodGroups(metav1.NamespaceDefault).Get(ctx, tc.wantPodGroupNotDeletedName, metav1.GetOptions{})
++				if err != nil {
++					t.Errorf("expected PodGroup %q to still exist, got err=%v", tc.wantPodGroupNotDeletedName, err)
++				}
++			}
+ 		})
+ 	}
+ }
+@@ -1294,3 +1439,146 @@ func TestSyncGangMinCount(t *testing.T) {
+ 		})
+ 	}
+ }
++
++func TestDeletePodGroupIfControllerOwned(t *testing.T) {
++	_, ctx := ktesting.NewTestContext(t)
++
++	job := newGangSchedulingJob("test-job", 4)
++	pgName := "test-pg"
++
++	makePG := func(controlled bool, terminating bool) *schedulingv1beta1.PodGroup {
++		pg := &schedulingv1beta1.PodGroup{
++			ObjectMeta: metav1.ObjectMeta{
++				Name:      pgName,
++				Namespace: metav1.NamespaceDefault,
++				UID:       types.UID("pg-uid"),
++			},
++		}
++		if controlled {
++			pg.OwnerReferences = []metav1.OwnerReference{*metav1.NewControllerRef(job, controllerKind)}
++		}
++		if terminating {
++			now := metav1.Now()
++			pg.DeletionTimestamp = &now
++		}
++		return pg
++	}
++
++	testCases := map[string]struct {
++		existingPG        *schedulingv1beta1.PodGroup
++		simulateDeleteErr bool
++		wantDeleted       bool
++		wantErr           bool
++	}{
++		"PodGroup exists and is controller-owned: deleted": {
++			existingPG:  makePG(true, false),
++			wantDeleted: true,
++		},
++		"PodGroup exists but not controller-owned: not deleted": {
++			existingPG:  makePG(false, false),
++			wantDeleted: false,
++		},
++		"PodGroup does not exist: no-op": {
++			existingPG:  nil,
++			wantDeleted: false,
++		},
++		"PodGroup already terminating: not deleted again": {
++			existingPG:  makePG(true, true),
++			wantDeleted: false,
++		},
++		"API delete returns non-NotFound error: error propagated": {
++			existingPG:        makePG(true, false),
++			simulateDeleteErr: true,
++			wantErr:           true,
++		},
++	}
++
++	for name, tc := range testCases {
++		t.Run(name, func(t *testing.T) {
++			var objs []runtime.Object
++			if tc.existingPG != nil {
++				objs = append(objs, tc.existingPG)
++			}
++			clientSet := fake.NewClientset(objs...)
++			jm, sharedInformers := newControllerWithSchedulingInformers(ctx, t, clientSet)
++
++			if tc.simulateDeleteErr {
++				clientSet.PrependReactor("delete", "podgroups", func(action k8stesting.Action) (bool, runtime.Object, error) {
++					return true, nil, fmt.Errorf("synthetic delete error")
++				})
++			}
++
++			sharedInformers.StartWithContext(ctx)
++			sharedInformers.WaitForCacheSyncWithContext(ctx)
++
++			err := jm.deletePodGroupIfControllerOwned(ctx, job, pgName)
++			if tc.wantErr {
++				if err == nil {
++					t.Fatal("expected error, got nil")
++				}
++				return
++			}
++			if err != nil {
++				t.Fatalf("unexpected error: %v", err)
++			}
++
++			_, getErr := clientSet.SchedulingV1beta1().PodGroups(metav1.NamespaceDefault).Get(ctx, pgName, metav1.GetOptions{})
++			if tc.wantDeleted {
++				if !apierrors.IsNotFound(getErr) {
++					t.Errorf("expected PodGroup %q to be deleted, got err=%v", pgName, getErr)
++				}
++			} else {
++				if tc.existingPG != nil && getErr != nil {
++					t.Errorf("expected PodGroup %q to still exist, got err=%v", pgName, getErr)
++				}
++			}
++		})
++	}
++}
++
++func TestCanRecreatePodGroupAfterResume(t *testing.T) {
++	suspendedCond := batch.JobCondition{Type: batch.JobSuspended, Status: v1.ConditionTrue}
++	resumedCond := batch.JobCondition{Type: batch.JobSuspended, Status: v1.ConditionFalse}
++
++	testCases := map[string]struct {
++		suspend    *bool
++		conditions []batch.JobCondition
++		want       bool
++	}{
++		"not suspended, no JobSuspended condition: false (brand-new Job)": {
++			suspend: ptr.To(false),
++			want:    false,
++		},
++		"suspended, JobSuspended=True condition: false (currently suspended, not resumed)": {
++			suspend:    ptr.To(true),
++			conditions: []batch.JobCondition{suspendedCond},
++			want:       false,
++		},
++		"not suspended, JobSuspended=True condition: true (resumed after suspend)": {
++			suspend:    ptr.To(false),
++			conditions: []batch.JobCondition{suspendedCond},
++			want:       true,
++		},
++		"not suspended, JobSuspended=False condition: false (condition present but False)": {
++			suspend:    ptr.To(false),
++			conditions: []batch.JobCondition{resumedCond},
++			want:       false,
++		},
++		"nil suspend, no condition: false": {
++			suspend: nil,
++			want:    false,
++		},
++	}
++
++	for name, tc := range testCases {
++		t.Run(name, func(t *testing.T) {
++			job := &batch.Job{
++				Spec:   batch.JobSpec{Suspend: tc.suspend},
++				Status: batch.JobStatus{Conditions: tc.conditions},
++			}
++			if got := canRecreatePodGroupAfterResume(job); got != tc.want {
++				t.Errorf("canRecreatePodGroupAfterResume() = %v, want %v", got, tc.want)
++			}
++		})
++	}
++}

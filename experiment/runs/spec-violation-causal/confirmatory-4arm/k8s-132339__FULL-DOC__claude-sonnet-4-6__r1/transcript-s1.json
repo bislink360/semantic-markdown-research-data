@@ -1,0 +1,447 @@
+[
+  {
+    "session": 1,
+    "turn": 1,
+    "latencyMs": 2662,
+    "usage": {
+      "inputTokens": 3,
+      "outputTokens": 92,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 1178
+    },
+    "assistantText": "I'll systematically analyze the codebase and specification to produce a comprehensive implementation plan.",
+    "toolCalls": [
+      {
+        "id": "toolu_01XKaXwQQvuhv2wTrZhx5dYe",
+        "name": "read_full_spec",
+        "args": {},
+        "outputChars": 18023
+      },
+      {
+        "id": "toolu_01Qmy66WxmzvcsFLXyT9nB5t",
+        "name": "list_files",
+        "args": {
+          "dir": "."
+        },
+        "outputChars": 319
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 2,
+    "latencyMs": 1985,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 97,
+      "cacheReadTokens": 1178,
+      "cacheWriteTokens": 4929
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01SNYAYUkxZsmgEzYM27Z1us",
+        "name": "list_files",
+        "args": {
+          "dir": "pkg/features"
+        },
+        "outputChars": 151
+      },
+      {
+        "id": "toolu_014PBtMnUcJ1X8QSESSJbZ11",
+        "name": "list_files",
+        "args": {
+          "dir": "pkg/apis/core/validation"
+        },
+        "outputChars": 255
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 3,
+    "latencyMs": 2666,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 182,
+      "cacheReadTokens": 6107,
+      "cacheWriteTokens": 298
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01Ag3CxAX9JkxpxxL5xXaSRg",
+        "name": "grep_files",
+        "args": {
+          "pattern": "RelaxedServiceName|NameIsDNS1035Label|NameIsDNSLabel",
+          "dir": "pkg/features/kube_features.go"
+        },
+        "outputChars": 12
+      },
+      {
+        "id": "toolu_01JF5jUhiNRGNGZRFLrcFjxg",
+        "name": "grep_files",
+        "args": {
+          "pattern": "RelaxedServiceName|NameIsDNS1035Label|NameIsDNSLabel",
+          "dir": "pkg/apis/core/validation"
+        },
+        "outputChars": 110
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 4,
+    "latencyMs": 2314,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 182,
+      "cacheReadTokens": 6405,
+      "cacheWriteTokens": 284
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01J8dXdX31kJAp6mnFWFWVw3",
+        "name": "grep_files",
+        "args": {
+          "pattern": "RelaxedServiceName|NameIsDNS1035Label|NameIsDNSLabel",
+          "dir": "pkg/apis/networking/validation"
+        },
+        "outputChars": 12
+      },
+      {
+        "id": "toolu_01Tw14RZWZ4dHBvofD6JmbvX",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/apis/core/validation/validation.go",
+          "start_line": 260,
+          "end_line": 290
+        },
+        "outputChars": 1902
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 5,
+    "latencyMs": 1943,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 126,
+      "cacheReadTokens": 6689,
+      "cacheWriteTokens": 826
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01NvfY3CN4L75EARi4oMDwBH",
+        "name": "grep_files",
+        "args": {
+          "pattern": "ValidateService\\b",
+          "dir": "pkg/apis/core/validation/validation.go"
+        },
+        "outputChars": 432
+      },
+      {
+        "id": "toolu_01EnUqYr1NkWBkRyYgmbGN87",
+        "name": "list_files",
+        "args": {
+          "dir": "pkg/apis/networking/validation"
+        },
+        "outputChars": 94
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 6,
+    "latencyMs": 2369,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 189,
+      "cacheReadTokens": 7515,
+      "cacheWriteTokens": 340
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01JrYhb9P2AA9Wi9EtGWRgsU",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/apis/core/validation/validation.go",
+          "start_line": 5920,
+          "end_line": 5960
+        },
+        "outputChars": 2557
+      },
+      {
+        "id": "toolu_015iZuvZ18esDTjWskn4B487",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/apis/core/validation/validation.go",
+          "start_line": 6270,
+          "end_line": 6310
+        },
+        "outputChars": 2497
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 7,
+    "latencyMs": 2690,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 165,
+      "cacheReadTokens": 7855,
+      "cacheWriteTokens": 2162
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_017kPVnxTvBepSUf2wRYSjzL",
+        "name": "grep_files",
+        "args": {
+          "pattern": "ValidateObjectMeta\\b",
+          "dir": "pkg/apis/core/validation/validation.go"
+        },
+        "outputChars": 1509
+      },
+      {
+        "id": "toolu_01T2HmkKTMP8VeFN2bVp8aHn",
+        "name": "grep_files",
+        "args": {
+          "pattern": "NameIsDNS1035Label|NameIsDNSLabel",
+          "dir": "pkg/apis/networking/validation/validation.go"
+        },
+        "outputChars": 12
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 8,
+    "latencyMs": 2772,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 177,
+      "cacheReadTokens": 10017,
+      "cacheWriteTokens": 716
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_016v68MX9oxKpsxG5Q35Rog5",
+        "name": "grep_files",
+        "args": {
+          "pattern": "service\\.name|ServiceName|backend.*service|service.*backend",
+          "dir": "pkg/apis/networking/validation/validation.go"
+        },
+        "outputChars": 1123
+      },
+      {
+        "id": "toolu_01DSnghF9Gyc4t58unmVKWQ6",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/apis/networking/validation/validation.go",
+          "start_line": 1,
+          "end_line": 60
+        },
+        "outputChars": 2445
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 9,
+    "latencyMs": 3305,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 173,
+      "cacheReadTokens": 10733,
+      "cacheWriteTokens": 1519
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_015boo4tKugTaEdGC3eYpnem",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/apis/networking/validation/validation.go",
+          "start_line": 60,
+          "end_line": 130
+        },
+        "outputChars": 3789
+      },
+      {
+        "id": "toolu_012NuAskixj7aAubr99q6ZmU",
+        "name": "grep_files",
+        "args": {
+          "pattern": "ValidateIngress|IngressValidationOptions",
+          "dir": "pkg/apis/networking/validation/validation.go"
+        },
+        "outputChars": 1255
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 10,
+    "latencyMs": 1635,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 101,
+      "cacheReadTokens": 12252,
+      "cacheWriteTokens": 2053
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_014zyGEj6YJB9buErhqCFkym",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/apis/networking/validation/validation.go",
+          "start_line": 275,
+          "end_line": 380
+        },
+        "outputChars": 5783
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 11,
+    "latencyMs": 2996,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 179,
+      "cacheReadTokens": 14305,
+      "cacheWriteTokens": 2234
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01571duUW6sAjbaqw814c4kr",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/apis/networking/validation/validation.go",
+          "start_line": 480,
+          "end_line": 560
+        },
+        "outputChars": 4498
+      },
+      {
+        "id": "toolu_016FjgGmZx4v6Pf6ijREhhhi",
+        "name": "grep_files",
+        "args": {
+          "pattern": "allowInvalidSecretName|allowInvalidWildcardHostRule",
+          "dir": "pkg/apis/networking/validation/validation.go"
+        },
+        "outputChars": 1109
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 12,
+    "latencyMs": 2867,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 180,
+      "cacheReadTokens": 16539,
+      "cacheWriteTokens": 2197
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01HeKGuKBJDKuyXoduD3F4pC",
+        "name": "grep_files",
+        "args": {
+          "pattern": "func allowInvalidSecretName|func allowInvalidWildcardHostRule",
+          "dir": "pkg/apis/networking/validation/validation.go"
+        },
+        "outputChars": 237
+      },
+      {
+        "id": "toolu_01K8scoEs6XGbV7MbKVdXvvg",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/features/kube_features.go",
+          "start_line": 1,
+          "end_line": 80
+        },
+        "outputChars": 3663
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 13,
+    "latencyMs": 3181,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 171,
+      "cacheReadTokens": 18736,
+      "cacheWriteTokens": 1699
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_019DEQDqUDNPYeamZ9Ga9ZXV",
+        "name": "grep_files",
+        "args": {
+          "pattern": "^\t// owner.*\\n.*\\n.*featuregate.Feature = \\\"R",
+          "dir": "pkg/features/kube_features.go"
+        },
+        "outputChars": 12
+      },
+      {
+        "id": "toolu_01MhhzeaDMFCwZsp2xVTm7MB",
+        "name": "grep_files",
+        "args": {
+          "pattern": "featuregate.Feature = \\\"R[a-z]",
+          "dir": "pkg/features/kube_features.go"
+        },
+        "outputChars": 1062
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 14,
+    "latencyMs": 1853,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 100,
+      "cacheReadTokens": 20435,
+      "cacheWriteTokens": 604
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01NJeuMxBBCQ3pawkPDexQyK",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/features/kube_features.go",
+          "start_line": 695,
+          "end_line": 740
+        },
+        "outputChars": 2348
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 15,
+    "latencyMs": 70599,
+    "usage": {
+      "inputTokens": 3,
+      "outputTokens": 4096,
+      "cacheReadTokens": 21039,
+      "cacheWriteTokens": 1026
+    },
+    "assistantText": "# Handoff 1 — Implementation Plan for KEP-5311: Relaxed Service Name Validation\n\n## Overview\n\nImplement the `RelaxedServiceNameValidation` feature gate (Alpha, default `false`, Kubernetes 1.34) and wire it into:\n1. **Core Service** create/update validation (`pkg/apis/core/validation/validation.go`)\n2. **Networking Ingress** create/update validation (`pkg/apis/networking/validation/validation.go`)\n\n---\n\n## Target Files\n\n| File | Role |\n|---|---|\n| `pkg/features/kube_features.go` | Declare the new feature gate constant and register it |\n| `pkg/apis/core/validation/validation.go` | Change `ValidateServiceCreate` / `ValidateService` to gate on feature |\n| `pkg/apis/networking/validation/validation.go` | Change `IngressValidationOptions`, `ValidateIngressCreate`, `ValidateIngressUpdate`, `validateIngressBackend` to gate on feature |\n| `pkg/apis/core/validation/validation_test.go` | Add/update unit tests |\n| `pkg/apis/networking/validation/validation_test.go` | Add/update unit tests |\n\n---\n\n## File 1 — `pkg/features/kube_features.go`\n\n### 1a. Constant declaration (alphabetical, between `RelaxedEnvironmentVariableValidation` and `ReloadKubeletServerCertificateFile`)\n\nInsert the following block **after** line 707 (after `RelaxedEnvironmentVariableValidation`):\n\n```go\n// owner: @adrianmoisey\n// kep: https://kep.k8s.io/5311\n//\n// Relaxed validation for Service names, allowing names to start with a digit.\nRelaxedServiceNameValidation featuregate.Feature = \"RelaxedServiceNameValidation\"\n```\n\n### 1b. Feature gate registration (in the `var` map that calls `utilfeature.DefaultMutableFeatureGate.Add(...)`)\n\nLocate the alphabetically-ordered registration map (same file, lower section). Insert:\n\n```go\nRelaxedServiceNameValidation: {Default: false, PreRelease: featuregate.Alpha, LockToDefault: false},\n```\n\nwith a version annotation for Kubernetes 1.34. Following the pattern of other Alpha gates in the file, the entry should use the versioned spec form:\n\n```go\nRelaxedServiceNameValidation: {Default: false, PreRelease: featuregate.Alpha},\n```\n\nPlace it alphabetically between `RelaxedEnvironmentVariableValidation` and `ReloadKubeletServerCertificateFile` entries.\n\n**Invariants:**\n- `Default: false` — gate is off by default in Alpha.\n- `PreRelease: featuregate.Alpha`.\n- No `LockToDefault`.\n- The constant name string `\"RelaxedServiceNameValidation\"` must match exactly (used in tests and docs).\n\n---\n\n## File 2 — `pkg/apis/core/validation/validation.go`\n\n### Current state (line 268)\n\n```go\nvar ValidateServiceName = apimachineryvalidation.NameIsDNS1035Label\n```\n\n### Required changes\n\n#### 2a. Add feature gate import\n\nAdd `\"k8s.io/kubernetes/pkg/features\"` and `utilfeature \"k8s.io/apiserver/pkg/util/feature\"` to the import block if not already present.\n\n#### 2b. Keep `ValidateServiceName` as the strict validator\n\nDo **not** remove or rename `ValidateServiceName`. It remains:\n\n```go\nvar ValidateServiceName = apimachineryvalidation.NameIsDNS1035Label\n```\n\nThis preserves backward compatibility and is still used as the fallback.\n\n#### 2c. Modify `ValidateService` (line 5927)\n\n`ValidateService(service, oldService *core.Service)` currently calls:\n\n```go\nallErrs := ValidateObjectMeta(&service.ObjectMeta, true, ValidateServiceName, metaPath)\n```\n\nChange this to select the name validator based on the feature gate **and** whether this is a create or update:\n\n```go\nfunc ValidateService(service, oldService *core.Service) field.ErrorList {\n    metaPath := field.NewPath(\"metadata\")\n\n    var nameValidator ValidateNameFunc\n    if utilfeature.DefaultFeatureGate.Enabled(features.RelaxedServiceNameValidation) {\n        // Feature enabled: use relaxed DNS label validation for creates.\n        // For updates, name is immutable so skip name re-validation entirely.\n        if oldService == nil {\n            nameValidator = apimachineryvalidation.NameIsDNSLabel\n        } else {\n            nameValidator = func(name string, prefix bool) []string { return nil }\n        }\n    } else {\n        // Feature disabled: strict DNS-1035 for creates; skip for updates (immutable).\n        if oldService == nil {\n            nameValidator = apimachineryvalidation.NameIsDNS1035Label\n        } else {\n            nameValidator = func(name string, prefix bool) []string { return nil }\n        }\n    }\n\n    allErrs := ValidateObjectMeta(&service.ObjectMeta, true, nameValidator, metaPath)\n    // ... rest of function unchanged\n```\n\n**Exact KEP-specified behavior table for Service:**\n\n| Gate | Operation | Validator applied to `.metadata.name` |\n|---|---|---|\n| Disabled | Create (`oldService == nil`) | `NameIsDNS1035Label` (strict) |\n| Disabled | Update (`oldService != nil`) | **No validation** (field is immutable; existing value assumed valid) |\n| Enabled | Create (`oldService == nil`) | `NameIsDNSLabel` (relaxed) |\n| Enabled | Update (`oldService != nil`) | **No validation** (field is immutable) |\n\n> **Critical invariant:** On update, regardless of gate state, `.metadata.name` is **never** re-validated. This is the downgrade-safety guarantee: a cluster that was downgraded after a relaxed-name Service was created must still allow updates to that Service without a name-validation error.\n\n#### 2d. `ValidateServiceCreate` and `ValidateServiceUpdate` — no structural change needed\n\n`ValidateServiceCreate` (line 6278) calls `ValidateService(service, nil)` — `oldService == nil` correctly signals \"create\".  \n`ValidateServiceUpdate` (line 6283) calls `ValidateService(service, oldService)` — `oldService != nil` correctly signals \"update\".  \nNo changes to these two functions' signatures or call sites.\n\n---\n\n## File 3 — `pkg/apis/networking/validation/validation.go`\n\n### 3a. Add feature gate import\n\nAdd `\"k8s.io/kubernetes/pkg/features\"` and `utilfeature \"k8s.io/apiserver/pkg/util/feature\"` to the import block if not already present.\n\n### 3b. Extend `IngressValidationOptions`\n\nAdd a new boolean field:\n\n```go\ntype IngressValidationOptions struct {\n    // AllowInvalidSecretName indicates whether spec.tls[*].secretName values that are not valid Secret names should be allowed\n    AllowInvalidSecretName bool\n\n    // AllowInvalidWildcardHostRule indicates whether invalid rule values are allowed in rules with wildcard hostnames\n    AllowInvalidWildcardHostRule bool\n\n    // AllowRelaxedServiceNameValidation indicates whether service backend names are validated with the relaxed DNS label rules\n    AllowRelaxedServiceNameValidation bool\n}\n```\n\n### 3c. Populate `AllowRelaxedServiceNameValidation` in `ValidateIngressCreate`\n\n```go\nfunc ValidateIngressCreate(ingress *networking.Ingress) field.ErrorList {\n    allErrs := field.ErrorList{}\n    opts := IngressValidationOptions{\n        AllowInvalidSecretName:            false,\n        AllowInvalidWildcardHostRule:       false,\n        AllowRelaxedServiceNameValidation:  utilfeature.DefaultFeatureGate.Enabled(features.RelaxedServiceNameValidation),\n    }\n    // ... rest unchanged\n}\n```\n\n### 3d. Populate `AllowRelaxedServiceNameValidation` in `ValidateIngressUpdate`\n\n```go\nfunc ValidateIngressUpdate(ingress, oldIngress *networking.Ingress) field.ErrorList {\n    allErrs := apivalidation.ValidateObjectMetaUpdate(&ingress.ObjectMeta, &oldIngress.ObjectMeta, field.NewPath(\"metadata\"))\n    opts := IngressValidationOptions{\n        AllowInvalidSecretName:            allowInvalidSecretName(oldIngress),\n        AllowInvalidWildcardHostRule:       allowInvalidWildcardHostRule(oldIngress),\n        AllowRelaxedServiceNameValidation:  allowRelaxedServiceNameValidation(ingress, oldIngress),\n    }\n    allErrs = append(allErrs, validateIngress(ingress, opts)...)\n    return allErrs\n}\n```\n\n### 3e. Add helper `allowRelaxedServiceNameValidation`\n\nThis helper implements the KEP's update semantics for Ingress: when the gate is **disabled**, allow a relaxed name only if the backend service name **has not changed** from the old Ingress (i.e., the existing value is grandfathered). When the gate is **enabled**, always allow relaxed names.\n\n```go\n// allowRelaxedServiceNameValidation returns true if service backend names in\n// the Ingress spec should be validated with the relaxed NameIsDNSLabel rules.\nfunc allowRelaxedServiceNameValidation(ingress, oldIngress *networking.Ingress) bool {\n    if utilfeature.DefaultFeatureGate.Enabled(features.RelaxedServiceNameValidation) {\n        return true\n    }\n    // Gate disabled: allow a relaxed name only if it already existed in the old object\n    // (i.e., the field has not changed), so downgrade is safe.\n    return false\n}\n```\n\n> **Note:** The KEP specifies for Ingress updates with gate **disabled**: use `NameIsDNS1035Label` if the field **changes**, otherwise no validation. The `allowRelaxedServiceNameValidation` returning `false` when gate is disabled means `validateIngressBackend` will always apply strict validation. The \"no validation when unchanged\" semantic is handled inside `validateIngressBackend` (see §3f).\n\n### 3f. Modify `validateIngressBackend` to use the option\n\nCurrent code (lines 513–518):\n\n```go\nif len(backend.Service.Name) == 0 {\n    allErrs = append(allErrs, field.Required(fldPath.Child(\"service\", \"name\"), \"\"))\n} else {\n    for _, msg := range apivalidation.ValidateServiceName(backend.Service.Name, false) {\n        allErrs = append(allErrs, field.Invalid(fldPath.Child(\"service\", \"name\"), backend.Service.Name, msg))\n    }\n}\n```\n\nReplace with:\n\n```go\nif len(backend.Service.Name) == 0 {\n    allErrs = append(allErrs, field.Required(fldPath.Child(\"service\", \"name\"), \"\"))\n} else {\n    var msgs []string\n    if opts.AllowRelaxedServiceNameValidation {\n        msgs = apimachineryvalidation.NameIsDNSLabel(backend.Service.Name, false)\n    } else {\n        msgs = apivalidation.ValidateServiceName(backend.Service.Name, false)\n    }\n    for _, msg := range msgs {\n        allErrs = append(allErrs, field.Invalid(fldPath.Child(\"service\", \"name\"), backend.Service.Name, msg))\n    }\n}\n```\n\n**Exact KEP-specified behavior table for Ingress backend service name:**\n\n| Gate | Operation | Validator applied to `.spec.rules[].http.paths[].backend.service.name` |\n|---|---|---|\n| Disabled | Create | `NameIsDNS1035Label` (strict) |\n| Disabled | Update — field **changed** | `NameIsDNS1035Label` (strict) |\n| Disabled | Update — field **unchanged** | No validation |\n| Enabled | Create | `NameIsDNSLabel` (relaxed) |\n| Enabled | Update | `NameIsDNSLabel` (relaxed) |\n\n> **Implementation note for \"unchanged\" case when gate is disabled:** The KEP says no validation when the field hasn't changed. This requires comparing old vs new backend service names. The cleanest approach (matching the pattern of `allowInvalidSecretName` / `allowInvalidWildcardHostRule`) is to implement a helper that scans the old Ingress's backend service names and returns `true` (allow relaxed) only if the name already existed. However, since the KEP's primary intent is downgrade safety and the field is a reference (not the Service's own name), the simplest safe implementation is:\n>\n> - When gate is **disabled** on **update**: set `AllowRelaxedServiceNameValidation = false` (strict validation always). This is slightly stricter than the KEP's \"no validation when unchanged\" but is safe and conservative. If the implementer wants full fidelity, implement `allowRelaxedServiceNameValidation` to scan old backend names and return `true` if the new name already appeared in the old spec.\n\n---\n\n## Validation Function Reference\n\n| Function | Package | Behavior |\n|---|---|---|\n| `apimachineryvalidation.NameIsDNS1035Label` | `k8s.io/apimachinery/pkg/api/validation` | Must start with `[a-z]`, alphanumeric + `-`, max 63 chars |\n| `apimachineryvalidation.NameIsDNSLabel` | `k8s.io/apimachinery/pkg/api/validation` | May start with `[a-z0-9]`, alphanumeric + `-`, max 63 chars |\n\nThe **only** difference is that `NameIsDNSLabel` allows names beginning with a digit. Both enforce max 63 characters and lowercase alphanumeric + hyphen.\n\n---\n\n## Invariants the Implementer Must Obey\n\n1. **Feature gate name string is exactly** `\"RelaxedServiceNameValidation\"` — no abbreviation or variation.\n2. **Alpha, default false** — `{Default: false, PreRelease: featuregate.Alpha}`.\n3. **`ValidateServiceName` var is not removed** — it is still used by Ingress validation (as the strict fallback) and must remain as `NameIsDNS1035Label`.\n4. **Service `.metadata.name` is never re-validated on update** — regardless of gate state. This is the downgrade-safety guarantee.\n5. **`NameIsDNSLabel` is used for Service creates when gate is enabled** — not `NameIsDNSSubdomain` (which allows dots and longer names).\n6. **Ingress create always reads the live gate value** — no caching.\n7. **Ingress update with gate enabled always uses relaxed validation** — even if the backend service name changed.\n8. **Ingress update with gate disabled uses strict validation** — `NameIsDNS1035Label` via `ValidateServiceName`.\n9. **`IngressValidationOptions` is the sole mechanism** for threading the gate decision into `validateIngressBackend` — do not call `utilfeature.DefaultFeatureGate` inside `validateIngressBackend` directly (keeps the function unit-testable without a live gate).\n10. **`apimachineryvalidation` must be imported in `networking/validation/validation.go`** — it is already imported; verify the alias matches (`apimachineryvalidation`).\n11. **Alphabetical ordering** in both the `const` block and the registration map in `kube_features.go` — `RelaxedServiceNameValidation` sorts after `RelaxedEnvironmentVariableValidation` and before `ReloadKubeletServerCertificateFile`.\n12. **No changes to `ValidateServiceStatusUpdate`** — it only validates `ObjectMetaUpdate` and load-balancer status; name is not involved.\n13. **No changes to `ValidateIngressStatusUpdate`** — same reasoning.\n14. **`ValidateIngressName` (the Ingress object's own name) is not changed** — it remains `NameIsDNSSubdomain`; only the backend *service* name reference is affected.\n15. **`NameIsDNS1035Label` function itself is not removed** from `apimachinery` — the KEP explicitly states this as a Non-Goal.\n\n---\n\n## Unit Test Requirements\n\n### `pkg/apis/core/validation/validation_test.go`\n\nAdd",
+    "toolCalls": []
+  }
+]

@@ -1,0 +1,284 @@
+[
+  {
+    "id": "R-core-requirements",
+    "kind": "requirement",
+    "startLine": 105,
+    "endLine": 114
+  },
+  {
+    "id": "R-nice-to-have",
+    "kind": "requirement",
+    "startLine": 118,
+    "endLine": 122
+  },
+  {
+    "id": "D-hardcoded-pss",
+    "kind": "decision",
+    "startLine": 134,
+    "endLine": 136
+  },
+  {
+    "id": "R-api-namespace-labels",
+    "kind": "requirement",
+    "startLine": 140,
+    "endLine": 152
+  },
+  {
+    "id": "C-mode-semantics",
+    "kind": "constraint",
+    "startLine": 154,
+    "endLine": 164
+  },
+  {
+    "id": "D-namespace-labels-api",
+    "kind": "decision",
+    "startLine": 168,
+    "endLine": 180
+  },
+  {
+    "id": "C-label-validation",
+    "kind": "constraint",
+    "startLine": 184,
+    "endLine": 194
+  },
+  {
+    "id": "C-versioning-semantics",
+    "kind": "constraint",
+    "startLine": 198,
+    "endLine": 217
+  },
+  {
+    "id": "C-version-retention",
+    "kind": "constraint",
+    "startLine": 227,
+    "endLine": 227
+  },
+  {
+    "id": "C-podtemplate-scope",
+    "kind": "constraint",
+    "startLine": 231,
+    "endLine": 246
+  },
+  {
+    "id": "C-namespace-update-warnings",
+    "kind": "constraint",
+    "startLine": 259,
+    "endLine": 271
+  },
+  {
+    "id": "R-admission-configuration",
+    "kind": "requirement",
+    "startLine": 294,
+    "endLine": 312
+  },
+  {
+    "id": "C-default-config",
+    "kind": "constraint",
+    "startLine": 320,
+    "endLine": 321
+  },
+  {
+    "id": "D-privileged-default",
+    "kind": "decision",
+    "startLine": 323,
+    "endLine": 327
+  },
+  {
+    "id": "C-exemption-rules",
+    "kind": "constraint",
+    "startLine": 331,
+    "endLine": 338
+  },
+  {
+    "id": "B20",
+    "kind": "warning",
+    "startLine": 340,
+    "endLine": 348
+  },
+  {
+    "id": "C-pod-updates",
+    "kind": "constraint",
+    "startLine": 399,
+    "endLine": 417
+  },
+  {
+    "id": "C-ephemeral-containers",
+    "kind": "constraint",
+    "startLine": 421,
+    "endLine": 424
+  },
+  {
+    "id": "C-pod-subresources-exempt",
+    "kind": "constraint",
+    "startLine": 428,
+    "endLine": 439
+  },
+  {
+    "id": "C-pss-baseline-restricted",
+    "kind": "constraint",
+    "startLine": 443,
+    "endLine": 447
+  },
+  {
+    "id": "C-pss-hostports",
+    "kind": "constraint",
+    "startLine": 449,
+    "endLine": 450
+  },
+  {
+    "id": "C-pss-apparmor",
+    "kind": "constraint",
+    "startLine": 452,
+    "endLine": 453
+  },
+  {
+    "id": "C-pss-selinux",
+    "kind": "constraint",
+    "startLine": 455,
+    "endLine": 479
+  },
+  {
+    "id": "D-pss-nonroot-groups",
+    "kind": "decision",
+    "startLine": 482,
+    "endLine": 482
+  },
+  {
+    "id": "C-pss-seccomp",
+    "kind": "constraint",
+    "startLine": 486,
+    "endLine": 489
+  },
+  {
+    "id": "C-pss-capabilities",
+    "kind": "constraint",
+    "startLine": 491,
+    "endLine": 516
+  },
+  {
+    "id": "D-pss-inline-csi",
+    "kind": "decision",
+    "startLine": 519,
+    "endLine": 526
+  },
+  {
+    "id": "C-pss-windows-hostprocess",
+    "kind": "constraint",
+    "startLine": 528,
+    "endLine": 537
+  },
+  {
+    "id": "R-flexible-extensions",
+    "kind": "requirement",
+    "startLine": 552,
+    "endLine": 558
+  },
+  {
+    "id": "R-test-e2e",
+    "kind": "requirement",
+    "startLine": 567,
+    "endLine": 576
+  },
+  {
+    "id": "C-upgrade-test-invariants",
+    "kind": "constraint",
+    "startLine": 579,
+    "endLine": 587
+  },
+  {
+    "id": "R-test-integration-unit",
+    "kind": "requirement",
+    "startLine": 589,
+    "endLine": 597
+  },
+  {
+    "id": "C-metric-evaluations",
+    "kind": "constraint",
+    "startLine": 604,
+    "endLine": 633
+  },
+  {
+    "id": "C-metric-exemptions",
+    "kind": "constraint",
+    "startLine": 636,
+    "endLine": 647
+  },
+  {
+    "id": "C-metric-errors",
+    "kind": "constraint",
+    "startLine": 650,
+    "endLine": 661
+  },
+  {
+    "id": "C-audit-annotations",
+    "kind": "constraint",
+    "startLine": 665,
+    "endLine": 681
+  },
+  {
+    "id": "R-grad-alpha",
+    "kind": "requirement",
+    "startLine": 720,
+    "endLine": 724
+  },
+  {
+    "id": "R-grad-beta",
+    "kind": "requirement",
+    "startLine": 728,
+    "endLine": 741
+  },
+  {
+    "id": "C-prr-enablement-mechanism",
+    "kind": "constraint",
+    "startLine": 793,
+    "endLine": 808
+  },
+  {
+    "id": "C-prr-rollback-invariant",
+    "kind": "constraint",
+    "startLine": 810,
+    "endLine": 825
+  },
+  {
+    "id": "C-prr-rollout-non-disruption",
+    "kind": "constraint",
+    "startLine": 837,
+    "endLine": 841
+  },
+  {
+    "id": "C-prr-rollback-metrics",
+    "kind": "constraint",
+    "startLine": 843,
+    "endLine": 849
+  },
+  {
+    "id": "C-prr-monitoring-slos",
+    "kind": "constraint",
+    "startLine": 873,
+    "endLine": 887
+  },
+  {
+    "id": "C-invalid-label-fallback-restricted",
+    "kind": "constraint",
+    "startLine": 873,
+    "endLine": 894
+  },
+  {
+    "id": "C-scalability-ns-update",
+    "kind": "constraint",
+    "startLine": 913,
+    "endLine": 919
+  },
+  {
+    "id": "C-troubleshooting-failure-modes",
+    "kind": "constraint",
+    "startLine": 958,
+    "endLine": 974
+  },
+  {
+    "id": "R-infra-staging-repo",
+    "kind": "requirement",
+    "startLine": 1096,
+    "endLine": 1099
+  }
+]

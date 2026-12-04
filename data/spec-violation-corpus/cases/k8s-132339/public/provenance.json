@@ -1,0 +1,42 @@
+{
+  "caseId": "k8s-132339",
+  "familyId": "KEP-5311",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "baseCommit": "b109e0fe10c07e777d9093aa7765a83d7c3dd9f7",
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "kep": 5311,
+    "path": "keps/sig-network/5311-relaxed-validation-for-service-names/README.md",
+    "kind": "md",
+    "pinnedCommit": "afc307375e975b0a39570e0b5eeabafeafe770c1",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/afc307375e975b0a39570e0b5eeabafeafe770c1/keps/sig-network/5311-relaxed-validation-for-service-names/README.md",
+    "sha256": "07a0f9c5fe4454303546e24234fb4e2b1c543d3c1fd522d6cb7f968d9e524760",
+    "sourceLines": 428,
+    "words": 1606,
+    "substantiveSections": 10,
+    "topLevelSections": 9,
+    "largestSectionShare": 0.142,
+    "includesResolved": true,
+    "includedPaths": [],
+    "localFile": "public/spec.md"
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "prow-commands",
+    "independentReviewers": [
+      "aojea",
+      "thockin"
+    ],
+    "prowLgtm": [
+      "aojea"
+    ],
+    "prowApprove": [
+      "thockin",
+      "aojea"
+    ],
+    "latestApprovalAt": "2025-07-08T14:52:02.000Z"
+  }
+}

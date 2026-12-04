@@ -1,0 +1,70 @@
+{
+  "caseId": "k8s-132868",
+  "familyId": "KEP-127",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 132868,
+    "url": "https://github.com/kubernetes/kubernetes/pull/132868",
+    "title": "KEP-127 - validation: Return an error if user namespaces are used with volumeDevices",
+    "author": "rata",
+    "createdAt": "2025-07-10T12:04:16Z",
+    "mergedAt": "2025-07-28T17:06:30Z",
+    "baseCommit": "2a03dd1d5ecc66ca6a21fc9f526d4eedc9fef179",
+    "resultCommit": "2b2ea27250d97f7bf65fb2e08a71348307e08cbf",
+    "headCommit": "48f8458c41f9a73528ee73c3169cee84242c83b9",
+    "kind": "merge",
+    "changedFiles": 4,
+    "coreLines": 44
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-node/127-user-namespaces/README.md",
+    "kind": "md",
+    "pinnedCommit": "63d4f6f2aa0e2eb0b83067b067c4949643b1b24c",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/63d4f6f2aa0e2eb0b83067b067c4949643b1b24c/keps/sig-node/127-user-namespaces/README.md",
+    "sha256": "f545193aaa38df578b874a84d993941a10e255aa8b249ba6618368f9242bcd1e",
+    "words": 8156,
+    "substantiveSections": 36,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "prow-commands",
+    "independentReviewers": [
+      "liggitt"
+    ],
+    "latestApprovalAt": "2025-07-28T14:59:43.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": "@roshanmadhushanka",
+    "status": "cleared"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.24-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './pkg/api/pod' './pkg/apis/core/validation'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "excluded",
+    "humanMapper1": "@roshanmadhushanka",
+    "humanMapper2": null,
+    "exclusionReason": "Pinned KEP-127 specifies kubelet-time failure rather than API-server validation and update ratcheting, and unit tests bind directly to new unexported/struct Go names (hasUserNamespacesWithVolumeDevices, AllowUserNamespacesWithVolumeDevices) absent from the KEP."
+  }
+}

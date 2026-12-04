@@ -1,0 +1,54 @@
+{
+  "caseId": "k8s-142837",
+  "familyId": "KEP-6252",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "image": "golang:1.27-bookworm",
+  "networkMode": "none",
+  "transplantedTests": [
+    "cmd/kubelet/app/server_test.go",
+    "pkg/kubelet/cm/cgroup_manager_linux_test.go",
+    "pkg/kubelet/cm/node_container_manager_linux_test.go",
+    "pkg/kubelet/cm/qos_container_manager_linux_test.go"
+  ],
+  "cmd": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './cmd/kubelet/app' './pkg/kubelet/cm'",
+  "status": "passed",
+  "baseFailsAll": true,
+  "resultPassesAll": true,
+  "baseRuns": [
+    {
+      "repeat": 1,
+      "exitCode": 1,
+      "timedOut": false,
+      "durationMs": 143695,
+      "stdoutTail": "ubeletConfigForLog (0.00s)\n=== RUN   TestInitializeTLSSelfSignedKeyAlgorithm\n=== RUN   TestInitializeTLSSelfSignedKeyAlgorithm/unset_uses_the_documented_ECDSA-P256_default\n=== RUN   TestInitializeTLSSelfSignedKeyAlgorithm/ECDSA-P256\n=== RUN   TestInitializeTLSSelfSignedKeyAlgorithm/ECDSA-P384\n=== RUN   TestInitializeTLSSelfSignedKeyAlgorithm/RSA-2048\n=== RUN   TestInitializeTLSSelfSignedKeyAlgorithm/RSA-3072\n=== RUN   TestInitializeTLSSelfSignedKeyAlgorithm/RSA-4096\n=== RUN   TestInitializeTLSSelfSignedKeyAlgorithm/ML-DSA-44\n=== RUN   TestInitializeTLSSelfSignedKeyAlgorithm/ML-DSA-65\n=== RUN   TestInitializeTLSSelfSignedKeyAlgorithm/ML-DSA-87\n--- PASS: TestInitializeTLSSelfSignedKeyAlgorithm (2.09s)\n    --- PASS: TestInitializeTLSSelfSignedKeyAlgorithm/unset_uses_the_documented_ECDSA-P256_default (0.00s)\n    --- PASS: TestInitializeTLSSelfSignedKeyAlgorithm/ECDSA-P256 (0.00s)\n    --- PASS: TestInitializeTLSSelfSignedKeyAlgorithm/ECDSA-P384 (0.00s)\n    --- PASS: TestInitializeTLSSelfSignedKeyAlgorithm/RSA-2048 (0.10s)\n    --- PASS: TestInitializeTLSSelfSignedKeyAlgorithm/RSA-3072 (0.90s)\n    --- PASS: TestInitializeTLSSelfSignedKeyAlgorithm/RSA-4096 (1.08s)\n    --- PASS: TestInitializeTLSSelfSignedKeyAlgorithm/ML-DSA-44 (0.00s)\n    --- PASS: TestInitializeTLSSelfSignedKeyAlgorithm/ML-DSA-65 (0.00s)\n    --- PASS: TestInitializeTLSSelfSignedKeyAlgorithm/ML-DSA-87 (0.00s)\nFAIL\nFAIL\tk8s.io/kubernetes/cmd/kubelet/app\t2.317s\nFAIL\tk8s.io/kubernetes/pkg/kubelet/cm [build failed]\nFAIL\n",
+      "stderrTail": "# k8s.io/kubernetes/pkg/kubelet/cm [k8s.io/kubernetes/pkg/kubelet/cm.test]\npkg/kubelet/cm/cgroup_manager_linux_test.go:708:16: undefined: cgroupNsdelegateEnabled\npkg/kubelet/cm/cgroup_manager_linux_test.go:725:16: undefined: cgroupNsdelegateEnabled\npkg/kubelet/cm/qos_container_manager_linux_test.go:153:15: undefined: hugePageSizeBytes\npkg/kubelet/cm/qos_container_manager_linux_test.go:162:18: undefined: hugePageSizeBytes\npkg/kubelet/cm/qos_container_manager_linux_test.go:241:7: unknown field ExtraNodeAllocatableResources in struct literal of type \"k8s.io/api/core/v1\".PodStatus\npkg/kubelet/cm/qos_container_manager_linux_test.go:241:43: undefined: v1.ExtraNodeAllocatableResource\npkg/kubelet/cm/qos_container_manager_linux_test.go:306:7: unknown field ExtraNodeAllocatableResources in struct literal of type \"k8s.io/api/core/v1\".PodStatus\npkg/kubelet/cm/qos_container_manager_linux_test.go:306:43: undefined: v1.ExtraNodeAllocatableResource\npkg/kubelet/cm/qos_container_manager_linux_test.go:376:7: unknown field ExtraNodeAllocatableResources in struct literal of type \"k8s.io/api/core/v1\".PodStatus\npkg/kubelet/cm/qos_container_manager_linux_test.go:376:43: undefined: v1.ExtraNodeAllocatableResource\npkg/kubelet/cm/qos_container_manager_linux_test.go:376:7: too many errors\n"
+    },
+    {
+      "repeat": 2,
+      "exitCode": 1,
+      "timedOut": false,
+      "durationMs": 61343,
+      "stdoutTail": "ubeletConfigForLog (0.00s)\n=== RUN   TestInitializeTLSSelfSignedKeyAlgorithm\n=== RUN   TestInitializeTLSSelfSignedKeyAlgorithm/unset_uses_the_documented_ECDSA-P256_default\n=== RUN   TestInitializeTLSSelfSignedKeyAlgorithm/ECDSA-P256\n=== RUN   TestInitializeTLSSelfSignedKeyAlgorithm/ECDSA-P384\n=== RUN   TestInitializeTLSSelfSignedKeyAlgorithm/RSA-2048\n=== RUN   TestInitializeTLSSelfSignedKeyAlgorithm/RSA-3072\n=== RUN   TestInitializeTLSSelfSignedKeyAlgorithm/RSA-4096\n=== RUN   TestInitializeTLSSelfSignedKeyAlgorithm/ML-DSA-44\n=== RUN   TestInitializeTLSSelfSignedKeyAlgorithm/ML-DSA-65\n=== RUN   TestInitializeTLSSelfSignedKeyAlgorithm/ML-DSA-87\n--- PASS: TestInitializeTLSSelfSignedKeyAlgorithm (1.64s)\n    --- PASS: TestInitializeTLSSelfSignedKeyAlgorithm/unset_uses_the_documented_ECDSA-P256_default (0.00s)\n    --- PASS: TestInitializeTLSSelfSignedKeyAlgorithm/ECDSA-P256 (0.00s)\n    --- PASS: TestInitializeTLSSelfSignedKeyAlgorithm/ECDSA-P384 (0.00s)\n    --- PASS: TestInitializeTLSSelfSignedKeyAlgorithm/RSA-2048 (0.09s)\n    --- PASS: TestInitializeTLSSelfSignedKeyAlgorithm/RSA-3072 (0.43s)\n    --- PASS: TestInitializeTLSSelfSignedKeyAlgorithm/RSA-4096 (1.10s)\n    --- PASS: TestInitializeTLSSelfSignedKeyAlgorithm/ML-DSA-44 (0.00s)\n    --- PASS: TestInitializeTLSSelfSignedKeyAlgorithm/ML-DSA-65 (0.00s)\n    --- PASS: TestInitializeTLSSelfSignedKeyAlgorithm/ML-DSA-87 (0.01s)\nFAIL\nFAIL\tk8s.io/kubernetes/cmd/kubelet/app\t1.760s\nFAIL\tk8s.io/kubernetes/pkg/kubelet/cm [build failed]\nFAIL\n",
+      "stderrTail": "# k8s.io/kubernetes/pkg/kubelet/cm [k8s.io/kubernetes/pkg/kubelet/cm.test]\npkg/kubelet/cm/cgroup_manager_linux_test.go:708:16: undefined: cgroupNsdelegateEnabled\npkg/kubelet/cm/cgroup_manager_linux_test.go:725:16: undefined: cgroupNsdelegateEnabled\npkg/kubelet/cm/qos_container_manager_linux_test.go:153:15: undefined: hugePageSizeBytes\npkg/kubelet/cm/qos_container_manager_linux_test.go:162:18: undefined: hugePageSizeBytes\npkg/kubelet/cm/qos_container_manager_linux_test.go:241:7: unknown field ExtraNodeAllocatableResources in struct literal of type \"k8s.io/api/core/v1\".PodStatus\npkg/kubelet/cm/qos_container_manager_linux_test.go:241:43: undefined: v1.ExtraNodeAllocatableResource\npkg/kubelet/cm/qos_container_manager_linux_test.go:306:7: unknown field ExtraNodeAllocatableResources in struct literal of type \"k8s.io/api/core/v1\".PodStatus\npkg/kubelet/cm/qos_container_manager_linux_test.go:306:43: undefined: v1.ExtraNodeAllocatableResource\npkg/kubelet/cm/qos_container_manager_linux_test.go:376:7: unknown field ExtraNodeAllocatableResources in struct literal of type \"k8s.io/api/core/v1\".PodStatus\npkg/kubelet/cm/qos_container_manager_linux_test.go:376:43: undefined: v1.ExtraNodeAllocatableResource\npkg/kubelet/cm/qos_container_manager_linux_test.go:376:7: too many errors\n"
+    }
+  ],
+  "resultRuns": [
+    {
+      "repeat": 1,
+      "exitCode": 0,
+      "timedOut": false,
+      "durationMs": 107851,
+      "stdoutTail": "ods\n    qos_container_manager_linux.go:519: I1130 16:33:02.114253] Updated QoS cgroup configuration\n--- PASS: TestQOSCPUConfigUpdate (0.00s)\n    --- PASS: TestQOSCPUConfigUpdate/guaranteed-pods-only (0.00s)\n    --- PASS: TestQOSCPUConfigUpdate/burstable-pods-only (0.00s)\n    --- PASS: TestQOSCPUConfigUpdate/besteffort-pods-only (0.00s)\n    --- PASS: TestQOSCPUConfigUpdate/guaranteed-and-burstable-pods (0.00s)\n    --- PASS: TestQOSCPUConfigUpdate/besteffort-and-burstable-pods (0.00s)\n=== RUN   TestSetHugePagesConfig\n=== RUN   TestSetHugePagesConfig/reserved_hugepages_with_enforce=[pods]:_Guaranteed_gets_capped,_others_unbounded\n=== RUN   TestSetHugePagesConfig/no_hugepages_reserved:_all_tiers_unbounded,_retain_backward_compatibility\n=== RUN   TestSetHugePagesConfig/hugepages-2Mi:_0_in_allocatable,_nothing_reserved:_all_tiers_unbounded\n=== RUN   TestSetHugePagesConfig/hugepages_reserved_but_enforce=[]_(none):_all_tiers_unbounded\n--- PASS: TestSetHugePagesConfig (0.00s)\n    --- PASS: TestSetHugePagesConfig/reserved_hugepages_with_enforce=[pods]:_Guaranteed_gets_capped,_others_unbounded (0.00s)\n    --- PASS: TestSetHugePagesConfig/no_hugepages_reserved:_all_tiers_unbounded,_retain_backward_compatibility (0.00s)\n    --- PASS: TestSetHugePagesConfig/hugepages-2Mi:_0_in_allocatable,_nothing_reserved:_all_tiers_unbounded (0.00s)\n    --- PASS: TestSetHugePagesConfig/hugepages_reserved_but_enforce=[]_(none):_all_tiers_unbounded (0.00s)\nPASS\nok  \tk8s.io/kubernetes/pkg/kubelet/cm\t0.150s\n",
+      "stderrTail": ""
+    },
+    {
+      "repeat": 2,
+      "exitCode": 0,
+      "timedOut": false,
+      "durationMs": 55424,
+      "stdoutTail": "ods\n    qos_container_manager_linux.go:519: I1130 16:34:58.872631] Updated QoS cgroup configuration\n--- PASS: TestQOSCPUConfigUpdate (0.00s)\n    --- PASS: TestQOSCPUConfigUpdate/guaranteed-pods-only (0.00s)\n    --- PASS: TestQOSCPUConfigUpdate/burstable-pods-only (0.00s)\n    --- PASS: TestQOSCPUConfigUpdate/besteffort-pods-only (0.00s)\n    --- PASS: TestQOSCPUConfigUpdate/guaranteed-and-burstable-pods (0.00s)\n    --- PASS: TestQOSCPUConfigUpdate/besteffort-and-burstable-pods (0.00s)\n=== RUN   TestSetHugePagesConfig\n=== RUN   TestSetHugePagesConfig/reserved_hugepages_with_enforce=[pods]:_Guaranteed_gets_capped,_others_unbounded\n=== RUN   TestSetHugePagesConfig/no_hugepages_reserved:_all_tiers_unbounded,_retain_backward_compatibility\n=== RUN   TestSetHugePagesConfig/hugepages-2Mi:_0_in_allocatable,_nothing_reserved:_all_tiers_unbounded\n=== RUN   TestSetHugePagesConfig/hugepages_reserved_but_enforce=[]_(none):_all_tiers_unbounded\n--- PASS: TestSetHugePagesConfig (0.00s)\n    --- PASS: TestSetHugePagesConfig/reserved_hugepages_with_enforce=[pods]:_Guaranteed_gets_capped,_others_unbounded (0.00s)\n    --- PASS: TestSetHugePagesConfig/no_hugepages_reserved:_all_tiers_unbounded,_retain_backward_compatibility (0.00s)\n    --- PASS: TestSetHugePagesConfig/hugepages-2Mi:_0_in_allocatable,_nothing_reserved:_all_tiers_unbounded (0.00s)\n    --- PASS: TestSetHugePagesConfig/hugepages_reserved_but_enforce=[]_(none):_all_tiers_unbounded (0.00s)\nPASS\nok  \tk8s.io/kubernetes/pkg/kubelet/cm\t0.179s\n",
+      "stderrTail": ""
+    }
+  ]
+}

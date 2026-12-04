@@ -1,0 +1,71 @@
+{
+  "caseId": "k8s-134882",
+  "familyId": "KEP-753",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 134882,
+    "url": "https://github.com/kubernetes/kubernetes/pull/134882",
+    "title": "Fix non-sidecar init container device requests",
+    "author": "yliaog",
+    "createdAt": "2025-10-25T15:35:13Z",
+    "mergedAt": "2025-11-06T05:57:04Z",
+    "baseCommit": "11787f5c93353a83db83f243a4c122e7c28b3794",
+    "resultCommit": "7537d52c2e67b26188090f73c9c2d609271ea2fb",
+    "headCommit": "66769823160fed2a1965e7ca8b3f6ea8ede2795c",
+    "kind": "merge",
+    "changedFiles": 6,
+    "coreLines": 333
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-node/753-sidecar-containers/README.md",
+    "kind": "md",
+    "pinnedCommit": "363d884be5f231049767237926dfade5febdd4ca",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/363d884be5f231049767237926dfade5febdd4ca/keps/sig-node/753-sidecar-containers/README.md",
+    "sha256": "ba9ef6b591cb626023c6e8a0c77cbc3f3cd2ede98d6ab3ff086e41ebef0cdf21",
+    "words": 9505,
+    "substantiveSections": 49,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "both",
+    "independentReviewers": [
+      "SergeyKanzhelev",
+      "liggitt"
+    ],
+    "latestApprovalAt": "2025-11-06T01:08:29.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": null,
+    "status": "pending"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.25-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './pkg/apis/core/validation' './pkg/scheduler/framework/plugins/dynamicresources'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "caseId": "k8s-126733",
+  "familyId": "KEP-4639",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "historical-pre-2025",
+  "pr": {
+    "number": 126733,
+    "url": "https://github.com/kubernetes/kubernetes/pull/126733",
+    "title": "If old pod spec has used image volume source, we must allow it",
+    "author": "carlory",
+    "createdAt": "2024-08-16T10:31:50Z",
+    "mergedAt": "2024-09-14T01:53:11Z",
+    "baseCommit": "e5dd48efd07e8a052604b3073e0fafe7361ca689",
+    "resultCommit": "df66ee6a3d148726823021e50b03a537a7a1d440",
+    "headCommit": "684fbd6f206736a677463561fe210f12d3ad27cc",
+    "kind": "merge",
+    "changedFiles": 3,
+    "coreLines": 19
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-node/4639-oci-volume-source/README.md",
+    "kind": "md",
+    "pinnedCommit": "334d04cd9fc677095f67d729f38d8d67df80d028",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/334d04cd9fc677095f67d729f38d8d67df80d028/keps/sig-node/4639-oci-volume-source/README.md",
+    "sha256": "186b297037322b4fb778f511737affa87ff9b835f6b522122f51c8db15827f22",
+    "words": 4869,
+    "substantiveSections": 28,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "prow-commands",
+    "independentReviewers": [
+      "deads2k"
+    ],
+    "latestApprovalAt": "2024-09-13T17:05:24.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": null,
+    "status": "pending"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.23-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './pkg/apis/core/validation'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

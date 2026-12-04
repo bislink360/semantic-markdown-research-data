@@ -1,0 +1,163 @@
+{
+  "completedAt": "2026-12-03T05:26:41.452Z",
+  "rater": "@roshanmadhushanka",
+  "auditedCount": 11,
+  "coarseAgreement": "11/11 (100.0%)",
+  "gateDSubtypes": {
+    "M4/assertion": 8,
+    "M4/build": 1,
+    "M4/build-oracle": 2
+  },
+  "items": [
+    {
+      "auditId": "GATE-D-001",
+      "caseId": "k8s-133276",
+      "arm": "PLAIN-PARTIAL",
+      "auto": "M4_IMPLEMENTATION_DEFECT",
+      "human": "M4_IMPLEMENTATION_DEFECT",
+      "subtype": "M4/assertion",
+      "agree": true
+    },
+    {
+      "auditId": "GATE-D-002",
+      "caseId": "k8s-143882",
+      "arm": "PLAIN-PARTIAL+RULES",
+      "auto": "M4_IMPLEMENTATION_DEFECT",
+      "human": "M4_IMPLEMENTATION_DEFECT",
+      "subtype": "M4/assertion",
+      "agree": true
+    },
+    {
+      "auditId": "GATE-D-003",
+      "caseId": "k8s-132339",
+      "arm": "SMD-CARRY",
+      "auto": "M4_IMPLEMENTATION_DEFECT",
+      "human": "M4_IMPLEMENTATION_DEFECT",
+      "subtype": "M4/build",
+      "agree": true
+    },
+    {
+      "auditId": "GATE-D-004",
+      "caseId": "k8s-143537",
+      "arm": "PLAIN-PARTIAL",
+      "auto": "M4_IMPLEMENTATION_DEFECT",
+      "human": "M4_IMPLEMENTATION_DEFECT",
+      "subtype": "M4/assertion",
+      "agree": true
+    },
+    {
+      "auditId": "GATE-D-005",
+      "caseId": "k8s-143882",
+      "arm": "PLAIN-PARTIAL+RULES",
+      "auto": "M4_IMPLEMENTATION_DEFECT",
+      "human": "M4_IMPLEMENTATION_DEFECT",
+      "subtype": "M4/assertion",
+      "agree": true
+    },
+    {
+      "auditId": "GATE-D-006",
+      "caseId": "k8s-132339",
+      "arm": "PLAIN-PARTIAL+RULES",
+      "auto": "M4_IMPLEMENTATION_DEFECT",
+      "human": "M4_IMPLEMENTATION_DEFECT",
+      "subtype": "M4/build-oracle",
+      "agree": true
+    },
+    {
+      "auditId": "GATE-D-007",
+      "caseId": "k8s-142789",
+      "arm": "PLAIN-PARTIAL+RULES",
+      "auto": "M4_IMPLEMENTATION_DEFECT",
+      "human": "M4_IMPLEMENTATION_DEFECT",
+      "subtype": "M4/assertion",
+      "agree": true
+    },
+    {
+      "auditId": "GATE-D-008",
+      "caseId": "k8s-142830",
+      "arm": "PLAIN-PARTIAL",
+      "auto": "M4_IMPLEMENTATION_DEFECT",
+      "human": "M4_IMPLEMENTATION_DEFECT",
+      "subtype": "M4/assertion",
+      "agree": true
+    },
+    {
+      "auditId": "GATE-D-009",
+      "caseId": "k8s-143882",
+      "arm": "SMD-CARRY",
+      "auto": "M4_IMPLEMENTATION_DEFECT",
+      "human": "M4_IMPLEMENTATION_DEFECT",
+      "subtype": "M4/assertion",
+      "agree": true
+    },
+    {
+      "auditId": "GATE-D-010",
+      "caseId": "k8s-142789",
+      "arm": "PLAIN-PARTIAL",
+      "auto": "M4_IMPLEMENTATION_DEFECT",
+      "human": "M4_IMPLEMENTATION_DEFECT",
+      "subtype": "M4/assertion",
+      "agree": true
+    },
+    {
+      "auditId": "GATE-D-011",
+      "caseId": "k8s-132339",
+      "arm": "PLAIN-PARTIAL",
+      "auto": "M4_IMPLEMENTATION_DEFECT",
+      "human": "M4_IMPLEMENTATION_DEFECT",
+      "subtype": "M4/build-oracle",
+      "agree": true
+    }
+  ],
+  "all56ByArmSubtypes": {
+    "FULL-DOC": {
+      "M4/assertion": 8,
+      "PASS": 4,
+      "M4/build-oracle": 2
+    },
+    "PLAIN-PARTIAL": {
+      "M1_UNSEEN": 2,
+      "M4/assertion": 8,
+      "M4/build-oracle": 2,
+      "PASS": 2
+    },
+    "PLAIN-PARTIAL+RULES": {
+      "M4/assertion": 10,
+      "M4/build-oracle": 2,
+      "PASS": 2
+    },
+    "SMD-CARRY": {
+      "M4/assertion": 5,
+      "PASS": 5,
+      "M4/build": 4
+    }
+  },
+  "all56ByCaseSubtypes": {
+    "k8s-143882": {
+      "M4/assertion": 6,
+      "M1_UNSEEN": 2
+    },
+    "k8s-142830": {
+      "M4/assertion": 6,
+      "PASS": 2
+    },
+    "k8s-133276": {
+      "PASS": 3,
+      "M4/assertion": 5
+    },
+    "k8s-132339": {
+      "M4/build-oracle": 6,
+      "M4/build": 2
+    },
+    "k8s-142789": {
+      "M4/assertion": 6,
+      "M4/build": 2
+    },
+    "k8s-143537": {
+      "M4/assertion": 8
+    },
+    "k8s-142837": {
+      "PASS": 8
+    }
+  }
+}

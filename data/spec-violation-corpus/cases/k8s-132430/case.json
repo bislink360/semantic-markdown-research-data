@@ -1,0 +1,71 @@
+{
+  "caseId": "k8s-132430",
+  "familyId": "KEP-2837",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 132430,
+    "url": "https://github.com/kubernetes/kubernetes/pull/132430",
+    "title": "HPA support for pod-level resource specifications",
+    "author": "laoj2",
+    "createdAt": "2025-06-20T15:37:23Z",
+    "mergedAt": "2025-07-29T16:02:26Z",
+    "baseCommit": "5be5fd022920e0aa77e29792fffbb5f3690547b3",
+    "resultCommit": "7fbf63a23fcf393d4ba310412155dfbbaa36bb9a",
+    "headCommit": "dfda323ad9944c3fe49f7dbd6d04e4e7c58dac75",
+    "kind": "merge",
+    "changedFiles": 8,
+    "coreLines": 119
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-node/2837-pod-level-resource-spec/README.md",
+    "kind": "md",
+    "pinnedCommit": "ef7e11d088086afd84d26c9249a4ca480df2d05a",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/ef7e11d088086afd84d26c9249a4ca480df2d05a/keps/sig-node/2837-pod-level-resource-spec/README.md",
+    "sha256": "6e24707c1a82341b6acb33c273bdaed56fad9e9fb6ed3434ea0ddf7f77f6998f",
+    "words": 11888,
+    "substantiveSections": 50,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "github-review",
+    "independentReviewers": [
+      "soltysh",
+      "omerap12"
+    ],
+    "latestApprovalAt": "2025-07-25T14:48:26.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": null,
+    "status": "pending"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.24-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './pkg/controller/podautoscaler'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

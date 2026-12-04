@@ -1,0 +1,71 @@
+{
+  "caseId": "k8s-130878",
+  "familyId": "KEP-4330",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 130878,
+    "url": "https://github.com/kubernetes/kubernetes/pull/130878",
+    "title": "feat: Add alpha feature verification to feature gates",
+    "author": "yongruilin",
+    "createdAt": "2025-03-18T00:07:30Z",
+    "mergedAt": "2025-03-18T12:25:49Z",
+    "baseCommit": "473ec01548c81fc356308448dd47923d0f234612",
+    "resultCommit": "8559194e118ffcc8a1e39df4d8c6e6630a0555ff",
+    "headCommit": "5d0caaa1a667bcd0dd6e1868beb9c17b2fc558ab",
+    "kind": "merge",
+    "changedFiles": 2,
+    "coreLines": 17
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-architecture/4330-compatibility-versions/README.md",
+    "kind": "md",
+    "pinnedCommit": "fc76a5bdd153bb7260b85b857bd3e398269cb41f",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/fc76a5bdd153bb7260b85b857bd3e398269cb41f/keps/sig-architecture/4330-compatibility-versions/README.md",
+    "sha256": "79d6633a25b850ab2256e1dd36af009168e4a307c150e68dcc8ffd8ffdb3a07c",
+    "words": 6079,
+    "substantiveSections": 20,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "prow-commands",
+    "independentReviewers": [
+      "siyuanfoundation",
+      "aojea"
+    ],
+    "latestApprovalAt": "2025-03-18T10:27:53.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": null,
+    "status": "pending"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.24-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './test/compatibility_lifecycle/cmd'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

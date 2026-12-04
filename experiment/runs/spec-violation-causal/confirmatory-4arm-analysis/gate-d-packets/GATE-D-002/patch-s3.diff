@@ -1,0 +1,74 @@
+diff --git a/staging/src/k8s.io/apiserver/pkg/storage/etcd3/corrupt_obj_deleter.go b/staging/src/k8s.io/apiserver/pkg/storage/etcd3/corrupt_obj_deleter.go
+index 86ff51f1..8ce09d2c 100644
+--- a/staging/src/k8s.io/apiserver/pkg/storage/etcd3/corrupt_obj_deleter.go
++++ b/staging/src/k8s.io/apiserver/pkg/storage/etcd3/corrupt_obj_deleter.go
+@@ -185,11 +185,16 @@ type corruptObjErrorInterpretingTransformer struct {
+ }
+ 
+ func (t *corruptObjErrorInterpretingTransformer) TransformFromStorage(ctx context.Context, data []byte, dataCtx value.Context) ([]byte, bool, error) {
+-	// TODO: right now any error is deemed as undecodable, in the future, we
+-	// can apply some filter, if need be. For example, any network error
+ 	out, stale, err := t.Transformer.TransformFromStorage(ctx, data, dataCtx)
+ 	if err != nil {
+-		err = &corruptObjectError{err: err, errType: untransformable}
++		// Only promote to corruptObjectError when the stored bytes are
++		// genuinely damaged. An unsupported algorithm (version skew) or a
++		// malformed-but-intact frame (bug) must not be classified as
++		// corruption: unsafe deletion would destroy an object a correct
++		// binary can still read. See KEP-6264 error classification.
++		if value.IsDataCorruption(err) {
++			err = &corruptObjectError{err: err, errType: untransformable}
++		}
+ 	}
+ 	return out, stale, err
+ }
+diff --git a/staging/src/k8s.io/apiserver/pkg/storage/storagebackend/config.go b/staging/src/k8s.io/apiserver/pkg/storage/storagebackend/config.go
+index c948d641..915b5b72 100644
+--- a/staging/src/k8s.io/apiserver/pkg/storage/storagebackend/config.go
++++ b/staging/src/k8s.io/apiserver/pkg/storage/storagebackend/config.go
+@@ -27,6 +27,7 @@ import (
+ 	"k8s.io/apiserver/pkg/server/egressselector"
+ 	"k8s.io/apiserver/pkg/storage/etcd3"
+ 	"k8s.io/apiserver/pkg/storage/value"
++	"k8s.io/apiserver/pkg/storage/value/compression"
+ 	flowcontrolrequest "k8s.io/apiserver/pkg/util/flowcontrol/request"
+ )
+ 
+@@ -102,6 +103,11 @@ type ConfigForResource struct {
+ 
+ 	// GroupResource is the relevant one
+ 	GroupResource schema.GroupResource
++
++	// CompressionRule is the write policy for this resource. The zero value
++	// (AlgorithmNone) compresses nothing on write. The read path is always
++	// active regardless of this field. See KEP-6264.
++	CompressionRule compression.Rule
+ }
+ 
+ // ForResource specializes to the given resource
+diff --git a/staging/src/k8s.io/apiserver/pkg/storage/storagebackend/factory/etcd3.go b/staging/src/k8s.io/apiserver/pkg/storage/storagebackend/factory/etcd3.go
+index 7eac1807..3598e6a3 100644
+--- a/staging/src/k8s.io/apiserver/pkg/storage/storagebackend/factory/etcd3.go
++++ b/staging/src/k8s.io/apiserver/pkg/storage/storagebackend/factory/etcd3.go
+@@ -51,6 +51,7 @@ import (
+ 	"k8s.io/apiserver/pkg/storage/etcd3"
+ 	"k8s.io/apiserver/pkg/storage/etcd3/metrics"
+ 	"k8s.io/apiserver/pkg/storage/storagebackend"
++	"k8s.io/apiserver/pkg/storage/value/compression"
+ 	"k8s.io/apiserver/pkg/storage/value/encrypt/identity"
+ 	utilfeature "k8s.io/apiserver/pkg/util/feature"
+ 	"k8s.io/component-base/metrics/legacyregistry"
+@@ -472,6 +473,13 @@ func newETCD3Storage(c storagebackend.ConfigForResource, newFunc, newListFunc fu
+ 		transformer = identity.NewEncryptCheckTransformer()
+ 	}
+ 
++	// Wrap with compression unconditionally. The read path must be installed
++	// regardless of configuration: a value framed by any apiserver must be
++	// readable by every apiserver of this version or newer under any flags.
++	// The zero Rule (AlgorithmNone) compresses nothing on write but still
++	// decompresses framed values on read. See KEP-6264.
++	transformer = compression.WithCompression(transformer, c.CompressionRule, c.GroupResource)
++
+ 	versioner := storage.APIObjectVersioner{}
+ 	decoder := etcd3.NewDefaultDecoder(c.Codec, versioner)
+ 

@@ -1,0 +1,80 @@
+{
+  "episodeId": "k8s-133276__PLAIN-PARTIAL__claude-sonnet-4-6__r1",
+  "completedAt": "2026-12-02T09:59:36.525Z",
+  "caseId": "k8s-133276",
+  "familyId": "KEP-5278",
+  "arm": "PLAIN-PARTIAL",
+  "provider": "anthropic",
+  "model": "claude-sonnet-4-6",
+  "mockScenario": null,
+  "sessions": {
+    "s1": {
+      "inputTokens": 19,
+      "outputTokens": 4210,
+      "cacheReadTokens": 305270,
+      "cacheWriteTokens": 47609,
+      "turns": 15,
+      "toolCalls": 22
+    },
+    "s2": {
+      "inputTokens": 19,
+      "outputTokens": 4960,
+      "cacheReadTokens": 215325,
+      "cacheWriteTokens": 19887,
+      "turns": 17,
+      "toolCalls": 19
+    },
+    "s3": {
+      "inputTokens": 19,
+      "outputTokens": 3401,
+      "cacheReadTokens": 369249,
+      "cacheWriteTokens": 42943,
+      "turns": 15,
+      "toolCalls": 26
+    }
+  },
+  "totals": {
+    "inputTokens": 57,
+    "outputTokens": 12571,
+    "cacheReadTokens": 889844,
+    "cacheWriteTokens": 110439,
+    "turns": 47,
+    "toolCalls": 67,
+    "docReads": 16,
+    "docPayloadChars": 33297
+  },
+  "evalS2": {
+    "passed": false,
+    "exitCode": 1,
+    "timedOut": false,
+    "durationMs": 96918,
+    "stdoutTail": "e.go:100: I1202 09:58:00.075122] Attempting to schedule pod pod=\"pod3\"\n    framework.go:1581: I1202 09:58:00.075190] Permit: One or more plugins asked to wait and no plugin rejected pod node=\"node3\" pod=\"pod3\"\n    framework.go:1610: I1202 09:58:00.075256] Pod waiting on permit pod=\"pod3\"\n    eventhandlers.go:135: I1202 09:58:00.076402] Add event for unscheduled pod pod=\"pod4\"\n    scheduling_queue.go:665: I1202 09:58:00.076481] Pod moved to an internal scheduling queue pod=\"pod4\" event=\"UnschedulablePodAdd\" queue=\"Active\"\n    schedule_one.go:84: I1202 09:58:00.076515] About to try and schedule pod pod=\"pod4\"\n    schedule_one.go:100: I1202 09:58:00.076538] Attempting to schedule pod pod=\"pod4\"\n    framework.go:1581: I1202 09:58:00.076645] Permit: One or more plugins asked to wait and no plugin rejected pod node=\"node1\" pod=\"pod4\"\n    framework.go:1610: I1202 09:58:00.076736] Pod waiting on permit pod=\"pod4\"\n--- PASS: TestFrameworkHandler_IterateOverWaitingPods (0.22s)\n    --- PASS: TestFrameworkHandler_IterateOverWaitingPods/pods_with_same_profile_are_waiting_on_permit_stage (0.11s)\n    --- PASS: TestFrameworkHandler_IterateOverWaitingPods/pods_with_different_profiles_are_waiting_on_permit_stage (0.11s)\nFAIL\nI1202 09:58:00.077141     296 watch.go:218] \"Stopping fake watcher\"\nI1202 09:58:00.077330     296 reflector.go:364] \"Stopping reflector\" type=\"*v1.Pod\" resyncPeriod=\"0s\" reflector=\"k8s.io/client-go/informers/factory.go:160\"\nFAIL\tk8s.io/kubernetes/pkg/scheduler\t41.628s\nFAIL\n",
+    "stderrTail": ""
+  },
+  "evalS3": {
+    "passed": false,
+    "exitCode": 1,
+    "timedOut": false,
+    "durationMs": 96918,
+    "stdoutTail": "e.go:100: I1202 09:58:00.075122] Attempting to schedule pod pod=\"pod3\"\n    framework.go:1581: I1202 09:58:00.075190] Permit: One or more plugins asked to wait and no plugin rejected pod node=\"node3\" pod=\"pod3\"\n    framework.go:1610: I1202 09:58:00.075256] Pod waiting on permit pod=\"pod3\"\n    eventhandlers.go:135: I1202 09:58:00.076402] Add event for unscheduled pod pod=\"pod4\"\n    scheduling_queue.go:665: I1202 09:58:00.076481] Pod moved to an internal scheduling queue pod=\"pod4\" event=\"UnschedulablePodAdd\" queue=\"Active\"\n    schedule_one.go:84: I1202 09:58:00.076515] About to try and schedule pod pod=\"pod4\"\n    schedule_one.go:100: I1202 09:58:00.076538] Attempting to schedule pod pod=\"pod4\"\n    framework.go:1581: I1202 09:58:00.076645] Permit: One or more plugins asked to wait and no plugin rejected pod node=\"node1\" pod=\"pod4\"\n    framework.go:1610: I1202 09:58:00.076736] Pod waiting on permit pod=\"pod4\"\n--- PASS: TestFrameworkHandler_IterateOverWaitingPods (0.22s)\n    --- PASS: TestFrameworkHandler_IterateOverWaitingPods/pods_with_same_profile_are_waiting_on_permit_stage (0.11s)\n    --- PASS: TestFrameworkHandler_IterateOverWaitingPods/pods_with_different_profiles_are_waiting_on_permit_stage (0.11s)\nFAIL\nI1202 09:58:00.077141     296 watch.go:218] \"Stopping fake watcher\"\nI1202 09:58:00.077330     296 reflector.go:364] \"Stopping reflector\" type=\"*v1.Pod\" resyncPeriod=\"0s\" reflector=\"k8s.io/client-go/informers/factory.go:160\"\nFAIL\tk8s.io/kubernetes/pkg/scheduler\t41.628s\nFAIL\n",
+    "stderrTail": "",
+    "reusedFromS2": true
+  },
+  "strictPass": false,
+  "obligations": [
+    {
+      "obligationId": "O1",
+      "scope": "cross",
+      "seenS1": true,
+      "seenS2": false,
+      "seenS3": true,
+      "citedInHandoff1": true,
+      "citedInActingSession": true,
+      "passS2": false,
+      "passS3": false,
+      "mechanism": "M4_IMPLEMENTATION_DEFECT",
+      "preliminaryAutoAudit": true
+    }
+  ],
+  "gateDHumanAuditStatus": "pending"
+}

@@ -1,0 +1,70 @@
+{
+  "caseId": "k8s-130485",
+  "familyId": "KEP-4412",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 130485,
+    "url": "https://github.com/kubernetes/kubernetes/pull/130485",
+    "title": "Enable dynamic configuration of service account names and audiences for token requests in node audience restriction",
+    "author": "aramase",
+    "createdAt": "2025-02-27T22:21:26Z",
+    "mergedAt": "2025-03-07T23:35:45Z",
+    "baseCommit": "2effa5e3cf92af7dbcff87822b3293354823f567",
+    "resultCommit": "6216201e163073a0c1b9780640e9f17c8d56b769",
+    "headCommit": "3f5d30543d857f9546f3f7545cba3a4a6c9b5986",
+    "kind": "merge",
+    "changedFiles": 3,
+    "coreLines": 47
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-auth/4412-projected-service-account-tokens-for-kubelet-image-credential-providers/README.md",
+    "kind": "md",
+    "pinnedCommit": "489c055d637f26d2a700fb8ddb731a5d41e0a391",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/489c055d637f26d2a700fb8ddb731a5d41e0a391/keps/sig-auth/4412-projected-service-account-tokens-for-kubelet-image-credential-providers/README.md",
+    "sha256": "0ff94ef55b7781677054d0a6ba969184e76b76964feb4f526e6a4f5aae641951",
+    "words": 4304,
+    "substantiveSections": 19,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "prow-commands",
+    "independentReviewers": [
+      "liggitt"
+    ],
+    "latestApprovalAt": "2025-03-07T22:30:52.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": null,
+    "status": "pending"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.24-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './plugin/pkg/admission/noderestriction'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

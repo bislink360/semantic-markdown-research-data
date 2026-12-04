@@ -1,0 +1,86 @@
+diff --git a/pkg/scheduler/schedule_one.go b/pkg/scheduler/schedule_one.go
+index 1ea22206..a58a0e86 100644
+--- a/pkg/scheduler/schedule_one.go
++++ b/pkg/scheduler/schedule_one.go
+@@ -138,6 +138,18 @@ func (sched *Scheduler) ScheduleOne(ctx context.Context) {
+ 
+ var clearNominatedNode = &framework.NominatingInfo{NominatingMode: framework.ModeOverride, NominatedNodeName: ""}
+ 
++// failNominatingInfo returns the NominatingInfo to use when the scheduling cycle fails
++// without a preemption result. When the feature NominatedNodeNameForExpectation is enabled,
++// we return nil (ModeNoop) so that NominatedNodeName is not cleared, per KEP-5278.
++// When disabled, we return clearNominatedNode so that NominatedNodeName is explicitly cleared
++// (legacy behaviour).
++func (sched *Scheduler) failNominatingInfo() *framework.NominatingInfo {
++	if sched.nominatedNodeNameForExpectationEnabled {
++		return nil
++	}
++	return clearNominatedNode
++}
++
+ // schedulingCycle tries to schedule a single Pod.
+ func (sched *Scheduler) schedulingCycle(
+ 	ctx context.Context,
+@@ -156,13 +168,13 @@ func (sched *Scheduler) schedulingCycle(
+ 		}()
+ 		if err == ErrNoNodesAvailable {
+ 			status := fwk.NewStatus(fwk.UnschedulableAndUnresolvable).WithError(err)
+-			return ScheduleResult{nominatingInfo: clearNominatedNode}, podInfo, status
++			return ScheduleResult{nominatingInfo: sched.failNominatingInfo()}, podInfo, status
+ 		}
+ 
+ 		fitError, ok := err.(*framework.FitError)
+ 		if !ok {
+ 			logger.Error(err, "Error selecting node for pod", "pod", klog.KObj(pod))
+-			return ScheduleResult{nominatingInfo: clearNominatedNode}, podInfo, fwk.AsStatus(err)
++			return ScheduleResult{nominatingInfo: sched.failNominatingInfo()}, podInfo, fwk.AsStatus(err)
+ 		}
+ 
+ 		// SchedulePod() may have failed because the pod would not fit on any host, so we try to
+@@ -205,7 +217,7 @@ func (sched *Scheduler) schedulingCycle(
+ 		// This relies on the fact that Error will check if the pod has been bound
+ 		// to a node and if so will not add it back to the unscheduled pods queue
+ 		// (otherwise this would cause an infinite loop).
+-		return ScheduleResult{nominatingInfo: clearNominatedNode}, assumedPodInfo, fwk.AsStatus(err)
++		return ScheduleResult{nominatingInfo: sched.failNominatingInfo()}, assumedPodInfo, fwk.AsStatus(err)
+ 	}
+ 
+ 	// Run the Reserve method of reserve plugins.
+@@ -226,9 +238,9 @@ func (sched *Scheduler) schedulingCycle(
+ 			}
+ 			fitErr.Diagnosis.NodeToStatus.Set(scheduleResult.SuggestedHost, sts)
+ 			fitErr.Diagnosis.AddPluginStatus(sts)
+-			return ScheduleResult{nominatingInfo: clearNominatedNode}, assumedPodInfo, fwk.NewStatus(sts.Code()).WithError(fitErr)
++			return ScheduleResult{nominatingInfo: sched.failNominatingInfo()}, assumedPodInfo, fwk.NewStatus(sts.Code()).WithError(fitErr)
+ 		}
+-		return ScheduleResult{nominatingInfo: clearNominatedNode}, assumedPodInfo, sts
++		return ScheduleResult{nominatingInfo: sched.failNominatingInfo()}, assumedPodInfo, sts
+ 	}
+ 
+ 	// Run "permit" plugins.
+@@ -250,10 +262,10 @@ func (sched *Scheduler) schedulingCycle(
+ 			}
+ 			fitErr.Diagnosis.NodeToStatus.Set(scheduleResult.SuggestedHost, runPermitStatus)
+ 			fitErr.Diagnosis.AddPluginStatus(runPermitStatus)
+-			return ScheduleResult{nominatingInfo: clearNominatedNode}, assumedPodInfo, fwk.NewStatus(runPermitStatus.Code()).WithError(fitErr)
++			return ScheduleResult{nominatingInfo: sched.failNominatingInfo()}, assumedPodInfo, fwk.NewStatus(runPermitStatus.Code()).WithError(fitErr)
+ 		}
+ 
+-		return ScheduleResult{nominatingInfo: clearNominatedNode}, assumedPodInfo, runPermitStatus
++		return ScheduleResult{nominatingInfo: sched.failNominatingInfo()}, assumedPodInfo, runPermitStatus
+ 	}
+ 
+ 	// At the end of a successful scheduling cycle, pop and move up Pods if needed.
+@@ -385,7 +397,11 @@ func (sched *Scheduler) handleBindingCycleError(
+ 		}
+ 	}
+ 
+-	sched.FailureHandler(ctx, fwk, podInfo, status, clearNominatedNode, start)
++	nominatingInfo := clearNominatedNode
++	if sched.nominatedNodeNameForExpectationEnabled {
++		nominatingInfo = nil
++	}
++	sched.FailureHandler(ctx, fwk, podInfo, status, nominatingInfo, start)
+ }
+ 
+ func (sched *Scheduler) frameworkForPod(pod *v1.Pod) (framework.Framework, error) {

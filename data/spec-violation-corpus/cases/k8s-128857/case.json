@@ -1,0 +1,70 @@
+{
+  "caseId": "k8s-128857",
+  "familyId": "KEP-4828",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 128857,
+    "url": "https://github.com/kubernetes/kubernetes/pull/128857",
+    "title": "feat: Add flagz endpoint for kubelet",
+    "author": "zhifei92",
+    "createdAt": "2024-11-19T12:46:46Z",
+    "mergedAt": "2025-03-13T09:57:46Z",
+    "baseCommit": "7b6c56e5fb530c80e3510977a752be5ce6e23a27",
+    "resultCommit": "953b40b34ec78d5e9df772820dd2242087785a70",
+    "headCommit": "2db729cfa427e2a709b211cf578fc29d8255016c",
+    "kind": "merge",
+    "changedFiles": 8,
+    "coreLines": 44
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-instrumentation/4828-component-flagz/README.md",
+    "kind": "md",
+    "pinnedCommit": "aacf0507d23ba5ea6748e82bebb52f27a1dd8615",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/aacf0507d23ba5ea6748e82bebb52f27a1dd8615/keps/sig-instrumentation/4828-component-flagz/README.md",
+    "sha256": "a544a7a00fca4331d6db2c37a51b4f78933702f2659598458ad0505782fa13cc",
+    "words": 1815,
+    "substantiveSections": 7,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "prow-commands",
+    "independentReviewers": [
+      "richabanker"
+    ],
+    "latestApprovalAt": "2025-03-13T05:08:27.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": null,
+    "status": "pending"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.24-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './pkg/kubelet/server' 'k8s.io/component-base/zpages/flagz'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

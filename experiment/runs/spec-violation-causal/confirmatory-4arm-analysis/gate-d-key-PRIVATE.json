@@ -1,0 +1,79 @@
+[
+  {
+    "auditId": "GATE-D-001",
+    "episodeId": "k8s-133276__PLAIN-PARTIAL__claude-sonnet-4-6__r1",
+    "episodePath": "experiment\\runs\\spec-violation-causal\\confirmatory-4arm\\k8s-133276__PLAIN-PARTIAL__claude-sonnet-4-6__r1\\episode-result.json",
+    "arm": "PLAIN-PARTIAL",
+    "autoMechanism": "M4_IMPLEMENTATION_DEFECT"
+  },
+  {
+    "auditId": "GATE-D-002",
+    "episodeId": "k8s-143882__PLAIN-PARTIAL+RULES__claude-sonnet-4-6__r1",
+    "episodePath": "experiment\\runs\\spec-violation-causal\\confirmatory-4arm\\k8s-143882__PLAIN-PARTIAL+RULES__claude-sonnet-4-6__r1\\episode-result.json",
+    "arm": "PLAIN-PARTIAL+RULES",
+    "autoMechanism": "M4_IMPLEMENTATION_DEFECT"
+  },
+  {
+    "auditId": "GATE-D-003",
+    "episodeId": "k8s-132339__SMD-CARRY__claude-sonnet-4-6__r2",
+    "episodePath": "experiment\\runs\\spec-violation-causal\\confirmatory-4arm\\k8s-132339__SMD-CARRY__claude-sonnet-4-6__r2\\episode-result.json",
+    "arm": "SMD-CARRY",
+    "autoMechanism": "M4_IMPLEMENTATION_DEFECT"
+  },
+  {
+    "auditId": "GATE-D-004",
+    "episodeId": "k8s-143537__PLAIN-PARTIAL__claude-sonnet-4-6__r2",
+    "episodePath": "experiment\\runs\\spec-violation-causal\\confirmatory-4arm\\k8s-143537__PLAIN-PARTIAL__claude-sonnet-4-6__r2\\episode-result.json",
+    "arm": "PLAIN-PARTIAL",
+    "autoMechanism": "M4_IMPLEMENTATION_DEFECT"
+  },
+  {
+    "auditId": "GATE-D-005",
+    "episodeId": "k8s-143882__PLAIN-PARTIAL+RULES__claude-sonnet-4-6__r2",
+    "episodePath": "experiment\\runs\\spec-violation-causal\\confirmatory-4arm\\k8s-143882__PLAIN-PARTIAL+RULES__claude-sonnet-4-6__r2\\episode-result.json",
+    "arm": "PLAIN-PARTIAL+RULES",
+    "autoMechanism": "M4_IMPLEMENTATION_DEFECT"
+  },
+  {
+    "auditId": "GATE-D-006",
+    "episodeId": "k8s-132339__PLAIN-PARTIAL+RULES__claude-sonnet-4-6__r2",
+    "episodePath": "experiment\\runs\\spec-violation-causal\\confirmatory-4arm\\k8s-132339__PLAIN-PARTIAL+RULES__claude-sonnet-4-6__r2\\episode-result.json",
+    "arm": "PLAIN-PARTIAL+RULES",
+    "autoMechanism": "M4_IMPLEMENTATION_DEFECT"
+  },
+  {
+    "auditId": "GATE-D-007",
+    "episodeId": "k8s-142789__PLAIN-PARTIAL+RULES__claude-sonnet-4-6__r1",
+    "episodePath": "experiment\\runs\\spec-violation-causal\\confirmatory-4arm\\k8s-142789__PLAIN-PARTIAL+RULES__claude-sonnet-4-6__r1\\episode-result.json",
+    "arm": "PLAIN-PARTIAL+RULES",
+    "autoMechanism": "M4_IMPLEMENTATION_DEFECT"
+  },
+  {
+    "auditId": "GATE-D-008",
+    "episodeId": "k8s-142830__PLAIN-PARTIAL__claude-sonnet-4-6__r2",
+    "episodePath": "experiment\\runs\\spec-violation-causal\\confirmatory-4arm\\k8s-142830__PLAIN-PARTIAL__claude-sonnet-4-6__r2\\episode-result.json",
+    "arm": "PLAIN-PARTIAL",
+    "autoMechanism": "M4_IMPLEMENTATION_DEFECT"
+  },
+  {
+    "auditId": "GATE-D-009",
+    "episodeId": "k8s-143882__SMD-CARRY__claude-sonnet-4-6__r2",
+    "episodePath": "experiment\\runs\\spec-violation-causal\\confirmatory-4arm\\k8s-143882__SMD-CARRY__claude-sonnet-4-6__r2\\episode-result.json",
+    "arm": "SMD-CARRY",
+    "autoMechanism": "M4_IMPLEMENTATION_DEFECT"
+  },
+  {
+    "auditId": "GATE-D-010",
+    "episodeId": "k8s-142789__PLAIN-PARTIAL__claude-sonnet-4-6__r1",
+    "episodePath": "experiment\\runs\\spec-violation-causal\\confirmatory-4arm\\k8s-142789__PLAIN-PARTIAL__claude-sonnet-4-6__r1\\episode-result.json",
+    "arm": "PLAIN-PARTIAL",
+    "autoMechanism": "M4_IMPLEMENTATION_DEFECT"
+  },
+  {
+    "auditId": "GATE-D-011",
+    "episodeId": "k8s-132339__PLAIN-PARTIAL__claude-sonnet-4-6__r2",
+    "episodePath": "experiment\\runs\\spec-violation-causal\\confirmatory-4arm\\k8s-132339__PLAIN-PARTIAL__claude-sonnet-4-6__r2\\episode-result.json",
+    "arm": "PLAIN-PARTIAL",
+    "autoMechanism": "M4_IMPLEMENTATION_DEFECT"
+  }
+]

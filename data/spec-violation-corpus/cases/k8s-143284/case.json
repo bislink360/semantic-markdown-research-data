@@ -1,0 +1,70 @@
+{
+  "caseId": "k8s-143284",
+  "familyId": "KEP-5972",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 143284,
+    "url": "https://github.com/kubernetes/kubernetes/pull/143284",
+    "title": "kubelet: add sync_result_errors_total and pod_worker_errors_total metrics",
+    "author": "tallclair",
+    "createdAt": "2026-10-21T18:17:55Z",
+    "mergedAt": "2026-10-26T19:17:03Z",
+    "baseCommit": "2d50144abf8fdcc6a75caeae420194f5af7db892",
+    "resultCommit": "e96327d86b1c1847742e6990b72b5f25aec284f7",
+    "headCommit": "a8ff2e396cf34f6127f7cd7007b75b050a4fc3a5",
+    "kind": "merge",
+    "changedFiles": 10,
+    "coreLines": 118
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-node/5972-dynamic-containers/README.md",
+    "kind": "md",
+    "pinnedCommit": "0c8d11e9a13e12d2ef75d2d78af5ac00d8189046",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/0c8d11e9a13e12d2ef75d2d78af5ac00d8189046/keps/sig-node/5972-dynamic-containers/README.md",
+    "sha256": "130fd9e2eb79b444161b7d65be7dee2138d39b6ff31bb28d20c59624a62d69a3",
+    "words": 5545,
+    "substantiveSections": 34,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "github-review",
+    "independentReviewers": [
+      "dashpole"
+    ],
+    "latestApprovalAt": "2026-10-26T18:24:18.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": null,
+    "status": "pending"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.27-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './pkg/kubelet/container' './pkg/kubelet/images' './pkg/kubelet/kuberuntime' './pkg/kubelet'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

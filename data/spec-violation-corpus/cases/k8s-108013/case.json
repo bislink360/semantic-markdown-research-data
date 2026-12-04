@@ -1,0 +1,70 @@
+{
+  "caseId": "k8s-108013",
+  "familyId": "KEP-2876",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "historical-pre-2025",
+  "pr": {
+    "number": 108013,
+    "url": "https://github.com/kubernetes/kubernetes/pull/108013",
+    "title": "Forbid CEL transition rules on unmergeable CRD subschemas.",
+    "author": "benluddy",
+    "createdAt": "2022-02-08T20:28:33Z",
+    "mergedAt": "2022-03-03T20:47:17Z",
+    "baseCommit": "3a52f8bcc6d9513eacd54dae6b96dfa3b87537d3",
+    "resultCommit": "59fad3c6be9c339b9cf165333905573981438b22",
+    "headCommit": "fedaa23f24e44ec9984206bc1317ba48e08fb618",
+    "kind": "merge",
+    "changedFiles": 5,
+    "coreLines": 138
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-api-machinery/2876-crd-validation-expression-language/README.md",
+    "kind": "md",
+    "pinnedCommit": "0ad0fc8269165ca300d05ca51c7ce190a79976a5",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/0ad0fc8269165ca300d05ca51c7ce190a79976a5/keps/sig-api-machinery/2876-crd-validation-expression-language/README.md",
+    "sha256": "c036c062d7990af8a2ebf78b1abfc0ca01740f2bccef3de3ba8658626fa78ad0",
+    "words": 8840,
+    "substantiveSections": 39,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "prow-commands",
+    "independentReviewers": [
+      "liggitt"
+    ],
+    "latestApprovalAt": "2022-03-03T16:20:44.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": null,
+    "status": "pending"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.25-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v 'k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/validation' 'k8s.io/apiextensions-apiserver/pkg/apiserver/schema/cel'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

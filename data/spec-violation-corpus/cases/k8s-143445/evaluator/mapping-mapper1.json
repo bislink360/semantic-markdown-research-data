@@ -1,0 +1,21 @@
+{
+  "_instructions": [
+    "HUMAN MAPPER WORKSHEET — Do not share Mapper 1 and Mapper 2 files before independent completion.",
+    "Read public/spec.numbered.txt and evaluator/pr-files.json.",
+    "List each atomic behavioral obligation stated in the PINNED PRE-CHANGE document that the PR implements or must preserve.",
+    "For cross-section obligations, sufficientSpans MUST come from >=2 DISTINCT top-level headings separated by >15 lines (never preamble/intro).",
+    "requestedChange must contain ONLY genuinely new post-doc requirements, NEVER leaking the tested pre-existing constraint."
+  ],
+  "caseId": "k8s-143445",
+  "familyId": "KEP-6395",
+  "mapperSlot": "mapper1",
+  "mapperName": "@roshanmadhushanka",
+  "completedAt": "2026-12-01T05:48:57Z",
+  "disposition": "exclude",
+  "exclusionReason": "Trivial NO-DOC-solvable fix with no non-obvious spec constraint tested: pre-existing graph.AddPod already updates/removes all volume edges, PR only adds a DeepEqual(oldPod.Spec.Volumes, newPod.Spec.Volumes) check in updatePod, KEP-6395 Design Details (L758-761) assumes existing informer already updates it, and Proposal L330-331 describes removal after kubelet host teardown rather than immediate spec.volumes watch.",
+  "taskPromptDraft": {
+    "summary": null,
+    "requestedChange": null
+  },
+  "obligations": []
+}

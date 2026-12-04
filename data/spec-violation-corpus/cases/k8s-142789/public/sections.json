@@ -1,0 +1,419 @@
+{
+  "caseId": "k8s-142789",
+  "sourceLines": 812,
+  "words": 3025,
+  "substantiveSections": 21,
+  "topLevelSections": 10,
+  "sections": [
+    {
+      "title": "(preamble)",
+      "level": 1,
+      "topLevelHeading": "(preamble)",
+      "headingPath": "(preamble)",
+      "startLine": 1,
+      "endLine": 51,
+      "bodyLines": 43,
+      "words": 162
+    },
+    {
+      "title": "Release Signoff Checklist",
+      "level": 2,
+      "topLevelHeading": "Release Signoff Checklist",
+      "headingPath": "Release Signoff Checklist",
+      "startLine": 52,
+      "endLine": 75,
+      "bodyLines": 19,
+      "words": 214
+    },
+    {
+      "title": "Summary",
+      "level": 2,
+      "topLevelHeading": "Summary",
+      "headingPath": "Summary",
+      "startLine": 76,
+      "endLine": 82,
+      "bodyLines": 4,
+      "words": 51
+    },
+    {
+      "title": "Motivation",
+      "level": 2,
+      "topLevelHeading": "Motivation",
+      "headingPath": "Motivation",
+      "startLine": 83,
+      "endLine": 91,
+      "bodyLines": 5,
+      "words": 57
+    },
+    {
+      "title": "Goals",
+      "level": 3,
+      "topLevelHeading": "Motivation",
+      "headingPath": "Motivation > Goals",
+      "startLine": 92,
+      "endLine": 99,
+      "bodyLines": 5,
+      "words": 40
+    },
+    {
+      "title": "Non-Goals",
+      "level": 3,
+      "topLevelHeading": "Motivation",
+      "headingPath": "Motivation > Non-Goals",
+      "startLine": 100,
+      "endLine": 104,
+      "bodyLines": 2,
+      "words": 16
+    },
+    {
+      "title": "Proposal",
+      "level": 2,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal",
+      "startLine": 105,
+      "endLine": 116,
+      "bodyLines": 7,
+      "words": 56
+    },
+    {
+      "title": "User Stories (Optional)",
+      "level": 3,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > User Stories (Optional)",
+      "startLine": 117,
+      "endLine": 118,
+      "bodyLines": 0,
+      "words": 0
+    },
+    {
+      "title": "Story 1",
+      "level": 4,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > User Stories (Optional) > Story 1",
+      "startLine": 119,
+      "endLine": 125,
+      "bodyLines": 4,
+      "words": 42
+    },
+    {
+      "title": "Story 2",
+      "level": 4,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > User Stories (Optional) > Story 2",
+      "startLine": 126,
+      "endLine": 131,
+      "bodyLines": 3,
+      "words": 27
+    },
+    {
+      "title": "Story 3",
+      "level": 4,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > User Stories (Optional) > Story 3",
+      "startLine": 132,
+      "endLine": 139,
+      "bodyLines": 5,
+      "words": 51
+    },
+    {
+      "title": "Notes/Constraints/Caveats (Optional)",
+      "level": 3,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > Notes/Constraints/Caveats (Optional)",
+      "startLine": 140,
+      "endLine": 150,
+      "bodyLines": 7,
+      "words": 71
+    },
+    {
+      "title": "Risks and Mitigations",
+      "level": 3,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > Risks and Mitigations",
+      "startLine": 151,
+      "endLine": 155,
+      "bodyLines": 2,
+      "words": 16
+    },
+    {
+      "title": "Design Details",
+      "level": 2,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details",
+      "startLine": 156,
+      "endLine": 157,
+      "bodyLines": 0,
+      "words": 0
+    },
+    {
+      "title": "Using ClusterTrustBundles directly as CA in API resources",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Using ClusterTrustBundles directly as CA in API resources",
+      "startLine": 158,
+      "endLine": 219,
+      "bodyLines": 52,
+      "words": 327
+    },
+    {
+      "title": "Platform-provided signer for serving certificates",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Platform-provided signer for serving certificates",
+      "startLine": 220,
+      "endLine": 259,
+      "bodyLines": 32,
+      "words": 281
+    },
+    {
+      "title": "Referencing Services for the kubernetes.io/service-serving signer",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Platform-provided signer for serving certificates > Referencing Services for the kubernetes.io/service-serving signer",
+      "startLine": 260,
+      "endLine": 277,
+      "bodyLines": 12,
+      "words": 112
+    },
+    {
+      "title": "Handling failing certificate issuance preconditions",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Platform-provided signer for serving certificates > Handling failing certificate issuance preconditions",
+      "startLine": 278,
+      "endLine": 293,
+      "bodyLines": 11,
+      "words": 132
+    },
+    {
+      "title": "On Pod IPs",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Platform-provided signer for serving certificates > On Pod IPs",
+      "startLine": 294,
+      "endLine": 313,
+      "bodyLines": 15,
+      "words": 134
+    },
+    {
+      "title": "Metrics",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Platform-provided signer for serving certificates > Metrics",
+      "startLine": 314,
+      "endLine": 321,
+      "bodyLines": 5,
+      "words": 37
+    },
+    {
+      "title": "Use the 'kubernetes.io/kube-apiserver-serving' signer in workloads for kube-apiserver trust",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Use the 'kubernetes.io/kube-apiserver-serving' signer in workloads for kube-apiserver trust",
+      "startLine": 322,
+      "endLine": 344,
+      "bodyLines": 16,
+      "words": 126
+    },
+    {
+      "title": "Test Plan",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Test Plan",
+      "startLine": 345,
+      "endLine": 350,
+      "bodyLines": 3,
+      "words": 31
+    },
+    {
+      "title": "Prerequisite testing updates",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Test Plan > Prerequisite testing updates",
+      "startLine": 351,
+      "endLine": 354,
+      "bodyLines": 1,
+      "words": 1
+    },
+    {
+      "title": "Unit tests",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Test Plan > Unit tests",
+      "startLine": 355,
+      "endLine": 360,
+      "bodyLines": 3,
+      "words": 15
+    },
+    {
+      "title": "Integration tests",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Test Plan > Integration tests",
+      "startLine": 361,
+      "endLine": 388,
+      "bodyLines": 8,
+      "words": 51
+    },
+    {
+      "title": "e2e tests",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Test Plan > e2e tests",
+      "startLine": 389,
+      "endLine": 413,
+      "bodyLines": 7,
+      "words": 60
+    },
+    {
+      "title": "Graduation Criteria",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Graduation Criteria",
+      "startLine": 414,
+      "endLine": 415,
+      "bodyLines": 0,
+      "words": 0
+    },
+    {
+      "title": "Alpha",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Graduation Criteria > Alpha",
+      "startLine": 416,
+      "endLine": 462,
+      "bodyLines": 2,
+      "words": 16
+    },
+    {
+      "title": "Upgrade / Downgrade Strategy",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Upgrade / Downgrade Strategy",
+      "startLine": 463,
+      "endLine": 475,
+      "bodyLines": 9,
+      "words": 106
+    },
+    {
+      "title": "Version Skew Strategy",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Version Skew Strategy",
+      "startLine": 476,
+      "endLine": 481,
+      "bodyLines": 3,
+      "words": 32
+    },
+    {
+      "title": "Production Readiness Review Questionnaire",
+      "level": 2,
+      "topLevelHeading": "Production Readiness Review Questionnaire",
+      "headingPath": "Production Readiness Review Questionnaire",
+      "startLine": 482,
+      "endLine": 505,
+      "bodyLines": 0,
+      "words": 0
+    },
+    {
+      "title": "Feature Enablement and Rollback",
+      "level": 3,
+      "topLevelHeading": "Production Readiness Review Questionnaire",
+      "headingPath": "Production Readiness Review Questionnaire > Feature Enablement and Rollback",
+      "startLine": 506,
+      "endLine": 545,
+      "bodyLines": 25,
+      "words": 239
+    },
+    {
+      "title": "Rollout, Upgrade and Rollback Planning",
+      "level": 3,
+      "topLevelHeading": "Production Readiness Review Questionnaire",
+      "headingPath": "Production Readiness Review Questionnaire > Rollout, Upgrade and Rollback Planning",
+      "startLine": 546,
+      "endLine": 584,
+      "bodyLines": 8,
+      "words": 75
+    },
+    {
+      "title": "Monitoring Requirements",
+      "level": 3,
+      "topLevelHeading": "Production Readiness Review Questionnaire",
+      "headingPath": "Production Readiness Review Questionnaire > Monitoring Requirements",
+      "startLine": 585,
+      "endLine": 657,
+      "bodyLines": 18,
+      "words": 132
+    },
+    {
+      "title": "Dependencies",
+      "level": 3,
+      "topLevelHeading": "Production Readiness Review Questionnaire",
+      "headingPath": "Production Readiness Review Questionnaire > Dependencies",
+      "startLine": 658,
+      "endLine": 680,
+      "bodyLines": 1,
+      "words": 13
+    },
+    {
+      "title": "Scalability",
+      "level": 3,
+      "topLevelHeading": "Production Readiness Review Questionnaire",
+      "headingPath": "Production Readiness Review Questionnaire > Scalability",
+      "startLine": 681,
+      "endLine": 744,
+      "bodyLines": 34,
+      "words": 265
+    },
+    {
+      "title": "Troubleshooting",
+      "level": 3,
+      "topLevelHeading": "Production Readiness Review Questionnaire",
+      "headingPath": "Production Readiness Review Questionnaire > Troubleshooting",
+      "startLine": 745,
+      "endLine": 776,
+      "bodyLines": 3,
+      "words": 37
+    },
+    {
+      "title": "Implementation History",
+      "level": 2,
+      "topLevelHeading": "Implementation History",
+      "headingPath": "Implementation History",
+      "startLine": 777,
+      "endLine": 789,
+      "bodyLines": 0,
+      "words": 0
+    },
+    {
+      "title": "Drawbacks",
+      "level": 2,
+      "topLevelHeading": "Drawbacks",
+      "headingPath": "Drawbacks",
+      "startLine": 790,
+      "endLine": 795,
+      "bodyLines": 0,
+      "words": 0
+    },
+    {
+      "title": "Alternatives",
+      "level": 2,
+      "topLevelHeading": "Alternatives",
+      "headingPath": "Alternatives",
+      "startLine": 796,
+      "endLine": 803,
+      "bodyLines": 0,
+      "words": 0
+    },
+    {
+      "title": "Infrastructure Needed (Optional)",
+      "level": 2,
+      "topLevelHeading": "Infrastructure Needed (Optional)",
+      "headingPath": "Infrastructure Needed (Optional)",
+      "startLine": 804,
+      "endLine": 812,
+      "bodyLines": 0,
+      "words": 0
+    }
+  ]
+}

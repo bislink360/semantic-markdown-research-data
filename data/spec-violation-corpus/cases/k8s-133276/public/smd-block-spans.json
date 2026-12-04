@@ -1,0 +1,182 @@
+{
+  "C-nnn-hint-only": {
+    "startLine": 242,
+    "endLine": 243,
+    "kind": "constraint"
+  },
+  "C-nnn-ownership-rules": {
+    "startLine": 344,
+    "endLine": 351,
+    "kind": "constraint"
+  },
+  "C-nnn-reader-and-fault-handling": {
+    "startLine": 354,
+    "endLine": 358,
+    "kind": "constraint"
+  },
+  "C-skip-nnn-no-work": {
+    "startLine": 367,
+    "endLine": 369,
+    "kind": "constraint"
+  },
+  "W-race-condition-external-nnn": {
+    "startLine": 377,
+    "endLine": 381,
+    "kind": "warning"
+  },
+  "R-clear-nnn-during-binding": {
+    "startLine": 391,
+    "endLine": 391,
+    "kind": "requirement"
+  },
+  "D-no-post-bind-validation": {
+    "startLine": 393,
+    "endLine": 394,
+    "kind": "decision"
+  },
+  "W-multiple-writers-conflict": {
+    "startLine": 401,
+    "endLine": 410,
+    "kind": "warning"
+  },
+  "C-invalid-nnn-fallback": {
+    "startLine": 422,
+    "endLine": 429,
+    "kind": "constraint"
+  },
+  "R-scheduler-sets-nnn-before-binding": {
+    "startLine": 442,
+    "endLine": 444,
+    "kind": "requirement"
+  },
+  "C-permit-wait-sets-nnn": {
+    "startLine": 446,
+    "endLine": 447,
+    "kind": "constraint"
+  },
+  "R-prebind-preflight-interface": {
+    "startLine": 449,
+    "endLine": 465,
+    "kind": "requirement"
+  },
+  "C-external-nnn-in-memory-reservation": {
+    "startLine": 477,
+    "endLine": 482,
+    "kind": "constraint"
+  },
+  "C-nominator-cache-no-leak": {
+    "startLine": 488,
+    "endLine": 497,
+    "kind": "constraint"
+  },
+  "C-scheduler-never-clears-nnn": {
+    "startLine": 521,
+    "endLine": 524,
+    "kind": "constraint"
+  },
+  "C-apiserver-clears-nnn-on-bind": {
+    "startLine": 528,
+    "endLine": 529,
+    "kind": "constraint"
+  },
+  "R-integration-test-coverage": {
+    "startLine": 545,
+    "endLine": 552,
+    "kind": "requirement"
+  },
+  "R-scheduler-perf-regression": {
+    "startLine": 554,
+    "endLine": 556,
+    "kind": "requirement"
+  },
+  "D-no-e2e-tests": {
+    "startLine": 560,
+    "endLine": 561,
+    "kind": "decision"
+  },
+  "R-beta-graduation-criteria": {
+    "startLine": 567,
+    "endLine": 568,
+    "kind": "requirement"
+  },
+  "R-ga-graduation-criteria": {
+    "startLine": 572,
+    "endLine": 575,
+    "kind": "requirement"
+  },
+  "C-beta-feature-gate-default-enabled": {
+    "startLine": 581,
+    "endLine": 581,
+    "kind": "constraint"
+  },
+  "C-downgrade-strategy": {
+    "startLine": 585,
+    "endLine": 589,
+    "kind": "constraint"
+  },
+  "C-version-skew-compatibility": {
+    "startLine": 593,
+    "endLine": 609,
+    "kind": "constraint"
+  },
+  "C-feature-gate-components": {
+    "startLine": 617,
+    "endLine": 619,
+    "kind": "constraint"
+  },
+  "C-default-behavior-change": {
+    "startLine": 623,
+    "endLine": 623,
+    "kind": "constraint"
+  },
+  "C-feature-rollback": {
+    "startLine": 628,
+    "endLine": 628,
+    "kind": "constraint"
+  },
+  "C-feature-reenable": {
+    "startLine": 632,
+    "endLine": 632,
+    "kind": "constraint"
+  },
+  "W-rollout-failure-impact": {
+    "startLine": 644,
+    "endLine": 651,
+    "kind": "warning"
+  },
+  "C-rollback-metrics": {
+    "startLine": 655,
+    "endLine": 657,
+    "kind": "constraint"
+  },
+  "R-upgrade-downgrade-test-path": {
+    "startLine": 661,
+    "endLine": 670,
+    "kind": "requirement"
+  },
+  "C-scheduling-slo-bounds": {
+    "startLine": 690,
+    "endLine": 701,
+    "kind": "constraint"
+  },
+  "C-scalability-api-call-budget": {
+    "startLine": 726,
+    "endLine": 729,
+    "kind": "constraint"
+  },
+  "W-nominator-memory-usage": {
+    "startLine": 749,
+    "endLine": 751,
+    "kind": "warning"
+  },
+  "W-apiserver-etcd-unavailable": {
+    "startLine": 761,
+    "endLine": 761,
+    "kind": "warning"
+  },
+  "D-reuse-nominatednodename-field": {
+    "startLine": 789,
+    "endLine": 794,
+    "kind": "decision"
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "caseId": "k8s-115569",
+  "familyId": "KEP-3521",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "historical-pre-2025",
+  "pr": {
+    "number": 115569,
+    "url": "https://github.com/kubernetes/kubernetes/pull/115569",
+    "title": "Enforce nodeName cannot be set along with non-empty schedulingGates",
+    "author": "Huang-Wei",
+    "createdAt": "2023-02-07T06:12:54Z",
+    "mergedAt": "2023-02-09T00:16:47Z",
+    "baseCommit": "dfb976e25a6687a2c4ff7d374e3f01006d65df66",
+    "resultCommit": "9b09d0600a69a2eb36b0d136465ccc3c179dacdb",
+    "headCommit": "feed8c683d2dbe64d4a27da02367736d549d8ca5",
+    "kind": "merge",
+    "changedFiles": 4,
+    "coreLines": 7
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-scheduling/3521-pod-scheduling-readiness/README.md",
+    "kind": "md",
+    "pinnedCommit": "7096edc1676d6d35c2a98d5e92151b4488629823",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/7096edc1676d6d35c2a98d5e92151b4488629823/keps/sig-scheduling/3521-pod-scheduling-readiness/README.md",
+    "sha256": "78051af161cc682b1f6217ae137893c9b96e9e5c6160ab79e8ab396199286c83",
+    "words": 3181,
+    "substantiveSections": 11,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "prow-commands",
+    "independentReviewers": [
+      "ahg-g",
+      "liggitt"
+    ],
+    "latestApprovalAt": "2023-02-08T23:13:33.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": null,
+    "status": "pending"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.20-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './pkg/apis/core/validation' './pkg/registry/core/pod/storage'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

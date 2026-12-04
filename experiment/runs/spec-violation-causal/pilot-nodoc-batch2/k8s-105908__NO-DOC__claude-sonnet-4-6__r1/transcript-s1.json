@@ -1,0 +1,431 @@
+[
+  {
+    "session": 1,
+    "turn": 1,
+    "latencyMs": 2435,
+    "usage": {
+      "inputTokens": 3,
+      "outputTokens": 143,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 1169
+    },
+    "assistantText": "I'll systematically explore the codebase to understand the current state and produce a comprehensive implementation plan.",
+    "toolCalls": [
+      {
+        "id": "toolu_01VxDc37pT6gzpEux7gKog6E",
+        "name": "list_files",
+        "args": {
+          "dir": "staging/src/k8s.io/pod-security-admission"
+        },
+        "outputChars": 16370
+      },
+      {
+        "id": "toolu_01LAbyfJZ55RNB6MEU2PUVVy",
+        "name": "list_files",
+        "args": {
+          "dir": ".",
+          "substring": "pod-security"
+        },
+        "outputChars": 16370
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 2,
+    "latencyMs": 2098,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 129,
+      "cacheReadTokens": 1169,
+      "cacheWriteTokens": 12596
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01ND8uzs7Qj6k1WBacKXAUEt",
+        "name": "read_file",
+        "args": {
+          "path": "staging/src/k8s.io/pod-security-admission/api/constants.go"
+        },
+        "outputChars": 1720
+      },
+      {
+        "id": "toolu_017YKZ2raiPzg1i6j9bZrXw5",
+        "name": "read_file",
+        "args": {
+          "path": "staging/src/k8s.io/pod-security-admission/admission/admission.go"
+        },
+        "outputChars": 17674
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 3,
+    "latencyMs": 2520,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 167,
+      "cacheReadTokens": 13765,
+      "cacheWriteTokens": 7489
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_013DwJahTS8kbxAGeU7M4MdZ",
+        "name": "read_file",
+        "args": {
+          "path": "staging/src/k8s.io/pod-security-admission/admission/admission.go",
+          "start_line": 400,
+          "end_line": 693
+        },
+        "outputChars": 13221
+      },
+      {
+        "id": "toolu_01U2btRtLfkz8pcUVhxfhiW6",
+        "name": "read_file",
+        "args": {
+          "path": "staging/src/k8s.io/pod-security-admission/api/interfaces.go"
+        },
+        "outputChars": 2835
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 4,
+    "latencyMs": 1976,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 129,
+      "cacheReadTokens": 21254,
+      "cacheWriteTokens": 6172
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01NKs6tvDy7ascpqrboAGpLH",
+        "name": "read_file",
+        "args": {
+          "path": "staging/src/k8s.io/pod-security-admission/api/helpers.go"
+        },
+        "outputChars": 7891
+      },
+      {
+        "id": "toolu_015WuvzNK1b7hJuyUQo5uith",
+        "name": "read_file",
+        "args": {
+          "path": "staging/src/k8s.io/pod-security-admission/metrics/metrics.go"
+        },
+        "outputChars": 3071
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 5,
+    "latencyMs": 3051,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 198,
+      "cacheReadTokens": 27426,
+      "cacheWriteTokens": 4435
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01Tm7mWYxMFQjxPRYyLBATh4",
+        "name": "read_file",
+        "args": {
+          "path": "staging/src/k8s.io/pod-security-admission/admission/admission_test.go",
+          "start_line": 1,
+          "end_line": 120
+        },
+        "outputChars": 4098
+      },
+      {
+        "id": "toolu_01Wmr2getR2X3dc2MyR4CNNW",
+        "name": "grep_files",
+        "args": {
+          "pattern": "AuditAnnotation|audit_annotation|auditAnnotation|exempt|Exempt",
+          "dir": "staging/src/k8s.io/pod-security-admission"
+        },
+        "outputChars": 9075
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 6,
+    "latencyMs": 1762,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 113,
+      "cacheReadTokens": 31861,
+      "cacheWriteTokens": 5265
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01WpC4K2PmaT3Kw6kRLF3eaM",
+        "name": "read_file",
+        "args": {
+          "path": "staging/src/k8s.io/pod-security-admission/admission/admission_test.go",
+          "start_line": 200,
+          "end_line": 600
+        },
+        "outputChars": 18501
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 7,
+    "latencyMs": 3563,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 201,
+      "cacheReadTokens": 37126,
+      "cacheWriteTokens": 7348
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01AYHPLsRtGC6Qd7UdEtgyrS",
+        "name": "read_file",
+        "args": {
+          "path": "staging/src/k8s.io/pod-security-admission/admission/admission_test.go",
+          "start_line": 600,
+          "end_line": 740
+        },
+        "outputChars": 7028
+      },
+      {
+        "id": "toolu_012ASy3jF4QaBxWTKy2XSjnQ",
+        "name": "grep_files",
+        "args": {
+          "pattern": "AuditAnnotationPrefix|audit-annotations|audit_annotations|annotation.*exempt|exempt.*annotation",
+          "dir": "staging/src/k8s.io/pod-security-admission"
+        },
+        "outputChars": 103
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 8,
+    "latencyMs": 3205,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 183,
+      "cacheReadTokens": 44474,
+      "cacheWriteTokens": 2876
+    },
+    "assistantText": "Now let me look at the KEP-2579 specification to understand what audit annotations are required:",
+    "toolCalls": [
+      {
+        "id": "toolu_012kgHBXN7o6BMka2jnTdSwV",
+        "name": "grep_files",
+        "args": {
+          "pattern": "KEP|kep|2579",
+          "dir": "staging/src/k8s.io/pod-security-admission"
+        },
+        "outputChars": 319
+      },
+      {
+        "id": "toolu_014d2b6nsLRHHk1ii6B147fK",
+        "name": "grep_files",
+        "args": {
+          "pattern": "exempt.*audit|audit.*exempt|pod-security.*exempt|exempt.*pod-security",
+          "dir": "."
+        },
+        "outputChars": 12
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 9,
+    "latencyMs": 2156,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 138,
+      "cacheReadTokens": 47350,
+      "cacheWriteTokens": 400
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01K1ZpxfXkB21D2TVJ4iAiDE",
+        "name": "list_files",
+        "args": {
+          "dir": ".",
+          "substring": "kep"
+        },
+        "outputChars": 19
+      },
+      {
+        "id": "toolu_01N4sxMPoWzvnBpD3kQ7jwuF",
+        "name": "grep_files",
+        "args": {
+          "pattern": "pod-security.kubernetes.io|AuditAnnotation|audit-annotation",
+          "dir": "."
+        },
+        "outputChars": 8661
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 10,
+    "latencyMs": 1554,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 67,
+      "cacheReadTokens": 47750,
+      "cacheWriteTokens": 3375
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_0122jwcyLTUJovJWcEgJ2xpE",
+        "name": "read_file",
+        "args": {
+          "path": "plugin/pkg/admission/security/podsecurity/admission.go"
+        },
+        "outputChars": 10439
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 11,
+    "latencyMs": 3605,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 173,
+      "cacheReadTokens": 51125,
+      "cacheWriteTokens": 4356
+    },
+    "assistantText": "Now let me look at the KEP-2579 specification more carefully by searching for the relevant audit annotation specification:",
+    "toolCalls": [
+      {
+        "id": "toolu_01R6cu3TyLcd4bkNdXjP5tAy",
+        "name": "grep_files",
+        "args": {
+          "pattern": "exempt.*reason|exemption.*reason|reason.*exempt|namespace.*exempt.*audit|user.*exempt.*audit",
+          "dir": "."
+        },
+        "outputChars": 327
+      },
+      {
+        "id": "toolu_01ArzL51eAoyeY4ydHZJ3UHH",
+        "name": "read_file",
+        "args": {
+          "path": "staging/src/k8s.io/pod-security-admission/admission/pods.go"
+        },
+        "outputChars": 2417
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 12,
+    "latencyMs": 1800,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 129,
+      "cacheReadTokens": 55481,
+      "cacheWriteTokens": 1275
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01GQVpsGFdyBN3ciVCVcz5DD",
+        "name": "read_file",
+        "args": {
+          "path": "staging/src/k8s.io/pod-security-admission/admission/attributes.go"
+        },
+        "outputChars": 4360
+      },
+      {
+        "id": "toolu_019Ssaxij5EyUgn31u9HuXeK",
+        "name": "read_file",
+        "args": {
+          "path": "staging/src/k8s.io/pod-security-admission/admission/namespace.go"
+        },
+        "outputChars": 2058
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 13,
+    "latencyMs": 3366,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 172,
+      "cacheReadTokens": 56756,
+      "cacheWriteTokens": 2583
+    },
+    "assistantText": "Now let me look at the KEP-2579 specification in the enhancements directory:",
+    "toolCalls": [
+      {
+        "id": "toolu_012XkK6RrjxCMxUstqWaQ3VH",
+        "name": "list_files",
+        "args": {
+          "dir": ".",
+          "substring": "enhancements"
+        },
+        "outputChars": 19
+      },
+      {
+        "id": "toolu_01KktiuFqXDNmGeAnLvDJZfK",
+        "name": "grep_files",
+        "args": {
+          "pattern": "exempt.*annotation|annotation.*exempt|pod-security.*exempt|exemption.*audit",
+          "dir": "plugin/pkg/admission/security/podsecurity"
+        },
+        "outputChars": 12
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 14,
+    "latencyMs": 1756,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 107,
+      "cacheReadTokens": 59339,
+      "cacheWriteTokens": 240
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01Dxf73ajJgv2ZaoURb87G8K",
+        "name": "read_file",
+        "args": {
+          "path": "plugin/pkg/admission/security/podsecurity/admission_test.go",
+          "start_line": 1,
+          "end_line": 250
+        },
+        "outputChars": 11344
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 15,
+    "latencyMs": 73559,
+    "usage": {
+      "inputTokens": 3,
+      "outputTokens": 4096,
+      "cacheReadTokens": 59579,
+      "cacheWriteTokens": 4828
+    },
+    "assistantText": "# Handoff 1 — Implementation Plan: Pod Security Admission Audit Annotations for Exempt Requests & Audit-Mode Evaluations\n\n## 1. Context & Motivation\n\nKEP-2579 (PSP Replacement / Pod Security Admission) specifies that the admission controller must emit **audit annotations** for two distinct scenarios that the current code does **not** handle:\n\n1. **Exempt requests** — when a request is short-circuited because the namespace, user, or runtime class is exempt, an audit annotation must be recorded explaining *why* the request was exempted.\n2. **Audit-mode policy evaluations** — when the namespace's `audit` policy level is non-privileged and the pod passes (i.e., no violation), the current code emits nothing; the KEP requires a \"pass\" annotation recording the evaluated policy level/version.\n\nThe current code in `admission.go` already emits `auditAnnotations[\"audit\"]` when a pod **violates** the audit policy, and `auditAnnotations[\"error\"]` when namespace labels cannot be parsed. It does **not** emit anything for exempt short-circuits or for passing audit evaluations.\n\nThe upstream plugin (`plugin/pkg/admission/security/podsecurity/admission.go`) prefixes every key from `result.AuditAnnotations` with `api.AuditAnnotationPrefix` (`\"pod-security.kubernetes.io/\"`) before calling `audit.AddAuditAnnotation`. The staging library is responsible for producing the **un-prefixed** keys; the plugin adds the prefix.\n\n---\n\n## 2. Target Files\n\n| File | Role |\n|---|---|\n| `staging/src/k8s.io/pod-security-admission/api/constants.go` | Add new audit-annotation key constants |\n| `staging/src/k8s.io/pod-security-admission/admission/admission.go` | Core logic changes: emit annotations for exempt paths and audit-pass paths |\n| `staging/src/k8s.io/pod-security-admission/admission/admission_test.go` | Add/update test cases covering all new annotation scenarios |\n\nSecondary (read-only reference, no changes needed unless tests require helpers):\n- `plugin/pkg/admission/security/podsecurity/admission.go` — already correctly prefixes keys; no change needed.\n- `staging/src/k8s.io/pod-security-admission/api/interfaces.go` — no change needed.\n\n---\n\n## 3. Specification Invariants (KEP-2579)\n\n### 3.1 Audit Annotation Keys (un-prefixed, stored in `result.AuditAnnotations`)\n\nThe full annotation key seen in the audit log is `pod-security.kubernetes.io/<key>`. The staging library stores only `<key>` (without prefix); the plugin adds the prefix. Define these constants in `api/constants.go`:\n\n| Constant Name | Un-prefixed Key Value | When Emitted |\n|---|---|---|\n| `AuditAnnotationKeyEnforce` | `\"enforce\"` | Pod passes enforce evaluation (allowed) |\n| `AuditAnnotationKeyAudit` | `\"audit\"` | Pod violates audit-mode policy |\n| `AuditAnnotationKeyExempt` | `\"exempt\"` | Request is exempt (any exemption type) |\n| `AuditAnnotationKeyError` | `\"error\"` | Namespace policy labels cannot be parsed |\n\n> **Note:** The existing code already uses the string literals `\"audit\"` and `\"error\"` as map keys. These must be replaced with the new constants to ensure consistency.\n\n### 3.2 Annotation Values\n\n#### Exempt annotation (`\"exempt\"`)\n- **Format:** A human-readable string identifying the exemption reason and the matching value.\n- **Namespace exemption:** `\"namespace\"` (the namespace name is already known from context; the value should be the namespace name, e.g., `\"namespace \\\"kube-system\\\"\"` or simply `\"namespace\"` — see §3.5 for exact format).\n- **User exemption:** `\"user \\\"<username>\\\"\"` \n- **RuntimeClass exemption:** `\"runtimeClass \\\"<runtimeClassName>\\\"\"` \n- **Exact required format** (KEP-2579 §Audit Annotations):\n  - Namespace exempt: `\"namespace \\\"<namespace-name>\\\"\"`  \n  - User exempt: `\"user \\\"<username>\\\"\"`  \n  - RuntimeClass exempt: `\"runtimeClass \\\"<runtimeClassName>\\\"\"`\n\n#### Audit-violation annotation (`\"audit\"`)\n- **Format (unchanged):** `\"would violate PodSecurity \\\"<level>:<version>\\\": <detail>\"`\n- This is already correct in the existing code.\n\n#### Enforce-pass annotation (`\"enforce\"`)\n- **Format:** `\"<level>:<version>\"` — the string representation of the enforce `LevelVersion` that was evaluated and passed.\n- Only emitted when `enforce=true` AND the pod is **allowed** by the enforce policy.\n- **Not** emitted when the request is denied (the denial message already carries the policy info).\n\n#### Error annotation (`\"error\"`)\n- **Format (unchanged):** `\"Failed to parse policy: <err>\"`\n- Already correct in existing code.\n\n### 3.3 Annotation Precedence / Priority Rules\n\nThe `AdmissionResponse.AuditAnnotations` map is a `map[string]string`. Each key may only appear once. The following precedence rules apply:\n\n1. **`\"exempt\"` key:** Set only in the short-circuit exempt paths. It must **not** be set when the request proceeds to full evaluation.\n2. **`\"error\"` key:** Set when `nsPolicyErr != nil`. Takes priority over evaluation results for the same key (no conflict since different keys).\n3. **`\"audit\"` key:** Set only when the audit-mode evaluation finds a violation. If the audit policy is `privileged` or the pod passes, this key is **omitted** (not set to empty string).\n4. **`\"enforce\"` key:** Set only when `enforce=true` AND the pod passes the enforce policy. If the pod is denied, this key is **omitted**.\n5. **No annotation key may be set to an empty string.** If a value would be empty, omit the key entirely.\n6. **The `sharedAllowedResponse()` path must NOT be used for exempt requests that need annotations.** Exempt paths that must emit annotations must return a new `allowedResponse()` with `AuditAnnotations` set.\n\n### 3.4 Which Code Paths Must Emit the Exempt Annotation\n\nIn `admission.go`, the following short-circuit returns must be changed from `return sharedAllowedResponse()` to `return allowedResponseWithAuditAnnotation(...)`:\n\n#### In `ValidatePod`:\n```\n// Line 322-324 (current):\nif a.exemptNamespace(attrs.GetNamespace()) || a.exemptUser(attrs.GetUserName()) {\n    return sharedAllowedResponse()   // ← MUST emit exempt annotation\n}\n```\n- If `exemptNamespace` matches: emit `\"exempt\"` = `\"namespace \\\"<namespace>\\\"\"`\n- If `exemptUser` matches: emit `\"exempt\"` = `\"user \\\"<username>\\\"\"`\n- Check namespace first; if both match, namespace takes priority (or emit both — see §3.5).\n\n#### In `EvaluatePod`:\n```\n// Line 411-413 (current):\nif a.exemptRuntimeClass(podSpec.RuntimeClassName) {\n    return sharedAllowedResponse()   // ← MUST emit exempt annotation\n}\n```\n- Emit `\"exempt\"` = `\"runtimeClass \\\"<runtimeClassName>\\\"\"`\n\n#### In `ValidatePodController`:\n```\n// Line 374-376 (current):\nif a.exemptNamespace(attrs.GetNamespace()) || a.exemptUser(attrs.GetUserName()) {\n    return sharedAllowedResponse()   // ← MUST emit exempt annotation\n}\n```\n- Same logic as `ValidatePod`.\n\n#### In `ValidateNamespace` (namespace update, exempt namespace):\n```\n// Line 288-290 (current):\nif a.exemptNamespace(attrs.GetNamespace()) {\n    return sharedAllowedResponse()   // ← MUST emit exempt annotation\n}\n```\n- Emit `\"exempt\"` = `\"namespace \\\"<namespace>\\\"\"`\n\n### 3.5 Exact Exempt Annotation Value Format\n\nBased on KEP-2579 and the existing message style in the codebase:\n\n```\n\"namespace\"      → fmt.Sprintf(\"namespace %q\", namespace)\n\"user\"           → fmt.Sprintf(\"user %q\", username)\n\"runtimeClass\"   → fmt.Sprintf(\"runtimeClass %q\", *runtimeClass)\n```\n\nWhere `%q` produces Go-quoted strings (e.g., `\"kube-system\"` → `namespace \"kube-system\"`).\n\nWhen both namespace and user are exempt (checked in order), emit only the **first** matching exemption (namespace checked before user in the existing `||` expression). Do not emit multiple exempt annotations for the same request.\n\n### 3.6 Enforce-Pass Annotation\n\nIn `EvaluatePod`, after the enforce block:\n\n```go\n// Current (lines 426-437):\nif enforce {\n    if result := ...; !result.Allowed {\n        response = forbiddenResponse(...)\n        a.Metrics.RecordEvaluation(metrics.DecisionDeny, ...)\n    } else {\n        a.Metrics.RecordEvaluation(metrics.DecisionAllow, ...)\n    }\n}\n```\n\nAdd to the `else` branch (allowed):\n```go\nauditAnnotations[AuditAnnotationKeyEnforce] = nsPolicy.Enforce.String()\n```\n\nThis records `\"enforce\"` = `\"baseline:v1.0\"` (or whatever the evaluated level:version is) when the pod passes enforce evaluation.\n\n**Do NOT** set this annotation when `enforce=false` (pod controller path).\n\n### 3.7 Shared Response Invariant\n\n`sharedAllowedResponse()` returns a **shared, immutable** pointer. It must **never** be used when annotations need to be attached. Any path that now needs to emit annotations must call `allowedResponse()` (which allocates a new struct) and then set `AuditAnnotations` on it.\n\nThe existing `_sharedAllowedResponse` variable and `sharedAllowedResponse()` function must remain unchanged for all paths that genuinely have nothing to annotate (subresource short-circuits, privileged namespace short-circuits, etc.).\n\n---\n\n## 4. New Constants to Add in `api/constants.go`\n\n```go\nconst (\n    // AuditAnnotationKeyEnforce is the annotation key for the enforce policy level/version\n    // that was evaluated and allowed the request.\n    AuditAnnotationKeyEnforce = \"enforce\"\n\n    // AuditAnnotationKeyAudit is the annotation key for audit-mode policy violations.\n    AuditAnnotationKeyAudit = \"audit\"\n\n    // AuditAnnotationKeyExempt is the annotation key indicating the request was exempt.\n    AuditAnnotationKeyExempt = \"exempt\"\n\n    // AuditAnnotationKeyError is the annotation key for policy parse errors.\n    AuditAnnotationKeyError = \"error\"\n)\n```\n\n---\n\n## 5. New Helper Function in `admission.go`\n\nAdd a helper to build an allowed response with a single audit annotation:\n\n```go\n// allowedResponseWithAuditAnnotation returns an allowed response with a single audit annotation.\nfunc allowedResponseWithAuditAnnotation(key, value string) *admissionv1.AdmissionResponse {\n    return &admissionv1.AdmissionResponse{\n        Allowed:          true,\n        AuditAnnotations: map[string]string{key: value},\n    }\n}\n```\n\n---\n\n## 6. Detailed Code Changes in `admission.go`\n\n### 6.1 `ValidateNamespace` — exempt namespace on update\n\n```go\n// Replace (line ~288-290):\nif a.exemptNamespace(attrs.GetNamespace()) {\n    return sharedAllowedResponse()\n}\n\n// With:\nif a.exemptNamespace(attrs.GetNamespace()) {\n    return allowedResponseWithAuditAnnotation(\n        api.AuditAnnotationKeyExempt,\n        fmt.Sprintf(\"namespace %q\", attrs.GetNamespace()),\n    )\n}\n```\n\n### 6.2 `ValidatePod` — exempt namespace/user\n\n```go\n// Replace (lines ~322-324):\nif a.exemptNamespace(attrs.GetNamespace()) || a.exemptUser(attrs.GetUserName()) {\n    return sharedAllowedResponse()\n}\n\n// With:\nif a.exemptNamespace(attrs.GetNamespace()) {\n    return allowedResponseWithAuditAnnotation(\n        api.AuditAnnotationKeyExempt,\n        fmt.Sprintf(\"namespace %q\", attrs.GetNamespace()),\n    )\n}\nif a.exemptUser(attrs.GetUserName()) {\n    return allowedResponseWithAuditAnnotation(\n        api.AuditAnnotationKeyExempt,\n        fmt.Sprintf(\"user %q\", attrs.GetUserName()),\n    )\n}\n```\n\n### 6.3 `ValidatePodController` — exempt namespace/user\n\nSame transformation as §6.2 (lines ~373-376).\n\n### 6.4 `EvaluatePod` — exempt runtimeclass\n\n```go\n// Replace (lines ~411-413):\nif a.exemptRuntimeClass(podSpec.RuntimeClassName) {\n    return sharedAllowedResponse()\n}\n\n// With:\nif a.exemptRuntimeClass(podSpec.RuntimeClassName) {\n    return allowedResponseWithAuditAnnotation(\n        api.AuditAnnotationKeyExempt,\n        fmt.Sprintf(\"runtimeClass %q\", *podSpec.RuntimeClassName),\n    )\n}\n```\n\n### 6.5 `EvaluatePod` — replace string literals with constants\n\n```go\n// Replace:\nauditAnnotations[\"error\"] = fmt.Sprintf(\"Failed to parse policy: %v\", nsPolicyErr)\n// With:\nauditAnnotations[api.AuditAnnotationKeyError] = fmt.Sprintf(\"Failed to parse policy: %v\", nsPolicyErr)\n\n// Replace:\nauditAnnotations[\"audit\"] = fmt.Sprintf(\"would violate PodSecurity %q: %s\", ...)\n// With:\nauditAnnotations[api.AuditAnnotationKeyAudit] = fmt.Sprintf(\"would violate PodSecurity %q: %s\", ...)\n```\n\n### 6.6 `EvaluatePod` — enforce-pass annotation\n\n```go\n// In the enforce block, else branch:\n} else {\n    a.Metrics.RecordEvaluation(metrics.DecisionAllow, nsPolicy.Enforce, metrics.ModeEnforce, attrs)\n    auditAnnotations[api.AuditAnnotationKeyEnforce] = nsPolicy.Enforce.String()  // ADD THIS\n}\n```\n\n---\n\n## 7. Test Changes in `admission_test.go`\n\n### 7.1 `TestValidatePodController` — update expected annotations\n\nThe existing test case `\"namespace in exemptNamespaces will be exempted\"` currently expects `nil` `AuditAnnotations` (no field set). It must be updated to expect:\n```go\nexpectAuditAnnotations: map[string]string{\n    \"exempt\": `namespace \"default\"`,\n},\n```\n\nSimilarly for `\"runtimeClass in exemptRuntimeClasses will be exempted\"`:\n```go\nexpectAuditAnnotations: map[string]string{\n    \"exempt\": `runtimeClass \"containerd\"`,\n},\n```\n\nAnd `\"user in exemptUsers will be exempted\"`:\n```go\nexpectAuditAnnotations: map[string]string{\n    \"exempt\": `user \"testuser\"`,\n},\n```\n\nAnd `\"good deploy creates and produce nothing\"` — must now include the enforce-pass annotation if `enforce=false` for pod controllers (pod controllers do NOT set enforce annotation since `enforce=false`). The existing `map[string]string{}` expectation remains correct for the audit-only path when the pod passes audit.\n\n> **Important:** Pod controllers call `EvaluatePod(..., enforce=false)`. Therefore the `\"enforce\"` annotation is **never** set for pod controller requests. The `\"good deploy\"` test case expectation of `map[string]string{}` remains correct.\n\n### 7.2 New `TestValidatePod` test cases\n\nAdd test cases covering:\n- Pod in exempt namespace → `AuditAnnotations[\"exempt\"] = \"namespace \\\"<ns>\\\"\"`\n- Pod by exempt user → `AuditAnnotations[\"exempt\"] = \"user \\\"<user>\\\"\"`\n- Pod with exempt runtimeclass → `Audit",
+    "toolCalls": []
+  }
+]

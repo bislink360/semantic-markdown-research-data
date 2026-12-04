@@ -1,0 +1,709 @@
+{
+  "caseId": "k8s-143537",
+  "sourceLines": 1834,
+  "words": 12939,
+  "substantiveSections": 55,
+  "topLevelSections": 10,
+  "sections": [
+    {
+      "title": "(preamble)",
+      "level": 1,
+      "topLevelHeading": "(preamble)",
+      "headingPath": "(preamble)",
+      "startLine": 1,
+      "endLine": 74,
+      "bodyLines": 72,
+      "words": 290
+    },
+    {
+      "title": "Release Signoff Checklist",
+      "level": 2,
+      "topLevelHeading": "Release Signoff Checklist",
+      "headingPath": "Release Signoff Checklist",
+      "startLine": 75,
+      "endLine": 93,
+      "bodyLines": 15,
+      "words": 196
+    },
+    {
+      "title": "Summary",
+      "level": 2,
+      "topLevelHeading": "Summary",
+      "headingPath": "Summary",
+      "startLine": 94,
+      "endLine": 122,
+      "bodyLines": 22,
+      "words": 257
+    },
+    {
+      "title": "Motivation",
+      "level": 2,
+      "topLevelHeading": "Motivation",
+      "headingPath": "Motivation",
+      "startLine": 123,
+      "endLine": 140,
+      "bodyLines": 14,
+      "words": 174
+    },
+    {
+      "title": "Goals",
+      "level": 3,
+      "topLevelHeading": "Motivation",
+      "headingPath": "Motivation > Goals",
+      "startLine": 141,
+      "endLine": 167,
+      "bodyLines": 24,
+      "words": 285
+    },
+    {
+      "title": "Non-Goals",
+      "level": 3,
+      "topLevelHeading": "Motivation",
+      "headingPath": "Motivation > Non-Goals",
+      "startLine": 168,
+      "endLine": 176,
+      "bodyLines": 6,
+      "words": 51
+    },
+    {
+      "title": "Proposal",
+      "level": 2,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal",
+      "startLine": 177,
+      "endLine": 234,
+      "bodyLines": 50,
+      "words": 541
+    },
+    {
+      "title": "Job Integration - API Usage Examples",
+      "level": 3,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > Job Integration - API Usage Examples",
+      "startLine": 235,
+      "endLine": 236,
+      "bodyLines": 0,
+      "words": 0
+    },
+    {
+      "title": "Example 1: Gang scheduling with zone topology and atomic disruption",
+      "level": 4,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > Job Integration - API Usage Examples > Example 1: Gang scheduling with zone topology and atomic disruption",
+      "startLine": 237,
+      "endLine": 324,
+      "bodyLines": 82,
+      "words": 200
+    },
+    {
+      "title": "Example 2: Backward Compatibility and Defaulting (Implicit Opt-Out)",
+      "level": 4,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > Job Integration - API Usage Examples > Example 2: Backward Compatibility and Defaulting (Implicit Opt-Out)",
+      "startLine": 325,
+      "endLine": 396,
+      "bodyLines": 66,
+      "words": 167
+    },
+    {
+      "title": "Example 3: CronJob with Gang Scheduling",
+      "level": 4,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > Job Integration - API Usage Examples > Example 3: CronJob with Gang Scheduling",
+      "startLine": 397,
+      "endLine": 459,
+      "bodyLines": 56,
+      "words": 194
+    },
+    {
+      "title": "User Stories",
+      "level": 3,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > User Stories",
+      "startLine": 460,
+      "endLine": 461,
+      "bodyLines": 0,
+      "words": 0
+    },
+    {
+      "title": "ML Training Job with Gang Scheduling",
+      "level": 4,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > User Stories > ML Training Job with Gang Scheduling",
+      "startLine": 462,
+      "endLine": 469,
+      "bodyLines": 5,
+      "words": 77
+    },
+    {
+      "title": "Backward-Compatible Standard Batch Job",
+      "level": 4,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > User Stories > Backward-Compatible Standard Batch Job",
+      "startLine": 470,
+      "endLine": 476,
+      "bodyLines": 4,
+      "words": 63
+    },
+    {
+      "title": "Notes/Constraints/Caveats",
+      "level": 3,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > Notes/Constraints/Caveats",
+      "startLine": 477,
+      "endLine": 478,
+      "bodyLines": 0,
+      "words": 0
+    },
+    {
+      "title": "Constraints",
+      "level": 4,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > Notes/Constraints/Caveats > Constraints",
+      "startLine": 479,
+      "endLine": 499,
+      "bodyLines": 18,
+      "words": 208
+    },
+    {
+      "title": "Risks and Mitigations",
+      "level": 3,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > Risks and Mitigations",
+      "startLine": 500,
+      "endLine": 546,
+      "bodyLines": 39,
+      "words": 500
+    },
+    {
+      "title": "Design Details",
+      "level": 2,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details",
+      "startLine": 547,
+      "endLine": 548,
+      "bodyLines": 0,
+      "words": 0
+    },
+    {
+      "title": "Core Principles & Assumptions",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Core Principles & Assumptions",
+      "startLine": 549,
+      "endLine": 566,
+      "bodyLines": 14,
+      "words": 144
+    },
+    {
+      "title": "Job API Changes",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Job API Changes",
+      "startLine": 567,
+      "endLine": 640,
+      "bodyLines": 59,
+      "words": 474
+    },
+    {
+      "title": "Go Package Placement & Graduation",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Job API Changes > Go Package Placement & Graduation",
+      "startLine": 641,
+      "endLine": 653,
+      "bodyLines": 9,
+      "words": 95
+    },
+    {
+      "title": "Integration with the workloadbuilder Library",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Integration with the workloadbuilder Library",
+      "startLine": 654,
+      "endLine": 657,
+      "bodyLines": 1,
+      "words": 12
+    },
+    {
+      "title": "Library Dependency and Packaging",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Integration with the workloadbuilder Library > Library Dependency and Packaging",
+      "startLine": 658,
+      "endLine": 674,
+      "bodyLines": 12,
+      "words": 101
+    },
+    {
+      "title": "Building the Logical Tree and Compiling the `Workload`",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Integration with the workloadbuilder Library > Building the Logical Tree and Compiling the `Workload`",
+      "startLine": 675,
+      "endLine": 691,
+      "bodyLines": 13,
+      "words": 123
+    },
+    {
+      "title": "API Validation via the `workloadbuilder` Library",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Integration with the workloadbuilder Library > API Validation via the `workloadbuilder` Library",
+      "startLine": 692,
+      "endLine": 717,
+      "bodyLines": 22,
+      "words": 256
+    },
+    {
+      "title": "Instantiating the runtime `PodGroup`",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Integration with the workloadbuilder Library > Instantiating the runtime `PodGroup`",
+      "startLine": 718,
+      "endLine": 731,
+      "bodyLines": 10,
+      "words": 123
+    },
+    {
+      "title": "Reconcile Integration and Error Handling",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Integration with the workloadbuilder Library > Reconcile Integration and Error Handling",
+      "startLine": 732,
+      "endLine": 767,
+      "bodyLines": 32,
+      "words": 345
+    },
+    {
+      "title": "Job Controller Changes",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Job Controller Changes",
+      "startLine": 768,
+      "endLine": 803,
+      "bodyLines": 30,
+      "words": 225
+    },
+    {
+      "title": "Workload/PodGroup Management and Discovery",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Job Controller Changes > Workload/PodGroup Management and Discovery",
+      "startLine": 804,
+      "endLine": 839,
+      "bodyLines": 28,
+      "words": 256
+    },
+    {
+      "title": "Controller Workflow",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Job Controller Changes > Controller Workflow",
+      "startLine": 840,
+      "endLine": 895,
+      "bodyLines": 49,
+      "words": 551
+    },
+    {
+      "title": "OwnerReferences Relationship",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Job Controller Changes > OwnerReferences Relationship",
+      "startLine": 896,
+      "endLine": 951,
+      "bodyLines": 44,
+      "words": 221
+    },
+    {
+      "title": "Defaulting Rules",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Job Controller Changes > Defaulting Rules",
+      "startLine": 952,
+      "endLine": 972,
+      "bodyLines": 16,
+      "words": 199
+    },
+    {
+      "title": "Object Creation Order",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Job Controller Changes > Object Creation Order",
+      "startLine": 973,
+      "endLine": 981,
+      "bodyLines": 5,
+      "words": 85
+    },
+    {
+      "title": "Handling Updates and Mutability",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Job Controller Changes > Handling Updates and Mutability",
+      "startLine": 982,
+      "endLine": 1004,
+      "bodyLines": 18,
+      "words": 188
+    },
+    {
+      "title": "Reconciliation Flow upon Updates",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Job Controller Changes > Reconciliation Flow upon Updates",
+      "startLine": 1005,
+      "endLine": 1030,
+      "bodyLines": 19,
+      "words": 195
+    },
+    {
+      "title": "Suspend and Resume",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Job Controller Changes > Suspend and Resume",
+      "startLine": 1031,
+      "endLine": 1069,
+      "bodyLines": 29,
+      "words": 332
+    },
+    {
+      "title": "Bring-your-own Workload and PodGroup",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Bring-your-own Workload and PodGroup",
+      "startLine": 1070,
+      "endLine": 1129,
+      "bodyLines": 51,
+      "words": 305
+    },
+    {
+      "title": "Naming Conventions",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Naming Conventions",
+      "startLine": 1130,
+      "endLine": 1156,
+      "bodyLines": 21,
+      "words": 215
+    },
+    {
+      "title": "Deletion and Garbage Collection",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Deletion and Garbage Collection",
+      "startLine": 1157,
+      "endLine": 1169,
+      "bodyLines": 9,
+      "words": 108
+    },
+    {
+      "title": "Future Extensions",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Future Extensions",
+      "startLine": 1170,
+      "endLine": 1188,
+      "bodyLines": 15,
+      "words": 187
+    },
+    {
+      "title": "Test Plan",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Test Plan",
+      "startLine": 1189,
+      "endLine": 1194,
+      "bodyLines": 3,
+      "words": 31
+    },
+    {
+      "title": "Prerequisite testing updates",
+      "level": 5,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Test Plan > Prerequisite testing updates",
+      "startLine": 1195,
+      "endLine": 1196,
+      "bodyLines": 0,
+      "words": 0
+    },
+    {
+      "title": "Unit tests",
+      "level": 5,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Test Plan > Unit tests",
+      "startLine": 1197,
+      "endLine": 1260,
+      "bodyLines": 61,
+      "words": 624
+    },
+    {
+      "title": "Integration tests",
+      "level": 5,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Test Plan > Integration tests",
+      "startLine": 1261,
+      "endLine": 1297,
+      "bodyLines": 33,
+      "words": 354
+    },
+    {
+      "title": "e2e tests",
+      "level": 5,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Test Plan > e2e tests",
+      "startLine": 1298,
+      "endLine": 1318,
+      "bodyLines": 16,
+      "words": 183
+    },
+    {
+      "title": "Graduation Criteria",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Graduation Criteria",
+      "startLine": 1319,
+      "endLine": 1320,
+      "bodyLines": 0,
+      "words": 0
+    },
+    {
+      "title": "Alpha (v1.36)",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Graduation Criteria > Alpha (v1.36)",
+      "startLine": 1321,
+      "endLine": 1331,
+      "bodyLines": 8,
+      "words": 88
+    },
+    {
+      "title": "Alpha (v1.37)",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Graduation Criteria > Alpha (v1.37)",
+      "startLine": 1332,
+      "endLine": 1348,
+      "bodyLines": 14,
+      "words": 144
+    },
+    {
+      "title": "Beta",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Graduation Criteria > Beta",
+      "startLine": 1349,
+      "endLine": 1374,
+      "bodyLines": 23,
+      "words": 205
+    },
+    {
+      "title": "GA",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Graduation Criteria > GA",
+      "startLine": 1375,
+      "endLine": 1384,
+      "bodyLines": 7,
+      "words": 78
+    },
+    {
+      "title": "Deprecation",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Graduation Criteria > Deprecation",
+      "startLine": 1385,
+      "endLine": 1389,
+      "bodyLines": 2,
+      "words": 15
+    },
+    {
+      "title": "Upgrade / Downgrade Strategy",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Upgrade / Downgrade Strategy",
+      "startLine": 1390,
+      "endLine": 1393,
+      "bodyLines": 1,
+      "words": 13
+    },
+    {
+      "title": "Upgrade",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Upgrade / Downgrade Strategy > Upgrade",
+      "startLine": 1394,
+      "endLine": 1408,
+      "bodyLines": 10,
+      "words": 124
+    },
+    {
+      "title": "Downgrade",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Upgrade / Downgrade Strategy > Downgrade",
+      "startLine": 1409,
+      "endLine": 1419,
+      "bodyLines": 8,
+      "words": 92
+    },
+    {
+      "title": "Version Skew Strategy",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Version Skew Strategy",
+      "startLine": 1420,
+      "endLine": 1433,
+      "bodyLines": 9,
+      "words": 105
+    },
+    {
+      "title": "Production Readiness Review Questionnaire",
+      "level": 2,
+      "topLevelHeading": "Production Readiness Review Questionnaire",
+      "headingPath": "Production Readiness Review Questionnaire",
+      "startLine": 1434,
+      "endLine": 1435,
+      "bodyLines": 0,
+      "words": 0
+    },
+    {
+      "title": "Feature Enablement and Rollback",
+      "level": 3,
+      "topLevelHeading": "Production Readiness Review Questionnaire",
+      "headingPath": "Production Readiness Review Questionnaire > Feature Enablement and Rollback",
+      "startLine": 1436,
+      "endLine": 1482,
+      "bodyLines": 34,
+      "words": 303
+    },
+    {
+      "title": "Rollout, Upgrade and Rollback Planning",
+      "level": 3,
+      "topLevelHeading": "Production Readiness Review Questionnaire",
+      "headingPath": "Production Readiness Review Questionnaire > Rollout, Upgrade and Rollback Planning",
+      "startLine": 1483,
+      "endLine": 1543,
+      "bodyLines": 47,
+      "words": 511
+    },
+    {
+      "title": "Monitoring Requirements",
+      "level": 3,
+      "topLevelHeading": "Production Readiness Review Questionnaire",
+      "headingPath": "Production Readiness Review Questionnaire > Monitoring Requirements",
+      "startLine": 1544,
+      "endLine": 1592,
+      "bodyLines": 37,
+      "words": 320
+    },
+    {
+      "title": "Dependencies",
+      "level": 3,
+      "topLevelHeading": "Production Readiness Review Questionnaire",
+      "headingPath": "Production Readiness Review Questionnaire > Dependencies",
+      "startLine": 1593,
+      "endLine": 1600,
+      "bodyLines": 4,
+      "words": 38
+    },
+    {
+      "title": "Scalability",
+      "level": 3,
+      "topLevelHeading": "Production Readiness Review Questionnaire",
+      "headingPath": "Production Readiness Review Questionnaire > Scalability",
+      "startLine": 1601,
+      "endLine": 1663,
+      "bodyLines": 44,
+      "words": 496
+    },
+    {
+      "title": "Troubleshooting",
+      "level": 3,
+      "topLevelHeading": "Production Readiness Review Questionnaire",
+      "headingPath": "Production Readiness Review Questionnaire > Troubleshooting",
+      "startLine": 1664,
+      "endLine": 1712,
+      "bodyLines": 40,
+      "words": 370
+    },
+    {
+      "title": "Implementation History",
+      "level": 2,
+      "topLevelHeading": "Implementation History",
+      "headingPath": "Implementation History",
+      "startLine": 1713,
+      "endLine": 1726,
+      "bodyLines": 12,
+      "words": 110
+    },
+    {
+      "title": "Drawbacks",
+      "level": 2,
+      "topLevelHeading": "Drawbacks",
+      "headingPath": "Drawbacks",
+      "startLine": 1727,
+      "endLine": 1728,
+      "bodyLines": 0,
+      "words": 0
+    },
+    {
+      "title": "Alternatives",
+      "level": 2,
+      "topLevelHeading": "Alternatives",
+      "headingPath": "Alternatives",
+      "startLine": 1729,
+      "endLine": 1730,
+      "bodyLines": 0,
+      "words": 0
+    },
+    {
+      "title": "Fallback to pod-by-pod scheduling",
+      "level": 3,
+      "topLevelHeading": "Alternatives",
+      "headingPath": "Alternatives > Fallback to pod-by-pod scheduling",
+      "startLine": 1731,
+      "endLine": 1743,
+      "bodyLines": 9,
+      "words": 103
+    },
+    {
+      "title": "Bring-your-own Workload",
+      "level": 3,
+      "topLevelHeading": "Alternatives",
+      "headingPath": "Alternatives > Bring-your-own Workload",
+      "startLine": 1744,
+      "endLine": 1759,
+      "bodyLines": 11,
+      "words": 128
+    },
+    {
+      "title": "Reference-based discovery",
+      "level": 3,
+      "topLevelHeading": "Alternatives",
+      "headingPath": "Alternatives > Reference-based discovery",
+      "startLine": 1760,
+      "endLine": 1778,
+      "bodyLines": 14,
+      "words": 160
+    },
+    {
+      "title": "Deleting the Workload on suspend",
+      "level": 3,
+      "topLevelHeading": "Alternatives",
+      "headingPath": "Alternatives > Deleting the Workload on suspend",
+      "startLine": 1779,
+      "endLine": 1821,
+      "bodyLines": 35,
+      "words": 347
+    },
+    {
+      "title": "Infrastructure Needed (Optional)",
+      "level": 2,
+      "topLevelHeading": "Infrastructure Needed (Optional)",
+      "headingPath": "Infrastructure Needed (Optional)",
+      "startLine": 1822,
+      "endLine": 1834,
+      "bodyLines": 9,
+      "words": 54
+    }
+  ]
+}

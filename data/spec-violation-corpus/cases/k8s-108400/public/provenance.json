@@ -1,0 +1,40 @@
+{
+  "caseId": "k8s-108400",
+  "familyId": "KEP-2644",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "historical-pre-2025",
+  "baseCommit": "897f2f78a5c7ff659dfce23f53dd36b9261a23c9",
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "kep": 2644,
+    "path": "keps/sig-storage/2644-honor-pv-reclaim-policy/README.md",
+    "kind": "md",
+    "pinnedCommit": "4989a15340d8427a54ac2f8ababf38b69a923ad8",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/4989a15340d8427a54ac2f8ababf38b69a923ad8/keps/sig-storage/2644-honor-pv-reclaim-policy/README.md",
+    "sha256": "c47c983eac41f2e3c5e4d1f59196219bbf46c1d27f63ebe3d30b5bf277c7dd87",
+    "sourceLines": 393,
+    "words": 3174,
+    "substantiveSections": 11,
+    "topLevelSections": 9,
+    "largestSectionShare": 0.322,
+    "includesResolved": true,
+    "includedPaths": [],
+    "localFile": "public/spec.md"
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "prow-commands",
+    "independentReviewers": [
+      "jsafrane"
+    ],
+    "prowLgtm": [
+      "jsafrane"
+    ],
+    "prowApprove": [
+      "jsafrane"
+    ],
+    "latestApprovalAt": "2022-03-11T10:34:22.000Z"
+  }
+}

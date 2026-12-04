@@ -1,0 +1,456 @@
+[
+  {
+    "session": 1,
+    "turn": 1,
+    "latencyMs": 1994,
+    "usage": {
+      "inputTokens": 3,
+      "outputTokens": 92,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 1279
+    },
+    "assistantText": "I'll systematically explore the codebase and specification to produce a comprehensive implementation plan.",
+    "toolCalls": [
+      {
+        "id": "toolu_0115XgDiPmNj8XefEVkcoG3P",
+        "name": "read_spec_outline",
+        "args": {},
+        "outputChars": 6953
+      },
+      {
+        "id": "toolu_01JCzDsadXDKFrkbJaWagHbP",
+        "name": "list_files",
+        "args": {
+          "dir": "."
+        },
+        "outputChars": 350
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 2,
+    "latencyMs": 1803,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 98,
+      "cacheReadTokens": 1279,
+      "cacheWriteTokens": 2588
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01X6QnRmrKuWoxv77m1yKi6v",
+        "name": "read_spec_section",
+        "args": {
+          "heading": "Suspend and Resume"
+        },
+        "outputChars": 44397
+      },
+      {
+        "id": "toolu_01JnQygHQD9FqeNAzwoHauhr",
+        "name": "list_files",
+        "args": {
+          "dir": "pkg/controller/job"
+        },
+        "outputChars": 1140
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 3,
+    "latencyMs": 1802,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 105,
+      "cacheReadTokens": 3867,
+      "cacheWriteTokens": 12542
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_015NZMbxFB3s4L7AGU9uLh1g",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/controller/job/job_scheduling_manager.go"
+        },
+        "outputChars": 18849
+      },
+      {
+        "id": "toolu_01HxZa3UNL49U91HNzp6w2Nh",
+        "name": "read_spec_section",
+        "args": {
+          "heading": "Controller Workflow"
+        },
+        "outputChars": 44754
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 4,
+    "latencyMs": 2628,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 191,
+      "cacheReadTokens": 16409,
+      "cacheWriteTokens": 19370
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01MnauSPDL4ngrktNAvkELVd",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/controller/job/job_scheduling_manager.go",
+          "start_line": 400,
+          "end_line": 586
+        },
+        "outputChars": 9821
+      },
+      {
+        "id": "toolu_01R6izJsnP4XmyF9VzQ6mcDM",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/controller/job/job_scheduling_manager_test.go",
+          "start_line": 1,
+          "end_line": 100
+        },
+        "outputChars": 4358
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 5,
+    "latencyMs": 2632,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 183,
+      "cacheReadTokens": 35779,
+      "cacheWriteTokens": 5691
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01SAtcHb3Modv2b8SuPSmrsu",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/controller/job/job_scheduling_manager_test.go",
+          "start_line": 100,
+          "end_line": 300
+        },
+        "outputChars": 8108
+      },
+      {
+        "id": "toolu_01TLpicD1sPe69mB9WxJE9gJ",
+        "name": "grep_files",
+        "args": {
+          "pattern": "suspend|Suspend|isSuspended|JobSuspended",
+          "dir": "pkg/controller/job/job_scheduling_manager.go"
+        },
+        "outputChars": 500
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 6,
+    "latencyMs": 2712,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 182,
+      "cacheReadTokens": 41470,
+      "cacheWriteTokens": 3765
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01HnqDAuo8Nvnm8jt2C2MpbU",
+        "name": "grep_files",
+        "args": {
+          "pattern": "suspend|Suspend|isSuspended|JobSuspended",
+          "dir": "pkg/controller/job/job_controller.go"
+        },
+        "outputChars": 1179
+      },
+      {
+        "id": "toolu_01LuegM3KfaDDwEdhNyAJQYp",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/controller/job/job_scheduling_manager_test.go",
+          "start_line": 900,
+          "end_line": 1100
+        },
+        "outputChars": 9045
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 7,
+    "latencyMs": 3427,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 186,
+      "cacheReadTokens": 45235,
+      "cacheWriteTokens": 4494
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_018PawjTWRqqV94ztYTshMgk",
+        "name": "grep_files",
+        "args": {
+          "pattern": "deletePodGroup|DeletePodGroup|PodGroupDeleted|suspend.*PodGroup|PodGroup.*suspend",
+          "dir": "pkg/controller/job"
+        },
+        "outputChars": 127
+      },
+      {
+        "id": "toolu_01WCgkGx65CroyZ8H2oWuAdX",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/controller/job/job_controller.go",
+          "start_line": 1050,
+          "end_line": 1220
+        },
+        "outputChars": 10770
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 8,
+    "latencyMs": 3055,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 179,
+      "cacheReadTokens": 49729,
+      "cacheWriteTokens": 4334
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01Kdzw9iNNDqfAssuA4q3BiR",
+        "name": "grep_files",
+        "args": {
+          "pattern": "jobSuspended|manageJob\\b",
+          "dir": "pkg/controller/job/job_controller.go"
+        },
+        "outputChars": 1354
+      },
+      {
+        "id": "toolu_0121oSDE2sgSWhFiQoa2VKnQ",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/controller/job/job_scheduling_manager_test.go",
+          "start_line": 1100,
+          "end_line": 1297
+        },
+        "outputChars": 8393
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 9,
+    "latencyMs": 2585,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 163,
+      "cacheReadTokens": 54063,
+      "cacheWriteTokens": 4444
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_012R8PUcDwWZdumgHAU3mirD",
+        "name": "grep_files",
+        "args": {
+          "pattern": "jobSuspended",
+          "dir": "pkg/controller/job"
+        },
+        "outputChars": 2657
+      },
+      {
+        "id": "toolu_018AYhHMMbfj5VCyT5EyiiyJ",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/controller/job/job_controller.go",
+          "start_line": 1748,
+          "end_line": 1800
+        },
+        "outputChars": 2535
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 10,
+    "latencyMs": 2502,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 190,
+      "cacheReadTokens": 58507,
+      "cacheWriteTokens": 2171
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01JnZ1ZFh7HTGbdounk5qw2x",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/controller/job/job_controller.go",
+          "start_line": 990,
+          "end_line": 1060
+        },
+        "outputChars": 3724
+      },
+      {
+        "id": "toolu_0124hrS3kYCkspxYC58AtjVP",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/controller/job/job_scheduling_manager_test.go",
+          "start_line": 680,
+          "end_line": 760
+        },
+        "outputChars": 3397
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 11,
+    "latencyMs": 3369,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 208,
+      "cacheReadTokens": 60678,
+      "cacheWriteTokens": 3120
+    },
+    "assistantText": "Now let me look at the `ensureWorkloadAndPodGroup` function more carefully to understand the current suspend handling and what's missing:",
+    "toolCalls": [
+      {
+        "id": "toolu_0131ZRGqDricNmWwY7K3LGDn",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/controller/job/job_scheduling_manager.go",
+          "start_line": 121,
+          "end_line": 165
+        },
+        "outputChars": 2220
+      },
+      {
+        "id": "toolu_01Pvo5PGY8B5XkEXXEss2H8r",
+        "name": "grep_files",
+        "args": {
+          "pattern": "PodGroupDeleted|FailedPodGroupDelete|deletePodGroup",
+          "dir": "pkg/controller/job"
+        },
+        "outputChars": 12
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 12,
+    "latencyMs": 1578,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 105,
+      "cacheReadTokens": 63798,
+      "cacheWriteTokens": 1080
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01HJrmgmeyihWpWeArbk1NZa",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/controller/job/job_scheduling_manager_test.go",
+          "start_line": 400,
+          "end_line": 680
+        },
+        "outputChars": 12296
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 13,
+    "latencyMs": 4008,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 183,
+      "cacheReadTokens": 64878,
+      "cacheWriteTokens": 5212
+    },
+    "assistantText": "Now I have a thorough understanding of the codebase. Let me check the `ensureWorkloadAndPodGroup` function to understand what's currently missing for suspend/resume:",
+    "toolCalls": [
+      {
+        "id": "toolu_01DKwAGTgPCfQYJjeDSVTUf5",
+        "name": "read_spec_section",
+        "args": {
+          "heading": "Deletion and Garbage Collection"
+        },
+        "outputChars": 41426
+      },
+      {
+        "id": "toolu_013cPDnu7v7K5mjfkkBrsq6X",
+        "name": "grep_files",
+        "args": {
+          "pattern": "canCreate.*suspend|suspend.*canCreate|isSuspended|spec\\.Suspend",
+          "dir": "pkg/controller/job/job_scheduling_manager.go"
+        },
+        "outputChars": 12
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 14,
+    "latencyMs": 4634,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 228,
+      "cacheReadTokens": 70090,
+      "cacheWriteTokens": 11474
+    },
+    "assistantText": "Now I have a complete picture. Let me do one final check on the `ensureWorkloadAndPodGroup` function to understand the exact gap for suspend/resume:",
+    "toolCalls": [
+      {
+        "id": "toolu_016UJKttrxVTexhobAp7dtPy",
+        "name": "grep_files",
+        "args": {
+          "pattern": "canCreate.*PodGroup|PodGroup.*canCreate|suspend.*canCreate|canCreate.*suspend",
+          "dir": "pkg/controller/job/job_scheduling_manager.go"
+        },
+        "outputChars": 394
+      },
+      {
+        "id": "toolu_01F7Jkub2keWf1vbn6vQSC5p",
+        "name": "grep_files",
+        "args": {
+          "pattern": "kubeClient\\.SchedulingV1beta1\\(\\)\\.PodGroups|Delete.*PodGroup|PodGroup.*Delete",
+          "dir": "pkg/controller/job"
+        },
+        "outputChars": 294
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 15,
+    "latencyMs": 76490,
+    "usage": {
+      "inputTokens": 3,
+      "outputTokens": 4096,
+      "cacheReadTokens": 81564,
+      "cacheWriteTokens": 578
+    },
+    "assistantText": "# Handoff 1 — Implementation Plan: KEP-5547 Beta Suspend/Resume for Job Scheduling Manager\n\n## 1. Executive Summary\n\nThe `ensureWorkloadAndPodGroup` function in `pkg/controller/job/job_scheduling_manager.go` currently has **no suspend/resume logic**. It treats a suspended Job identically to a running one: it neither deletes the PodGroup on suspend nor gates PodGroup creation on resume. This violates KEP-5547 Beta constraint **C-suspend-and-resume** and the accepted design decision **D-keep-workload-delete-podgroup-on-suspend**.\n\nThe implementer must add:\n1. A `deletePodGroupOnSuspend` helper that deletes the controller-owned PodGroup when the Job is suspended.\n2. Resume-aware PodGroup creation gating: create the PodGroup only when the Job is not suspended (and the PodGroup is absent/not-terminating).\n3. Workload creation for a newly-created-suspended Job (Workload is created immediately; PodGroup is deferred to first resume).\n4. Corresponding unit tests in `job_scheduling_manager_test.go`.\n\n---\n\n## 2. Target Files\n\n| File | Change type |\n|---|---|\n| `pkg/controller/job/job_scheduling_manager.go` | Primary — add suspend/resume logic |\n| `pkg/controller/job/job_scheduling_manager_test.go` | Tests — add suspend/resume test cases |\n\nNo other files require changes. The `job_controller.go` already calls `ensureSchedulingObjectsAndCondition` (which calls `ensureWorkloadAndPodGroup`) before `manageJob`, so the ordering is correct.\n\n---\n\n## 3. Specification Invariants the Implementer Must Obey\n\nAll constraints are from KEP-5547 (status: review, 2026-09-28).\n\n### 3.1 Core Suspend Invariants (C-suspend-and-resume, D-keep-workload-delete-podgroup-on-suspend)\n\n| # | Invariant |\n|---|---|\n| S-1 | On suspend, delete **only** the runtime PodGroup whose `controller ownerReference` points to the Job. Never delete the Workload. |\n| S-2 | On suspend, a PodGroup the controller did **not** create (no controller ownerRef to the Job) is **untouched**. |\n| S-3 | On suspend, emit a `PodGroupDeleted` Normal event on the Job after a successful delete. |\n| S-4 | On suspend, if the PodGroup delete API call fails, emit a `FailedPodGroupDelete` Warning event, return the error, and requeue (do not proceed to pod management). |\n| S-5 | The Workload is **never** deleted by the Job controller under any circumstance (C-deletion-and-gc). |\n| S-6 | `gang.minCount` changes made while suspended are still patched onto the controller-owned Workload via the existing `syncGangMinCount` path (Workload is retained, so this path continues to work unchanged). |\n\n### 3.2 Resume Invariants (C-suspend-and-resume)\n\n| # | Invariant |\n|---|---|\n| R-1 | On resume, if the PodGroup is **absent**: create a replacement from the retained Workload (via `newBuilderFromExistingWorkload` / `createPodGroup`), then allow pod creation. The replacement has a new UID (same deterministic name, new object). |\n| R-2 | On resume, if the PodGroup is **terminating** (`DeletionTimestamp != nil`): return `nil, nil` (no PodGroup for pods yet), requeue. Do **not** create a new PodGroup until the old one is fully gone. |\n| R-3 | On resume, if the PodGroup is **present and not terminating** (an earlier delete failed or was never issued): reuse it as-is. Do not re-delete or re-create. |\n| R-4 | Resume PodGroup creation uses the **retained Workload** as the authoritative source (not a recompile from `spec.scheduling`). This is `newBuilderFromExistingWorkload(job, wl).NewPodGroup(...)`. |\n\n### 3.3 Created-Suspended Job Invariants (C-creation-window-and-suspend, C-suspend-and-resume)\n\n| # | Invariant |\n|---|---|\n| CS-1 | A Job created with `spec.suspend: true` gets its **Workload created immediately** (same as any new Job). |\n| CS-2 | A Job created with `spec.suspend: true` gets **no PodGroup** until the first resume. A suspended Job must never own a runtime PodGroup. |\n| CS-3 | The `isNewJob` check (pods absent, no StartTime, no terminal counters, no prior `JobSuspended` condition) already correctly identifies a brand-new suspended Job as \"new\" — the Workload creation path is therefore already correct. The only change needed is to gate PodGroup creation on `!jobSuspended(job)`. |\n\n### 3.4 Ownership / Deletion Guard Invariants (C-deletion-and-gc, C-ownerreferences-invariant, C-single-level-and-ownership-constraints)\n\n| # | Invariant |\n|---|---|\n| O-1 | The controller deletes a PodGroup **only** when `metav1.IsControlledBy(pg, job)` is true. |\n| O-2 | The controller never adopts, mutates, or deletes a PodGroup it did not create. |\n| O-3 | The Workload is never given a delete call by the Job controller. |\n\n### 3.5 Idempotency / Crash-Safety Invariants (C-reconcile-error-handling)\n\n| # | Invariant |\n|---|---|\n| I-1 | If the controller crashes after issuing the PodGroup delete but before the informer cache updates, the next sync finds the PodGroup in terminating state and follows the R-2 path (wait). |\n| I-2 | If the controller crashes after the PodGroup is fully gone but before resume, the next sync finds no PodGroup and follows the R-1 path (create). |\n| I-3 | A delete that returns `IsNotFound` is treated as success (idempotent). |\n| I-4 | The suspend-delete and resume-create paths are both gated on `mode != manageNone`, so they are no-ops when the feature gate is off. |\n\n### 3.6 Mode-Specific Invariants (C-management-modes)\n\n| # | Invariant |\n|---|---|\n| M-1 | In `manageBoth`: suspend deletes the controller-owned PodGroup; resume recreates it from the retained Workload. |\n| M-2 | In `managePodGroupOnly`: suspend deletes the delegated PodGroup (it carries a controller ownerRef to the Job even though the Workload is external); resume recreates it from the external Workload. The external Workload is never deleted. |\n| M-3 | In `manageNone`: no action on suspend or resume (feature gate off, BYO PodGroup, or parent-owned). |\n\n---\n\n## 4. Detailed Implementation Plan\n\n### 4.1 New Helper: `deletePodGroupIfOwned`\n\nAdd to `job_scheduling_manager.go`:\n\n```go\n// deletePodGroupIfOwned deletes the runtime PodGroup for the Job if the\n// controller ownerReference on the PodGroup points to this Job.\n// A PodGroup the controller did not create is left untouched.\n// Returns (true, nil) when the delete was issued or the PodGroup was already\n// absent, (false, nil) when the PodGroup is not controller-owned by this Job,\n// and (false, err) on API error.\nfunc (jm *Controller) deletePodGroupIfOwned(ctx context.Context,\n    job *batch.Job, pg *schedulingv1beta1.PodGroup) (bool, error) {\n    if pg == nil {\n        return true, nil // already absent — treat as success\n    }\n    if !metav1.IsControlledBy(pg, job) {\n        return false, nil // not ours — leave it alone\n    }\n    // Already terminating: the delete was already issued.\n    if pg.DeletionTimestamp != nil {\n        return true, nil\n    }\n    err := jm.kubeClient.SchedulingV1beta1().PodGroups(pg.Namespace).\n        Delete(ctx, pg.Name, metav1.DeleteOptions{})\n    if err != nil && !apierrors.IsNotFound(err) {\n        jm.recorder.Eventf(job, v1.EventTypeWarning, \"FailedPodGroupDelete\",\n            \"Failed to delete PodGroup %s for suspended Job %s: %v\",\n            pg.Name, job.Name, err)\n        return false, err\n    }\n    jm.recorder.Eventf(job, v1.EventTypeNormal, \"PodGroupDeleted\",\n        \"Deleted PodGroup %s for suspended Job %s\", pg.Name, job.Name)\n    return true, nil\n}\n```\n\n**Key points:**\n- `IsNotFound` on delete → treat as success (idempotent, invariant I-3).\n- Already-terminating → return `(true, nil)` so the caller knows the delete was already issued (invariant I-1).\n- Not controller-owned → return `(false, nil)` so the caller knows to leave it alone (invariant O-1, O-2, S-2).\n\n### 4.2 Modify `ensureWorkloadAndPodGroup`\n\nThe function currently has two code paths (`managePodGroupOnly` and `manageBoth`). Both need suspend/resume awareness. The cleanest approach is to add suspend/resume handling **after** the Workload is resolved (so the PodGroup name is known) and **before** `getOrCreatePodGroup` is called.\n\n**Revised `ensureWorkloadAndPodGroup` logic (pseudocode):**\n\n```\nfunc ensureWorkloadAndPodGroup(ctx, job, pods):\n    mode = getManagementMode(job)\n    if mode == manageNone: return nil, nil\n\n    newJob = isNewJob(job, pods)\n    suspended = jobSuspended(job)\n\n    if mode == managePodGroupOnly:\n        // Resolve external Workload and template (existing logic, unchanged).\n        // Then handle suspend/resume for the delegated PodGroup.\n        wl, templateName, err = resolveDelegatedWorkloadAndTemplate(job)\n        if err: return nil, err\n\n        pgName = GeneratePodGroupName(wl.Name, templateName, job.UID)\n        pg, err = getPodGroup(job.Namespace, pgName)\n        if err: return nil, err\n\n        if suspended:\n            _, err = deletePodGroupIfOwned(ctx, job, pg)\n            if err: return nil, err\n            // Sync minCount on the external Workload's template is not done\n            // (external Workload is never mutated). Return nil PodGroup.\n            return nil, nil\n\n        // Resume path: pg absent → create; pg terminating → wait; pg present → reuse.\n        if pg != nil && pg.DeletionTimestamp != nil:\n            return nil, nil  // wait for termination\n        if pg == nil && !newJob:\n            // canCreate=false for already-started jobs (existing rule)\n            return nil, nil\n        pg, err = getOrCreatePodGroup(ctx, job, wl, templateName, canCreate=(pg==nil && newJob), false)\n        if err: return nil, err\n        // sync delegated minCount (existing logic)\n        ...\n        return pg, nil\n\n    // manageBoth path:\n    wl, err = getOrCreateWorkload(ctx, job, newJob)\n    // NOTE: Workload is created even for a suspended new Job (invariant CS-1).\n    if err || wl == nil: return nil, err\n\n    pgName = GeneratePodGroupName(wl.Name, wl.Spec.PodGroupTemplates[0].Name, job.UID)\n    pg, err = getPodGroup(job.Namespace, pgName)\n    if err: return nil, err\n\n    if suspended:\n        _, err = deletePodGroupIfOwned(ctx, job, pg)\n        if err: return nil, err\n        // Still sync minCount on the retained Workload (invariant S-6).\n        if err = syncGangMinCount(ctx, job, wl, nil); err: return nil, err\n        return nil, nil\n\n    // Resume / normal path:\n    if pg != nil && pg.DeletionTimestamp != nil:\n        return nil, nil  // wait for old PodGroup to be gone (invariant R-2)\n\n    // canCreate: new job OR resuming (no pods, was previously suspended).\n    // The existing getOrCreatePodGroup already handles \"pg present → reuse\".\n    canCreate = (pg == nil) && (newJob || isResuming(job))\n    pg, err = getOrCreatePodGroup(ctx, job, wl, wl.Spec.PodGroupTemplates[0].Name, canCreate, true)\n    if err: return nil, err\n\n    if err = syncGangMinCount(ctx, job, wl, pg); err: return nil, err\n    return pg, nil\n```\n\n**Critical detail — `canCreate` for resume:** The existing `isNewJob` returns `false` for a Job that has a `JobSuspended` condition (line 379 of the current code). This means after the first suspension cycle, `newJob = false`, so `canCreate = false`, and the PodGroup would never be recreated on resume. The implementer **must** add a second creation-eligibility condition: a Job that is not suspended, has no pods, and has a `JobSuspended=True` condition (i.e., it was previously suspended and is now resuming) is eligible to have its PodGroup created.\n\nAdd helper:\n\n```go\n// isResumingJob returns true when the Job was previously suspended and is now\n// resuming: spec.suspend is false (or nil), there are no pods, and the Job\n// carries a JobSuspended=True condition from a prior suspension cycle.\nfunc isResumingJob(job *batch.Job, pods []*v1.Pod) bool {\n    if jobSuspended(job) {\n        return false // still suspended\n    }\n    if len(pods) != 0 {\n        return false // already has pods\n    }\n    cond := findConditionByType(job.Status.Conditions, batch.JobSuspended)\n    return cond != nil && cond.Status == v1.ConditionTrue\n}\n```\n\nThen `canCreate` for PodGroup becomes:\n```go\ncanCreate := pg == nil && (newJob || isResumingJob(job, pods))\n```\n\nThis correctly handles:\n- First-time creation (newJob=true, no prior suspension).\n- Resume after suspension (isResumingJob=true, pg was deleted).\n- Already-started Job (both false → no creation).\n\n### 4.3 Refactor `getOrCreateDelegatedPodGroup`\n\nThe current `getOrCreateDelegatedPodGroup` function bundles Workload resolution, PodGroup lookup, creation, and minCount sync. To add suspend/resume cleanly, the implementer should either:\n\n**Option A (preferred — minimal diff):** Add suspend/resume checks at the top of `getOrCreateDelegatedPodGroup`, before the existing `getOrCreatePodGroup` call:\n\n```go\nfunc (jm *Controller) getOrCreateDelegatedPodGroup(ctx context.Context,\n    job *batch.Job, pods []*v1.Pod, canCreate bool) (*schedulingv1beta1.PodGroup, error) {\n    // ... existing annotation validation and Workload/template resolution ...\n\n    pgName := workloadbuilder.GeneratePodGroupName(parentWorkload.Name, template.Name, job.UID)\n    pg, err := jm.getPodGroup(job.Namespace, pgName)\n    if err != nil {\n        return nil, err\n    }\n\n    // Suspend: delete controller-owned PodGroup, release scheduler resources.\n    if jobSuspended(job) {\n        _, err := jm.deletePodGroupIfOwned(ctx, job, pg)\n        return nil, err\n    }\n\n    // Resume: wait for terminating PodGroup to be fully gone.\n    if pg != nil && pg.DeletionTimestamp != nil {\n        return nil, nil\n    }\n\n    // Normal / resume-create path (existing logic).\n    pg",
+    "toolCalls": []
+  }
+]

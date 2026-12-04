@@ -1,0 +1,113 @@
+{
+  "caseId": "k8s-132339",
+  "repository": "kubernetes/kubernetes",
+  "repoDefaultSpdx": "Apache-2.0",
+  "licensePath": "LICENSE",
+  "noticePath": null,
+  "documentRights": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-network/5311-relaxed-validation-for-service-names/README.md",
+    "pinnedCommit": "afc307375e975b0a39570e0b5eeabafeafe770c1",
+    "url": "https://github.com/kubernetes/enhancements/blob/afc307375e975b0a39570e0b5eeabafeafe770c1/keps/sig-network/5311-relaxed-validation-for-service-names/README.md",
+    "sha256": "07a0f9c5fe4454303546e24234fb4e2b1c543d3c1fd522d6cb7f968d9e524760",
+    "includedPaths": [],
+    "spdxDetected": null,
+    "copyrightLines": [],
+    "needsManualHeaderCheck": true
+  },
+  "touchedFilesCount": 8,
+  "touchedFiles": [
+    {
+      "filename": "pkg/apis/core/validation/validation.go",
+      "status": "modified",
+      "additions": 17,
+      "deletions": 4,
+      "patchHeaderCheck": {
+        "spdxDetected": null,
+        "copyrightLines": [],
+        "needsManualHeaderCheck": true
+      }
+    },
+    {
+      "filename": "pkg/apis/core/validation/validation_test.go",
+      "status": "modified",
+      "additions": 36,
+      "deletions": 8,
+      "patchHeaderCheck": {
+        "spdxDetected": null,
+        "copyrightLines": [],
+        "needsManualHeaderCheck": true
+      }
+    },
+    {
+      "filename": "pkg/apis/networking/validation/validation.go",
+      "status": "modified",
+      "additions": 49,
+      "deletions": 5,
+      "patchHeaderCheck": {
+        "spdxDetected": null,
+        "copyrightLines": [],
+        "needsManualHeaderCheck": true
+      }
+    },
+    {
+      "filename": "pkg/apis/networking/validation/validation_test.go",
+      "status": "modified",
+      "additions": 294,
+      "deletions": 4,
+      "patchHeaderCheck": {
+        "spdxDetected": null,
+        "copyrightLines": [],
+        "needsManualHeaderCheck": true
+      }
+    },
+    {
+      "filename": "pkg/features/kube_features.go",
+      "status": "modified",
+      "additions": 10,
+      "deletions": 0,
+      "patchHeaderCheck": {
+        "spdxDetected": null,
+        "copyrightLines": [],
+        "needsManualHeaderCheck": true
+      }
+    },
+    {
+      "filename": "test/compatibility_lifecycle/reference/versioned_feature_list.yaml",
+      "status": "modified",
+      "additions": 6,
+      "deletions": 0,
+      "patchHeaderCheck": {
+        "spdxDetected": null,
+        "copyrightLines": [],
+        "needsManualHeaderCheck": true
+      }
+    },
+    {
+      "filename": "test/e2e/network/dns.go",
+      "status": "modified",
+      "additions": 30,
+      "deletions": 0,
+      "patchHeaderCheck": {
+        "spdxDetected": null,
+        "copyrightLines": [],
+        "needsManualHeaderCheck": true
+      }
+    },
+    {
+      "filename": "test/integration/service/service_test.go",
+      "status": "modified",
+      "additions": 92,
+      "deletions": 0,
+      "patchHeaderCheck": {
+        "spdxDetected": null,
+        "copyrightLines": [],
+        "needsManualHeaderCheck": true
+      }
+    }
+  ],
+  "distributionRoute": "bundle-with-notices",
+  "humanDecisionBy": "@roshanmadhushanka",
+  "humanDecisionAt": "2026-11-30T20:19:45Z",
+  "status": "cleared"
+}

@@ -1,0 +1,70 @@
+{
+  "caseId": "k8s-115940",
+  "familyId": "KEP-2926",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "historical-pre-2025",
+  "pr": {
+    "number": 115940,
+    "url": "https://github.com/kubernetes/kubernetes/pull/115940",
+    "title": "Allow mutating schedulingGates in the Pod template for suspended Jobs",
+    "author": "ahg-g",
+    "createdAt": "2023-02-21T23:26:23Z",
+    "mergedAt": "2023-02-28T16:51:17Z",
+    "baseCommit": "67f4f9ad5a3d8653b63652774442a09e7780b78b",
+    "resultCommit": "e519921666b760b782b46a29179997ab97671068",
+    "headCommit": "5bca18254491fa0a3485397310ebfce84e548730",
+    "kind": "merge",
+    "changedFiles": 2,
+    "coreLines": 9
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-scheduling/2926-job-mutable-scheduling-directives/README.md",
+    "kind": "md",
+    "pinnedCommit": "42a4b1c8a18780cf1d5c2460113d59b246002548",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/42a4b1c8a18780cf1d5c2460113d59b246002548/keps/sig-scheduling/2926-job-mutable-scheduling-directives/README.md",
+    "sha256": "27937da2829a0e3ba3eff05556bd08de0a6381f3cbbe38c1d232c8b500fbbee7",
+    "words": 2135,
+    "substantiveSections": 17,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "prow-commands",
+    "independentReviewers": [
+      "liggitt"
+    ],
+    "latestApprovalAt": "2023-02-28T15:39:56.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": "@roshanmadhushanka",
+    "status": "cleared"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.20-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './pkg/apis/batch/validation'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "excluded",
+    "humanMapper1": "@roshanmadhushanka",
+    "humanMapper2": null,
+    "exclusionReason": "1-line single-field addition where the task prompt reveals the change (high NO-DOC contamination risk) and schedulingGates is missing from Design Details (only in Summary and Implementation History)."
+  }
+}

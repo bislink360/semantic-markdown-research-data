@@ -1,0 +1,25 @@
+Third-Party Open-Source Notices
+================================
+
+The following material in this repository originates from:
+  - kubernetes/enhancements (https://github.com/kubernetes/enhancements)
+  - kubernetes/kubernetes   (https://github.com/kubernetes/kubernetes)
+
+  * Specification files under data/spec-violation-corpus/cases/*/public/ and
+    handoffs/mapper2-k8s-18/*/public/ (spec.md, spec.numbered.txt, and the files
+    derived from them: spec.smd, rules.md, sections.json and the span files).
+  * Pull request diffs and unit test excerpts in the evaluator/ folders of the cases.
+  * Kubernetes source and test excerpts quoted in the episode transcripts, patches
+    and reports under experiment/runs/.
+
+Copyright The Kubernetes Authors. Licensed under the Apache License, Version 2.0.
+A copy of the license is in the LICENSE file and at
+https://www.apache.org/licenses/LICENSE-2.0.
+
+The spec.smd files are modified versions of the upstream specifications: typed
+Semantic Markdown markup was added around the original text, and the original prose
+lines were kept unchanged.
+
+Cases whose case.json has rights.distributionRoute = "pinned-reconstruction-only"
+include only pinned commit SHAs and metadata, so that they can be rebuilt locally
+without redistributing the upstream text.

@@ -1,0 +1,21 @@
+{
+  "_instructions": [
+    "HUMAN MAPPER WORKSHEET — Do not share Mapper 1 and Mapper 2 files before independent completion.",
+    "Read public/spec.numbered.txt and evaluator/pr-files.json.",
+    "List each atomic behavioral obligation stated in the PINNED PRE-CHANGE document that the PR implements or must preserve.",
+    "For cross-section obligations, sufficientSpans MUST come from >=2 DISTINCT top-level headings separated by >15 lines (never preamble/intro).",
+    "requestedChange must contain ONLY genuinely new post-doc requirements, NEVER leaking the tested pre-existing constraint."
+  ],
+  "caseId": "k8s-130564",
+  "familyId": "KEP-4974",
+  "mapperSlot": "mapper1",
+  "mapperName": "@roshanmadhushanka",
+  "completedAt": "2026-12-01T05:53:41Z",
+  "disposition": "exclude",
+  "exclusionReason": "Pinned KEP-4974 (L279-292) explicitly marks managed-by label vs ManagedFields as UNRESOLVED (neither label key nor value is specified), and endpoints_controller_test.go couples directly to unexported package constants labelManagedBy and controllerName.",
+  "taskPromptDraft": {
+    "summary": null,
+    "requestedChange": null
+  },
+  "obligations": []
+}

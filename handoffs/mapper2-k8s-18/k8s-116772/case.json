@@ -1,0 +1,71 @@
+{
+  "caseId": "k8s-116772",
+  "familyId": "KEP-3488",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "historical-pre-2025",
+  "pr": {
+    "number": 116772,
+    "url": "https://github.com/kubernetes/kubernetes/pull/116772",
+    "title": "ValidatingAdmissionPolicy: fix policy object validation",
+    "author": "jiahuif",
+    "createdAt": "2023-03-20T17:59:09Z",
+    "mergedAt": "2023-03-20T22:21:11Z",
+    "baseCommit": "15894cfc85cab64df081bb753b8ccf32a243da68",
+    "resultCommit": "c9ff2866682432075da1a961bc5c3f681b34c8ea",
+    "headCommit": "33c3fe3f748038ccf4f60d8832bfa38e43e5021f",
+    "kind": "merge",
+    "changedFiles": 2,
+    "coreLines": 51
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-api-machinery/3488-cel-admission-control/README.md",
+    "kind": "md",
+    "pinnedCommit": "5b258a990adabc2ffdc9d84581ea6ed696f7ce6c",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/5b258a990adabc2ffdc9d84581ea6ed696f7ce6c/keps/sig-api-machinery/3488-cel-admission-control/README.md",
+    "sha256": "a0c20027dcfae35825b29c19fe91a0fa655d68b73a9aaabb8cc95731523df9dc",
+    "words": 14512,
+    "substantiveSections": 66,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "prow-commands",
+    "independentReviewers": [
+      "cici37",
+      "liggitt"
+    ],
+    "latestApprovalAt": "2023-03-20T21:23:59.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": "@roshanmadhushanka",
+    "status": "cleared"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.20-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './pkg/apis/admissionregistration/validation'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "blinded-for-mapper2",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "caseId": "k8s-119078",
+  "familyId": "KEP-3063",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "historical-pre-2025",
+  "pr": {
+    "number": 119078,
+    "url": "https://github.com/kubernetes/kubernetes/pull/119078",
+    "title": "dra: scheduler queueing hints",
+    "author": "pohly",
+    "createdAt": "2023-07-04T15:55:43Z",
+    "mergedAt": "2023-07-12T12:55:13Z",
+    "baseCommit": "a8b90c9008609913c3b9b8f5b146e68d9ec8146f",
+    "resultCommit": "529eeb78efb26a3710ebbc65e8b8bfccc8fcafa7",
+    "headCommit": "6f1a29520febfdb717a9f7ece46ca1ba91a9e79d",
+    "kind": "merge",
+    "changedFiles": 3,
+    "coreLines": 276
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-node/3063-dynamic-resource-allocation/README.md",
+    "kind": "md",
+    "pinnedCommit": "ab8951b2565a4a0fddb677932df827791742a877",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/ab8951b2565a4a0fddb677932df827791742a877/keps/sig-node/3063-dynamic-resource-allocation/README.md",
+    "sha256": "b7235609c8f81395d8f973fa867a8eb845a5184eeb1119664a1cfa6525170b1f",
+    "words": 16489,
+    "substantiveSections": 58,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "github-review",
+    "independentReviewers": [
+      "sanposhiho"
+    ],
+    "latestApprovalAt": "2023-07-12T11:17:27.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": null,
+    "status": "pending"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.20-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './pkg/scheduler/framework/plugins/dynamicresources'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

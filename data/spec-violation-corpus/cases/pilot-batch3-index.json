@@ -1,0 +1,606 @@
+{
+  "generatedAt": "2026-12-01T02:17:12.126Z",
+  "count": 32,
+  "cases": [
+    {
+      "caseId": "k8s-113697",
+      "familyId": "KEP-3299",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "historical-pre-2025",
+      "specWords": 4283,
+      "topLevelSections": 9,
+      "substantiveSections": 18,
+      "changedFiles": 4,
+      "coreLines": 36,
+      "unitTestFiles": [
+        "staging/src/k8s.io/apiserver/pkg/apis/config/validation/validation_test.go",
+        "staging/src/k8s.io/apiserver/pkg/server/options/encryptionconfig/config_test.go"
+      ],
+      "title": "[KMS]: add validation for duplicate kms config name when auto reload is enabled",
+      "specSha256": "229ba7750e03",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-123431",
+      "familyId": "KEP-3331",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "historical-pre-2025",
+      "specWords": 5314,
+      "topLevelSections": 11,
+      "substantiveSections": 22,
+      "changedFiles": 3,
+      "coreLines": 37,
+      "unitTestFiles": [
+        "staging/src/k8s.io/apiserver/pkg/apis/apiserver/validation/validation_test.go"
+      ],
+      "title": "Support multiple JWT authenticators with structured authn config",
+      "specSha256": "3246b44baaba",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-132800",
+      "familyId": "KEP-5018",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "fresh-2025-2026",
+      "specWords": 3704,
+      "topLevelSections": 9,
+      "substantiveSections": 19,
+      "changedFiles": 3,
+      "coreLines": 161,
+      "unitTestFiles": [
+        "pkg/controller/resourceclaim/controller_test.go"
+      ],
+      "title": "DRAAdminAccess: update resourceclaim_controller metrics",
+      "specSha256": "70fa5668a6b2",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-134875",
+      "familyId": "KEP-4680",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "fresh-2025-2026",
+      "specWords": 4284,
+      "topLevelSections": 10,
+      "substantiveSections": 19,
+      "changedFiles": 3,
+      "coreLines": 130,
+      "unitTestFiles": [
+        "pkg/kubelet/cm/dra/manager_test.go"
+      ],
+      "title": "Fix bug in reporting health for templated and renamed DRA claims",
+      "specSha256": "223e4c8fb73d",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-137629",
+      "familyId": "KEP-2535",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "fresh-2025-2026",
+      "specWords": 5985,
+      "topLevelSections": 11,
+      "substantiveSections": 29,
+      "changedFiles": 8,
+      "coreLines": 58,
+      "unitTestFiles": [
+        "pkg/kubelet/images/pullmanager/image_pull_manager_test.go",
+        "pkg/kubelet/images/pullmanager/image_pull_policies_test.go"
+      ],
+      "title": "Image Pulling Authorization: fix the allowlisting policy",
+      "specSha256": "d563f633d6be",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-143062",
+      "familyId": "KEP-6404",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "fresh-2025-2026",
+      "specWords": 2711,
+      "topLevelSections": 11,
+      "substantiveSections": 10,
+      "changedFiles": 4,
+      "coreLines": 45,
+      "unitTestFiles": [
+        "staging/src/k8s.io/apiserver/pkg/storage/cacher/watch_cache_test.go"
+      ],
+      "title": "Pass unparsed resourceVersion down to watchCache allowing for support of consistent get",
+      "specSha256": "3f51b5d7cf04",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-143304",
+      "familyId": "KEP-6268",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "fresh-2025-2026",
+      "specWords": 8050,
+      "topLevelSections": 9,
+      "substantiveSections": 30,
+      "changedFiles": 5,
+      "coreLines": 84,
+      "unitTestFiles": [
+        "staging/src/k8s.io/apiserver/pkg/storage/cacher/cache_watcher_test.go",
+        "staging/src/k8s.io/apiserver/pkg/storage/cacher/watch_cache_interval_test.go"
+      ],
+      "title": "Enforce that RV in watch cache interval should not be decreasing and use that to simplify watch RV computation",
+      "specSha256": "33091088cd1c",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-144434",
+      "familyId": "KEP-6032",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "fresh-2025-2026",
+      "specWords": 2339,
+      "topLevelSections": 9,
+      "substantiveSections": 12,
+      "changedFiles": 3,
+      "coreLines": 119,
+      "unitTestFiles": [
+        "pkg/proxy/nftables/proxier_test.go"
+      ],
+      "title": "Don't reject localhost nodeport connections when feature is disabled",
+      "specSha256": "dac097760ee3",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-116772",
+      "familyId": "KEP-3488",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "historical-pre-2025",
+      "specWords": 14512,
+      "topLevelSections": 13,
+      "substantiveSections": 66,
+      "changedFiles": 2,
+      "coreLines": 51,
+      "unitTestFiles": [
+        "pkg/apis/admissionregistration/validation/validation_test.go"
+      ],
+      "title": "ValidatingAdmissionPolicy: fix policy object validation",
+      "specSha256": "a0c20027dcfa",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-128857",
+      "familyId": "KEP-4828",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "fresh-2025-2026",
+      "specWords": 1815,
+      "topLevelSections": 10,
+      "substantiveSections": 7,
+      "changedFiles": 8,
+      "coreLines": 44,
+      "unitTestFiles": [
+        "pkg/kubelet/server/auth_test.go",
+        "pkg/kubelet/server/server_test.go",
+        "staging/src/k8s.io/component-base/zpages/flagz/flagz_test.go"
+      ],
+      "title": "feat: Add flagz endpoint for kubelet",
+      "specSha256": "a544a7a00fca",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-129477",
+      "familyId": "KEP-1287",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "fresh-2025-2026",
+      "specWords": 9524,
+      "topLevelSections": 10,
+      "substantiveSections": 52,
+      "changedFiles": 5,
+      "coreLines": 37,
+      "unitTestFiles": [
+        "pkg/kubelet/status/state/state_checkpoint_test.go"
+      ],
+      "title": "[FG:InPlacePodVerticalScaling] Improve allocated resources checkpointing",
+      "specSha256": "10c81bf92d6e",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-129657",
+      "familyId": "KEP-4568",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "fresh-2025-2026",
+      "specWords": 2663,
+      "topLevelSections": 9,
+      "substantiveSections": 13,
+      "changedFiles": 6,
+      "coreLines": 61,
+      "unitTestFiles": [
+        "staging/src/k8s.io/apiserver/pkg/storage/cacher/cacher_whitebox_test.go",
+        "staging/src/k8s.io/apiserver/pkg/storage/cacher/ready_test.go",
+        "staging/src/k8s.io/apiserver/pkg/storage/cacher/util_test.go"
+      ],
+      "title": "storage/cacher/ready: dynamically calculate the retryAfterSeconds",
+      "specSha256": "6f8666e3e8ff",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-130564",
+      "familyId": "KEP-4974",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "fresh-2025-2026",
+      "specWords": 3287,
+      "topLevelSections": 9,
+      "substantiveSections": 25,
+      "changedFiles": 2,
+      "coreLines": 41,
+      "unitTestFiles": [
+        "pkg/controller/endpoint/endpoints_controller_test.go"
+      ],
+      "title": "Add \"endpoints.kubernetes.io/managed-by\" label to Endpoints",
+      "specSha256": "519ab6866ed4",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-135629",
+      "familyId": "KEP-1710",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "fresh-2025-2026",
+      "specWords": 11979,
+      "topLevelSections": 11,
+      "substantiveSections": 45,
+      "changedFiles": 5,
+      "coreLines": 67,
+      "unitTestFiles": [
+        "pkg/controller/volume/selinuxwarning/selinux_warning_controller_test.go"
+      ],
+      "title": "selinux: Fix the controller to ignore finished pods",
+      "specSha256": "bac6fa4466b6",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-137065",
+      "familyId": "KEP-4020",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "fresh-2025-2026",
+      "specWords": 5116,
+      "topLevelSections": 10,
+      "substantiveSections": 23,
+      "changedFiles": 5,
+      "coreLines": 53,
+      "unitTestFiles": [
+        "staging/src/k8s.io/apiserver/pkg/util/peerproxy/peer_discovery_test.go",
+        "staging/src/k8s.io/apiserver/pkg/util/peerproxy/peerproxy_handler_test.go"
+      ],
+      "title": "Add more metrics for Mixed Version Proxy",
+      "specSha256": "c57a403cd683",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-139025",
+      "familyId": "KEP-5647",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "fresh-2025-2026",
+      "specWords": 2980,
+      "topLevelSections": 10,
+      "substantiveSections": 21,
+      "changedFiles": 7,
+      "coreLines": 96,
+      "unitTestFiles": [
+        "pkg/controller/podautoscaler/horizontal_test.go"
+      ],
+      "title": "Add the ability for the hpa controller to read its own writes",
+      "specSha256": "6d723a3ec58f",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-140314",
+      "familyId": "KEP-5554",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "fresh-2025-2026",
+      "specWords": 8971,
+      "topLevelSections": 10,
+      "substantiveSections": 28,
+      "changedFiles": 7,
+      "coreLines": 188,
+      "unitTestFiles": [
+        "pkg/kubelet/cm/cpumanager/cpu_manager_test.go",
+        "pkg/kubelet/cm/cpumanager/state/state_checkpoint_test.go",
+        "pkg/kubelet/cm/cpumanager/state/state_test.go"
+      ],
+      "title": "[FG: InPlacePodVerticalScalingExclusiveCPUs] Add state management to support resize in checkpoint v4",
+      "specSha256": "305acb20b10b",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-142665",
+      "familyId": "KEP-3721",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "fresh-2025-2026",
+      "specWords": 3716,
+      "topLevelSections": 10,
+      "substantiveSections": 18,
+      "changedFiles": 5,
+      "coreLines": 56,
+      "unitTestFiles": [
+        "pkg/kubelet/kubelet_pods_test.go",
+        "pkg/kubelet/util/env/env_util_test.go"
+      ],
+      "title": "kubelet: fix FileKeyRef optional file, empty value and whitespace parsing",
+      "specSha256": "6ab864dff6f7",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-142759",
+      "familyId": "KEP-5866",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "fresh-2025-2026",
+      "specWords": 3438,
+      "topLevelSections": 10,
+      "substantiveSections": 26,
+      "changedFiles": 5,
+      "coreLines": 110,
+      "unitTestFiles": [
+        "staging/src/k8s.io/apiserver/pkg/storage/cacher/cacher_whitebox_test.go",
+        "staging/src/k8s.io/apiserver/pkg/storage/selection_predicate_test.go"
+      ],
+      "title": "Consolidate watch cache object matching in SelectionPredicate",
+      "specSha256": "dbc262f8f07d",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-134934",
+      "familyId": "KEP-4330",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "fresh-2025-2026",
+      "specWords": 6085,
+      "topLevelSections": 5,
+      "substantiveSections": 20,
+      "changedFiles": 7,
+      "coreLines": 117,
+      "unitTestFiles": [
+        "pkg/features/client_adapter_test.go",
+        "staging/src/k8s.io/client-go/features/features_test.go"
+      ],
+      "title": "change client go default features to versioned",
+      "specSha256": "f6997fc76738",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-134746",
+      "familyId": "KEP-4781",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "fresh-2025-2026",
+      "specWords": 2388,
+      "topLevelSections": 10,
+      "substantiveSections": 8,
+      "changedFiles": 9,
+      "coreLines": 116,
+      "unitTestFiles": [
+        "pkg/kubelet/prober/worker_test.go"
+      ],
+      "title": "KEP-4781: Restarting kubelet does not change pod status",
+      "specSha256": "cb218a684108",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-140122",
+      "familyId": "KEP-5836",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "fresh-2025-2026",
+      "specWords": 8706,
+      "topLevelSections": 9,
+      "substantiveSections": 44,
+      "changedFiles": 9,
+      "coreLines": 197,
+      "unitTestFiles": [
+        "pkg/kubelet/kubelet_test.go",
+        "pkg/kubelet/status/status_manager_test.go"
+      ],
+      "title": "[InPlacePodVerticalScaling] add metrics to determine deferred resize duration and priority",
+      "specSha256": "c8d71dc78bda",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-142837",
+      "familyId": "KEP-6252",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "fresh-2025-2026",
+      "specWords": 4117,
+      "topLevelSections": 10,
+      "substantiveSections": 22,
+      "changedFiles": 10,
+      "coreLines": 85,
+      "unitTestFiles": [
+        "cmd/kubelet/app/server_test.go",
+        "pkg/kubelet/cm/cgroup_manager_linux_test.go",
+        "pkg/kubelet/cm/node_container_manager_linux_test.go",
+        "pkg/kubelet/cm/qos_container_manager_linux_test.go"
+      ],
+      "title": "kubelet: support hugepages in `--system-reserved` and `--kube-reserved` flags",
+      "specSha256": "4bd4a5e2a67d",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-143284",
+      "familyId": "KEP-5972",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "fresh-2025-2026",
+      "specWords": 5545,
+      "topLevelSections": 9,
+      "substantiveSections": 34,
+      "changedFiles": 10,
+      "coreLines": 118,
+      "unitTestFiles": [
+        "pkg/kubelet/container/sync_result_test.go",
+        "pkg/kubelet/images/image_manager_test.go",
+        "pkg/kubelet/kuberuntime/kuberuntime_manager_test.go",
+        "pkg/kubelet/pod_workers_test.go"
+      ],
+      "title": "kubelet: add sync_result_errors_total and pod_worker_errors_total metrics",
+      "specSha256": "130fd9e2eb79",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-108013",
+      "familyId": "KEP-2876",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "historical-pre-2025",
+      "specWords": 8840,
+      "topLevelSections": 9,
+      "substantiveSections": 39,
+      "changedFiles": 5,
+      "coreLines": 138,
+      "unitTestFiles": [
+        "staging/src/k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/validation/validation_test.go",
+        "staging/src/k8s.io/apiextensions-apiserver/pkg/apiserver/schema/cel/compilation_test.go"
+      ],
+      "title": "Forbid CEL transition rules on unmergeable CRD subschemas.",
+      "specSha256": "c036c062d799",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-137637",
+      "familyId": "KEP-2570",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "fresh-2025-2026",
+      "specWords": 6619,
+      "topLevelSections": 11,
+      "substantiveSections": 27,
+      "changedFiles": 2,
+      "coreLines": 26,
+      "unitTestFiles": [
+        "pkg/kubelet/cm/qos_container_manager_linux_test.go"
+      ],
+      "title": "KEP-2570: setMemoryQoS clears memory.min when requests 0",
+      "specSha256": "c8fed64bb2ea",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-113315",
+      "familyId": "KEP-3077",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "historical-pre-2025",
+      "specWords": 5842,
+      "topLevelSections": 9,
+      "substantiveSections": 38,
+      "changedFiles": 5,
+      "coreLines": 183,
+      "unitTestFiles": [
+        "pkg/controller/resourcequota/resource_quota_controller_test.go"
+      ],
+      "title": "resourcequota: use contextual logging",
+      "specSha256": "c8908bef532e",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-119078",
+      "familyId": "KEP-3063",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "historical-pre-2025",
+      "specWords": 16489,
+      "topLevelSections": 10,
+      "substantiveSections": 58,
+      "changedFiles": 3,
+      "coreLines": 276,
+      "unitTestFiles": [
+        "pkg/scheduler/framework/plugins/dynamicresources/dynamicresources_test.go"
+      ],
+      "title": "dra: scheduler queueing hints",
+      "specSha256": "b7235609c8f8",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-124958",
+      "familyId": "KEP-4247",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "historical-pre-2025",
+      "specWords": 3962,
+      "topLevelSections": 10,
+      "substantiveSections": 27,
+      "changedFiles": 2,
+      "coreLines": 35,
+      "unitTestFiles": [
+        "pkg/scheduler/framework/plugins/volumebinding/volume_binding_test.go"
+      ],
+      "title": "volumebinding: scheduler queueing hints - StorageClass",
+      "specSha256": "ba04ca61d59d",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-143445",
+      "familyId": "KEP-6395",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "fresh-2025-2026",
+      "specWords": 6059,
+      "topLevelSections": 9,
+      "substantiveSections": 38,
+      "changedFiles": 4,
+      "coreLines": 25,
+      "unitTestFiles": [
+        "plugin/pkg/auth/authorizer/node/graph_populator_test.go",
+        "plugin/pkg/auth/authorizer/node/node_authorizer_test.go"
+      ],
+      "title": "auth/node: update NodeAuthorizer graph edges when pod volumes change",
+      "specSha256": "0bc369cd9630",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-137300",
+      "familyId": "KEP-3104",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "fresh-2025-2026",
+      "specWords": 3148,
+      "topLevelSections": 10,
+      "substantiveSections": 16,
+      "changedFiles": 3,
+      "coreLines": 174,
+      "unitTestFiles": [
+        "staging/src/k8s.io/kubectl/pkg/cmd/kuberc/set_test.go"
+      ],
+      "title": "Add credential plugin`kubectl kuberc set` options",
+      "specSha256": "482c1e8f25b5",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-142695",
+      "familyId": "KEP-5958",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "fresh-2025-2026",
+      "specWords": 3255,
+      "topLevelSections": 10,
+      "substantiveSections": 16,
+      "changedFiles": 10,
+      "coreLines": 143,
+      "unitTestFiles": [
+        "staging/src/k8s.io/client-go/rest/client_test.go",
+        "staging/src/k8s.io/client-go/rest/config_test.go",
+        "staging/src/k8s.io/client-go/rest/request_test.go"
+      ],
+      "title": "KEP-5958: Add client-go DropManagedFields and use it in kube-controller-manager",
+      "specSha256": "dd5465a81172",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    }
+  ]
+}

@@ -1,0 +1,381 @@
+{
+  "generatedAt": "2026-11-30T09:00:03.801Z",
+  "count": 20,
+  "cases": [
+    {
+      "caseId": "k8s-129661",
+      "familyId": "KEP-4381",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "fresh-2025-2026",
+      "specWords": 18834,
+      "topLevelSections": 10,
+      "substantiveSections": 65,
+      "changedFiles": 6,
+      "coreLines": 128,
+      "unitTestFiles": [
+        "pkg/apis/resource/validation/validation_resourceclaim_test.go",
+        "staging/src/k8s.io/dynamic-resource-allocation/cel/compile_test.go"
+      ],
+      "title": "DRA CEL: add missing size estimator",
+      "specSha256": "5f8d94225461",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-132868",
+      "familyId": "KEP-127",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "fresh-2025-2026",
+      "specWords": 8156,
+      "topLevelSections": 10,
+      "substantiveSections": 36,
+      "changedFiles": 4,
+      "coreLines": 44,
+      "unitTestFiles": [
+        "pkg/api/pod/util_test.go",
+        "pkg/apis/core/validation/validation_test.go"
+      ],
+      "title": "KEP-127 - validation: Return an error if user namespaces are used with volumeDevices",
+      "specSha256": "f545193aaa38",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-134882",
+      "familyId": "KEP-753",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "fresh-2025-2026",
+      "specWords": 9505,
+      "topLevelSections": 11,
+      "substantiveSections": 49,
+      "changedFiles": 6,
+      "coreLines": 333,
+      "unitTestFiles": [
+        "pkg/apis/core/validation/validation_test.go",
+        "pkg/scheduler/framework/plugins/dynamicresources/dynamicresources_test.go"
+      ],
+      "title": "Fix non-sidecar init container device requests",
+      "specSha256": "ba9ef6b591cb",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-142830",
+      "familyId": "KEP-6012",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "fresh-2025-2026",
+      "specWords": 17511,
+      "topLevelSections": 10,
+      "substantiveSections": 62,
+      "changedFiles": 3,
+      "coreLines": 44,
+      "unitTestFiles": [
+        "pkg/apis/scheduling/validation/validation_test.go",
+        "test/declarative_validation/scheduling/workload/declarative_validation_test.go"
+      ],
+      "title": "Extend workload API validations",
+      "specSha256": "0aa0b3a57f51",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-143127",
+      "familyId": "KEP-5547",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "fresh-2025-2026",
+      "specWords": 12939,
+      "topLevelSections": 10,
+      "substantiveSections": 55,
+      "changedFiles": 5,
+      "coreLines": 42,
+      "unitTestFiles": [
+        "pkg/apis/batch/validation/validation_test.go",
+        "staging/src/k8s.io/component-helpers/scheduling/schedulingv1/workloadbuilder/names_test.go"
+      ],
+      "title": "[WAS] KEP-5547: UID-aware PodGroup names and reject spec.scheduling with template schedulingGroup",
+      "specSha256": "46efbce509f7",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-143695",
+      "familyId": "KEP-5710",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "fresh-2025-2026",
+      "specWords": 11472,
+      "topLevelSections": 6,
+      "substantiveSections": 32,
+      "changedFiles": 4,
+      "coreLines": 43,
+      "unitTestFiles": [
+        "pkg/apis/scheduling/validation/validation_test.go",
+        "pkg/registry/scheduling/workload/strategy_test.go",
+        "test/declarative_validation/scheduling/workload/declarative_validation_test.go"
+      ],
+      "title": "scheduler: Require one preemptionPolicy per Workload",
+      "specSha256": "9cf8afdabbee",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-129874",
+      "familyId": "KEP-3243",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "fresh-2025-2026",
+      "specWords": 3113,
+      "topLevelSections": 10,
+      "substantiveSections": 16,
+      "changedFiles": 8,
+      "coreLines": 141,
+      "unitTestFiles": [
+        "pkg/api/pod/util_test.go",
+        "pkg/apis/core/validation/validation_test.go",
+        "pkg/registry/core/pod/strategy_test.go"
+      ],
+      "title": "Change the implementation design of matchLabelKeys in PodTopologySpread to be aligned with PodAffinity",
+      "specSha256": "dea4e00051bf",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-132339",
+      "familyId": "KEP-5311",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "fresh-2025-2026",
+      "specWords": 1606,
+      "topLevelSections": 9,
+      "substantiveSections": 10,
+      "changedFiles": 8,
+      "coreLines": 91,
+      "unitTestFiles": [
+        "pkg/apis/core/validation/validation_test.go",
+        "pkg/apis/networking/validation/validation_test.go"
+      ],
+      "title": "KEP-5311 Relaxed validation for Services names",
+      "specSha256": "07a0f9c5fe44",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-129993",
+      "familyId": "KEP-4412",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "fresh-2025-2026",
+      "specWords": 4304,
+      "topLevelSections": 11,
+      "substantiveSections": 19,
+      "changedFiles": 3,
+      "coreLines": 43,
+      "unitTestFiles": [
+        "plugin/pkg/admission/noderestriction/admission_test.go"
+      ],
+      "title": "Fix service account node audience restriction for in-tree pv to csi migration",
+      "specSha256": "0ff94ef55b77",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-142789",
+      "familyId": "KEP-6283",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "fresh-2025-2026",
+      "specWords": 3025,
+      "topLevelSections": 10,
+      "substantiveSections": 21,
+      "changedFiles": 6,
+      "coreLines": 64,
+      "unitTestFiles": [
+        "plugin/pkg/admission/serviceaccount/admission_test.go"
+      ],
+      "title": "KEP-6283: use kubernetes.io/kube-apiserver-serving CTB to mount kube-apiserver trust",
+      "specSha256": "1c12251834e2",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-130705",
+      "familyId": "KEP-5073",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "fresh-2025-2026",
+      "specWords": 10827,
+      "topLevelSections": 12,
+      "substantiveSections": 42,
+      "changedFiles": 8,
+      "coreLines": 328,
+      "unitTestFiles": [
+        "pkg/apis/core/validation/validation_test.go",
+        "staging/src/k8s.io/apimachinery/pkg/runtime/scheme_test.go",
+        "staging/src/k8s.io/apiserver/pkg/registry/rest/validate_test.go",
+        "staging/src/k8s.io/apiserver/pkg/validation/metrics_test.go"
+      ],
+      "title": "[Declarative Validation] feat: add declarative validation metrics and associated runtime verification tests",
+      "specSha256": "fdc3b04d48d6",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-133120",
+      "familyId": "KEP-5229",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "fresh-2025-2026",
+      "specWords": 7123,
+      "topLevelSections": 10,
+      "substantiveSections": 36,
+      "changedFiles": 5,
+      "coreLines": 71,
+      "unitTestFiles": [
+        "pkg/scheduler/backend/api_dispatcher/api_dispatcher_test.go",
+        "pkg/scheduler/backend/api_dispatcher/call_queue_test.go"
+      ],
+      "title": "KEP-5229: Add the metrics",
+      "specSha256": "4a9fdd4bb527",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-134991",
+      "familyId": "KEP-5004",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "fresh-2025-2026",
+      "specWords": 6703,
+      "topLevelSections": 9,
+      "substantiveSections": 28,
+      "changedFiles": 3,
+      "coreLines": 44,
+      "unitTestFiles": [
+        "pkg/scheduler/framework/plugins/noderesources/fit_test.go"
+      ],
+      "title": "added device class add/update events to noderesources plugin when DRAExtendedResource feature is enabled",
+      "specSha256": "01ed2fef9975",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-136734",
+      "familyId": "KEP-5075",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "fresh-2025-2026",
+      "specWords": 7130,
+      "topLevelSections": 9,
+      "substantiveSections": 32,
+      "changedFiles": 4,
+      "coreLines": 66,
+      "unitTestFiles": [
+        "pkg/scheduler/framework/plugins/dynamicresources/dynamicresources_test.go"
+      ],
+      "title": "Fix missing GetSharedDeviceIDs bug in GatherAllocatedState",
+      "specSha256": "c076a63943d5",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-137284",
+      "familyId": "KEP-5007",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "fresh-2025-2026",
+      "specWords": 6566,
+      "topLevelSections": 10,
+      "substantiveSections": 30,
+      "changedFiles": 3,
+      "coreLines": 227,
+      "unitTestFiles": [
+        "pkg/scheduler/framework/plugins/dynamicresources/dynamicresources_test.go"
+      ],
+      "title": "DRA Device Binding Conditions: add metrics for prebind flow",
+      "specSha256": "6feb3263be5e",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-142595",
+      "familyId": "KEP-3953",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "fresh-2025-2026",
+      "specWords": 16019,
+      "topLevelSections": 13,
+      "substantiveSections": 52,
+      "changedFiles": 3,
+      "coreLines": 40,
+      "unitTestFiles": [
+        "pkg/scheduler/framework/plugins/noderesources/fit_test.go"
+      ],
+      "title": "[InPlaceNodeResourceResize] Scheduler: Re-queue nominated pods when target node allocatable decreases",
+      "specSha256": "23df55a69adc",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-142664",
+      "familyId": "KEP-5598",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "fresh-2025-2026",
+      "specWords": 6352,
+      "topLevelSections": 11,
+      "substantiveSections": 32,
+      "changedFiles": 4,
+      "coreLines": 84,
+      "unitTestFiles": [
+        "pkg/scheduler/framework/runtime/batch_test.go"
+      ],
+      "title": "Fix opportunistic batching metric accounting",
+      "specSha256": "bbacd8b8b36a",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-143615",
+      "familyId": "KEP-4671",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "fresh-2025-2026",
+      "specWords": 14387,
+      "topLevelSections": 10,
+      "substantiveSections": 57,
+      "changedFiles": 6,
+      "coreLines": 208,
+      "unitTestFiles": [
+        "pkg/scheduler/algorithm_test.go",
+        "pkg/scheduler/schedule_one_test.go"
+      ],
+      "title": "Evaluate ranked nodes in order",
+      "specSha256": "e7a4da9da197",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-133276",
+      "familyId": "KEP-5278",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "fresh-2025-2026",
+      "specWords": 5055,
+      "topLevelSections": 11,
+      "substantiveSections": 31,
+      "changedFiles": 3,
+      "coreLines": 26,
+      "unitTestFiles": [
+        "pkg/scheduler/schedule_one_test.go"
+      ],
+      "title": "KEP-5278 Stop clearing NominatedNodeName in all cases",
+      "specSha256": "5a476cf6c027",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-137783",
+      "familyId": "KEP-5284",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "fresh-2025-2026",
+      "specWords": 5108,
+      "topLevelSections": 9,
+      "substantiveSections": 31,
+      "changedFiles": 2,
+      "coreLines": 66,
+      "unitTestFiles": [
+        "staging/src/k8s.io/apiserver/pkg/endpoints/filters/impersonation/constrained_impersonation_test.go"
+      ],
+      "title": "KEP-5284: optimize constrained impersonation cache key construction",
+      "specSha256": "adac92804021",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    }
+  ]
+}

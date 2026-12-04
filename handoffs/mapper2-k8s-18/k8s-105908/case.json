@@ -1,0 +1,75 @@
+{
+  "caseId": "k8s-105908",
+  "familyId": "KEP-2579",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "historical-pre-2025",
+  "pr": {
+    "number": 105908,
+    "url": "https://github.com/kubernetes/kubernetes/pull/105908",
+    "title": "[PodSecurity] Add annotations denoting the exemption reason and the enforcement policy used",
+    "author": "stlaz",
+    "createdAt": "2021-10-26T13:19:35Z",
+    "mergedAt": "2021-11-01T20:17:47Z",
+    "baseCommit": "657412713b7ef64c42b51ef6152fdd5ae631d8c6",
+    "resultCommit": "ac2d872ed934f9fccb9f83499e652dc04d7802c9",
+    "headCommit": "037daeb4fdb9daf74dc18705af32673a100b8a8f",
+    "kind": "merge",
+    "changedFiles": 3,
+    "coreLines": 54
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-auth/2579-psp-replacement/README.md",
+    "kind": "md",
+    "pinnedCommit": "9e5e92ec0a693f114a687f05c909ec3d0ca1ea0a",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/9e5e92ec0a693f114a687f05c909ec3d0ca1ea0a/keps/sig-auth/2579-psp-replacement/README.md",
+    "sha256": "408b195c2db17783c55e299fbd157ee15d514388f2e5f422bfc017ef5a356f39",
+    "words": 6769,
+    "substantiveSections": 37,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "github-review",
+    "independentReviewers": [
+      "tallclair"
+    ],
+    "latestApprovalAt": "2021-11-01T17:28:14.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "bundle-with-notices",
+    "humanDecisionBy": "@roshanmadhushanka",
+    "status": "cleared"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.17",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v 'k8s.io/pod-security-admission/admission'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "human-audited",
+    "smdVersion": "6.0.0",
+    "rawSmdSha256": "64fceaa158f07d0950fae2b54bef13780530c4b6c7bdcf70ad9ad9dbb8332875",
+    "reviewedSmdSha256": "64fceaa158f07d0950fae2b54bef13780530c4b6c7bdcf70ad9ad9dbb8332875",
+    "auditedBy": "@roshanmadhushanka",
+    "auditedAt": "2026-12-02T04:32:32.209Z"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "blinded-for-mapper2",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

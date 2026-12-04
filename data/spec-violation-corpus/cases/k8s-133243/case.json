@@ -1,0 +1,71 @@
+{
+  "caseId": "k8s-133243",
+  "familyId": "KEP-5307",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 133243,
+    "url": "https://github.com/kubernetes/kubernetes/pull/133243",
+    "title": "ContainerRestartRules feature gate should work with probes",
+    "author": "yuanwang04",
+    "createdAt": "2025-07-27T23:28:55Z",
+    "mergedAt": "2025-07-28T18:42:29Z",
+    "baseCommit": "d33916baa473d089d33c9fe336bd172cebdb3b6e",
+    "resultCommit": "924b324088d03103dfd899c8088a8e5a08d80f2a",
+    "headCommit": "fd206a0efb3029c20ee15bbb36b792182689b363",
+    "kind": "merge",
+    "changedFiles": 4,
+    "coreLines": 23
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-node/5307-container-restart-policy/README.md",
+    "kind": "md",
+    "pinnedCommit": "d8968b03571649fe2729263432443dc8d42d962b",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/d8968b03571649fe2729263432443dc8d42d962b/keps/sig-node/5307-container-restart-policy/README.md",
+    "sha256": "7a6a86fa97367c30d77069ad0fd0783f10cbc2834b1d87927428f973aa5b9547",
+    "words": 3455,
+    "substantiveSections": 16,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "github-review",
+    "independentReviewers": [
+      "SergeyKanzhelev",
+      "BenTheElder"
+    ],
+    "latestApprovalAt": "2025-07-28T18:41:56.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": null,
+    "status": "pending"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.24-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './pkg/kubelet/kuberuntime'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "caseId": "k8s-137300",
+  "familyId": "KEP-3104",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 137300,
+    "url": "https://github.com/kubernetes/kubernetes/pull/137300",
+    "title": "Add credential plugin`kubectl kuberc set` options",
+    "author": "pmengelbert",
+    "createdAt": "2026-02-27T22:14:47Z",
+    "mergedAt": "2026-03-12T17:19:41Z",
+    "baseCommit": "9874e76ac44442ebfa33c824e2c57bcb9f0d2e5e",
+    "resultCommit": "b4220f8b08949c115258abed0398512bf54ffc48",
+    "headCommit": "86d8adacd7a86606ab6e5ae77cd359c310b53a0e",
+    "kind": "merge",
+    "changedFiles": 3,
+    "coreLines": 174
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-cli/3104-introduce-kuberc/README.md",
+    "kind": "md",
+    "pinnedCommit": "fc11808b9162c04039dbd6f58646d6dee2dd3d40",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/fc11808b9162c04039dbd6f58646d6dee2dd3d40/keps/sig-cli/3104-introduce-kuberc/README.md",
+    "sha256": "482c1e8f25b562a86cf26796ad25c201329bd59453822ee838863e9f0ec702ce",
+    "words": 3148,
+    "substantiveSections": 16,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "github-review",
+    "independentReviewers": [
+      "soltysh"
+    ],
+    "latestApprovalAt": "2026-03-12T15:16:45.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": null,
+    "status": "pending"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.26-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v 'k8s.io/kubectl/pkg/cmd/kuberc'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

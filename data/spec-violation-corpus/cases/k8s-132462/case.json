@@ -1,0 +1,72 @@
+{
+  "caseId": "k8s-132462",
+  "familyId": "KEP-4742",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 132462,
+    "url": "https://github.com/kubernetes/kubernetes/pull/132462",
+    "title": "podtopologylabels: update topology.k8s.io->topology.kubernetes.io",
+    "author": "munnerz",
+    "createdAt": "2025-06-23T14:13:09Z",
+    "mergedAt": "2025-07-21T20:06:35Z",
+    "baseCommit": "7f4f1c29a97de6712d341bf3d724fb122c828772",
+    "resultCommit": "558e903fb1f2e9db8c118aac35d92111c1e11722",
+    "headCommit": "38bf213271e7051a974e156042fa450b7ea4b1dd",
+    "kind": "merge",
+    "changedFiles": 5,
+    "coreLines": 6
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-node/4742-node-topology-downward-api/README.md",
+    "kind": "md",
+    "pinnedCommit": "9d1f63cf7d78dcf7affa1b37c6b950cb98dcb022",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/9d1f63cf7d78dcf7affa1b37c6b950cb98dcb022/keps/sig-node/4742-node-topology-downward-api/README.md",
+    "sha256": "3e9225543debd0cafbd43f8905b579b56c8342295d888ef239732894729dec2a",
+    "words": 2483,
+    "substantiveSections": 18,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "both",
+    "independentReviewers": [
+      "SergeyKanzhelev",
+      "aojea",
+      "liggitt"
+    ],
+    "latestApprovalAt": "2025-07-21T18:46:01.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": null,
+    "status": "pending"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.24-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './plugin/pkg/admission/podtopologylabels'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

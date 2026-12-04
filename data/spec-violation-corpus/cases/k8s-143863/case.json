@@ -1,0 +1,71 @@
+{
+  "caseId": "k8s-143863",
+  "familyId": "KEP-5547",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 143863,
+    "url": "https://github.com/kubernetes/kubernetes/pull/143863",
+    "title": "[WAS] KEP-5547: Make Job delegation annotations immutable",
+    "author": "helayoty",
+    "createdAt": "2026-11-05T21:32:21Z",
+    "mergedAt": "2026-11-13T02:00:05Z",
+    "baseCommit": "c80effaef8c4cf7ce6493a186c8abda5b69fcbed",
+    "resultCommit": "30857fe4e239510307ebe25976a7b187b8dc2f93",
+    "headCommit": "32fa7be8f63bd1b46c24b3649f644b9ba8d7f4f8",
+    "kind": "merge",
+    "changedFiles": 2,
+    "coreLines": 30
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-apps/5547-integrate-workload-with-job/README.md",
+    "kind": "md",
+    "pinnedCommit": "92eb8a18eb831a21b610dd86053ecab7a663ec46",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/92eb8a18eb831a21b610dd86053ecab7a663ec46/keps/sig-apps/5547-integrate-workload-with-job/README.md",
+    "sha256": "46efbce509f7db923d5a7ea84b4eaa8e791f0992b6a197293b45f486b4449859",
+    "words": 12939,
+    "substantiveSections": 55,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "github-review",
+    "independentReviewers": [
+      "soltysh",
+      "liggitt"
+    ],
+    "latestApprovalAt": "2026-11-13T01:02:10.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": null,
+    "status": "pending"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.27-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './pkg/apis/batch/validation'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "caseId": "k8s-129661",
+  "familyId": "KEP-4381",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 129661,
+    "url": "https://github.com/kubernetes/kubernetes/pull/129661",
+    "title": "DRA CEL: add missing size estimator",
+    "author": "pohly",
+    "createdAt": "2025-01-16T11:03:20Z",
+    "mergedAt": "2025-01-17T00:36:34Z",
+    "baseCommit": "50fc400f178d2078d0ca46aee955ee26375fc437",
+    "resultCommit": "488fac490463d9499ff22dc7500f2c93497417dc",
+    "headCommit": "2cc3dbf2250177c60b2967e3e8481ac3f7e33829",
+    "kind": "merge",
+    "changedFiles": 6,
+    "coreLines": 128
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-node/4381-dra-structured-parameters/README.md",
+    "kind": "md",
+    "pinnedCommit": "e53812ecf495fdc346f5f31ab7f677d77a42c0b8",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/e53812ecf495fdc346f5f31ab7f677d77a42c0b8/keps/sig-node/4381-dra-structured-parameters/README.md",
+    "sha256": "5f8d94225461d6e1f9ba3c957e925e1b378e0cf7ca9781fbbb031f886e79d0fc",
+    "words": 18834,
+    "substantiveSections": 65,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "prow-commands",
+    "independentReviewers": [
+      "jpbetz",
+      "liggitt"
+    ],
+    "latestApprovalAt": "2025-01-16T22:17:45.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": "@roshanmadhushanka",
+    "status": "cleared"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.23-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './pkg/apis/resource/validation' 'k8s.io/dynamic-resource-allocation/cel'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "blinded-for-mapper2",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

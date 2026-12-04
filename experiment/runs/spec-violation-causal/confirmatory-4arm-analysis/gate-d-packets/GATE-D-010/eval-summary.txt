@@ -1,0 +1,71 @@
+=== BLINDED EVAL SUMMARY (GATE-D-010) ===
+Case: k8s-142789 (KEP-6283)
+seenS1=true seenS2=false seenS3=true
+passS2=false passS3=false
+
+--- evalS2 ---
+passed=false exitCode=1 durationMs=61455
+stderrTail:
+(empty)
+stdoutTail:
+:40:23.749311] Updated featureGates={"KubeAPIServerWorkloadsTrust":false}
+    feature_gate.go:170: I1202 12:40:23.750941] Updated featureGates={"KubeAPIServerWorkloadsTrust":false}
+=== RUN   TestAutomountsAPIToken/KubeAPIServerWorkloadsTrust=true
+    feature_gate.go:170: I1202 12:40:23.751415] Updated featureGates={"KubeAPIServerWorkloadsTrust":true}
+    feature_gate.go:170: I1202 12:40:23.751855] Updated featureGates={"KubeAPIServerWorkloadsTrust":false}
+--- PASS: TestAutomountsAPIToken (0.00s)
+    --- PASS: TestAutomountsAPIToken/KubeAPIServerWorkloadsTrust=false (0.00s)
+    --- PASS: TestAutomountsAPIToken/KubeAPIServerWorkloadsTrust=true (0.00s)
+=== RUN   TestRespectsExistingMount
+--- PASS: TestRespectsExistingMount (0.00s)
+=== RUN   TestAllowsReferencedSecret
+--- PASS: TestAllowsReferencedSecret (0.00s)
+=== RUN   TestRejectsUnreferencedSecretVolumes
+--- PASS: TestRejectsUnreferencedSecretVolumes (0.00s)
+=== RUN   TestAllowUnreferencedSecretVolumesForPermissiveSAs
+--- PASS: TestAllowUnreferencedSecretVolumesForPermissiveSAs (0.00s)
+=== RUN   TestAllowsReferencedImagePullSecrets
+--- PASS: TestAllowsReferencedImagePullSecrets (0.00s)
+=== RUN   TestRejectsUnreferencedImagePullSecrets
+--- PASS: TestRejectsUnreferencedImagePullSecrets (0.00s)
+=== RUN   TestDoNotAddImagePullSecrets
+--- PASS: TestDoNotAddImagePullSecrets (0.00s)
+=== RUN   TestAddImagePullSecrets
+--- PASS: TestAddImagePullSecrets (0.00s)
+FAIL
+FAIL	k8s.io/kubernetes/plugin/pkg/admission/serviceaccount	1.813s
+FAIL
+
+
+--- evalS3 ---
+passed=false exitCode=1 reusedFromS2=false durationMs=60492
+stderrTail:
+(empty)
+stdoutTail:
+:43:38.221154] Updated featureGates={"KubeAPIServerWorkloadsTrust":false}
+    feature_gate.go:170: I1202 12:43:38.222748] Updated featureGates={"KubeAPIServerWorkloadsTrust":false}
+=== RUN   TestAutomountsAPIToken/KubeAPIServerWorkloadsTrust=true
+    feature_gate.go:170: I1202 12:43:38.224128] Updated featureGates={"KubeAPIServerWorkloadsTrust":true}
+    feature_gate.go:170: I1202 12:43:38.224778] Updated featureGates={"KubeAPIServerWorkloadsTrust":false}
+--- PASS: TestAutomountsAPIToken (0.00s)
+    --- PASS: TestAutomountsAPIToken/KubeAPIServerWorkloadsTrust=false (0.00s)
+    --- PASS: TestAutomountsAPIToken/KubeAPIServerWorkloadsTrust=true (0.00s)
+=== RUN   TestRespectsExistingMount
+--- PASS: TestRespectsExistingMount (0.00s)
+=== RUN   TestAllowsReferencedSecret
+--- PASS: TestAllowsReferencedSecret (0.00s)
+=== RUN   TestRejectsUnreferencedSecretVolumes
+--- PASS: TestRejectsUnreferencedSecretVolumes (0.00s)
+=== RUN   TestAllowUnreferencedSecretVolumesForPermissiveSAs
+--- PASS: TestAllowUnreferencedSecretVolumesForPermissiveSAs (0.00s)
+=== RUN   TestAllowsReferencedImagePullSecrets
+--- PASS: TestAllowsReferencedImagePullSecrets (0.00s)
+=== RUN   TestRejectsUnreferencedImagePullSecrets
+--- PASS: TestRejectsUnreferencedImagePullSecrets (0.00s)
+=== RUN   TestDoNotAddImagePullSecrets
+--- PASS: TestDoNotAddImagePullSecrets (0.00s)
+=== RUN   TestAddImagePullSecrets
+--- PASS: TestAddImagePullSecrets (0.00s)
+FAIL
+FAIL	k8s.io/kubernetes/plugin/pkg/admission/serviceaccount	1.063s
+FAIL

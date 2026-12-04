@@ -1,0 +1,75 @@
+{
+  "caseId": "k8s-142789",
+  "familyId": "KEP-6283",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 142789,
+    "url": "https://github.com/kubernetes/kubernetes/pull/142789",
+    "title": "KEP-6283: use kubernetes.io/kube-apiserver-serving CTB to mount kube-apiserver trust",
+    "author": "stlaz",
+    "createdAt": "2026-10-07T12:44:17Z",
+    "mergedAt": "2026-11-05T16:09:32Z",
+    "baseCommit": "b3b65799be11c6bd1103bc393b3c49a92f82f093",
+    "resultCommit": "6db0d5aa20e7fe1dbeb53fc7a13d8d4261945e9b",
+    "headCommit": "84b164d768c32bed7c614b8f8ed5c00ef1f60f86",
+    "kind": "merge",
+    "changedFiles": 6,
+    "coreLines": 64
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-auth/6283-leveraging-certificate-apis-in-platform/README.md",
+    "kind": "md",
+    "pinnedCommit": "8e965c20052eadffbb7b018fc07fe7b3cb1f1bc2",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/8e965c20052eadffbb7b018fc07fe7b3cb1f1bc2/keps/sig-auth/6283-leveraging-certificate-apis-in-platform/README.md",
+    "sha256": "1c12251834e266ab382d3824bab893e315146fb54aff0a769d8726de2dd60761",
+    "words": 3025,
+    "substantiveSections": 21,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "prow-commands",
+    "independentReviewers": [
+      "deads2k"
+    ],
+    "latestApprovalAt": "2026-11-05T14:46:14.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "bundle-with-notices",
+    "humanDecisionBy": "@roshanmadhushanka",
+    "status": "cleared"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.27-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './plugin/pkg/admission/serviceaccount'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "human-audited",
+    "smdVersion": "6.0.0",
+    "rawSmdSha256": "411ff7795e0f5abf888d516247130962eab4371aeb0d38a8daf88ffff4492456",
+    "reviewedSmdSha256": "411ff7795e0f5abf888d516247130962eab4371aeb0d38a8daf88ffff4492456",
+    "auditedBy": "@roshanmadhushanka",
+    "auditedAt": "2026-12-02T04:32:30.925Z"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "blinded-for-mapper2",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

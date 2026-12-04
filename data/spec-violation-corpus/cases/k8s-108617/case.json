@@ -1,0 +1,71 @@
+{
+  "caseId": "k8s-108617",
+  "familyId": "KEP-2876",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "historical-pre-2025",
+  "pr": {
+    "number": 108617,
+    "url": "https://github.com/kubernetes/kubernetes/pull/108617",
+    "title": "CEL: Enable regex pre-compilation, Add cost estimates for function extension libraries",
+    "author": "jpbetz",
+    "createdAt": "2022-03-09T21:48:45Z",
+    "mergedAt": "2022-03-22T21:11:59Z",
+    "baseCommit": "de88dfcaf4b602489e806debe1f836f6b26d9300",
+    "resultCommit": "95e30f66c300c76ce21c0ca0e8bc4bf4a45e028f",
+    "headCommit": "3b9c2db9afb09a9d04cf44b89895a5086f197354",
+    "kind": "merge",
+    "changedFiles": 8,
+    "coreLines": 354
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-api-machinery/2876-crd-validation-expression-language/README.md",
+    "kind": "md",
+    "pinnedCommit": "e69a9bf8d3cce349962a2a94d85ba3a8d8d15e35",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/e69a9bf8d3cce349962a2a94d85ba3a8d8d15e35/keps/sig-api-machinery/2876-crd-validation-expression-language/README.md",
+    "sha256": "1d49c3c7fa87a3c839cb822662aca557e664d2ddf24ce0bae692ea5f91cfe707",
+    "words": 8849,
+    "substantiveSections": 39,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "prow-commands",
+    "independentReviewers": [
+      "cici37",
+      "liggitt"
+    ],
+    "latestApprovalAt": "2022-03-22T21:09:37.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": null,
+    "status": "pending"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.25-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v 'k8s.io/apiextensions-apiserver/pkg/apiserver/schema/cel' 'k8s.io/apiextensions-apiserver/pkg/apiserver/schema/cel/library'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

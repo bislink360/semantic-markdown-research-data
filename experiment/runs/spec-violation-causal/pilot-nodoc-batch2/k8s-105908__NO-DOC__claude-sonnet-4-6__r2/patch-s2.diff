@@ -1,0 +1,177 @@
+diff --git a/staging/src/k8s.io/pod-security-admission/admission/admission.go b/staging/src/k8s.io/pod-security-admission/admission/admission.go
+index 0a75435..2b76e8b 100644
+--- a/staging/src/k8s.io/pod-security-admission/admission/admission.go
++++ b/staging/src/k8s.io/pod-security-admission/admission/admission.go
+@@ -286,7 +286,10 @@ func (a *Admission) ValidateNamespace(ctx context.Context, attrs api.Attributes)
+ 			return sharedAllowedResponse()
+ 		}
+ 		if a.exemptNamespace(attrs.GetNamespace()) {
+-			return sharedAllowedResponse()
++			return allowedResponseWithAuditAnnotation(
++				api.AuditAnnotationKeyExempt,
++				fmt.Sprintf("namespace %q", attrs.GetNamespace()),
++			)
+ 		}
+ 		response := allowedResponse()
+ 		response.Warnings = a.EvaluatePodsInNamespace(ctx, namespace.Name, newPolicy.Enforce)
+@@ -319,8 +322,17 @@ func (a *Admission) ValidatePod(ctx context.Context, attrs api.Attributes) *admi
+ 		return sharedAllowedResponse()
+ 	}
+ 	// short-circuit on exempt namespaces and users
+-	if a.exemptNamespace(attrs.GetNamespace()) || a.exemptUser(attrs.GetUserName()) {
+-		return sharedAllowedResponse()
++	if a.exemptNamespace(attrs.GetNamespace()) {
++		return allowedResponseWithAuditAnnotation(
++			api.AuditAnnotationKeyExempt,
++			fmt.Sprintf("namespace %q", attrs.GetNamespace()),
++		)
++	}
++	if a.exemptUser(attrs.GetUserName()) {
++		return allowedResponseWithAuditAnnotation(
++			api.AuditAnnotationKeyExempt,
++			fmt.Sprintf("user %q", attrs.GetUserName()),
++		)
+ 	}
+ 
+ 	// short-circuit on privileged enforce+audit+warn namespaces
+@@ -371,8 +383,17 @@ func (a *Admission) ValidatePodController(ctx context.Context, attrs api.Attribu
+ 		return sharedAllowedResponse()
+ 	}
+ 	// short-circuit on exempt namespaces and users
+-	if a.exemptNamespace(attrs.GetNamespace()) || a.exemptUser(attrs.GetUserName()) {
+-		return sharedAllowedResponse()
++	if a.exemptNamespace(attrs.GetNamespace()) {
++		return allowedResponseWithAuditAnnotation(
++			api.AuditAnnotationKeyExempt,
++			fmt.Sprintf("namespace %q", attrs.GetNamespace()),
++		)
++	}
++	if a.exemptUser(attrs.GetUserName()) {
++		return allowedResponseWithAuditAnnotation(
++			api.AuditAnnotationKeyExempt,
++			fmt.Sprintf("user %q", attrs.GetUserName()),
++		)
+ 	}
+ 
+ 	// short-circuit on privileged audit+warn namespaces
+@@ -409,13 +430,16 @@ func (a *Admission) ValidatePodController(ctx context.Context, attrs api.Attribu
+ func (a *Admission) EvaluatePod(ctx context.Context, nsPolicy api.Policy, nsPolicyErr error, podMetadata *metav1.ObjectMeta, podSpec *corev1.PodSpec, attrs api.Attributes, enforce bool) *admissionv1.AdmissionResponse {
+ 	// short-circuit on exempt runtimeclass
+ 	if a.exemptRuntimeClass(podSpec.RuntimeClassName) {
+-		return sharedAllowedResponse()
++		return allowedResponseWithAuditAnnotation(
++			api.AuditAnnotationKeyExempt,
++			fmt.Sprintf("runtimeClass %q", *podSpec.RuntimeClassName),
++		)
+ 	}
+ 
+ 	auditAnnotations := map[string]string{}
+ 	if nsPolicyErr != nil {
+ 		klog.V(2).InfoS("failed to parse PodSecurity namespace labels", "err", nsPolicyErr)
+-		auditAnnotations["error"] = fmt.Sprintf("Failed to parse policy: %v", nsPolicyErr)
++		auditAnnotations[api.AuditAnnotationKeyError] = fmt.Sprintf("Failed to parse policy: %v", nsPolicyErr)
+ 	}
+ 
+ 	if klog.V(5).Enabled() {
+@@ -433,12 +457,13 @@ func (a *Admission) EvaluatePod(ctx context.Context, nsPolicy api.Policy, nsPoli
+ 			a.Metrics.RecordEvaluation(metrics.DecisionDeny, nsPolicy.Enforce, metrics.ModeEnforce, attrs)
+ 		} else {
+ 			a.Metrics.RecordEvaluation(metrics.DecisionAllow, nsPolicy.Enforce, metrics.ModeEnforce, attrs)
++			auditAnnotations[api.AuditAnnotationKeyEnforce] = nsPolicy.Enforce.String()
+ 		}
+ 	}
+ 
+ 	// TODO: reuse previous evaluation if audit level+version is the same as enforce level+version
+ 	if result := policy.AggregateCheckResults(a.Evaluator.EvaluatePod(nsPolicy.Audit, podMetadata, podSpec)); !result.Allowed {
+-		auditAnnotations["audit"] = fmt.Sprintf(
++		auditAnnotations[api.AuditAnnotationKeyAudit] = fmt.Sprintf(
+ 			"would violate PodSecurity %q: %s",
+ 			nsPolicy.Audit.String(),
+ 			result.ForbiddenDetail(),
+@@ -576,6 +601,14 @@ func allowedResponse() *admissionv1.AdmissionResponse {
+ 	return &admissionv1.AdmissionResponse{Allowed: true}
+ }
+ 
++// allowedResponseWithAuditAnnotation returns an allowed response with a single audit annotation.
++func allowedResponseWithAuditAnnotation(key, value string) *admissionv1.AdmissionResponse {
++	return &admissionv1.AdmissionResponse{
++		Allowed:          true,
++		AuditAnnotations: map[string]string{key: value},
++	}
++}
++
+ func failureResponse(msg string, reason metav1.StatusReason, code int32) *admissionv1.AdmissionResponse {
+ 	return &admissionv1.AdmissionResponse{
+ 		Allowed: false,
+diff --git a/staging/src/k8s.io/pod-security-admission/admission/admission_test.go b/staging/src/k8s.io/pod-security-admission/admission/admission_test.go
+index 49fd3b7..3809eb0 100644
+--- a/staging/src/k8s.io/pod-security-admission/admission/admission_test.go
++++ b/staging/src/k8s.io/pod-security-admission/admission/admission_test.go
+@@ -609,25 +609,28 @@ func TestValidatePodController(t *testing.T) {
+ 			gvr:         schema.GroupVersionResource{Group: "apps", Version: "v1", Resource: "deployments"},
+ 		},
+ 		{
+-			desc:             "namespace in exemptNamespaces will be exempted",
+-			newObject:        &badDeploy,
+-			gvk:              schema.GroupVersionKind{Group: "apps", Version: "v1", Kind: "Deployment"},
+-			gvr:              schema.GroupVersionResource{Group: "apps", Version: "v1", Resource: "deployments"},
+-			exemptNamespaces: []string{testNamespace},
++			desc:                   "namespace in exemptNamespaces will be exempted",
++			newObject:              &badDeploy,
++			gvk:                    schema.GroupVersionKind{Group: "apps", Version: "v1", Kind: "Deployment"},
++			gvr:                    schema.GroupVersionResource{Group: "apps", Version: "v1", Resource: "deployments"},
++			exemptNamespaces:       []string{testNamespace},
++			expectAuditAnnotations: map[string]string{"exempt": `namespace "default"`},
+ 		},
+ 		{
+-			desc:                 "runtimeClass in exemptRuntimeClasses will be exempted",
+-			newObject:            &badDeploy,
+-			gvk:                  schema.GroupVersionKind{Group: "apps", Version: "v1", Kind: "Deployment"},
+-			gvr:                  schema.GroupVersionResource{Group: "apps", Version: "v1", Resource: "deployments"},
+-			exemptRuntimeClasses: []string{"containerd"},
++			desc:                   "runtimeClass in exemptRuntimeClasses will be exempted",
++			newObject:              &badDeploy,
++			gvk:                    schema.GroupVersionKind{Group: "apps", Version: "v1", Kind: "Deployment"},
++			gvr:                    schema.GroupVersionResource{Group: "apps", Version: "v1", Resource: "deployments"},
++			exemptRuntimeClasses:   []string{"containerd"},
++			expectAuditAnnotations: map[string]string{"exempt": `runtimeClass "containerd"`},
+ 		},
+ 		{
+-			desc:        "user in exemptUsers will be exempted",
+-			newObject:   &badDeploy,
+-			gvk:         schema.GroupVersionKind{Group: "apps", Version: "v1", Kind: "Deployment"},
+-			gvr:         schema.GroupVersionResource{Group: "apps", Version: "v1", Resource: "deployments"},
+-			exemptUsers: []string{"testuser"},
++			desc:                   "user in exemptUsers will be exempted",
++			newObject:              &badDeploy,
++			gvk:                    schema.GroupVersionKind{Group: "apps", Version: "v1", Kind: "Deployment"},
++			gvr:                    schema.GroupVersionResource{Group: "apps", Version: "v1", Resource: "deployments"},
++			exemptUsers:            []string{"testuser"},
++			expectAuditAnnotations: map[string]string{"exempt": `user "testuser"`},
+ 		},
+ 		{
+ 			desc:      "podMetadata == nil && podSpec == nil will skip verification",
+diff --git a/staging/src/k8s.io/pod-security-admission/api/constants.go b/staging/src/k8s.io/pod-security-admission/api/constants.go
+index 394f7b7..10033c2 100644
+--- a/staging/src/k8s.io/pod-security-admission/api/constants.go
++++ b/staging/src/k8s.io/pod-security-admission/api/constants.go
+@@ -44,3 +44,19 @@ const (
+ 	WarnLevelLabel      = labelPrefix + "warn"
+ 	WarnVersionLabel    = labelPrefix + "warn-version"
+ )
++
++const (
++	// AuditAnnotationKeyEnforce is the audit annotation key for the enforce policy level/version
++	// that was evaluated and allowed the request.
++	AuditAnnotationKeyEnforce = "enforce"
++
++	// AuditAnnotationKeyAudit is the audit annotation key for audit-mode policy violations.
++	AuditAnnotationKeyAudit = "audit"
++
++	// AuditAnnotationKeyExempt is the audit annotation key indicating the request was exempt
++	// from policy evaluation.
++	AuditAnnotationKeyExempt = "exempt"
++
++	// AuditAnnotationKeyError is the audit annotation key for policy parse errors.
++	AuditAnnotationKeyError = "error"
++)

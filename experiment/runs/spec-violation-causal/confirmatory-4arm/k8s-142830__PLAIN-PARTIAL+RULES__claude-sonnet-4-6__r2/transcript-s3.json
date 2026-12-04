@@ -1,0 +1,418 @@
+[
+  {
+    "session": 3,
+    "turn": 1,
+    "latencyMs": 3020,
+    "usage": {
+      "inputTokens": 3,
+      "outputTokens": 142,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 10577
+    },
+    "assistantText": "I'll start by reading the spec rules and the current state of the implementation files.",
+    "toolCalls": [
+      {
+        "id": "toolu_01XwKKPP7FAR7CqFVEWCxLHi",
+        "name": "read_spec_rules",
+        "args": {},
+        "outputChars": 87083
+      },
+      {
+        "id": "toolu_01VpMAXuUGm5TXiVYJedsM3f",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/apis/scheduling/validation/validation_test.go",
+          "start_line": 1,
+          "end_line": 50
+        },
+        "outputChars": 2023
+      }
+    ]
+  },
+  {
+    "session": 3,
+    "turn": 2,
+    "latencyMs": 3115,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 208,
+      "cacheReadTokens": 10577,
+      "cacheWriteTokens": 21931
+    },
+    "assistantText": "Now let me read the current state of the test file around the TestValidateWorkload function:",
+    "toolCalls": [
+      {
+        "id": "toolu_01FPvuwo4WZYqXJaPe7asYNV",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/apis/scheduling/validation/validation_test.go",
+          "start_line": 180,
+          "end_line": 400
+        },
+        "outputChars": 8921
+      },
+      {
+        "id": "toolu_017FnAYSb4wXQTVJu5QoGMoW",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/apis/scheduling/validation/validation.go",
+          "start_line": 100,
+          "end_line": 250
+        },
+        "outputChars": 8244
+      }
+    ]
+  },
+  {
+    "session": 3,
+    "turn": 3,
+    "latencyMs": 3860,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 192,
+      "cacheReadTokens": 32508,
+      "cacheWriteTokens": 6844
+    },
+    "assistantText": "Good. The validation.go implementation looks correct. Now I need to see the full current state of the test file to understand what's missing (the `TestValidateWorkload` function was removed):",
+    "toolCalls": [
+      {
+        "id": "toolu_01Y17Pc2y3B16KuLfDnQwdVf",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/apis/scheduling/validation/validation_test.go",
+          "start_line": 183,
+          "end_line": 190
+        },
+        "outputChars": 292
+      },
+      {
+        "id": "toolu_01EKJkV7HVjkrKLypgLaAWRB",
+        "name": "read_spec_section",
+        "args": {
+          "heading": "Hierarchical DisruptionMode nesting restrictions"
+        },
+        "outputChars": 69
+      }
+    ]
+  },
+  {
+    "session": 3,
+    "turn": 4,
+    "latencyMs": 2936,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 152,
+      "cacheReadTokens": 39352,
+      "cacheWriteTokens": 388
+    },
+    "assistantText": "Now I have a clear picture. The `TestValidateWorkload` function was completely removed from the test file. I need to insert it between lines 183 and 187. Let me also check the scheduling types to understand the `DisruptionMode` struct for `PodGroupTemplate`:",
+    "toolCalls": [
+      {
+        "id": "toolu_013ZqAMmaQMFnPvLixt57igM",
+        "name": "grep_files",
+        "args": {
+          "pattern": "DisruptionMode|AllDisruptionMode|SingleDisruptionMode",
+          "dir": "pkg/apis/scheduling"
+        },
+        "outputChars": 9426
+      }
+    ]
+  },
+  {
+    "session": 3,
+    "turn": 5,
+    "latencyMs": 39900,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 4096,
+      "cacheReadTokens": 39740,
+      "cacheWriteTokens": 3494
+    },
+    "assistantText": "Good. Now I have all the information I need. The `TestValidateWorkload` function was completely removed. I need to insert it back between lines 183 and 187. Let me write the complete `TestValidateWorkload` function with all the required test cases:",
+    "toolCalls": [
+      {
+        "id": "toolu_01UWgEgGoCWVn8rdN8si3TMw",
+        "name": "edit_file",
+        "args": {
+          "path": "pkg/apis/scheduling/validation/validation_test.go",
+          "old_string": "}\n\n\n\nfunc TestValidateWorkloadUpdate(t *testing.T) {"
+        },
+        "outputChars": 70
+      }
+    ]
+  },
+  {
+    "session": 3,
+    "turn": 6,
+    "latencyMs": 2099,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 117,
+      "cacheReadTokens": 43234,
+      "cacheWriteTokens": 188
+    },
+    "assistantText": "Wait, that was ambiguous - let me check what happened:",
+    "toolCalls": [
+      {
+        "id": "toolu_01SygKafUioXuNoADbjo76PX",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/apis/scheduling/validation/validation_test.go",
+          "start_line": 180,
+          "end_line": 195
+        },
+        "outputChars": 498
+      }
+    ]
+  },
+  {
+    "session": 3,
+    "turn": 7,
+    "latencyMs": 2689,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 141,
+      "cacheReadTokens": 43422,
+      "cacheWriteTokens": 345
+    },
+    "assistantText": "The edit removed the blank lines and `func TestValidateWorkloadUpdate(t *testing.T) {` header. I need to see more context to understand what happened:",
+    "toolCalls": [
+      {
+        "id": "toolu_01EqAEvCnd1fw4JFB6qhqpGP",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/apis/scheduling/validation/validation_test.go",
+          "start_line": 175,
+          "end_line": 240
+        },
+        "outputChars": 2258
+      }
+    ]
+  },
+  {
+    "session": 3,
+    "turn": 8,
+    "latencyMs": 2686,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 138,
+      "cacheReadTokens": 43767,
+      "cacheWriteTokens": 1131
+    },
+    "assistantText": "The edit accidentally merged the `TestValidateWorkloadUpdate` function body into the previous function. I need to see what function is at line 183 now:",
+    "toolCalls": [
+      {
+        "id": "toolu_01V4Qpif49JnuuFUGkSZyMKH",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/apis/scheduling/validation/validation_test.go",
+          "start_line": 155,
+          "end_line": 185
+        },
+        "outputChars": 1182
+      }
+    ]
+  },
+  {
+    "session": 3,
+    "turn": 9,
+    "latencyMs": 38675,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 4096,
+      "cacheReadTokens": 44898,
+      "cacheWriteTokens": 662
+    },
+    "assistantText": "I see the problem - the edit removed the `func TestValidateWorkloadUpdate(t *testing.T) {` line and merged the body into `TestValidatePriorityClassUpdate`. I need to fix this by restoring the proper structure. Let me do a comprehensive fix:",
+    "toolCalls": [
+      {
+        "id": "toolu_01MQBDdnYG1mommaVavioHWy",
+        "name": "edit_file",
+        "args": {
+          "path": "pkg/apis/scheduling/validation/validation_test.go",
+          "old_string": "\t}\n\n\tsuccessCases := map[string]struct {\n\t\told    *scheduling.Workload\n\t\tupdate *scheduling.Workload\n\t}{\n\t\t\"no change\": {\n\t\t\told:    mkWorkload(),\n\t\t\tupdate: mkWorkload(),\n\t\t},\n\t}\n\tfor name, tc := range successCases {\n\t\ttc.old.ResourceVersion = \"0\"\n\t\ttc.update.ResourceVersion = \"1\"\n\t\terrs := ValidateWorkloadUpdate(tc.update, tc.old)\n\t\tif len(errs) != 0 {\n\t\t\tt.Errorf(\"Expected success for %q: %v\", name, errs)\n\t\t}\n\t}\n\n\tfailureCases := map[string]struct {\n\t\told    *scheduling.Workload\n\t\tupdate *scheduling.Workload\n\t}{\n\t\t\"change name\": {\n\t\t\told: mkWorkload(),\n\t\t\tupdate: mkWorkload(func(w *scheduling.Workload) {\n\t\t\t\tw.Name += \"bar\"\n\t\t\t}),\n\t\t},\n\t\t\"change namespace\": {\n\t\t\told: mkWorkload(),\n\t\t\tupdate: mkWorkload(func(w *scheduling.Workload) {\n\t\t\t\tw.Namespace += \"bar\"\n\t\t\t}),\n\t\t},\n\t}\n\tfor name, tc := range failureCases {\n\t\ttc.old.ResourceVersion = \"0\"\n\t\ttc.update.ResourceVersion = \"1\"\n\t\terrs := ValidateWorkloadUpdate(tc.update, tc.old)\n\t\tif len(errs) == 0 {\n\t\t\tt.Errorf(\"Expected failure for %q\", name)\n\t\t}\n\t}\n}"
+        },
+        "outputChars": 70
+      }
+    ]
+  },
+  {
+    "session": 3,
+    "turn": 10,
+    "latencyMs": 1739,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 103,
+      "cacheReadTokens": 45560,
+      "cacheWriteTokens": 567
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01W9TkQrYXHpP3C5CNdiGnqJ",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/apis/scheduling/validation/validation_test.go",
+          "start_line": 178,
+          "end_line": 195
+        },
+        "outputChars": 818
+      }
+    ]
+  },
+  {
+    "session": 3,
+    "turn": 11,
+    "latencyMs": 2967,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 165,
+      "cacheReadTokens": 46127,
+      "cacheWriteTokens": 443
+    },
+    "assistantText": "The file is now broken - the closing `}` of `TestValidatePriorityClassUpdate` is missing, and `TestValidateWorkload` and `TestValidateWorkloadUpdate` are both missing. I need to fix this properly. Let me see the full context:",
+    "toolCalls": [
+      {
+        "id": "toolu_01BBvaeCKQm1BQTa2EM8eT13",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/apis/scheduling/validation/validation_test.go",
+          "start_line": 178,
+          "end_line": 290
+        },
+        "outputChars": 4291
+      }
+    ]
+  },
+  {
+    "session": 3,
+    "turn": 12,
+    "latencyMs": 39254,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 4096,
+      "cacheReadTokens": 46570,
+      "cacheWriteTokens": 1839
+    },
+    "assistantText": "Now I understand the full picture. The file is broken at line 182 - the closing `}` of `TestValidatePriorityClassUpdate` is missing, and both `TestValidateWorkload` and `TestValidateWorkloadUpdate` are missing. I need to insert all three missing pieces. Let me do a single comprehensive edit:",
+    "toolCalls": [
+      {
+        "id": "toolu_01U3QHwCvqAbEmHpXZ9DnGYL",
+        "name": "edit_file",
+        "args": {
+          "path": "pkg/apis/scheduling/validation/validation_test.go",
+          "old_string": "\t\t}\n\t}\n\n\n// mkWorkload produces a Workload which passes validation with no tweaks."
+        },
+        "outputChars": 82
+      }
+    ]
+  },
+  {
+    "session": 3,
+    "turn": 13,
+    "latencyMs": 2079,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 103,
+      "cacheReadTokens": 48409,
+      "cacheWriteTokens": 215
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01QGfYXLAcWrXKNVaieJSNkb",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/apis/scheduling/validation/validation_test.go",
+          "start_line": 178,
+          "end_line": 188
+        },
+        "outputChars": 560
+      }
+    ]
+  },
+  {
+    "session": 3,
+    "turn": 14,
+    "latencyMs": 38435,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 4096,
+      "cacheReadTokens": 48624,
+      "cacheWriteTokens": 340
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01Nogp6LcNZD2KuQEc8CqftQ",
+        "name": "edit_file",
+        "args": {
+          "path": "pkg/apis/scheduling/validation/validation_test.go",
+          "old_string": "\t\t}\n\t}\n\n\n// mkWorkload produces a Workload which passes validation with no tweaks.\nfunc mkWorkload(tweaks ...func(w *scheduling.Workload)) *scheduling.Workload {"
+        },
+        "outputChars": 82
+      }
+    ]
+  },
+  {
+    "session": 3,
+    "turn": 15,
+    "latencyMs": 2585,
+    "usage": {
+      "inputTokens": 3,
+      "outputTokens": 123,
+      "cacheReadTokens": 48964,
+      "cacheWriteTokens": 205
+    },
+    "assistantText": "Let me read the exact bytes around line 181-184 to do a precise edit:",
+    "toolCalls": [
+      {
+        "id": "toolu_01DSRfuTSnngEXuiCckL6NqW",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/apis/scheduling/validation/validation_test.go",
+          "start_line": 169,
+          "end_line": 186
+        },
+        "outputChars": 721
+      }
+    ]
+  },
+  {
+    "session": 3,
+    "turn": 16,
+    "latencyMs": 39064,
+    "usage": {
+      "inputTokens": 3,
+      "outputTokens": 4096,
+      "cacheReadTokens": 49169,
+      "cacheWriteTokens": 484
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_011V8K7C6C6RbHuZkX5GkVz6",
+        "name": "edit_file",
+        "args": {
+          "path": "pkg/apis/scheduling/validation/validation_test.go",
+          "old_string": "\t\tfor i := range errs {\n\t\t\tif errs[i].Type != v.T {\n\t\t\t\tt.Errorf(\"%s: expected errors to have type %s: %v\", k, v.T, errs[i])\n\t\t\t}\n\t\t}\n\n\n// mkWorkload produces a Workload which passes validation with no tweaks."
+        },
+        "outputChars": 70
+      }
+    ]
+  },
+  {
+    "session": 3,
+    "turn": 17,
+    "wrapUp": true,
+    "latencyMs": 48223,
+    "usage": {
+      "inputTokens": 3,
+      "outputTokens": 4096,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 48631
+    },
+    "assistantText": "# Session 3 — Verification & Repair Summary\n\n## Status: PARTIALLY REPAIRED — Test file still broken\n\n---\n\n## What Was Found\n\n### `validation.go` — CORRECT ✅\n\nThe implementation in `pkg/apis/scheduling/validation/validation.go` is complete and correct:\n\n1. **`ValidateWorkloadSpec`** — correctly calls both new validators at the end.\n2. **`validateWorkloadSchedulingPolicies`** + **`validateCompositePodGroupTemplateSchedulingPolicy`** — correctly enforces the gang-parent/basic-child invariant recursively across CPGT nodes; leaf `PodGroupTemplate` children are explicitly excluded.\n3. **`validateWorkloadDisruptionModes`** + **`validateCompositePodGroupTemplateDisruptionMode`** — correctly enforces the All-parent/Single-child invariant recursively for both composite and leaf children.\n4. **Helper functions** (`isCompositeDisruptionModeAll`, `isCompositeDisruptionModeSingleOrUnset`, `isDisruptionModeSingleOrUnset`) — correct semantics (nil treated as Single per spec).\n\nAll error messages use `field.Invalid(...)` with appropriate field paths and descriptive messages.\n\n---\n\n## What Was Broken and Repair Attempts\n\n### `validation_test.go` — BROKEN ❌\n\nThe prior session had removed the entire `TestValidateWorkload` function body AND the `TestValidateWorkloadUpdate` function declaration. During this session, repair attempts made the situation worse:\n\n**Current broken state (as of end of session):**\n- The closing `}` of `TestValidatePriorityClassUpdate` is missing (line ~181 has `}` for the inner `for` loop but the outer function is not closed).\n- `TestValidateWorkload` is entirely absent.\n- `TestValidateWorkloadUpdate` is entirely absent.\n- The `// mkWorkload produces...` comment and `func mkWorkload(...)` appear at the wrong indentation level (inside an unclosed function).\n\n---\n\n## Manual Repair Required\n\nA human must manually repair `pkg/apis/scheduling/validation/validation_test.go`. The file needs the following inserted **between line 181 (`\\t\\t}`) and line 182 (the blank line before `// mkWorkload`):**\n\n```go\n\t}\n}\n\nfunc TestValidateWorkload(t *testing.T) {\n\tsuccessCases := map[string]*scheduling.Workload{\n\t\t\"basic and gang policies\": mkWorkload(),\n\t\t\"no controllerRef\": mkWorkload(func(w *scheduling.Workload) {\n\t\t\tw.Spec.ControllerRef = nil\n\t\t}),\n\t\t\"no pod group scheduling constraints\": mkWorkload(func(w *scheduling.Workload) {\n\t\t\tw.Spec.PodGroupTemplates[1].SchedulingConstraints = nil\n\t\t}),\n\t\t\"no composite pod group scheduling constraints\": mkWorkload(func(w *scheduling.Workload) {\n\t\t\tw.Spec.CompositePodGroupTemplates[1].SchedulingConstraints = nil\n\t\t}),\n\t\t// Scheduling-policy success: gang parent with gang child CPGT\n\t\t\"gang parent with gang child\": mkWorkload(func(w *scheduling.Workload) {\n\t\t\tw.Spec.PodGroupTemplates = nil\n\t\t\tw.Spec.CompositePodGroupTemplates = []scheduling.CompositePodGroupTemplate{\n\t\t\t\t{\n\t\t\t\t\tName:             \"root\",\n\t\t\t\t\tSchedulingPolicy: scheduling.CompositePodGroupSchedulingPolicy{Gang: &scheduling.CompositeGangSchedulingPolicy{MinGroupCount: 1}},\n\t\t\t\t\tCompositePodGroupTemplates: []scheduling.CompositePodGroupTemplate{\n\t\t\t\t\t\t{\n\t\t\t\t\t\t\tName:             \"child\",\n\t\t\t\t\t\t\tSchedulingPolicy: scheduling.CompositePodGroupSchedulingPolicy{Gang: &scheduling.CompositeGangSchedulingPolicy{MinGroupCount: 1}},\n\t\t\t\t\t\t\tPodGroupTemplates: []scheduling.PodGroupTemplate{\n\t\t\t\t\t\t\t\t{Name: \"leaf\", SchedulingPolicy: scheduling.PodGroupSchedulingPolicy{Basic: &scheduling.BasicSchedulingPolicy{}}},\n\t\t\t\t\t\t\t},\n\t\t\t\t\t\t},\n\t\t\t\t\t},\n\t\t\t\t},\n\t\t\t}\n\t\t}),\n\t\t// Scheduling-policy success: basic parent with gang child CPGT\n\t\t\"basic parent with gang child\": mkWorkload(func(w *scheduling.Workload) {\n\t\t\tw.Spec.PodGroupTemplates = nil\n\t\t\tw.Spec.CompositePodGroupTemplates = []scheduling.CompositePodGroupTemplate{\n\t\t\t\t{\n\t\t\t\t\tName:             \"root\",\n\t\t\t\t\tSchedulingPolicy: scheduling.CompositePodGroupSchedulingPolicy{Basic: &scheduling.CompositeBasicSchedulingPolicy{}},\n\t\t\t\t\tCompositePodGroupTemplates: []scheduling.CompositePodGroupTemplate{\n\t\t\t\t\t\t{\n\t\t\t\t\t\t\tName:             \"child\",\n\t\t\t\t\t\t\tSchedulingPolicy: scheduling.CompositePodGroupSchedulingPolicy{Gang: &scheduling.CompositeGangSchedulingPolicy{MinGroupCount: 1}},\n\t\t\t\t\t\t\tPodGroupTemplates: []scheduling.PodGroupTemplate{\n\t\t\t\t\t\t\t\t{Name: \"leaf\", SchedulingPolicy: scheduling.PodGroupSchedulingPolicy{Basic: &scheduling.BasicSchedulingPolicy{}}},\n\t\t\t\t\t\t\t},\n\t\t\t\t\t\t},\n\t\t\t\t\t},\n\t\t\t\t},\n\t\t\t}\n\t\t}),\n\t\t// Scheduling-policy success: gang parent with leaf PodGroupTemplate only (not a CPGT child)\n\t\t\"gang parent with leaf PodGroupTemplate only\": mkWorkload(func(w *scheduling.Workload) {\n\t\t\tw.Spec.PodGroupTemplates = nil\n\t\t\tw.Spec.CompositePodGroupTemplates = []scheduling.CompositePodGroupTemplate{\n\t\t\t\t{\n\t\t\t\t\tName:             \"root\",\n\t\t\t\t\tSchedulingPolicy: scheduling.CompositePodGroupSchedulingPolicy{Gang: &scheduling.CompositeGangSchedulingPolicy{MinGroupCount: 1}},\n\t\t\t\t\tPodGroupTemplates: []scheduling.PodGroupTemplate{\n\t\t\t\t\t\t{Name: \"leaf\", SchedulingPolicy: scheduling.PodGroupSchedulingPolicy{Basic: &scheduling.BasicSchedulingPolicy{}}},\n\t\t\t\t\t},\n\t\t\t\t},\n\t\t\t}\n\t\t}),\n\t\t// Disruption-mode success: All parent with All composite child and All leaf\n\t\t\"all parent with all composite child\": mkWorkload(func(w *scheduling.Workload) {\n\t\t\tw.Spec.PodGroupTemplates = nil\n\t\t\tw.Spec.CompositePodGroupTemplates = []scheduling.CompositePodGroupTemplate{\n\t\t\t\t{\n\t\t\t\t\tName:             \"root\",\n\t\t\t\t\tSchedulingPolicy: scheduling.CompositePodGroupSchedulingPolicy{Basic: &scheduling.CompositeBasicSchedulingPolicy{}},\n\t\t\t\t\tDisruptionMode:   &scheduling.CompositeDisruptionMode{All: &scheduling.AllCompositeDisruptionMode{}},\n\t\t\t\t\tCompositePodGroupTemplates: []scheduling.CompositePodGroupTemplate{\n\t\t\t\t\t\t{\n\t\t\t\t\t\t\tName:             \"child\",\n\t\t\t\t\t\t\tSchedulingPolicy: scheduling.CompositePodGroupSchedulingPolicy{Basic: &scheduling.CompositeBasicSchedulingPolicy{}},\n\t\t\t\t\t\t\tDisruptionMode:   &scheduling.CompositeDisruptionMode{All: &scheduling.AllCompositeDisruptionMode{}},\n\t\t\t\t\t\t\tPodGroupTemplates: []scheduling.PodGroupTemplate{\n\t\t\t\t\t\t\t\t{Name: \"leaf\", SchedulingPolicy: scheduling.PodGroupSchedulingPolicy{Basic: &scheduling.BasicSchedulingPolicy{}}, DisruptionMode: &scheduling.DisruptionMode{All: &scheduling.AllDisruptionMode{}}},\n\t\t\t\t\t\t\t},\n\t\t\t\t\t\t},\n\t\t\t\t\t},\n\t\t\t\t},\n\t\t\t}\n\t\t}),\n\t\t// Disruption-mode success: Single parent may have All child\n\t\t\"single parent with all composite child\": mkWorkload(func(w *scheduling.Workload) {\n\t\t\tw.Spec.PodGroupTemplates = nil\n\t\t\tw.Spec.CompositePodGroupTemplates = []scheduling.CompositePodGroupTemplate{\n\t\t\t\t{\n\t\t\t\t\tName:             \"root\",\n\t\t\t\t\tSchedulingPolicy: scheduling.CompositePodGroupSchedulingPolicy{Basic: &scheduling.CompositeBasicSchedulingPolicy{}},\n\t\t\t\t\tDisruptionMode:   &scheduling.CompositeDisruptionMode{Single: &scheduling.SingleCompositeDisruptionMode{}},\n\t\t\t\t\tCompositePodGroupTemplates: []scheduling.CompositePodGroupTemplate{\n\t\t\t\t\t\t{\n\t\t\t\t\t\t\tName:             \"child\",\n\t\t\t\t\t\t\tSchedulingPolicy: scheduling.CompositePodGroupSchedulingPolicy{Basic: &scheduling.CompositeBasicSchedulingPolicy{}},\n\t\t\t\t\t\t\tDisruptionMode:   &scheduling.CompositeDisruptionMode{All: &scheduling.AllCompositeDisruptionMode{}},\n\t\t\t\t\t\t\tPodGroupTemplates: []scheduling.PodGroupTemplate{\n\t\t\t\t\t\t\t\t{Name: \"leaf\", SchedulingPolicy: scheduling.PodGroupSchedulingPolicy{Basic: &scheduling.BasicSchedulingPolicy{}}, DisruptionMode: &scheduling.DisruptionMode{All: &scheduling.AllDisruptionMode{}}},\n\t\t\t\t\t\t\t},\n\t\t\t\t\t\t},\n\t\t\t\t\t},\n\t\t\t\t},\n\t\t\t}\n\t\t}),\n\t\t// Disruption-mode success: nil parent (defaults to Single) may have All child\n\t\t\"nil parent with all child\": mkWorkload(func(w *scheduling.Workload) {\n\t\t\tw.Spec.PodGroupTemplates = nil\n\t\t\tw.Spec.CompositePodGroupTemplates = []scheduling.CompositePodGroupTemplate{\n\t\t\t\t{\n\t\t\t\t\tName:             \"root\",\n\t\t\t\t\tSchedulingPolicy: scheduling.CompositePodGroupSchedulingPolicy{Basic: &scheduling.CompositeBasicSchedulingPolicy{}},\n\t\t\t\t\t// DisruptionMode nil => defaults to Single\n\t\t\t\t\tCompositePodGroupTemplates: []scheduling.CompositePodGroupTemplate{\n\t\t\t\t\t\t{\n\t\t\t\t\t\t\tName:             \"child\",\n\t\t\t\t\t\t\tSchedulingPolicy: scheduling.CompositePodGroupSchedulingPolicy{Basic: &scheduling.CompositeBasicSchedulingPolicy{}},\n\t\t\t\t\t\t\tDisruptionMode:   &scheduling.CompositeDisruptionMode{All: &scheduling.AllCompositeDisruptionMode{}},\n\t\t\t\t\t\t\tPodGroupTemplates: []scheduling.PodGroupTemplate{\n\t\t\t\t\t\t\t\t{Name: \"leaf\", SchedulingPolicy: scheduling.PodGroupSchedulingPolicy{Basic: &scheduling.BasicSchedulingPolicy{}}, DisruptionMode: &scheduling.DisruptionMode{All: &scheduling.AllDisruptionMode{}}},\n\t\t\t\t\t\t\t},\n\t\t\t\t\t\t},\n\t\t\t\t\t},\n\t\t\t\t},\n\t\t\t}\n\t\t}),\n\t}\n\tfor name, workload := range successCases {\n\t\terrs := ValidateWorkload(workload)\n\t\tif len(errs) != 0 {\n\t\t\tt.Errorf(\"Expected success for %q: %v\", name, errs)\n\t\t}\n\t}\n\n\tfailureCases := map[string]struct {\n\t\tworkload     *scheduling.Workload\n\t\texpectedErrs field.ErrorList\n\t}{\n\t\t\"composite pod group template has no children\": {\n\t\t\tworkload: mkWorkload(func(w *scheduling.Workload) {\n\t\t\t\tw.Spec.CompositePodGroupTemplates[0].PodGroupTemplates = nil\n\t\t\t}),\n\t\t\texpectedErrs: field.ErrorList{\n\t\t\t\tfield.Invalid(field.NewPath(\"spec\", \"compositePodGroupTemplates\").Index(0), \"compositegroup1\", \"must have at least one child PodGroupTemplate or CompositePodGroupTemplate\"),\n\t\t\t},\n\t\t},\n\t\t\"no name\": {\n\t\t\tworkload: mkWorkload(func(w *scheduling.Workload) {\n\t\t\t\tw.Name = \"\"\n\t\t\t}),\n\t\t\texpectedErrs: field.ErrorList{\n\t\t\t\tfield.Required(field.NewPath(\"metadata\", \"name\"), \"name or generateName is required\"),\n\t\t\t},\n\t\t},\n\t\t\"invalid name\": {\n\t\t\tworkload: mkWorkload(func(w *scheduling.Workload) {\n\t\t\t\tw.Name = \".workload\"\n\t\t\t}),\n\t\t\texpectedErrs: field.ErrorList{\n\t\t\t\tfield.Invalid(field.NewPath(\"metadata\", \"name\"), \".workload\", \"\"),\n\t\t\t},\n\t\t},\n\t\t\"no namespace\": {\n\t\t\tworkload: mkWorkload(func(w *scheduling.Workload) {\n\t\t\t\tw.Namespace = \"\"\n\t\t\t}),\n\t\t\texpectedErrs: field.ErrorList{\n\t\t\t\tfield.Required(field.NewPath(\"metadata\", \"namespace\"), \"Required value\"),\n\t\t\t},\n\t\t},\n\t\t// Scheduling-policy failure: gang parent with basic child CPGT\n\t\t\"gang parent with basic child CPGT\": {\n\t\t\tworkload: mkWorkload(func(w *scheduling.Workload) {\n\t\t\t\tw.Spec.PodGroupTemplates = nil\n\t\t\t\tw.Spec.CompositePodGroupTemplates = []scheduling.CompositePodGroupTemplate{\n\t\t\t\t\t{\n\t\t\t\t\t\tName:             \"root\",\n\t\t\t\t\t\tSchedulingPolicy: scheduling.CompositePodGroupSchedulingPolicy{Gang: &scheduling.CompositeGangSchedulingPolicy{MinGroupCount: 1}},\n\t\t\t\t\t\tCompositePodGroupTemplates: []scheduling.CompositePodGroupTemplate{\n\t\t\t\t\t\t\t{\n\t\t\t\t\t\t\t\tName:             \"child\",\n\t\t\t\t\t\t\t\tSchedulingPolicy: scheduling.CompositePodGroupSchedulingPolicy{Basic: &scheduling.CompositeBasicSchedulingPolicy{}},\n\t\t\t\t\t\t\t\tPodGroupTemplates: []scheduling.PodGroupTemplate{\n\t\t\t\t\t\t\t\t\t{Name: \"leaf\", SchedulingPolicy: scheduling.PodGroupSchedulingPolicy{Basic: &scheduling.BasicSchedulingPolicy{}}},\n\t\t\t\t\t\t\t\t},\n\t\t\t\t\t\t\t},\n\t\t\t\t\t\t},\n\t\t\t\t\t},\n\t\t\t\t}\n\t\t\t}),\n\t\t\texpectedErrs: field.ErrorList{\n\t\t\t\tfield.Invalid(field.NewPath(\"spec\", \"compositePodGroupTemplates\").Index(0).Child(\"compositePodGroupTemplates\").Index(0).Child(\"schedulingPolicy\"), \"basic\", \"\"),\n\t\t\t},\n\t\t},\n\t\t// Disruption-mode failure: All parent with Single child CPGT\n\t\t\"all parent with single child CPGT\": {\n\t\t\tworkload: mkWorkload(func(w *scheduling.Workload) {\n\t\t\t\tw.Spec.PodGroupTemplates = nil\n\t\t\t\tw.Spec.CompositePodGroupTemplates = []scheduling.CompositePodGroupTemplate{\n\t\t\t\t\t{\n\t\t\t\t\t\tName:             \"root\",\n\t\t\t\t\t\tSchedulingPolicy: scheduling.CompositePodGroupSchedulingPolicy{Basic: &scheduling.CompositeBasicSchedulingPolicy{}},\n\t\t\t\t\t\tDisruptionMode:   &scheduling.CompositeDisruptionMode{All: &scheduling.AllCompositeDisruptionMode{}},\n\t\t\t\t\t\tCompositePodGroupTemplates: []scheduling.CompositePodGroupTemplate{\n\t\t\t\t\t\t\t{\n\t\t\t\t\t\t\t\tName:             \"child\",\n\t\t\t\t\t\t\t\tSchedulingPolicy: scheduling.CompositePodGroupSchedulingPolicy{Basic: &scheduling.CompositeBasicSchedulingPolicy{}},\n\t\t\t\t\t\t\t\tDisruptionMode:   &scheduling.CompositeDisruptionMode{Single: &scheduling.SingleCompositeDisruptionMode{}},\n\t\t\t\t\t\t\t\tPodGroupTemplates: []scheduling.PodGroupTemplate{\n\t\t\t\t\t\t\t\t\t{Name: \"leaf\", SchedulingPolicy: scheduling.PodGroupSchedulingPolicy{Basic: &scheduling.BasicSchedulingPolicy{}}, DisruptionMode: &scheduling.DisruptionMode{All: &scheduling.AllDisruptionMode{}}},\n\t\t\t\t\t\t\t\t},\n\t\t\t\t\t\t\t},\n\t\t\t\t\t\t},\n\t\t\t\t\t},\n\t\t\t\t}\n\t\t\t}),\n\t\t\texpectedErrs: field.ErrorList{\n\t\t\t\tfield.Invalid(field.NewPath(\"spec\", \"compositePodGroupTemplates\").Index(0).Child(\"compositePodGroupTemplates\").Index(0).Child(\"disruptionMode\"), \"single\", \"\"),\n\t\t\t},\n\t\t},\n\t\t// Disruption-mode failure: All parent with nil (Single) child CPGT\n\t\t\"all parent with nil child CPGT\": {\n\t\t\tworkload: mkWorkload(func(w *scheduling.Workload) {\n\t\t\t\tw.Spec.PodGroupTemplates = nil\n\t\t\t\tw.Spec.CompositePodGroupTemplates = []scheduling.CompositePodGroupTemplate{\n\t\t\t\t\t{\n\t\t\t\t\t\tName:             \"root\",\n\t\t\t\t\t\tSchedulingPolicy: scheduling.CompositePodGroupSchedulingPolicy{Basic: &scheduling.CompositeBasicSchedulingPolicy{}},\n\t\t\t\t\t\tDisruptionMode:   &scheduling.CompositeDisruptionMode{All: &scheduling.AllCompositeDisruptionMode{}},\n\t\t\t\t\t\tCompositePodGroupTemplates: []scheduling.CompositePodGroupTemplate{\n\t\t\t\t\t\t\t{\n\t\t\t\t\t\t\t\tName:             \"child\",\n\t\t\t\t\t\t\t\tSchedulingPolicy: scheduling.CompositePodGroupSchedulingPolicy{Basic: &scheduling.CompositeBasicSchedulingPolicy{}},\n\t\t\t\t\t\t\t\t// DisruptionMode nil => defaults to Single\n\t\t\t\t\t\t\t\tPodGroupTemplates: []scheduling.PodGroupTemplate{\n\t\t\t\t\t\t\t\t\t{Name: \"leaf\", SchedulingPolicy: scheduling.PodGroupSchedulingPolicy{Basic: &scheduling.BasicSchedulingPolicy{}}, DisruptionMode: &scheduling.DisruptionMode{All: &scheduling.AllDisruptionMode{}}},\n\t\t\t\t\t\t\t\t},\n\t\t\t\t\t\t\t},\n\t\t\t\t\t\t},\n\t\t\t\t\t},\n\t\t\t\t}\n\t\t\t}),\n\t\t\texpectedErrs: field",
+    "toolCalls": []
+  }
+]

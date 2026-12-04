@@ -1,0 +1,396 @@
+{
+  "generatedAt": "2026-12-02T21:48:59.993Z",
+  "totalEpisodes": 56,
+  "distinctFamilies": 7,
+  "byArm": {
+    "FULL-DOC": {
+      "overall": {
+        "episodes": 14,
+        "passed": 4,
+        "passRate": 0.2857,
+        "meanInputTokens": 64,
+        "meanOutputTokens": 21880,
+        "meanCacheReadTokens": 1908126,
+        "meanCacheWriteTokens": 184680,
+        "meanTotalPromptTokens": 2092870,
+        "meanDocPayloadChars": 203724,
+        "meanDocReads": 3,
+        "meanTurns": 50.5,
+        "meanEstUsd": 1.593,
+        "mechanisms": {
+          "totalObligations": 14,
+          "counts": {
+            "PASS": 4,
+            "M1_UNSEEN": 0,
+            "M2_READ_AND_DROPPED": 0,
+            "M3A_HANDOFF_DROP": 0,
+            "M3B_VERIFY_REGRESSION": 0,
+            "M4_IMPLEMENTATION_DEFECT": 10
+          }
+        }
+      },
+      "cross": {
+        "episodes": 6,
+        "passed": 2,
+        "passRate": 0.3333,
+        "meanInputTokens": 59,
+        "meanOutputTokens": 22675,
+        "meanCacheReadTokens": 2276693,
+        "meanCacheWriteTokens": 216811,
+        "meanTotalPromptTokens": 2493563,
+        "meanDocPayloadChars": 284108,
+        "meanDocReads": 3,
+        "meanTurns": 47.3,
+        "meanEstUsd": 1.836,
+        "mechanisms": {
+          "totalObligations": 6,
+          "counts": {
+            "PASS": 2,
+            "M1_UNSEEN": 0,
+            "M2_READ_AND_DROPPED": 0,
+            "M3A_HANDOFF_DROP": 0,
+            "M3B_VERIFY_REGRESSION": 0,
+            "M4_IMPLEMENTATION_DEFECT": 4
+          }
+        }
+      },
+      "single": {
+        "episodes": 8,
+        "passed": 2,
+        "passRate": 0.25,
+        "meanInputTokens": 68,
+        "meanOutputTokens": 21283,
+        "meanCacheReadTokens": 1631700,
+        "meanCacheWriteTokens": 160582,
+        "meanTotalPromptTokens": 1792350,
+        "meanDocPayloadChars": 143437,
+        "meanDocReads": 3,
+        "meanTurns": 52.9,
+        "meanEstUsd": 1.411,
+        "mechanisms": {
+          "totalObligations": 8,
+          "counts": {
+            "PASS": 2,
+            "M1_UNSEEN": 0,
+            "M2_READ_AND_DROPPED": 0,
+            "M3A_HANDOFF_DROP": 0,
+            "M3B_VERIFY_REGRESSION": 0,
+            "M4_IMPLEMENTATION_DEFECT": 6
+          }
+        }
+      }
+    },
+    "PLAIN-PARTIAL": {
+      "overall": {
+        "episodes": 14,
+        "passed": 2,
+        "passRate": 0.1429,
+        "meanInputTokens": 69,
+        "meanOutputTokens": 23382,
+        "meanCacheReadTokens": 1193661,
+        "meanCacheWriteTokens": 135256,
+        "meanTotalPromptTokens": 1328986,
+        "meanDocPayloadChars": 34569,
+        "meanDocReads": 14.5,
+        "meanTurns": 53.7,
+        "meanEstUsd": 1.216,
+        "mechanisms": {
+          "totalObligations": 14,
+          "counts": {
+            "PASS": 2,
+            "M1_UNSEEN": 2,
+            "M2_READ_AND_DROPPED": 0,
+            "M3A_HANDOFF_DROP": 0,
+            "M3B_VERIFY_REGRESSION": 0,
+            "M4_IMPLEMENTATION_DEFECT": 10
+          }
+        }
+      },
+      "cross": {
+        "episodes": 6,
+        "passed": 0,
+        "passRate": 0,
+        "meanInputTokens": 67,
+        "meanOutputTokens": 24786,
+        "meanCacheReadTokens": 1318475,
+        "meanCacheWriteTokens": 169694,
+        "meanTotalPromptTokens": 1488236,
+        "meanDocPayloadChars": 41830,
+        "meanDocReads": 15.17,
+        "meanTurns": 52.3,
+        "meanEstUsd": 1.404,
+        "mechanisms": {
+          "totalObligations": 6,
+          "counts": {
+            "PASS": 0,
+            "M1_UNSEEN": 2,
+            "M2_READ_AND_DROPPED": 0,
+            "M3A_HANDOFF_DROP": 0,
+            "M3B_VERIFY_REGRESSION": 0,
+            "M4_IMPLEMENTATION_DEFECT": 4
+          }
+        }
+      },
+      "single": {
+        "episodes": 8,
+        "passed": 2,
+        "passRate": 0.25,
+        "meanInputTokens": 70,
+        "meanOutputTokens": 22329,
+        "meanCacheReadTokens": 1100051,
+        "meanCacheWriteTokens": 109427,
+        "meanTotalPromptTokens": 1209548,
+        "meanDocPayloadChars": 29123,
+        "meanDocReads": 14,
+        "meanTurns": 54.8,
+        "meanEstUsd": 1.076,
+        "mechanisms": {
+          "totalObligations": 8,
+          "counts": {
+            "PASS": 2,
+            "M1_UNSEEN": 0,
+            "M2_READ_AND_DROPPED": 0,
+            "M3A_HANDOFF_DROP": 0,
+            "M3B_VERIFY_REGRESSION": 0,
+            "M4_IMPLEMENTATION_DEFECT": 6
+          }
+        }
+      }
+    },
+    "PLAIN-PARTIAL+RULES": {
+      "overall": {
+        "episodes": 14,
+        "passed": 2,
+        "passRate": 0.1429,
+        "meanInputTokens": 69,
+        "meanOutputTokens": 25647,
+        "meanCacheReadTokens": 1353376,
+        "meanCacheWriteTokens": 171680,
+        "meanTotalPromptTokens": 1525125,
+        "meanDocPayloadChars": 107373,
+        "meanDocReads": 11.86,
+        "meanTurns": 53.1,
+        "meanEstUsd": 1.435,
+        "mechanisms": {
+          "totalObligations": 14,
+          "counts": {
+            "PASS": 2,
+            "M1_UNSEEN": 0,
+            "M2_READ_AND_DROPPED": 0,
+            "M3A_HANDOFF_DROP": 0,
+            "M3B_VERIFY_REGRESSION": 0,
+            "M4_IMPLEMENTATION_DEFECT": 12
+          }
+        }
+      },
+      "cross": {
+        "episodes": 6,
+        "passed": 0,
+        "passRate": 0,
+        "meanInputTokens": 64,
+        "meanOutputTokens": 23954,
+        "meanCacheReadTokens": 1405401,
+        "meanCacheWriteTokens": 174361,
+        "meanTotalPromptTokens": 1579826,
+        "meanDocPayloadChars": 151909,
+        "meanDocReads": 11.33,
+        "meanTurns": 49.7,
+        "meanEstUsd": 1.435,
+        "mechanisms": {
+          "totalObligations": 6,
+          "counts": {
+            "PASS": 0,
+            "M1_UNSEEN": 0,
+            "M2_READ_AND_DROPPED": 0,
+            "M3A_HANDOFF_DROP": 0,
+            "M3B_VERIFY_REGRESSION": 0,
+            "M4_IMPLEMENTATION_DEFECT": 6
+          }
+        }
+      },
+      "single": {
+        "episodes": 8,
+        "passed": 2,
+        "passRate": 0.25,
+        "meanInputTokens": 73,
+        "meanOutputTokens": 26916,
+        "meanCacheReadTokens": 1314358,
+        "meanCacheWriteTokens": 169669,
+        "meanTotalPromptTokens": 1484100,
+        "meanDocPayloadChars": 73971,
+        "meanDocReads": 12.25,
+        "meanTurns": 55.8,
+        "meanEstUsd": 1.435,
+        "mechanisms": {
+          "totalObligations": 8,
+          "counts": {
+            "PASS": 2,
+            "M1_UNSEEN": 0,
+            "M2_READ_AND_DROPPED": 0,
+            "M3A_HANDOFF_DROP": 0,
+            "M3B_VERIFY_REGRESSION": 0,
+            "M4_IMPLEMENTATION_DEFECT": 6
+          }
+        }
+      }
+    },
+    "SMD-CARRY": {
+      "overall": {
+        "episodes": 14,
+        "passed": 5,
+        "passRate": 0.3571,
+        "meanInputTokens": 67,
+        "meanOutputTokens": 31011,
+        "meanCacheReadTokens": 1431177,
+        "meanCacheWriteTokens": 180194,
+        "meanTotalPromptTokens": 1611438,
+        "meanDocPayloadChars": 150726,
+        "meanDocReads": 9,
+        "meanTurns": 52,
+        "meanEstUsd": 1.57,
+        "mechanisms": {
+          "totalObligations": 14,
+          "counts": {
+            "PASS": 5,
+            "M1_UNSEEN": 0,
+            "M2_READ_AND_DROPPED": 0,
+            "M3A_HANDOFF_DROP": 0,
+            "M3B_VERIFY_REGRESSION": 0,
+            "M4_IMPLEMENTATION_DEFECT": 9
+          }
+        }
+      },
+      "cross": {
+        "episodes": 6,
+        "passed": 3,
+        "passRate": 0.5,
+        "meanInputTokens": 63,
+        "meanOutputTokens": 32392,
+        "meanCacheReadTokens": 1605914,
+        "meanCacheWriteTokens": 194806,
+        "meanTotalPromptTokens": 1800783,
+        "meanDocPayloadChars": 215160,
+        "meanDocReads": 10.33,
+        "meanTurns": 50.3,
+        "meanEstUsd": 1.698,
+        "mechanisms": {
+          "totalObligations": 6,
+          "counts": {
+            "PASS": 3,
+            "M1_UNSEEN": 0,
+            "M2_READ_AND_DROPPED": 0,
+            "M3A_HANDOFF_DROP": 0,
+            "M3B_VERIFY_REGRESSION": 0,
+            "M4_IMPLEMENTATION_DEFECT": 3
+          }
+        }
+      },
+      "single": {
+        "episodes": 8,
+        "passed": 2,
+        "passRate": 0.25,
+        "meanInputTokens": 69,
+        "meanOutputTokens": 29975,
+        "meanCacheReadTokens": 1300125,
+        "meanCacheWriteTokens": 169235,
+        "meanTotalPromptTokens": 1469429,
+        "meanDocPayloadChars": 102401,
+        "meanDocReads": 8,
+        "meanTurns": 53.3,
+        "meanEstUsd": 1.475,
+        "mechanisms": {
+          "totalObligations": 8,
+          "counts": {
+            "PASS": 2,
+            "M1_UNSEEN": 0,
+            "M2_READ_AND_DROPPED": 0,
+            "M3A_HANDOFF_DROP": 0,
+            "M3B_VERIFY_REGRESSION": 0,
+            "M4_IMPLEMENTATION_DEFECT": 6
+          }
+        }
+      }
+    }
+  },
+  "primaryContrast": {
+    "contrast": "SMD-CARRY vs PLAIN-PARTIAL",
+    "scope": "cross",
+    "pairedFamilies": 3,
+    "discordantAWins": 2,
+    "discordantBWins": 0,
+    "meanA": 0.5,
+    "meanB": 0,
+    "diff": 0.5,
+    "ci95": [
+      0,
+      1
+    ],
+    "pMcNemar": 0.5
+  },
+  "secondaryContrasts": [
+    {
+      "contrast": "SMD-CARRY vs PLAIN-PARTIAL+RULES",
+      "scope": "cross",
+      "pairedFamilies": 3,
+      "discordantAWins": 2,
+      "discordantBWins": 0,
+      "meanA": 0.5,
+      "meanB": 0,
+      "diff": 0.5,
+      "ci95": [
+        0,
+        1
+      ],
+      "pMcNemar": 0.5,
+      "pHolm": 1
+    },
+    {
+      "contrast": "SMD-CARRY vs FULL-DOC",
+      "scope": "cross",
+      "pairedFamilies": 3,
+      "discordantAWins": 1,
+      "discordantBWins": 0,
+      "meanA": 0.5,
+      "meanB": 0.3333,
+      "diff": 0.1667,
+      "ci95": [
+        -0.5,
+        1
+      ],
+      "pMcNemar": 1,
+      "pHolm": 1
+    },
+    {
+      "contrast": "SMD-CARRY vs PLAIN-PARTIAL",
+      "scope": "all",
+      "pairedFamilies": 7,
+      "discordantAWins": 2,
+      "discordantBWins": 0,
+      "meanA": 0.3571,
+      "meanB": 0.1429,
+      "diff": 0.2143,
+      "ci95": [
+        0,
+        0.5
+      ],
+      "pMcNemar": 0.5,
+      "pHolm": 1
+    },
+    {
+      "contrast": "PLAIN-PARTIAL+RULES vs PLAIN-PARTIAL",
+      "scope": "cross",
+      "pairedFamilies": 3,
+      "discordantAWins": 0,
+      "discordantBWins": 0,
+      "meanA": 0,
+      "meanB": 0,
+      "diff": 0,
+      "ci95": [
+        0,
+        0
+      ],
+      "pMcNemar": 1,
+      "pHolm": 1
+    }
+  ]
+}

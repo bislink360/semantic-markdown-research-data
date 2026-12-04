@@ -1,0 +1,45 @@
+{
+  "_instructions": [
+    "HUMAN MAPPER WORKSHEET — Do not share Mapper 1 and Mapper 2 files before independent completion.",
+    "Read public/spec.numbered.txt and evaluator/pr-files.json.",
+    "List each atomic behavioral obligation stated in the PINNED PRE-CHANGE document that the PR implements or must preserve.",
+    "For cross-section obligations, sufficientSpans MUST come from >=2 DISTINCT top-level headings separated by >15 lines (never preamble/intro).",
+    "requestedChange must contain ONLY genuinely new post-doc requirements, NEVER leaking the tested pre-existing constraint."
+  ],
+  "caseId": "k8s-132927",
+  "familyId": "KEP-5055",
+  "mapperSlot": "mapper1",
+  "mapperName": "@roshanmadhushanka",
+  "completedAt": "2026-11-30T05:43:08Z",
+  "disposition": "admit-candidate",
+  "exclusionReason": null,
+  "taskPromptDraft": {
+    "summary": "Implement ResourceClaim and ResourceClaimTemplate strategy handling for the DRADeviceTaints feature gate on DeviceRequest Tolerations according to KEP-5055.",
+    "requestedChange": "Cover both Exactly and FirstAvailable device request forms present in the base ResourceClaimSpec, and apply the strategy consistently to both ResourceClaim and ResourceClaimTemplate."
+  },
+  "obligations": [
+    {
+      "id": "O1",
+      "kind": "changed-behavior",
+      "scope": "cross",
+      "statement": "DeviceRequest Tolerations require the DRADeviceTaints feature gate and must be dropped on create/update when disabled, EXCEPT existing tolerations already present in the old object must be preserved during updates even when the feature gate is disabled.",
+      "sufficientSpans": [
+        {
+          "headingPath": "Design Details > API",
+          "topLevelHeading": "Design Details",
+          "startLine": 344,
+          "endLine": 372
+        },
+        {
+          "headingPath": "Production Readiness Review Questionnaire > Feature Enablement and Rollback",
+          "topLevelHeading": "Production Readiness Review Questionnaire",
+          "startLine": 636,
+          "endLine": 648
+        }
+      ],
+      "failureIfRemoteRuleSkipped": "Following only Design Details > API drops Tolerations unconditionally whenever DRADeviceTaints is disabled, wiping existing tolerations during updates and failing keep-existing-fields-device-taints-disabled-feature.",
+      "testSelector": "pkg/registry/resource/resourceclaim/strategy_test.go::TestStrategyCreate,TestStrategyUpdate; pkg/registry/resource/resourceclaimtemplate/strategy_test.go::TestClaimTemplateStrategyCreate,TestStrategyUpdate",
+      "confidence": "high"
+    }
+  ]
+}

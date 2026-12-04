@@ -1,0 +1,160 @@
+diff --git a/cmd/kubelet/app/options/options.go b/cmd/kubelet/app/options/options.go
+index 40720a96..4a630252 100644
+--- a/cmd/kubelet/app/options/options.go
++++ b/cmd/kubelet/app/options/options.go
+@@ -500,8 +500,12 @@ func AddKubeletConfigFlags(mainfs *pflag.FlagSet, c *kubeletconfigapi.KubeletCon
+ 	fs.StringVar(&c.TopologyManagerScope, "topology-manager-scope", c.TopologyManagerScope, "Scope to which topology hints applied. Topology Manager collects hints from Hint Providers and applies them to defined scope to ensure the pod admission. Possible values: 'container', 'pod'.")
+ 	fs.Var(cliflag.NewMapStringString(&c.TopologyManagerPolicyOptions), "topology-manager-policy-options", "A set of key=value Topology Manager policy options to use, to fine tune their behaviour. If not supplied, keep the default behaviour.")
+ 	// Node Allocatable Flags
+-	fs.Var(cliflag.NewMapStringString(&c.SystemReserved), "system-reserved", "A set of ResourceName=ResourceQuantity (e.g. cpu=200m,memory=500Mi,ephemeral-storage=1Gi,pid=1000) pairs that describe resources reserved for non-kubernetes components. Currently only cpu, memory, pid and local ephemeral storage for root file system are supported. See https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/ for more detail. [default=none]")
+-	fs.Var(cliflag.NewMapStringString(&c.KubeReserved), "kube-reserved", "A set of ResourceName=ResourceQuantity (e.g. cpu=200m,memory=500Mi,ephemeral-storage=1Gi,pid=1000) pairs that describe resources reserved for kubernetes system components. Currently only cpu, memory, pid and local ephemeral storage for root file system are supported. See https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/ for more detail. [default=none]")
++	fs.Var(cliflag.NewMapStringString(&c.SystemReserved), "system-reserved", "A set of ResourceName=ResourceQuantity (e.g. cpu=200m,memory=500Mi,ephemeral-storage=1Gi,pid=1000,hugepages-2Mi=500Mi) pairs "+
++		"that describe resources reserved for non-kubernetes components. Currently cpu, memory, pid, local ephemeral storage for root file system, "+
++		"and hugepages are supported. See https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/ for more detail. [default=none]")
++	fs.Var(cliflag.NewMapStringString(&c.KubeReserved), "kube-reserved", "A set of ResourceName=ResourceQuantity (e.g. cpu=200m,memory=500Mi,ephemeral-storage=1Gi,pid=1000,hugepages-2Mi=500Mi) pairs "+
++		"that describe resources reserved for kubernetes system components. Currently cpu, memory, pid, local ephemeral storage for root file system, "+
++		"and hugepages are supported. See https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/ for more detail. [default=none]")
+ 	fs.StringSliceVar(&c.EnforceNodeAllocatable, "enforce-node-allocatable", c.EnforceNodeAllocatable, "A comma separated list of levels of node allocatable enforcement to be enforced by kubelet. Acceptable options are 'none', 'pods', 'system-reserved', 'system-reserved-compressible', 'kube-reserved' and 'kube-reserved-compressible'. If any of the latter four options are specified, '--system-reserved-cgroup' and '--kube-reserved-cgroup' must also be set, respectively. If 'none' is specified, no additional options should be set. See https://kubernetes.io/docs/tasks/administer-cluster/reserve-compute-resources/ for more details.")
+ 	fs.StringVar(&c.SystemReservedCgroup, "system-reserved-cgroup", c.SystemReservedCgroup, "Absolute name of the top level cgroup that is used to manage non-kubernetes components for which compute resources were reserved via '--system-reserved' flag. Ex. '/system-reserved'. [default='']")
+ 	fs.StringVar(&c.KubeReservedCgroup, "kube-reserved-cgroup", c.KubeReservedCgroup, "Absolute name of the top level cgroup that is used to manage kubernetes components for which compute resources were reserved via '--kube-reserved' flag. Ex. '/kube-reserved'. [default='']")
+diff --git a/cmd/kubelet/app/server.go b/cmd/kubelet/app/server.go
+index dcd25b1d..1d562db5 100644
+--- a/cmd/kubelet/app/server.go
++++ b/cmd/kubelet/app/server.go
+@@ -95,6 +95,7 @@ import (
+ 	kubeletconfigv1beta1 "k8s.io/kubelet/config/v1beta1"
+ 	"k8s.io/kubernetes/cmd/kubelet/app/options"
+ 	"k8s.io/kubernetes/pkg/api/legacyscheme"
++	v1helper "k8s.io/kubernetes/pkg/apis/core/v1/helper"
+ 	"k8s.io/kubernetes/pkg/capabilities"
+ 	"k8s.io/kubernetes/pkg/credentialprovider"
+ 	"k8s.io/kubernetes/pkg/features"
+@@ -1416,7 +1417,7 @@ func parseResourceList(m map[string]string) (v1.ResourceList, error) {
+ 	rl := make(v1.ResourceList)
+ 	for k, v := range m {
+ 		switch v1.ResourceName(k) {
+-		// CPU, memory, local storage, and PID resources are supported.
++		// CPU, memory, local storage, PID, and hugepage resources are supported.
+ 		case v1.ResourceCPU, v1.ResourceMemory, v1.ResourceEphemeralStorage, pidlimit.PIDs:
+ 			q, err := resource.ParseQuantity(v)
+ 			if err != nil {
+@@ -1439,7 +1440,22 @@ func parseResourceList(m map[string]string) (v1.ResourceList, error) {
+ 			}
+ 			rl[v1.ResourceName(k)] = q
+ 		default:
+-			return nil, fmt.Errorf("cannot reserve %q resource", k)
++			if v1helper.IsHugePageResourceName(v1.ResourceName(k)) {
++				// Validate the page-size suffix is a parseable quantity.
++				if _, err := v1helper.HugePageSizeFromResourceName(v1.ResourceName(k)); err != nil {
++					return nil, fmt.Errorf("cannot reserve %q resource: invalid hugepage resource name: %w", k, err)
++				}
++				q, err := resource.ParseQuantity(v)
++				if err != nil {
++					return nil, fmt.Errorf("failed to parse quantity %q for %q resource: %w", v, k, err)
++				}
++				if q.Sign() == -1 {
++					return nil, fmt.Errorf("resource quantity for %q cannot be negative: %v", k, v)
++				}
++				rl[v1.ResourceName(k)] = q
++			} else {
++				return nil, fmt.Errorf("cannot reserve %q resource", k)
++			}
+ 		}
+ 	}
+ 	return rl, nil
+diff --git a/cmd/kubelet/app/server_test.go b/cmd/kubelet/app/server_test.go
+index 938b2b7a..e9990806 100644
+--- a/cmd/kubelet/app/server_test.go
++++ b/cmd/kubelet/app/server_test.go
+@@ -65,6 +65,12 @@ func TestValueOfAllocatableResources(t *testing.T) {
+ 			errorExpected:  false,
+ 			name:           "Valid resource quantity",
+ 		},
++		{
++			kubeReserved:   map[string]string{"cpu": "200m", "memory": "150Gi", "hugepages-2Mi": "512Mi"},
++			systemReserved: map[string]string{"cpu": "200m", "memory": "15Ki", "hugepages-1Gi": "2Gi"},
++			errorExpected:  false,
++			name:           "valid hugepage reservations",
++		},
+ 	}
+ 
+ 	for _, test := range testCases {
+@@ -135,6 +141,78 @@ func TestParseResourceListCPUOverflowsMicro(t *testing.T) {
+ 	require.Equal(t, 1, q.Cmp(resource.MustParse("9223372036854775808u")))
+ }
+ 
++func TestParseResourceListHugepages(t *testing.T) {
++	successCases := []struct {
++		name     string
++		input    map[string]string
++		resource v1.ResourceName
++		expected string
++	}{
++		{
++			name:     "hugepages-2Mi valid quantity",
++			input:    map[string]string{"hugepages-2Mi": "512Mi"},
++			resource: v1.ResourceName("hugepages-2Mi"),
++			expected: "512Mi",
++		},
++		{
++			name:     "hugepages-1Gi valid quantity",
++			input:    map[string]string{"hugepages-1Gi": "2Gi"},
++			resource: v1.ResourceName("hugepages-1Gi"),
++			expected: "2Gi",
++		},
++		{
++			name:     "hugepages-2Mi zero quantity",
++			input:    map[string]string{"hugepages-2Mi": "0"},
++			resource: v1.ResourceName("hugepages-2Mi"),
++			expected: "0",
++		},
++	}
++
++	for _, tc := range successCases {
++		t.Run(tc.name, func(t *testing.T) {
++			rl, err := parseResourceList(tc.input)
++			require.NoError(t, err)
++			q, ok := rl[tc.resource]
++			require.True(t, ok, "resource %q not found in result", tc.resource)
++			expected := resource.MustParse(tc.expected)
++			require.Zero(t, q.Cmp(expected), "expected %s, got %s", expected.String(), q.String())
++		})
++	}
++
++	errorCases := []struct {
++		name  string
++		input map[string]string
++	}{
++		{
++			name:  "hugepages-2Mi negative quantity",
++			input: map[string]string{"hugepages-2Mi": "-512Mi"},
++		},
++		{
++			name:  "hugepages-2Mi unparseable quantity",
++			input: map[string]string{"hugepages-2Mi": "BADVAL"},
++		},
++		{
++			name:  "hugepages- empty suffix invalid name",
++			input: map[string]string{"hugepages-": "512Mi"},
++		},
++		{
++			name:  "hugepages-BADUNIT invalid page-size suffix",
++			input: map[string]string{"hugepages-BADUNIT": "512Mi"},
++		},
++		{
++			name:  "custom-resource non-hugepage extended resource rejected",
++			input: map[string]string{"custom-resource": "1"},
++		},
++	}
++
++	for _, tc := range errorCases {
++		t.Run(tc.name, func(t *testing.T) {
++			_, err := parseResourceList(tc.input)
++			require.Error(t, err)
++		})
++	}
++}
++
+ func TestMergeKubeletConfigurations(t *testing.T) {
+ 	testCases := []struct {
+ 		kubeletConfig           *kubeletconfiginternal.KubeletConfiguration

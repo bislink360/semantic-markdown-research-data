@@ -1,0 +1,51 @@
+{
+  "caseId": "k8s-105908",
+  "familyId": "KEP-2579",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "historical-pre-2025",
+  "image": "golang:1.17",
+  "networkMode": "none",
+  "transplantedTests": [
+    "staging/src/k8s.io/pod-security-admission/admission/admission_test.go"
+  ],
+  "cmd": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v 'k8s.io/pod-security-admission/admission'",
+  "status": "passed",
+  "baseFailsAll": true,
+  "resultPassesAll": true,
+  "baseRuns": [
+    {
+      "repeat": 1,
+      "exitCode": 1,
+      "timedOut": false,
+      "durationMs": 78597,
+      "stdoutTail": "   \t            \t (map[string]string) (len=1) {\n        \t            \t- (string) (len=16) \"audit-violations\": (string) (len=72) \"would violate PodSecurity \\\"baseline:latest\\\": forbidden sysctls (unknown)\"\n        \t            \t+ (string) (len=5) \"audit\": (string) (len=72) \"would violate PodSecurity \\\"baseline:latest\\\": forbidden sysctls (unknown)\"\n        \t            \t }\n        \tTest:       \tTestValidatePodController/bad_spec_updates_don't_block_on_enforce_failures_and_returns_correct_information\n        \tMessages:   \tunexpected AuditAnnotations\n--- FAIL: TestValidatePodController (0.00s)\n    --- PASS: TestValidatePodController/subresource(status)_updates_don't_produce_warnings (0.00s)\n    --- FAIL: TestValidatePodController/namespace_in_exemptNamespaces_will_be_exempted (0.00s)\n    --- FAIL: TestValidatePodController/runtimeClass_in_exemptRuntimeClasses_will_be_exempted (0.00s)\n    --- FAIL: TestValidatePodController/user_in_exemptUsers_will_be_exempted (0.00s)\n    --- PASS: TestValidatePodController/podMetadata_==_nil_&&_podSpec_==_nil_will_skip_verification (0.00s)\n    --- PASS: TestValidatePodController/good_deploy_creates_and_produce_nothing (0.00s)\n    --- FAIL: TestValidatePodController/bad_deploy_creates_produce_correct_user-visible_warnings_and_correct_auditAnnotations (0.00s)\n    --- FAIL: TestValidatePodController/bad_spec_updates_don't_block_on_enforce_failures_and_returns_correct_information (0.00s)\nFAIL\nFAIL\tk8s.io/pod-security-admission/admission\t2.240s\nFAIL\n",
+      "stderrTail": "Unable to find image 'golang:1.17' locally\n1.17: Pulling from library/golang\nd8a1c5873f40: Pulling fs layer\nd836772a1c1f: Pulling fs layer\nd1989b6e74cf: Pulling fs layer\n66a9e63c657a: Pulling fs layer\n9d6246ba248c: Pulling fs layer\nc28818711e1e: Pulling fs layer\n21d43f0d73c2: Pulling fs layer\nd8a1c5873f40: Download complete\n66a9e63c657a: Download complete\nd1989b6e74cf: Download complete\nd836772a1c1f: Download complete\nc28818711e1e: Download complete\n9d6246ba248c: Download complete\nd836772a1c1f: Pull complete\n66a9e63c657a: Pull complete\nd1989b6e74cf: Pull complete\nc28818711e1e: Pull complete\n21d43f0d73c2: Download complete\n9d6246ba248c: Pull complete\n21d43f0d73c2: Pull complete\nd8a1c5873f40: Pull complete\nDigest: sha256:87262e4a4c7db56158a80a18fefdc4fee5accc41b59cde821e691d05541bbb18\nStatus: Downloaded newer image for golang:1.17\n"
+    },
+    {
+      "repeat": 2,
+      "exitCode": 1,
+      "timedOut": false,
+      "durationMs": 28628,
+      "stdoutTail": "   \t            \t (map[string]string) (len=1) {\n        \t            \t- (string) (len=16) \"audit-violations\": (string) (len=72) \"would violate PodSecurity \\\"baseline:latest\\\": forbidden sysctls (unknown)\"\n        \t            \t+ (string) (len=5) \"audit\": (string) (len=72) \"would violate PodSecurity \\\"baseline:latest\\\": forbidden sysctls (unknown)\"\n        \t            \t }\n        \tTest:       \tTestValidatePodController/bad_spec_updates_don't_block_on_enforce_failures_and_returns_correct_information\n        \tMessages:   \tunexpected AuditAnnotations\n--- FAIL: TestValidatePodController (0.00s)\n    --- PASS: TestValidatePodController/subresource(status)_updates_don't_produce_warnings (0.00s)\n    --- FAIL: TestValidatePodController/namespace_in_exemptNamespaces_will_be_exempted (0.00s)\n    --- FAIL: TestValidatePodController/runtimeClass_in_exemptRuntimeClasses_will_be_exempted (0.00s)\n    --- FAIL: TestValidatePodController/user_in_exemptUsers_will_be_exempted (0.00s)\n    --- PASS: TestValidatePodController/podMetadata_==_nil_&&_podSpec_==_nil_will_skip_verification (0.00s)\n    --- PASS: TestValidatePodController/good_deploy_creates_and_produce_nothing (0.00s)\n    --- FAIL: TestValidatePodController/bad_deploy_creates_produce_correct_user-visible_warnings_and_correct_auditAnnotations (0.00s)\n    --- FAIL: TestValidatePodController/bad_spec_updates_don't_block_on_enforce_failures_and_returns_correct_information (0.00s)\nFAIL\nFAIL\tk8s.io/pod-security-admission/admission\t2.237s\nFAIL\n",
+      "stderrTail": ""
+    }
+  ],
+  "resultRuns": [
+    {
+      "repeat": 1,
+      "exitCode": 0,
+      "timedOut": false,
+      "durationMs": 29069,
+      "stdoutTail": "alidatePodController/runtimeClass_in_exemptRuntimeClasses_will_be_exempted\n=== RUN   TestValidatePodController/user_in_exemptUsers_will_be_exempted\n=== RUN   TestValidatePodController/podMetadata_==_nil_&&_podSpec_==_nil_will_skip_verification\n=== RUN   TestValidatePodController/good_deploy_creates_and_produce_nothing\n=== RUN   TestValidatePodController/bad_deploy_creates_produce_correct_user-visible_warnings_and_correct_auditAnnotations\n=== RUN   TestValidatePodController/bad_spec_updates_don't_block_on_enforce_failures_and_returns_correct_information\n--- PASS: TestValidatePodController (0.00s)\n    --- PASS: TestValidatePodController/subresource(status)_updates_don't_produce_warnings (0.00s)\n    --- PASS: TestValidatePodController/namespace_in_exemptNamespaces_will_be_exempted (0.00s)\n    --- PASS: TestValidatePodController/runtimeClass_in_exemptRuntimeClasses_will_be_exempted (0.00s)\n    --- PASS: TestValidatePodController/user_in_exemptUsers_will_be_exempted (0.00s)\n    --- PASS: TestValidatePodController/podMetadata_==_nil_&&_podSpec_==_nil_will_skip_verification (0.00s)\n    --- PASS: TestValidatePodController/good_deploy_creates_and_produce_nothing (0.00s)\n    --- PASS: TestValidatePodController/bad_deploy_creates_produce_correct_user-visible_warnings_and_correct_auditAnnotations (0.00s)\n    --- PASS: TestValidatePodController/bad_spec_updates_don't_block_on_enforce_failures_and_returns_correct_information (0.00s)\nPASS\nok  \tk8s.io/pod-security-admission/admission\t2.240s\n",
+      "stderrTail": ""
+    },
+    {
+      "repeat": 2,
+      "exitCode": 0,
+      "timedOut": false,
+      "durationMs": 29541,
+      "stdoutTail": "alidatePodController/runtimeClass_in_exemptRuntimeClasses_will_be_exempted\n=== RUN   TestValidatePodController/user_in_exemptUsers_will_be_exempted\n=== RUN   TestValidatePodController/podMetadata_==_nil_&&_podSpec_==_nil_will_skip_verification\n=== RUN   TestValidatePodController/good_deploy_creates_and_produce_nothing\n=== RUN   TestValidatePodController/bad_deploy_creates_produce_correct_user-visible_warnings_and_correct_auditAnnotations\n=== RUN   TestValidatePodController/bad_spec_updates_don't_block_on_enforce_failures_and_returns_correct_information\n--- PASS: TestValidatePodController (0.00s)\n    --- PASS: TestValidatePodController/subresource(status)_updates_don't_produce_warnings (0.00s)\n    --- PASS: TestValidatePodController/namespace_in_exemptNamespaces_will_be_exempted (0.00s)\n    --- PASS: TestValidatePodController/runtimeClass_in_exemptRuntimeClasses_will_be_exempted (0.00s)\n    --- PASS: TestValidatePodController/user_in_exemptUsers_will_be_exempted (0.00s)\n    --- PASS: TestValidatePodController/podMetadata_==_nil_&&_podSpec_==_nil_will_skip_verification (0.00s)\n    --- PASS: TestValidatePodController/good_deploy_creates_and_produce_nothing (0.00s)\n    --- PASS: TestValidatePodController/bad_deploy_creates_produce_correct_user-visible_warnings_and_correct_auditAnnotations (0.00s)\n    --- PASS: TestValidatePodController/bad_spec_updates_don't_block_on_enforce_failures_and_returns_correct_information (0.00s)\nPASS\nok  \tk8s.io/pod-security-admission/admission\t2.237s\n",
+      "stderrTail": ""
+    }
+  ]
+}

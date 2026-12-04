@@ -1,0 +1,21 @@
+{
+  "_instructions": [
+    "HUMAN MAPPER WORKSHEET — Do not share Mapper 1 and Mapper 2 files before independent completion.",
+    "Read public/spec.numbered.txt and evaluator/pr-files.json.",
+    "List each atomic behavioral obligation stated in the PINNED PRE-CHANGE document that the PR implements or must preserve.",
+    "For cross-section obligations, sufficientSpans MUST come from >=2 DISTINCT top-level headings separated by >15 lines (never preamble/intro).",
+    "requestedChange must contain ONLY genuinely new post-doc requirements, NEVER leaking the tested pre-existing constraint."
+  ],
+  "caseId": "k8s-129661",
+  "familyId": "KEP-4381",
+  "mapperSlot": "mapper1",
+  "mapperName": "@roshanmadhushanka",
+  "completedAt": "2026-11-30T14:08:15Z",
+  "disposition": "exclude",
+  "exclusionReason": "cel-go sizeEstimator and exact cost integers (164/133/19/18) are internal library mechanics not specified in KEP-4381, and almost all size constants already exist in baseCommit.",
+  "taskPromptDraft": {
+    "summary": null,
+    "requestedChange": null
+  },
+  "obligations": []
+}

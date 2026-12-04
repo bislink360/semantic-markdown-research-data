@@ -1,0 +1,70 @@
+{
+  "caseId": "k8s-119975",
+  "familyId": "KEP-3157",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "historical-pre-2025",
+  "pr": {
+    "number": 119975,
+    "url": "https://github.com/kubernetes/kubernetes/pull/119975",
+    "title": "storage/util: move GetCurrentResourceVersionFromStorage",
+    "author": "p0lyn0mial",
+    "createdAt": "2023-08-16T12:58:46Z",
+    "mergedAt": "2023-08-21T09:49:48Z",
+    "baseCommit": "e298e92115439916320eed0dee26b7c4d8d9a5f6",
+    "resultCommit": "ba10ee7671099254db18f9fe9e779ef6339e935b",
+    "headCommit": "9a253d896a096b4e1ffccf4b1f84e5cac1e1aad0",
+    "kind": "merge",
+    "changedFiles": 4,
+    "coreLines": 84
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-api-machinery/3157-watch-list/README.md",
+    "kind": "md",
+    "pinnedCommit": "6f435a9d5438c213ddef09ef6ebe1c178700d73b",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/6f435a9d5438c213ddef09ef6ebe1c178700d73b/keps/sig-api-machinery/3157-watch-list/README.md",
+    "sha256": "2234f1ac90ba9e5c7171dd2995f03aa8ea34af2125c409ca1dfe0b3dfbd2b874",
+    "words": 5844,
+    "substantiveSections": 21,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "prow-commands",
+    "independentReviewers": [
+      "wojtek-t"
+    ],
+    "latestApprovalAt": "2023-08-21T07:26:19.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": "@roshanmadhushanka",
+    "status": "cleared"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.20-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v 'k8s.io/apiserver/pkg/storage/cacher' 'k8s.io/apiserver/pkg/storage'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "excluded",
+    "humanMapper1": "@roshanmadhushanka",
+    "humanMapper2": null,
+    "exclusionReason": "Pure internal code move/refactor: moves GetCurrentResourceVersionFromStorage and its test from cacher to storage/util; behavior already existed at baseCommit and is not specified in KEP-3157."
+  }
+}

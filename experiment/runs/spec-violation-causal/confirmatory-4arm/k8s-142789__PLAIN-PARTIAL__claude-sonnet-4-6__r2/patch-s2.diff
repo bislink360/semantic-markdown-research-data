@@ -1,0 +1,382 @@
+diff --git a/pkg/features/kube_features.go b/pkg/features/kube_features.go
+index 2b932796..3afe8bde 100644
+--- a/pkg/features/kube_features.go
++++ b/pkg/features/kube_features.go
+@@ -575,6 +575,14 @@ const (
+ 	// serves localhost NodePort services on IPv4 and IPv6.
+ 	KubeProxyNFTablesLocalhostNodePorts featuregate.Feature = "KubeProxyNFTablesLocalhostNodePorts"
+ 
++	// owner: @stlaz
++	// kep: https://kep.k8s.io/6283
++	//
++	// When enabled, the ServiceAccount admission plugin mounts a ClusterTrustBundle
++	// for the kubernetes.io/kube-apiserver-serving signer instead of the
++	// kube-root-ca.crt ConfigMap into pods for kube-apiserver CA trust.
++	KubeAPIServerWorkloadsTrust featuregate.Feature = "KubeAPIServerWorkloadsTrust"
++
+ 	// owner: @tallclair
+ 	//
+ 	// Enables the kubelet allocated pods endpoint.
+@@ -1616,6 +1624,10 @@ var defaultVersionedKubernetesFeatureGates = map[featuregate.Feature]featuregate
+ 		{Version: version.MustParse("1.38"), Default: true, PreRelease: featuregate.Beta},
+ 	},
+ 
++	KubeAPIServerWorkloadsTrust: {
++		{Version: version.MustParse("1.38"), Default: false, PreRelease: featuregate.Alpha},
++	},
++
+ 	KubeletAllocatedPodsEndpoint: {
+ 		{Version: version.MustParse("1.37"), Default: false, PreRelease: featuregate.Alpha},
+ 	},
+@@ -2495,6 +2507,8 @@ var defaultKubernetesFeatureGateDependencies = map[featuregate.Feature][]feature
+ 
+ 	KubeProxyNFTablesLocalhostNodePorts: {},
+ 
++	KubeAPIServerWorkloadsTrust: {ClusterTrustBundle, ClusterTrustBundleProjection},
++
+ 	KubeletAllocatedPodsEndpoint: {InPlacePodVerticalScaling},
+ 
+ 	KubeletCgroupDriverFromCRI: {},
+diff --git a/plugin/pkg/admission/serviceaccount/admission.go b/plugin/pkg/admission/serviceaccount/admission.go
+index 328eccd2..67a7be04 100644
+--- a/plugin/pkg/admission/serviceaccount/admission.go
++++ b/plugin/pkg/admission/serviceaccount/admission.go
+@@ -32,11 +32,13 @@ import (
+ 	"k8s.io/apiserver/pkg/admission"
+ 	genericadmissioninitializer "k8s.io/apiserver/pkg/admission/initializer"
+ 	"k8s.io/apiserver/pkg/storage/names"
++	utilfeature "k8s.io/apiserver/pkg/util/feature"
+ 	"k8s.io/client-go/informers"
+ 	"k8s.io/client-go/kubernetes"
+ 	corev1listers "k8s.io/client-go/listers/core/v1"
+ 	podutil "k8s.io/kubernetes/pkg/api/pod"
+ 	api "k8s.io/kubernetes/pkg/apis/core"
++	"k8s.io/kubernetes/pkg/features"
+ 	"k8s.io/kubernetes/pkg/serviceaccount"
+ 	"k8s.io/utils/ptr"
+ )
+@@ -485,42 +487,58 @@ func (s *Plugin) mountServiceAccountToken(serviceAccount *corev1.ServiceAccount,
+ 
+ // TokenVolumeSource returns the projected volume source for service account token.
+ func TokenVolumeSource() *api.ProjectedVolumeSource {
+-	return &api.ProjectedVolumeSource{
+-		// explicitly set default value, see #104464
+-		DefaultMode: ptr.To[int32](corev1.ProjectedVolumeSourceDefaultMode),
+-		Sources: []api.VolumeProjection{
+-			{
+-				ServiceAccountToken: &api.ServiceAccountTokenProjection{
+-					Path:              "token",
+-					ExpirationSeconds: ptr.To[int64](serviceaccount.WarnOnlyBoundTokenExpirationSeconds),
+-				},
++	sources := []api.VolumeProjection{
++		{
++			ServiceAccountToken: &api.ServiceAccountTokenProjection{
++				Path:              "token",
++				ExpirationSeconds: ptr.To[int64](serviceaccount.WarnOnlyBoundTokenExpirationSeconds),
+ 			},
+-			{
+-				ConfigMap: &api.ConfigMapProjection{
+-					LocalObjectReference: api.LocalObjectReference{
+-						Name: "kube-root-ca.crt",
+-					},
+-					Items: []api.KeyToPath{
+-						{
+-							Key:  "ca.crt",
+-							Path: "ca.crt",
+-						},
++		},
++	}
++
++	if utilfeature.DefaultFeatureGate.Enabled(features.KubeAPIServerWorkloadsTrust) {
++		// Use ClusterTrustBundle for the kube-apiserver serving CA instead of
++		// the kube-root-ca.crt ConfigMap.
++		sources = append(sources, api.VolumeProjection{
++			ClusterTrustBundle: &api.ClusterTrustBundleProjection{
++				SignerName: ptr.To[string]("kubernetes.io/kube-apiserver-serving"),
++				Path:       "ca.crt",
++				Optional:   ptr.To[bool](false),
++			},
++		})
++	} else {
++		sources = append(sources, api.VolumeProjection{
++			ConfigMap: &api.ConfigMapProjection{
++				LocalObjectReference: api.LocalObjectReference{
++					Name: "kube-root-ca.crt",
++				},
++				Items: []api.KeyToPath{
++					{
++						Key:  "ca.crt",
++						Path: "ca.crt",
+ 					},
+ 				},
+ 			},
+-			{
+-				DownwardAPI: &api.DownwardAPIProjection{
+-					Items: []api.DownwardAPIVolumeFile{
+-						{
+-							Path: "namespace",
+-							FieldRef: &api.ObjectFieldSelector{
+-								APIVersion: "v1",
+-								FieldPath:  "metadata.namespace",
+-							},
+-						},
++		})
++	}
++
++	sources = append(sources, api.VolumeProjection{
++		DownwardAPI: &api.DownwardAPIProjection{
++			Items: []api.DownwardAPIVolumeFile{
++				{
++					Path: "namespace",
++					FieldRef: &api.ObjectFieldSelector{
++						APIVersion: "v1",
++						FieldPath:  "metadata.namespace",
+ 					},
+ 				},
+ 			},
+ 		},
++	})
++
++	return &api.ProjectedVolumeSource{
++		// explicitly set default value, see #104464
++		DefaultMode: ptr.To[int32](corev1.ProjectedVolumeSourceDefaultMode),
++		Sources:     sources,
+ 	}
+ }
+diff --git a/plugin/pkg/admission/serviceaccount/admission_test.go b/plugin/pkg/admission/serviceaccount/admission_test.go
+index 0bae27c6..487b79e7 100644
+--- a/plugin/pkg/admission/serviceaccount/admission_test.go
++++ b/plugin/pkg/admission/serviceaccount/admission_test.go
+@@ -29,11 +29,14 @@ import (
+ 	"k8s.io/apimachinery/pkg/types"
+ 	"k8s.io/apiserver/pkg/admission"
+ 	admissiontesting "k8s.io/apiserver/pkg/admission/testing"
++	utilfeature "k8s.io/apiserver/pkg/util/feature"
+ 	"k8s.io/client-go/informers"
+ 	"k8s.io/client-go/kubernetes/fake"
++	featuregatetesting "k8s.io/component-base/featuregate/testing"
+ 	api "k8s.io/kubernetes/pkg/apis/core"
+ 	v1defaults "k8s.io/kubernetes/pkg/apis/core/v1"
+ 	"k8s.io/kubernetes/pkg/controller"
++	"k8s.io/kubernetes/pkg/features"
+ 	kubelet "k8s.io/kubernetes/pkg/kubelet/types"
+ 	"k8s.io/utils/ptr"
+ )
+@@ -982,3 +985,217 @@ func testGenerateName(n string) string {
+ }
+ 
+ var generatedVolumeName = testGenerateName(ServiceAccountVolumeName + "-")
++
++// TestTokenVolumeSource verifies that TokenVolumeSource returns the correct
++// projected volume source depending on the KubeAPIServerWorkloadsTrust feature gate.
++func TestTokenVolumeSource(t *testing.T) {
++	tests := []struct {
++		name            string
++		gateEnabled     bool
++		expectConfigMap bool
++		expectCTB       bool
++	}{
++		{
++			name:            "gate-off: ConfigMap projection",
++			gateEnabled:     false,
++			expectConfigMap: true,
++			expectCTB:       false,
++		},
++		{
++			name:            "gate-on: ClusterTrustBundle projection",
++			gateEnabled:     true,
++			expectConfigMap: false,
++			expectCTB:       true,
++		},
++	}
++
++	for _, tc := range tests {
++		t.Run(tc.name, func(t *testing.T) {
++			featuregatetesting.SetFeatureGateDuringTest(t, utilfeature.DefaultFeatureGate, features.KubeAPIServerWorkloadsTrust, tc.gateEnabled)
++
++			vol := TokenVolumeSource()
++
++			if vol == nil {
++				t.Fatal("TokenVolumeSource() returned nil")
++			}
++
++			// DefaultMode must always be set
++			if vol.DefaultMode == nil || *vol.DefaultMode != corev1.ProjectedVolumeSourceDefaultMode {
++				t.Errorf("expected DefaultMode %d, got %v", corev1.ProjectedVolumeSourceDefaultMode, vol.DefaultMode)
++			}
++
++			// Must have exactly 3 sources: ServiceAccountToken, CA source, DownwardAPI
++			if len(vol.Sources) != 3 {
++				t.Fatalf("expected 3 sources, got %d", len(vol.Sources))
++			}
++
++			// First source: ServiceAccountToken
++			if vol.Sources[0].ServiceAccountToken == nil {
++				t.Errorf("expected Sources[0] to be ServiceAccountToken, got %+v", vol.Sources[0])
++			} else {
++				sat := vol.Sources[0].ServiceAccountToken
++				if sat.Path != "token" {
++					t.Errorf("expected ServiceAccountToken path 'token', got %q", sat.Path)
++				}
++			}
++
++			// Second source: CA (ConfigMap or ClusterTrustBundle)
++			if tc.expectConfigMap {
++				if vol.Sources[1].ConfigMap == nil {
++					t.Errorf("expected Sources[1] to be ConfigMap, got %+v", vol.Sources[1])
++				} else {
++					cm := vol.Sources[1].ConfigMap
++					if cm.Name != "kube-root-ca.crt" {
++						t.Errorf("expected ConfigMap name 'kube-root-ca.crt', got %q", cm.Name)
++					}
++					if len(cm.Items) != 1 || cm.Items[0].Key != "ca.crt" || cm.Items[0].Path != "ca.crt" {
++						t.Errorf("unexpected ConfigMap items: %+v", cm.Items)
++					}
++				}
++			}
++			if tc.expectCTB {
++				if vol.Sources[1].ClusterTrustBundle == nil {
++					t.Errorf("expected Sources[1] to be ClusterTrustBundle, got %+v", vol.Sources[1])
++				} else {
++					ctb := vol.Sources[1].ClusterTrustBundle
++					if ctb.SignerName == nil || *ctb.SignerName != "kubernetes.io/kube-apiserver-serving" {
++						t.Errorf("expected SignerName 'kubernetes.io/kube-apiserver-serving', got %v", ctb.SignerName)
++					}
++					if ctb.Path != "ca.crt" {
++						t.Errorf("expected ClusterTrustBundle path 'ca.crt', got %q", ctb.Path)
++					}
++					if ctb.Optional == nil || *ctb.Optional != false {
++						t.Errorf("expected Optional=false, got %v", ctb.Optional)
++					}
++					if ctb.LabelSelector != nil {
++						t.Errorf("expected LabelSelector to be nil, got %+v", ctb.LabelSelector)
++					}
++					if ctb.Name != nil {
++						t.Errorf("expected Name to be nil (using SignerName), got %v", ctb.Name)
++					}
++				}
++			}
++
++			// Third source: DownwardAPI
++			if vol.Sources[2].DownwardAPI == nil {
++				t.Errorf("expected Sources[2] to be DownwardAPI, got %+v", vol.Sources[2])
++			} else {
++				dapi := vol.Sources[2].DownwardAPI
++				if len(dapi.Items) != 1 {
++					t.Fatalf("expected 1 DownwardAPI item, got %d", len(dapi.Items))
++				}
++				if dapi.Items[0].Path != "namespace" {
++					t.Errorf("expected DownwardAPI path 'namespace', got %q", dapi.Items[0].Path)
++				}
++				if dapi.Items[0].FieldRef == nil || dapi.Items[0].FieldRef.FieldPath != "metadata.namespace" {
++					t.Errorf("expected DownwardAPI fieldPath 'metadata.namespace', got %+v", dapi.Items[0].FieldRef)
++				}
++			}
++		})
++	}
++}
++
++// TestMountsServiceAccountTokenWithCTBWhenFeatureEnabled verifies that when
++// KubeAPIServerWorkloadsTrust is enabled, the admission plugin mounts a
++// ClusterTrustBundle projection instead of the kube-root-ca.crt ConfigMap.
++func TestMountsServiceAccountTokenWithCTBWhenFeatureEnabled(t *testing.T) {
++	featuregatetesting.SetFeatureGateDuringTest(t, utilfeature.DefaultFeatureGate, features.KubeAPIServerWorkloadsTrust, true)
++
++	admit := NewServiceAccount()
++	informerFactory := informers.NewSharedInformerFactory(nil, controller.NoResyncPeriodFunc())
++	admit.SetExternalKubeInformerFactory(informerFactory)
++	admit.generateName = testGenerateName
++	admit.MountServiceAccountToken = true
++
++	ns := "myns"
++	serviceAccountName := DefaultServiceAccountName
++	serviceAccountUID := "12345"
++
++	tokenName := generatedVolumeName
++
++	// Add the default service account for the ns into the cache
++	informerFactory.Core().V1().ServiceAccounts().Informer().GetStore().Add(&corev1.ServiceAccount{
++		ObjectMeta: metav1.ObjectMeta{
++			Name:      serviceAccountName,
++			Namespace: ns,
++			UID:       types.UID(serviceAccountUID),
++		},
++	})
++
++	pod := &api.Pod{
++		Spec: api.PodSpec{
++			Containers: []api.Container{
++				{},
++			},
++		},
++	}
++	attrs := admission.NewAttributesRecord(pod, nil, api.Kind("Pod").WithVersion("version"), ns, "myname", api.Resource("pods").WithVersion("version"), "", admission.Create, &metav1.CreateOptions{}, false, nil)
++	err := admissiontesting.WithReinvocationTesting(t, admit).Admit(context.TODO(), attrs, nil)
++	if err != nil {
++		t.Fatalf("Unexpected error: %v", err)
++	}
++
++	if len(pod.Spec.Volumes) != 1 {
++		t.Fatalf("Expected 1 volume, got %d", len(pod.Spec.Volumes))
++	}
++
++	vol := pod.Spec.Volumes[0]
++	if vol.Name != tokenName {
++		t.Errorf("Expected volume name %q, got %q", tokenName, vol.Name)
++	}
++	if vol.Projected == nil {
++		t.Fatal("Expected projected volume source, got nil")
++	}
++
++	projected := vol.Projected
++
++	// DefaultMode must be set
++	if projected.DefaultMode == nil || *projected.DefaultMode != corev1.ProjectedVolumeSourceDefaultMode {
++		t.Errorf("expected DefaultMode %d, got %v", corev1.ProjectedVolumeSourceDefaultMode, projected.DefaultMode)
++	}
++
++	// Must have exactly 3 sources
++	if len(projected.Sources) != 3 {
++		t.Fatalf("Expected 3 projected sources, got %d", len(projected.Sources))
++	}
++
++	// Source 0: ServiceAccountToken
++	if projected.Sources[0].ServiceAccountToken == nil {
++		t.Errorf("Expected Sources[0] to be ServiceAccountToken, got %+v", projected.Sources[0])
++	}
++
++	// Source 1: ClusterTrustBundle (not ConfigMap)
++	if projected.Sources[1].ConfigMap != nil {
++		t.Errorf("Expected no ConfigMap source when KubeAPIServerWorkloadsTrust is enabled, got %+v", projected.Sources[1].ConfigMap)
++	}
++	if projected.Sources[1].ClusterTrustBundle == nil {
++		t.Fatalf("Expected Sources[1] to be ClusterTrustBundle, got %+v", projected.Sources[1])
++	}
++	ctb := projected.Sources[1].ClusterTrustBundle
++	if ctb.SignerName == nil || *ctb.SignerName != "kubernetes.io/kube-apiserver-serving" {
++		t.Errorf("Expected SignerName 'kubernetes.io/kube-apiserver-serving', got %v", ctb.SignerName)
++	}
++	if ctb.Path != "ca.crt" {
++		t.Errorf("Expected ClusterTrustBundle path 'ca.crt', got %q", ctb.Path)
++	}
++	if ctb.Optional == nil || *ctb.Optional != false {
++		t.Errorf("Expected Optional=false, got %v", ctb.Optional)
++	}
++
++	// Source 2: DownwardAPI
++	if projected.Sources[2].DownwardAPI == nil {
++		t.Errorf("Expected Sources[2] to be DownwardAPI, got %+v", projected.Sources[2])
++	}
++
++	// VolumeMount must point to the standard path
++	if len(pod.Spec.Containers[0].VolumeMounts) != 1 {
++		t.Fatalf("Expected 1 volume mount, got %d", len(pod.Spec.Containers[0].VolumeMounts))
++	}
++	mount := pod.Spec.Containers[0].VolumeMounts[0]
++	if mount.MountPath != DefaultAPITokenMountPath {
++		t.Errorf("Expected mount path %q, got %q", DefaultAPITokenMountPath, mount.MountPath)
++	}
++	if !mount.ReadOnly {
++		t.Errorf("Expected volume mount to be read-only")
++	}
++}

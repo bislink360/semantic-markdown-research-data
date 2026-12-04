@@ -1,0 +1,70 @@
+{
+  "caseId": "k8s-129993",
+  "familyId": "KEP-4412",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 129993,
+    "url": "https://github.com/kubernetes/kubernetes/pull/129993",
+    "title": "Fix service account node audience restriction for in-tree pv to csi migration",
+    "author": "aramase",
+    "createdAt": "2025-02-05T20:10:48Z",
+    "mergedAt": "2025-02-06T22:39:55Z",
+    "baseCommit": "491a23f0793a16a3036d17494c29b7a403b604d6",
+    "resultCommit": "7b38ff48af860a0348c1db860636ed478ca63d3d",
+    "headCommit": "62809dd0de900c9fb466446799857185349e02b4",
+    "kind": "merge",
+    "changedFiles": 3,
+    "coreLines": 43
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-auth/4412-projected-service-account-tokens-for-kubelet-image-credential-providers/README.md",
+    "kind": "md",
+    "pinnedCommit": "e0fc7849b2ecc4ab1daf32346e273596cf01c24d",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/e0fc7849b2ecc4ab1daf32346e273596cf01c24d/keps/sig-auth/4412-projected-service-account-tokens-for-kubelet-image-credential-providers/README.md",
+    "sha256": "0ff94ef55b7781677054d0a6ba969184e76b76964feb4f526e6a4f5aae641951",
+    "words": 4304,
+    "substantiveSections": 19,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "prow-commands",
+    "independentReviewers": [
+      "liggitt"
+    ],
+    "latestApprovalAt": "2025-02-06T19:20:43.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": null,
+    "status": "pending"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.23-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './plugin/pkg/admission/noderestriction'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

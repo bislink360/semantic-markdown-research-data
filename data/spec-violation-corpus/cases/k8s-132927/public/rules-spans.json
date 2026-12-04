@@ -1,0 +1,176 @@
+[
+  {
+    "id": "W-device-identity-complexity",
+    "kind": "warning",
+    "startLine": 198,
+    "endLine": 203
+  },
+  {
+    "id": "W-no-kubectl-extension",
+    "kind": "warning",
+    "startLine": 205,
+    "endLine": 210
+  },
+  {
+    "id": "W-user-toleration-risk",
+    "kind": "warning",
+    "startLine": 212,
+    "endLine": 217
+  },
+  {
+    "id": "C-eviction-lifecycle",
+    "kind": "constraint",
+    "startLine": 222,
+    "endLine": 230
+  },
+  {
+    "id": "C-taints-cumulative",
+    "kind": "constraint",
+    "startLine": 232,
+    "endLine": 235
+  },
+  {
+    "id": "C-duplicate-taint-keys",
+    "kind": "constraint",
+    "startLine": 237,
+    "endLine": 250
+  },
+  {
+    "id": "D-tolerations-on-claim",
+    "kind": "decision",
+    "startLine": 252,
+    "endLine": 255
+  },
+  {
+    "id": "C-device-node-taint-independence",
+    "kind": "constraint",
+    "startLine": 257,
+    "endLine": 259
+  },
+  {
+    "id": "C-api-device-taint",
+    "kind": "constraint",
+    "startLine": 263,
+    "endLine": 342
+  },
+  {
+    "id": "C-api-device-toleration",
+    "kind": "constraint",
+    "startLine": 344,
+    "endLine": 427
+  },
+  {
+    "id": "D-duplicate-taint-types",
+    "kind": "decision",
+    "startLine": 431,
+    "endLine": 438
+  },
+  {
+    "id": "C-resourceslice-tracker-merge",
+    "kind": "constraint",
+    "startLine": 440,
+    "endLine": 450
+  },
+  {
+    "id": "C-api-device-taint-rule",
+    "kind": "constraint",
+    "startLine": 454,
+    "endLine": 536
+  },
+  {
+    "id": "R-integration-eviction-permissions",
+    "kind": "requirement",
+    "startLine": 582,
+    "endLine": 583
+  },
+  {
+    "id": "C-e2e-eviction-requirement",
+    "kind": "constraint",
+    "startLine": 597,
+    "endLine": 599
+  },
+  {
+    "id": "C-alpha-graduation",
+    "kind": "constraint",
+    "startLine": 605,
+    "endLine": 606
+  },
+  {
+    "id": "C-upgrade-downgrade",
+    "kind": "constraint",
+    "startLine": 623,
+    "endLine": 624
+  },
+  {
+    "id": "C-version-skew",
+    "kind": "constraint",
+    "startLine": 628,
+    "endLine": 630
+  },
+  {
+    "id": "C-feature-gate-disable-and-reenable",
+    "kind": "constraint",
+    "startLine": 636,
+    "endLine": 640
+  },
+  {
+    "id": "C-feature-gate-components",
+    "kind": "constraint",
+    "startLine": 645,
+    "endLine": 653
+  },
+  {
+    "id": "C-rollback-safety",
+    "kind": "constraint",
+    "startLine": 664,
+    "endLine": 665
+  },
+  {
+    "id": "W-reenable-eviction",
+    "kind": "warning",
+    "startLine": 669,
+    "endLine": 669
+  },
+  {
+    "id": "R-feature-gate-unit-tests",
+    "kind": "requirement",
+    "startLine": 673,
+    "endLine": 673
+  },
+  {
+    "id": "W-scalability-complexity",
+    "kind": "warning",
+    "startLine": 812,
+    "endLine": 818
+  },
+  {
+    "id": "C-devicetaintrule-explicit-creation",
+    "kind": "constraint",
+    "startLine": 830,
+    "endLine": 834
+  },
+  {
+    "id": "W-distributed-taint-view",
+    "kind": "warning",
+    "startLine": 900,
+    "endLine": 901
+  },
+  {
+    "id": "D-clone-eviction-controller",
+    "kind": "decision",
+    "startLine": 907,
+    "endLine": 908
+  },
+  {
+    "id": "D-reject-pod-tolerations",
+    "kind": "decision",
+    "startLine": 912,
+    "endLine": 915
+  },
+  {
+    "id": "D-reject-slice-patching",
+    "kind": "decision",
+    "startLine": 920,
+    "endLine": 937
+  }
+]

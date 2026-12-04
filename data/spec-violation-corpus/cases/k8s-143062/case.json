@@ -1,0 +1,70 @@
+{
+  "caseId": "k8s-143062",
+  "familyId": "KEP-6404",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 143062,
+    "url": "https://github.com/kubernetes/kubernetes/pull/143062",
+    "title": "Pass unparsed resourceVersion down to watchCache allowing for support of consistent get",
+    "author": "serathius",
+    "createdAt": "2026-10-15T11:59:56Z",
+    "mergedAt": "2026-10-16T14:40:40Z",
+    "baseCommit": "665dd845570320502c28283a0076d8c0d29a75ae",
+    "resultCommit": "ca605382c7b766494450721a2f8dfd24af4ddc4a",
+    "headCommit": "baefba7e31ff96505d0eb189d54e8885382acd9f",
+    "kind": "merge",
+    "changedFiles": 4,
+    "coreLines": 45
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-api-machinery/6404-apiserver-write-throughput/README.md",
+    "kind": "md",
+    "pinnedCommit": "6ebe0a94771723b3f27cb4a757f0cc22f29e38a2",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/6ebe0a94771723b3f27cb4a757f0cc22f29e38a2/keps/sig-api-machinery/6404-apiserver-write-throughput/README.md",
+    "sha256": "3f51b5d7cf04787654bd42bd4bf813667f52bc857e6db7a45cfbc574d3c98a0c",
+    "words": 2711,
+    "substantiveSections": 10,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "prow-commands",
+    "independentReviewers": [
+      "wojtek-t"
+    ],
+    "latestApprovalAt": "2026-10-16T09:20:44.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": null,
+    "status": "pending"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.27-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v 'k8s.io/apiserver/pkg/storage/cacher'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

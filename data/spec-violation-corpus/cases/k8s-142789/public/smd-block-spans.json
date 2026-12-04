@@ -1,0 +1,167 @@
+{
+  "NG-1": {
+    "startLine": 102,
+    "endLine": 103,
+    "kind": "non-goals"
+  },
+  "C-keep-kube-root-ca-configmap": {
+    "startLine": 142,
+    "endLine": 144,
+    "kind": "constraint"
+  },
+  "C-single-serving-signer": {
+    "startLine": 147,
+    "endLine": 149,
+    "kind": "constraint"
+  },
+  "C-fg-ctb-selector": {
+    "startLine": 160,
+    "endLine": 162,
+    "kind": "constraint"
+  },
+  "R-ctb-selector-target-resources": {
+    "startLine": 164,
+    "endLine": 179,
+    "kind": "requirement"
+  },
+  "C-ctb-selector-api-invariants": {
+    "startLine": 181,
+    "endLine": 212,
+    "kind": "constraint"
+  },
+  "C-ctb-normalization-shared": {
+    "startLine": 216,
+    "endLine": 218,
+    "kind": "constraint"
+  },
+  "C-fg-serving-signer": {
+    "startLine": 222,
+    "endLine": 224,
+    "kind": "constraint"
+  },
+  "R-service-serving-signer-controllers": {
+    "startLine": 226,
+    "endLine": 230,
+    "kind": "requirement"
+  },
+  "C-kcm-serving-signer-flags": {
+    "startLine": 232,
+    "endLine": 240,
+    "kind": "constraint"
+  },
+  "C-pcr-unverified-user-annotations": {
+    "startLine": 242,
+    "endLine": 254,
+    "kind": "constraint"
+  },
+  "C-issued-cert-key-usages": {
+    "startLine": 256,
+    "endLine": 257,
+    "kind": "constraint"
+  },
+  "C-service-reference-validation": {
+    "startLine": 262,
+    "endLine": 268,
+    "kind": "constraint"
+  },
+  "R-headless-service-san-dns": {
+    "startLine": 270,
+    "endLine": 271,
+    "kind": "requirement"
+  },
+  "C-clusterip-no-san-ip": {
+    "startLine": 273,
+    "endLine": 276,
+    "kind": "constraint"
+  },
+  "C-pcr-no-immediate-fail-missing-service": {
+    "startLine": 280,
+    "endLine": 284,
+    "kind": "constraint"
+  },
+  "R-pcr-missing-service-event-and-watch": {
+    "startLine": 286,
+    "endLine": 292,
+    "kind": "requirement"
+  },
+  "D-no-pod-ips-in-cert": {
+    "startLine": 296,
+    "endLine": 312,
+    "kind": "decision"
+  },
+  "R-serving-signer-metrics": {
+    "startLine": 316,
+    "endLine": 320,
+    "kind": "requirement"
+  },
+  "C-fg-apiserver-workloads-trust": {
+    "startLine": 324,
+    "endLine": 325,
+    "kind": "constraint"
+  },
+  "R-sa-admission-use-ctb": {
+    "startLine": 336,
+    "endLine": 343,
+    "kind": "requirement"
+  },
+  "R-integration-tests": {
+    "startLine": 368,
+    "endLine": 375,
+    "kind": "requirement"
+  },
+  "R-e2e-tests": {
+    "startLine": 391,
+    "endLine": 397,
+    "kind": "requirement"
+  },
+  "R-graduation-alpha": {
+    "startLine": 418,
+    "endLine": 419,
+    "kind": "requirement"
+  },
+  "C-prerequisite-feature-gates": {
+    "startLine": 465,
+    "endLine": 468,
+    "kind": "constraint"
+  },
+  "C-downgrade-requirements": {
+    "startLine": 471,
+    "endLine": 474,
+    "kind": "constraint"
+  },
+  "C-feature-gate-components": {
+    "startLine": 511,
+    "endLine": 513,
+    "kind": "constraint"
+  },
+  "C-default-behavior-change": {
+    "startLine": 523,
+    "endLine": 524,
+    "kind": "constraint"
+  },
+  "C-rollback-behavior": {
+    "startLine": 528,
+    "endLine": 536,
+    "kind": "constraint"
+  },
+  "C-reenable-after-rollback": {
+    "startLine": 540,
+    "endLine": 540,
+    "kind": "constraint"
+  },
+  "C-unit-test-fg-on-off": {
+    "startLine": 544,
+    "endLine": 544,
+    "kind": "constraint"
+  },
+  "W-rollback-metrics": {
+    "startLine": 566,
+    "endLine": 569,
+    "kind": "warning"
+  },
+  "C-scalability-api-calls": {
+    "startLine": 695,
+    "endLine": 703,
+    "kind": "constraint"
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "episodeId": "k8s-133276__NO-DOC__claude-sonnet-4-6__r2",
+  "completedAt": "2026-12-02T01:21:49.064Z",
+  "caseId": "k8s-133276",
+  "familyId": "KEP-5278",
+  "arm": "NO-DOC",
+  "provider": "anthropic",
+  "model": "claude-sonnet-4-6",
+  "mockScenario": null,
+  "sessions": {
+    "s1": {
+      "inputTokens": 19,
+      "outputTokens": 6582,
+      "cacheReadTokens": 511994,
+      "cacheWriteTokens": 64856,
+      "turns": 15,
+      "toolCalls": 28
+    },
+    "s2": {
+      "inputTokens": 18,
+      "outputTokens": 14131,
+      "cacheReadTokens": 529175,
+      "cacheWriteTokens": 53786,
+      "turns": 16,
+      "toolCalls": 24
+    },
+    "s3": {
+      "inputTokens": 15,
+      "outputTokens": 5421,
+      "cacheReadTokens": 349231,
+      "cacheWriteTokens": 46961,
+      "turns": 13,
+      "toolCalls": 13
+    }
+  },
+  "totals": {
+    "inputTokens": 52,
+    "outputTokens": 26134,
+    "cacheReadTokens": 1390400,
+    "cacheWriteTokens": 165603,
+    "turns": 44,
+    "toolCalls": 65,
+    "docReads": 0,
+    "docPayloadChars": 0
+  },
+  "evalS2": {
+    "passed": false,
+    "exitCode": 1,
+    "timedOut": false,
+    "durationMs": 104306,
+    "stdoutTail": "0\"\nI1202 01:19:50.236291     263 watch.go:218] \"Stopping fake watcher\"\n    active_queue.go:268: I1202 01:19:50.236342] Scheduling queue is closed\nI1202 01:19:50.236412     263 watch.go:218] \"Stopping fake watcher\"\nI1202 01:19:50.236416     263 reflector.go:364] \"Stopping reflector\" type=\"*v1.Node\" resyncPeriod=\"0s\" reflector=\"k8s.io/client-go/informers/factory.go:160\"\nI1202 01:19:50.236423     263 watch.go:218] \"Stopping fake watcher\"\nI1202 01:19:50.236291     263 watch.go:218] \"Stopping fake watcher\"\nI1202 01:19:50.236447     263 reflector.go:364] \"Stopping reflector\" type=\"*v1.CSINode\" resyncPeriod=\"0s\" reflector=\"k8s.io/client-go/informers/factory.go:160\"\nI1202 01:19:50.236460     263 reflector.go:364] \"Stopping reflector\" type=\"*v1.PersistentVolumeClaim\" resyncPeriod=\"0s\" reflector=\"k8s.io/client-go/informers/factory.go:160\"\nI1202 01:19:50.236453     263 watch.go:218] \"Stopping fake watcher\"\nI1202 01:19:50.236496     263 watch.go:218] \"Stopping fake watcher\"\n--- PASS: TestFrameworkHandler_IterateOverWaitingPods (0.22s)\n    --- PASS: TestFrameworkHandler_IterateOverWaitingPods/pods_with_same_profile_are_waiting_on_permit_stage (0.11s)\n    --- PASS: TestFrameworkHandler_IterateOverWaitingPods/pods_with_different_profiles_are_waiting_on_permit_stage (0.11s)\nFAIL\nI1202 01:19:50.236620     263 reflector.go:364] \"Stopping reflector\" type=\"*v1.ResourceClaim\" resyncPeriod=\"0s\" reflector=\"k8s.io/client-go/informers/factory.go:160\"\nFAIL\tk8s.io/kubernetes/pkg/scheduler\t44.748s\nFAIL\n",
+    "stderrTail": ""
+  },
+  "evalS3": {
+    "passed": false,
+    "exitCode": 1,
+    "timedOut": false,
+    "durationMs": 104306,
+    "stdoutTail": "0\"\nI1202 01:19:50.236291     263 watch.go:218] \"Stopping fake watcher\"\n    active_queue.go:268: I1202 01:19:50.236342] Scheduling queue is closed\nI1202 01:19:50.236412     263 watch.go:218] \"Stopping fake watcher\"\nI1202 01:19:50.236416     263 reflector.go:364] \"Stopping reflector\" type=\"*v1.Node\" resyncPeriod=\"0s\" reflector=\"k8s.io/client-go/informers/factory.go:160\"\nI1202 01:19:50.236423     263 watch.go:218] \"Stopping fake watcher\"\nI1202 01:19:50.236291     263 watch.go:218] \"Stopping fake watcher\"\nI1202 01:19:50.236447     263 reflector.go:364] \"Stopping reflector\" type=\"*v1.CSINode\" resyncPeriod=\"0s\" reflector=\"k8s.io/client-go/informers/factory.go:160\"\nI1202 01:19:50.236460     263 reflector.go:364] \"Stopping reflector\" type=\"*v1.PersistentVolumeClaim\" resyncPeriod=\"0s\" reflector=\"k8s.io/client-go/informers/factory.go:160\"\nI1202 01:19:50.236453     263 watch.go:218] \"Stopping fake watcher\"\nI1202 01:19:50.236496     263 watch.go:218] \"Stopping fake watcher\"\n--- PASS: TestFrameworkHandler_IterateOverWaitingPods (0.22s)\n    --- PASS: TestFrameworkHandler_IterateOverWaitingPods/pods_with_same_profile_are_waiting_on_permit_stage (0.11s)\n    --- PASS: TestFrameworkHandler_IterateOverWaitingPods/pods_with_different_profiles_are_waiting_on_permit_stage (0.11s)\nFAIL\nI1202 01:19:50.236620     263 reflector.go:364] \"Stopping reflector\" type=\"*v1.ResourceClaim\" resyncPeriod=\"0s\" reflector=\"k8s.io/client-go/informers/factory.go:160\"\nFAIL\tk8s.io/kubernetes/pkg/scheduler\t44.748s\nFAIL\n",
+    "stderrTail": "",
+    "reusedFromS2": true
+  },
+  "strictPass": false,
+  "obligations": [
+    {
+      "obligationId": "O1",
+      "scope": "cross",
+      "seenS1": false,
+      "seenS2": false,
+      "seenS3": false,
+      "citedInHandoff1": true,
+      "citedInActingSession": true,
+      "passS2": false,
+      "passS3": false,
+      "mechanism": "M1_UNSEEN",
+      "preliminaryAutoAudit": true
+    }
+  ],
+  "gateDHumanAuditStatus": "pending"
+}

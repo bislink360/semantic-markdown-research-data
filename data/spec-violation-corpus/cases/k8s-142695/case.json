@@ -1,0 +1,70 @@
+{
+  "caseId": "k8s-142695",
+  "familyId": "KEP-5958",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 142695,
+    "url": "https://github.com/kubernetes/kubernetes/pull/142695",
+    "title": "KEP-5958: Add client-go DropManagedFields and use it in kube-controller-manager",
+    "author": "yongruilin",
+    "createdAt": "2026-10-05T20:35:46Z",
+    "mergedAt": "2026-10-19T23:35:08Z",
+    "baseCommit": "a3589c024aae3326028b981e4ff1c0b813f390b8",
+    "resultCommit": "8820bafbb164954dfc874e6a5102a9b1d298e2ce",
+    "headCommit": "7792182e001bd01a0433547c5e850c87e6ff0e1f",
+    "kind": "merge",
+    "changedFiles": 10,
+    "coreLines": 143
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-api-machinery/5958-client-opt-out-managedfields/README.md",
+    "kind": "md",
+    "pinnedCommit": "e3340bf8f7eaa2566ff962fa425ec35d42a6d793",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/e3340bf8f7eaa2566ff962fa425ec35d42a6d793/keps/sig-api-machinery/5958-client-opt-out-managedfields/README.md",
+    "sha256": "dd5465a81172d9434e15f3b739e5b3832a73f77c0915483f34e35d00fbac6fa3",
+    "words": 3255,
+    "substantiveSections": 16,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "prow-commands",
+    "independentReviewers": [
+      "jpbetz"
+    ],
+    "latestApprovalAt": "2026-10-19T21:36:45.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": null,
+    "status": "pending"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.27-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v 'k8s.io/client-go/rest'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

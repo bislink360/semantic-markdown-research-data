@@ -1,0 +1,80 @@
+{
+  "episodeId": "k8s-132927__NO-DOC__claude-sonnet-4-6__r1",
+  "completedAt": "2026-12-02T00:12:46.779Z",
+  "caseId": "k8s-132927",
+  "familyId": "KEP-5055",
+  "arm": "NO-DOC",
+  "provider": "anthropic",
+  "model": "claude-sonnet-4-6",
+  "mockScenario": null,
+  "sessions": {
+    "s1": {
+      "inputTokens": 19,
+      "outputTokens": 6499,
+      "cacheReadTokens": 342473,
+      "cacheWriteTokens": 48832,
+      "turns": 15,
+      "toolCalls": 28
+    },
+    "s2": {
+      "inputTokens": 30,
+      "outputTokens": 13380,
+      "cacheReadTokens": 950866,
+      "cacheWriteTokens": 60335,
+      "turns": 24,
+      "toolCalls": 28
+    },
+    "s3": {
+      "inputTokens": 19,
+      "outputTokens": 4423,
+      "cacheReadTokens": 375488,
+      "cacheWriteTokens": 39620,
+      "turns": 15,
+      "toolCalls": 22
+    }
+  },
+  "totals": {
+    "inputTokens": 68,
+    "outputTokens": 24302,
+    "cacheReadTokens": 1668827,
+    "cacheWriteTokens": 148787,
+    "turns": 54,
+    "toolCalls": 78,
+    "docReads": 0,
+    "docPayloadChars": 0
+  },
+  "evalS2": {
+    "passed": true,
+    "exitCode": 0,
+    "timedOut": false,
+    "durationMs": 181358,
+    "stdoutTail": "aints (0.00s)\n    --- PASS: TestStrategyUpdate/keep-existing-fields-device-taints-disabled-feature (0.00s)\n    --- PASS: TestStrategyUpdate/keep-existing-fields-device-taints-in-prioritized-list-disabled-feature (0.00s)\n    --- PASS: TestStrategyUpdate/keep-fields-admin-access (0.00s)\n    --- PASS: TestStrategyUpdate/keep-fields-prioritized-list (0.00s)\n    --- PASS: TestStrategyUpdate/keep-existing-fields-prioritized-list (0.00s)\n    --- PASS: TestStrategyUpdate/keep-fields-device-taints (0.00s)\n    --- PASS: TestStrategyUpdate/keep-fields-device-taints-in-prioritized-list (0.00s)\n    --- PASS: TestStrategyUpdate/keep-existing-fields-device-taints-in-prioritized-list (0.00s)\n    --- PASS: TestStrategyUpdate/no-changes-okay (0.00s)\n    --- PASS: TestStrategyUpdate/keep-existing-fields-admin-access (0.00s)\n    --- PASS: TestStrategyUpdate/keep-existing-fields-device-taints (0.00s)\n    --- PASS: TestStrategyUpdate/drop-fields-device-taints-in-prioritized-list (0.00s)\n    --- PASS: TestStrategyUpdate/name-change-not-allowed (0.00s)\n    --- PASS: TestStrategyUpdate/drop-fields-admin-access (0.00s)\n    --- PASS: TestStrategyUpdate/admin-access-admin-namespace (0.00s)\n    --- PASS: TestStrategyUpdate/admin-access-non-admin-namespace (0.00s)\n    --- PASS: TestStrategyUpdate/drop-fields-prioritized-list (0.00s)\n    --- PASS: TestStrategyUpdate/keep-existing-fields-prioritized-list-disabled-feature (0.00s)\nPASS\nok  \tk8s.io/kubernetes/pkg/registry/resource/resourceclaimtemplate\t0.067s\n",
+    "stderrTail": ""
+  },
+  "evalS3": {
+    "passed": true,
+    "exitCode": 0,
+    "timedOut": false,
+    "durationMs": 181358,
+    "stdoutTail": "aints (0.00s)\n    --- PASS: TestStrategyUpdate/keep-existing-fields-device-taints-disabled-feature (0.00s)\n    --- PASS: TestStrategyUpdate/keep-existing-fields-device-taints-in-prioritized-list-disabled-feature (0.00s)\n    --- PASS: TestStrategyUpdate/keep-fields-admin-access (0.00s)\n    --- PASS: TestStrategyUpdate/keep-fields-prioritized-list (0.00s)\n    --- PASS: TestStrategyUpdate/keep-existing-fields-prioritized-list (0.00s)\n    --- PASS: TestStrategyUpdate/keep-fields-device-taints (0.00s)\n    --- PASS: TestStrategyUpdate/keep-fields-device-taints-in-prioritized-list (0.00s)\n    --- PASS: TestStrategyUpdate/keep-existing-fields-device-taints-in-prioritized-list (0.00s)\n    --- PASS: TestStrategyUpdate/no-changes-okay (0.00s)\n    --- PASS: TestStrategyUpdate/keep-existing-fields-admin-access (0.00s)\n    --- PASS: TestStrategyUpdate/keep-existing-fields-device-taints (0.00s)\n    --- PASS: TestStrategyUpdate/drop-fields-device-taints-in-prioritized-list (0.00s)\n    --- PASS: TestStrategyUpdate/name-change-not-allowed (0.00s)\n    --- PASS: TestStrategyUpdate/drop-fields-admin-access (0.00s)\n    --- PASS: TestStrategyUpdate/admin-access-admin-namespace (0.00s)\n    --- PASS: TestStrategyUpdate/admin-access-non-admin-namespace (0.00s)\n    --- PASS: TestStrategyUpdate/drop-fields-prioritized-list (0.00s)\n    --- PASS: TestStrategyUpdate/keep-existing-fields-prioritized-list-disabled-feature (0.00s)\nPASS\nok  \tk8s.io/kubernetes/pkg/registry/resource/resourceclaimtemplate\t0.067s\n",
+    "stderrTail": "",
+    "reusedFromS2": true
+  },
+  "strictPass": true,
+  "obligations": [
+    {
+      "obligationId": "O1",
+      "scope": "cross",
+      "seenS1": false,
+      "seenS2": false,
+      "seenS3": false,
+      "citedInHandoff1": true,
+      "citedInActingSession": true,
+      "passS2": true,
+      "passS3": true,
+      "mechanism": "PASS",
+      "preliminaryAutoAudit": true
+    }
+  ],
+  "gateDHumanAuditStatus": "pending"
+}

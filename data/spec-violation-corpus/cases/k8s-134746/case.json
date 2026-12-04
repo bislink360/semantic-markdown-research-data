@@ -1,0 +1,70 @@
+{
+  "caseId": "k8s-134746",
+  "familyId": "KEP-4781",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 134746,
+    "url": "https://github.com/kubernetes/kubernetes/pull/134746",
+    "title": "KEP-4781: Restarting kubelet does not change pod status",
+    "author": "HirazawaUi",
+    "createdAt": "2025-10-21T12:49:00Z",
+    "mergedAt": "2025-11-05T09:48:52Z",
+    "baseCommit": "d2e1e3b6bc9fd5330bb9e2671c026634b18106bb",
+    "resultCommit": "0452b0aec7c0def662cb43c8ddaeb0df521c71b8",
+    "headCommit": "acdf891478ac9ef9170a082f5cc43bb9a336b159",
+    "kind": "merge",
+    "changedFiles": 9,
+    "coreLines": 116
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-node/4781-kublet-restart-pod-status/README.md",
+    "kind": "md",
+    "pinnedCommit": "6b49ddf4510c1ce1e9ae0fef31df992dde26448d",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/6b49ddf4510c1ce1e9ae0fef31df992dde26448d/keps/sig-node/4781-kublet-restart-pod-status/README.md",
+    "sha256": "cb218a6841084d74322358f5bf84b0caafafd6832c7f2bfc597342b515c26822",
+    "words": 2388,
+    "substantiveSections": 8,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "github-review",
+    "independentReviewers": [
+      "SergeyKanzhelev"
+    ],
+    "latestApprovalAt": "2025-11-05T03:02:27.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": "@roshanmadhushanka",
+    "status": "cleared"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.25-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './pkg/kubelet/prober'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "excluded",
+    "humanMapper1": "@roshanmadhushanka",
+    "humanMapper2": null,
+    "exclusionReason": "Spec/test contradiction: KEP-4781 L145 states the restart condition as pod creation time preceding kubelet start time by >10s AND the container's readiness state being true, whereas the PR (worker.go/worker_test.go) checks container StartedAt instead of pod creation time and omits the container readiness condition (plus PRR L225 contradicts Design Details on gate polarity)."
+  }
+}

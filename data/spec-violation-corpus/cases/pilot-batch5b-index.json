@@ -1,0 +1,82 @@
+{
+  "generatedAt": "2026-12-01T17:01:27.433Z",
+  "count": 4,
+  "cases": [
+    {
+      "caseId": "k8s-119232",
+      "familyId": "KEP-4017",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "historical-pre-2025",
+      "specWords": 2474,
+      "topLevelSections": 10,
+      "substantiveSections": 15,
+      "changedFiles": 3,
+      "coreLines": 9,
+      "unitTestFiles": [
+        "pkg/controller/statefulset/stateful_set_control_test.go"
+      ],
+      "title": "Add StatefulSet pod index as pod label",
+      "specSha256": "2be506037c0e",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-108400",
+      "familyId": "KEP-2644",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "historical-pre-2025",
+      "specWords": 3174,
+      "topLevelSections": 9,
+      "substantiveSections": 11,
+      "changedFiles": 6,
+      "coreLines": 82,
+      "unitTestFiles": [
+        "pkg/controller/volume/persistentvolume/delete_test.go",
+        "pkg/controller/volume/persistentvolume/pv_controller_test.go"
+      ],
+      "title": "Support for in-tree PV Deletion protection finalizer",
+      "specSha256": "c47c983eac41",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-110140",
+      "familyId": "KEP-1981",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "historical-pre-2025",
+      "specWords": 5616,
+      "topLevelSections": 10,
+      "substantiveSections": 29,
+      "changedFiles": 3,
+      "coreLines": 39,
+      "unitTestFiles": [
+        "pkg/kubelet/container/helpers_test.go",
+        "pkg/kubelet/kuberuntime/kuberuntime_sandbox_test.go"
+      ],
+      "title": "Fixing issue in generatePodSandboxWindowsConfig for hostProcess containers",
+      "specSha256": "9fa5970c91ad",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-126163",
+      "familyId": "KEP-4265",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "historical-pre-2025",
+      "specWords": 2319,
+      "topLevelSections": 10,
+      "substantiveSections": 13,
+      "changedFiles": 4,
+      "coreLines": 11,
+      "unitTestFiles": [
+        "staging/src/k8s.io/pod-security-admission/policy/check_procMount_test.go",
+        "staging/src/k8s.io/pod-security-admission/policy/check_runAsNonRoot_test.go",
+        "staging/src/k8s.io/pod-security-admission/policy/check_runAsUser_test.go"
+      ],
+      "title": "PSA: allow procMount type Unmasked in baseline",
+      "specSha256": "a6da32b87a33",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    }
+  ]
+}

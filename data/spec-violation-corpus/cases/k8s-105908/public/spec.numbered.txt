@@ -1,0 +1,1100 @@
+    1 | # KEP-2579: Pod Security Admission Control
+    2 | 
+    3 | <!-- toc -->
+    4 | - [Summary](#summary)
+    5 | - [Motivation](#motivation)
+    6 |   - [Goals](#goals)
+    7 |     - [Requirements](#requirements)
+    8 |   - [Non-Goals](#non-goals)
+    9 | - [Proposal](#proposal)
+   10 |   - [API](#api)
+   11 |   - [Validation](#validation)
+   12 |   - [Versioning](#versioning)
+   13 |   - [PodTemplate Resources](#podtemplate-resources)
+   14 |   - [Namespace policy update warnings](#namespace-policy-update-warnings)
+   15 |   - [Admission Configuration](#admission-configuration)
+   16 |     - [Defaulting](#defaulting)
+   17 |     - [Exemptions](#exemptions)
+   18 |   - [Risks and Mitigations](#risks-and-mitigations)
+   19 | - [Design Details](#design-details)
+   20 |   - [Updates](#updates)
+   21 |     - [Ephemeral Containers](#ephemeral-containers)
+   22 |     - [Other Pod Subresources](#other-pod-subresources)
+   23 |   - [Pod Security Standards](#pod-security-standards)
+   24 |   - [Windows Support](#windows-support)
+   25 |   - [Flexible Extension Support](#flexible-extension-support)
+   26 |   - [Test Plan](#test-plan)
+   27 |   - [Monitoring](#monitoring)
+   28 |   - [Audit Annotations](#audit-annotations)
+   29 |   - [PodSecurityPolicy Migration](#podsecuritypolicy-migration)
+   30 |   - [Graduation Criteria](#graduation-criteria)
+   31 |     - [Alpha](#alpha)
+   32 |     - [Beta](#beta)
+   33 |     - [GA](#ga)
+   34 |   - [Upgrade / Downgrade Strategy](#upgrade--downgrade-strategy)
+   35 |   - [Version Skew Strategy](#version-skew-strategy)
+   36 | - [Production Readiness Review Questionnaire](#production-readiness-review-questionnaire)
+   37 |   - [Feature Enablement and Rollback](#feature-enablement-and-rollback)
+   38 |   - [Rollout, Upgrade and Rollback Planning](#rollout-upgrade-and-rollback-planning)
+   39 |   - [Monitoring Requirements](#monitoring-requirements)
+   40 |   - [Dependencies](#dependencies)
+   41 |   - [Scalability](#scalability)
+   42 |   - [Troubleshooting](#troubleshooting)
+   43 | - [Optional Future Extensions](#optional-future-extensions)
+   44 |   - [Automated PSP migration tooling](#automated-psp-migration-tooling)
+   45 |   - [Rollout of baseline-by-default for unlabeled namespaces](#rollout-of-baseline-by-default-for-unlabeled-namespaces)
+   46 |   - [Custom Warning Messages](#custom-warning-messages)
+   47 |   - [Windows restricted profile support](#windows-restricted-profile-support)
+   48 |   - [Offline Policy Checking](#offline-policy-checking)
+   49 |   - [Conformance](#conformance)
+   50 | - [Implementation History](#implementation-history)
+   51 | - [Drawbacks](#drawbacks)
+   52 | - [Alternatives](#alternatives)
+   53 | - [Infrastructure Needed (Optional)](#infrastructure-needed-optional)
+   54 | <!-- /toc -->
+   55 | 
+   56 | ## Summary
+   57 | 
+   58 | Replace PodSecurityPolicy with a new built-in admission controller that enforces the
+   59 | [Pod Security Standards].
+   60 | 
+   61 | - Policy enforcement is controlled at the namespace level through labels
+   62 | - Policies can be applied in 3 modes. Multiple modes can apply to a single namespace.
+   63 |     - Enforcing: policy violations cause the pod to be rejected
+   64 |     - Audit: policy violations trigger an audit annotation, but are otherwise allowed
+   65 |     - Warning: policy violations trigger a user-facing warning, but are otherwise allowed
+   66 | - An optional per-mode version label can be used to pin the policy to the version that shipped
+   67 |   with a given Kubernetes minor version (e.g. `v1.18`)
+   68 | - Dry-run of namespace updates is supported to test enforcing policy changes against existing pods.
+   69 | - Policy exemptions can be statically configured based on (requesting) user, RuntimeClass, or
+   70 |   namespace. A request meeting exemption criteria is ignored by the admission plugin.
+   71 | 
+   72 | [Pod Security Standards]: https://kubernetes.io/docs/concepts/security/pod-security-standards/
+   73 | 
+   74 | ## Motivation
+   75 | 
+   76 | Pod Security Policy is deprecated as of Kubernetes v1.21. There were numerous problems with
+   77 | PSP that lead to the decision to deprecate it, rather than promote it to GA, including:
+   78 | 
+   79 | 1. Policy authorization model - Policies are bound to the requesting user OR the pod’s service
+   80 |    account
+   81 |      - Granting permission to the user is intuitive, but breaks controllers
+   82 |      - Dual model weakens security
+   83 | 2. Rollout challenges - PSP fails closed in the absence of policy
+   84 |      - The feature can never be enabled by default
+   85 |      - Need 100% coverage before rolling out (and no dry-run / audit mode)
+   86 |      - Leads to insufficient test coverage
+   87 | 3. Inconsistent & unbounded API - Can lead to confusion and errors, and highlights lack of
+   88 |    flexibility
+   89 |      - API has grown organically and has many internal inconsistencies (usability challenge)
+   90 |      - Unclear how to decide what should be part of PSP (e.g. fine-grained volume restrictions)
+   91 |      - Doesn’t compose well
+   92 |      - Mutation priority can be unexpected
+   93 | 
+   94 | However, we still feel that Kubernetes should include a mechanism to prevent privilege escalation
+   95 | through the create-pod permission.
+   96 | 
+   97 | ### Goals
+   98 | 
+   99 | Replace PodSecurityPolicy without compromising the ability for Kubernetes to limit privilege
+  100 | escalation out of the box. Specifically, there should be a built-in way to limit create/update pod
+  101 | permissions so they are not equivalent to root-on-node (or cluster).
+  102 | 
+  103 | #### Requirements
+  104 | 
+  105 | 1. Validating only (i.e. no changing pods to make them comply with policy)
+  106 | 2. Safe to enable in new AND upgraded clusters
+  107 |     - Dryrun policy changes and/or Audit-only mode
+  108 | 3. Built-in in-tree controller
+  109 | 4. Capable of supporting Windows in the future, if not in the initial release
+  110 |     - Don’t automatically break windows pods
+  111 | 5. Must be responsive to Pod API evolution across versions
+  112 | 6. (fuzzy) Easy to use, don’t need to be a kubernetes/security/linux expert to meet the basic objective
+  113 | 7. Extensible: should work with custom policy implementations without whole-sale replacement
+  114 |     - Enable custom policies keyed off of RuntimeClassNames
+  115 | 
+  116 | Nice to have:
+  117 | 
+  118 | 1. Exceptions or policy bindings by requesting user
+  119 | 2. (fuzzy) Windows support in the initial release
+  120 | 3. Admission controller is enabled by default in beta or GA phase
+  121 | 4. Provide an easy migration path from PodSecurityPolicy
+  122 | 5. Enforcement on pod-controller resources (i.e. things embedding a PodTemplate)
+  123 | 
+  124 | ### Non-Goals
+  125 | 
+  126 | 1. Provide a configurable policy mechanism that meets the needs of all use-cases
+  127 | 2. Limit privilege escalation and other attacks beyond the pod to host boundary
+  128 |    (e.g. policies on services, secrets, etc.)
+  129 | 3. Feature parity with PodSecurityPolicy. In particular, support for providing default values or any
+  130 |    other mutations will not be included.
+  131 | 
+  132 | ## Proposal
+  133 | 
+  134 | The three profile levels (privileged, baseline, restricted) of the [Pod Security Standards] will
+  135 | be hardcoded into the new admission plugin. Changes to the standards will be tied to the Kubernetes
+  136 | version that they were introduced in.
+  137 | 
+  138 | ### API
+  139 | 
+  140 | Policy application is controlled based on labels on the namespace. The following labels are supported:
+  141 | ```
+  142 | pod-security.kubernetes.io/enforce: <policy level>
+  143 | pod-security.kubernetes.io/enforce-version: <policy version>
+  144 | pod-security.kubernetes.io/audit: <policy level>
+  145 | pod-security.kubernetes.io/audit-version: <policy version>
+  146 | pod-security.kubernetes.io/warn: <policy level>
+  147 | pod-security.kubernetes.io/warn-version: <policy version>
+  148 | ```
+  149 | 
+  150 | These labels are considered part of the versioned Kubernetes API ([well-known
+  151 | labels](https://github.com/kubernetes/kubernetes/blob/master/staging/src/k8s.io/api/core/v1/well_known_labels.go)),
+  152 | with their maturity tracking the maturity level of the PodSecurity feature.
+  153 | 
+  154 | **Enforce:** Pods meeting the requirements of the enforced level are allowed. Violations are rejected
+  155 | in admission.
+  156 | 
+  157 | **Audit:** Pods and [templated pods] meeting the requirements of the audit policy level are ignored.
+  158 | Violations are recorded in a `pod-security.kubernetes.io/audit-violations: <violation>` [audit
+  159 | annotation](#audit-annotations) on the audit event for the request. Audit annotations will **not**
+  160 | be applied to the pod objects themselves, as doing so would violate the non-mutating requirement.
+  161 | 
+  162 | **Warn:** Pods and [templated pods] meeting the requirements of the warn level are ignored.
+  163 | Violations are returned in a user-facing warning message. Warn & audit modes are independent; if the
+  164 | functionality of both is desired, then both labels must be set.
+  165 | 
+  166 | [templated pods]: #podtemplate-resources
+  167 | 
+  168 | There are several reasons for controlling the policy directly through namespace labels, rather than
+  169 | through a separate object:
+  170 | 
+  171 | - Using labels enables various workflows around policy management through kubectl, for example
+  172 |   issuing queries like `kubectl get namespaces -l
+  173 |   pod-security.kubernetes.io/enforce-version!=v1.22` to find namespaces where the enforcing
+  174 |   policy isn't pinned to the most recent version.
+  175 | - Keeping the options on namespaces allows atomic create-and-set-policy, as opposed to creating a
+  176 |   namespace and then creating a second object inside the namespace.
+  177 | - Policies settings are per-namespace singletons, and singleton objects are not well supported in
+  178 |   Kubernetes.
+  179 | - Labels are not part of the hardcoded namespace API, making it clear that this is a policy layer on
+  180 |   top of namespaces, not inherent to namespaces itself.
+  181 | 
+  182 | ### Validation
+  183 | 
+  184 | The following restrictions are placed (by the admission plugin) on the policy namespace labels:
+  185 | 
+  186 | 1. Unknown labels with the `pod-security.kubernetes.io` prefix are rejected, e.g.
+  187 |    `pod-security.kubernetes.io/foo-bar`
+  188 | 2. Policy level must be one of: `privileged`, `baseline`, `restricted`
+  189 | 3. Version values must be match `(latest|v[0-9]+\.[0-9]+`. That is, one of:
+  190 |     1. `latest`
+  191 |     2. `vMAJOR.MINOR` (e.g. `v1.21`)
+  192 | 
+  193 | Enforcement is best effort, and invalid labels that pre-existed the admission controller enablement
+  194 | are ignored. Updates to a previously invalid label are only allowed if the new value is valid.
+  195 | 
+  196 | ### Versioning
+  197 | 
+  198 | A specific version can be supplied for each enforcement mode. The version pins the policy to the
+  199 | version that was defined at that kubernetes version. The default version is `latest`, which can be
+  200 | provided to explicitly use the latest definition of the policy. There is some nuance to how versions
+  201 | other than latest are applied:
+  202 | 
+  203 | - If the constrained pod field has not changed since the pinned version, the policy is applied as
+  204 |   originally specified.
+  205 | - The privileged profile always means fully unconstrained and is effectively unversioned (specifying
+  206 |   a version is allowed but ignored).
+  207 | - Specifying a version more recent than the current Kubernetes version is allowed (for rollback &
+  208 |   version skew reasons), but is treated as `latest`.
+  209 | - Under an older version X of a policy:
+  210 |     - Allow pods and resources that were allowed under policy version X running on cluster version X
+  211 |     - For new fields that are irrelevant, allow all values (e.g. pod overhead fields)
+  212 |     - For new fields that are relevant to pod security, allow the default (explicit or implicit)
+  213 |       value OR values allowed by newer profiles (e.g. a less privileged value).
+  214 | - Under the webhook implementation, policy versions are tied to the webhook version, not the cluster
+  215 |   version. This means that it is recommended for the webhook to updated prior to updating the
+  216 |   cluster. Note that policies are not guaranteed to be backwards compatible, and a newer restricted
+  217 |   policy could require setting a field that doesn't exist in the current API version.
+  218 | 
+  219 | For example, the restricted policy level now requires `allowPrivilegeEscalation=false`, but this
+  220 | field wasn't added until Kubernetes v1.8, and all containers prior to v1.8 implicitly ran as
+  221 | `allowPrivilegeEscalation=true`. Under the **restricted v1.7** profile, the following
+  222 | `allowPrivilegeEscalation` configurations would be allowed on a v1.8 cluster:
+  223 | - `null` (allowed during the v1.7 release)
+  224 | - `true` (equal in privilege to a v1.7 pod that didn't set the field)
+  225 | - `false` (strictly less privileged than other allowed values)
+  226 | 
+  227 | Definitions of policy levels for previous versions will be kept in place indefinitely.
+  228 | 
+  229 | ### PodTemplate Resources
+  230 | 
+  231 | Audit and Warn modes are also checked on resource types that embed a PodTemplate (enumerated below),
+  232 | but enforce mode only applies to actual pod resources.
+  233 | 
+  234 | Since users do not create pods directly in the typical deployment model, the warning mechanism is
+  235 | only effective if it can also warn on templated pod resources. Similarly, for audit it is useful to
+  236 | tie the audited violation back to the requesting user, so audit will also apply to templated pod
+  237 | resources. In the interest of supporting mutating admission controllers, policies will only
+  238 | be enforced on actual pods.
+  239 | 
+  240 | Templated pod resources include:
+  241 | 
+  242 | - v1 ReplicationController
+  243 | - v1 PodTemplate
+  244 | - apps/v1 ReplicaSet
+  245 | - apps/v1 Deployment
+  246 | - apps/v1 StatefulSet
+  247 | - apps/v1 DaemonSet
+  248 | - batch/v1 CronJob
+  249 | - batch/v1 Job
+  250 | 
+  251 | PodTemplate warnings & audit will only be applied to built-in types. CRDs that wish to take
+  252 | advantage of this functionality can use an object reference to a v1/PodTemplate resource rather than
+  253 | inlining a PodTemplate. We will publish a guide (documentation and/or examples) that demonstrate
+  254 | this pattern. Alternatively, the functionality can be implemented in a 3rd party admission plugin
+  255 | leveraging the library implementation.
+  256 | 
+  257 | ### Namespace policy update warnings
+  258 | 
+  259 | When an `enforce` policy (or version) label is added or changed, the admission plugin will test each pod
+  260 | in the namespace against the new policy. Violations are returned to the user as warnings. These
+  261 | checks have a timeout of XX seconds and a limit of YY pods, and will return a warning in the event
+  262 | that not every pod was checked. User exemptions are ignored by these checks, but runtime class
+  263 | exemptions still apply. Namespace exemptions are also ignored, but an additional warning will be
+  264 | returned when updating the policy on an exempt namespace. These checks only consider actual Pod
+  265 | resources, not [templated pods].
+  266 | 
+  267 | These checks are also performed when making a dry-run request, which can be an effective way of
+  268 | checking for breakages before updating a policy, for example:
+  269 | 
+  270 | ```
+  271 | kubectl label --dry-run=server --overwrite ns --all pod-security.kubernetes.io/enforce=baseline
+  272 | ```
+  273 | 
+  274 | <<[UNRESOLVED]>>
+  275 | 
+  276 | _Non-blocking: can be decided on the implementing PR_
+  277 | 
+  278 | - What should the timeout be for pod update warnings?
+  279 |   - Total is a parameter on the context (query parameter for webhooks). Cap should be
+  280 |     `min(timeout_param, hard_cap)`, where the `hard_cap` is a small number of seconds.
+  281 |   - Expect evaluation to be fast, so even 3k pods should come in well under the timeout.
+  282 | - What should the pod limit be set to?
+  283 |   - 3,000 is the
+  284 |     [documented](https://github.com/kubernetes/community/blob/master/sig-scalability/configs-and-limits/thresholds.md)
+  285 |     scalability limit for per-namespace pod count.
+  286 |   - Warnings should be aggregated for large namespaces (soft cap number of warnings, hard cap number
+  287 |     of evaluations).
+  288 | 
+  289 | <<[/UNRESOLVED]>>
+  290 | 
+  291 | 
+  292 | ### Admission Configuration
+  293 | 
+  294 | A number of options can be statically configured through the [Admission Configuration file][]:
+  295 | 
+  296 | ```
+  297 | apiVersion: apiserver.config.k8s.io/v1
+  298 | kind: AdmissionConfiguration
+  299 | plugins:
+  300 | - name: PodSecurity
+  301 |   configuration:
+  302 |     defaults:  # Defaults applied when a mode label is not set.
+  303 |       enforce:         <default enforce policy level>
+  304 |       enforce-version: <default enforce policy version>
+  305 |       audit:         <default audit policy level>
+  306 |       audit-version: <default audit policy version>
+  307 |       warn:          <default warn policy level>
+  308 |       warn-version:  <default warn policy version>
+  309 |     exemptions:
+  310 |       usernames:         [ <array of authenticated usernames to exempt> ]
+  311 |       runtimeClassNames: [ <array of runtime class names to exempt> ]
+  312 |       namespaces:        [ <array of namespaces to exempt> ]
+  313 | ...
+  314 | ```
+  315 | 
+  316 | [Admission Configuration file]: https://github.com/kubernetes/kubernetes/blob/3d6026499b674020b4f8eec11f0b8a860a330d8a/staging/src/k8s.io/apiserver/pkg/apis/apiserver/v1/types.go#L27
+  317 | 
+  318 | #### Defaulting
+  319 | 
+  320 | The default policy level and version for each mode (when no label is present) can be statically
+  321 | configured. The default for the static configuration is `privileged` and `latest`.
+  322 | 
+  323 | While a more restricted default would be preferable from a security perspective, the initial
+  324 | priority for this feature is enabling broad adoption across clusters, and a restrictive default
+  325 | would hinder this goal. See [Rollout of baseline-by-default for unlabeled
+  326 | namespaces](#rollout-of-baseline-by-default-for-unlabeled-namespaces) for a potential path to a more
+  327 | restrictive default post-GA.
+  328 | 
+  329 | #### Exemptions
+  330 | 
+  331 | Policy exemptions can be statically configured. Exemptions must be explicitly enumerated, and don’t
+  332 | support indirection such as label or group selectors. Requests meeting criteria are ignored by the
+  333 | admission controller (enforce, audit and warn) except for recording an [audit
+  334 | annotation](#audit-annotations). Exemption dimensions include:
+  335 | 
+  336 | - Usernames: requests from users with an exempt authenticated (or impersonated) username are ignored.
+  337 | - RuntimeClassNames: pods and [templated pods] with specifying an exempt runtime class name are ignored.
+  338 | - Namespaces: pods and [templated pods] in an exempt namespace are ignored.
+  339 | 
+  340 | The username exemption is special in that the creating user is not persisted on the pod object, and
+  341 | the pod may be modified by different non-exempt users in the future. See [Updates](#updates) for
+  342 | details on how non-exempt updates of a previously exempted pod are handled. Use cases for username
+  343 | exemptions include:
+  344 | 
+  345 | - Trusted controllers that create pods in tenant namespaces with additional 3rd party enforcement on
+  346 |   the privileged pods.
+  347 | - Break-glass operations roles, for example for [debugging workloads in a restricted
+  348 |   namespace](#ephemeral-containers).
+  349 | 
+  350 | ### Risks and Mitigations
+  351 | 
+  352 | **Future proofing:** The policy versioning aspects of this proposal are designed to anticipate
+  353 | breaking changes to policies, either in light of new threats or new knobs added to pods. However, if
+  354 | there is a new feature that needs to be restricted but doesn't have a sensible hardcoded
+  355 | requirement, we would be put in a hard place. Hopefully the adoption of this proposal will
+  356 | discourage such fields from being added.
+  357 | 
+  358 | **Scope creep:** How do we decide which fields are in-scope for policy restrictions? There are a
+  359 | number of fields that are relevant to local-DoS prevention that are somewhat ambiguous. To mitigate
+  360 | this, we are explicitly making the following out-of-scope:
+  361 |   - Fields that only affect scheduling, and not runtime. E.g. `nodeSelector`, scheduling
+  362 |     `tolerations`, `topologySpreadConstraints`.
+  363 |   - Fields that only affect the control plane. E.g. `labels`, `finalizers`, `ownerReferences`.
+  364 |   - Fields under the `PodStatus`, since users are not expected to have write permissions to the
+  365 |     `status` subresource.
+  366 |   - Fields that don't have a reasonable universal (unconfigurable) constraint. E.g. container image,
+  367 |     resource requests, `runtimeClassName`.
+  368 | 
+  369 | **Ecosystem suppression:** In the discussions of PodSecurityPolicy replacements, there was a concern
+  370 | that whatever we picked would become not only an ecosystem standard best-practice, but practically a
+  371 | requirement (e.g. for compliance), and that in doing so we would prevent 3rd party policy
+  372 | controllers from innovating and getting meaningful adoption. To mitigate these concerns, we have
+  373 | tightly scoped this proposal, and hopefully struck an effective balance between configurability and
+  374 | usefulness that still leaves plenty of room for 3rd party extensions. We are also providing a
+  375 | library implementation and spec to encourage custom controller development.
+  376 | 
+  377 | **Exemptions creep:** We have already gotten requests to trigger exemptions on various different
+  378 | fields. The more exemption knobs we add, the harder it becomes to comprehend the current state of
+  379 | the policy, and the more room there is for error. To prevent this, we should be very conservative
+  380 | about adding new exemption dimensions. The existing knobs were carefully chosen with specific
+  381 | extensibility use cases in mind.
+  382 | 
+  383 | <!--
+  384 | What are the risks of this proposal, and how do we mitigate? Think broadly.
+  385 | For example, consider both security and how this will impact the larger
+  386 | Kubernetes ecosystem.
+  387 | 
+  388 | How will security be reviewed, and by whom?
+  389 | 
+  390 | How will UX be reviewed, and by whom?
+  391 | 
+  392 | Consider including folks who also work outside the SIG or subproject.
+  393 | -->
+  394 | 
+  395 | ## Design Details
+  396 | 
+  397 | ### Updates
+  398 | 
+  399 | Updates to the following pod fields are exempt from policy checks, meaning that if a pod update
+  400 | request only changes these fields it will not be denied even if the pod is in violation of the
+  401 | current policy level:
+  402 | 
+  403 | - Any metadata updates _EXCEPT_ changes to the seccomp or apparmor annotations:
+  404 |     - `seccomp.security.alpha.kubernetes.io/pod` (deprecated)
+  405 |     - `container.seccomp.security.alpha.kubernetes.io/*` (deprecated)
+  406 |     - `container.apparmor.security.beta.kubernetes.io/*`
+  407 | - Valid updates to `.spec.activeDeadlineSeconds`
+  408 | - Valid updates to `.spec.tolerations`
+  409 | - Valid updates to [Pod resources](https://github.com/kubernetes/enhancements/tree/master/keps/sig-node/1287-in-place-update-pod-resources)
+  410 | 
+  411 | Note that updates to container images WILL require a policy reevaluation.
+  412 | 
+  413 | Pod status & nodeName updates are handled by `status` and `binding` subresource requests
+  414 | respectively, and are not checked against policies.
+  415 | 
+  416 | Update requests to Pods and [PodTemplate resources](#podtemplate-resources) will reevaluate the full object
+  417 | against audit & warn policies, independent of which fields are being modified.
+  418 | 
+  419 | #### Ephemeral Containers
+  420 | 
+  421 | Ephemeral containers will be subject to the same policy restrictions,
+  422 | and adding or updating ephemeral containers will require a full policy check.
+  423 | This means that an existing pod which is not valid according to the current
+  424 | `enforce` policy will not be permitted to add or modify ephemeral containers.
+  425 | 
+  426 | #### Other Pod Subresources
+  427 | 
+  428 | The policy is not checked for the following Pod subresources:
+  429 | - attach
+  430 | - binding
+  431 | - eviction
+  432 | - exec
+  433 | - log
+  434 | - portforward
+  435 | - proxy
+  436 | - status
+  437 | 
+  438 | Although annotations can be updated through the status subresource, the apparmor annotations are
+  439 | immutable and the seccomp annotations are validated to match the `seccompProfile` field present in the pod spec.
+  440 | 
+  441 | ### Pod Security Standards
+  442 | 
+  443 | Policy level definitions are hardcoded and unconfigurable out of the box. However, the [Pod Security
+  444 | Standards] leave open ended guidance on a few items, so we must make a static decision on how to
+  445 | handle these elements:
+  446 | 
+  447 | _Note: all baseline policies also apply to restricted._
+  448 | 
+  449 | **HostPorts** - (baseline) HostPorts will be forbidden. This is a more niche feature, and violates
+  450 | the container-host boundary.
+  451 | 
+  452 | **AppArmor** - (baseline) Allow anything except `unconfined`. Custom AppArmor profiles must be
+  453 | installed by the cluster admin, and AppArmor fails closed when a profile is not present.
+  454 | 
+  455 | **SELinux** - (baseline) type may only be set to allowlisted values, level may be anything, user &
+  456 | role must be unset. Spec:
+  457 | 
+  458 | - SELinuxOptions.Type
+  459 |     - **Restricted Fields:**
+  460 |         - `spec.securityContext.seLinuxOptions.type`
+  461 |         - `spec.containers[*].securityContext.seLinuxOptions.type`
+  462 |         - `spec.initContainers[*].securityContext.seLinuxOptions.type`
+  463 |     - **Allowed Values:**
+  464 |         - undefined/empty
+  465 |         - `container_t`
+  466 |         - `container_init_t`
+  467 |         - `container_kvm_t`
+  468 | 
+  469 | - SELinuxOptions.User and SELinuxOptions.Role
+  470 |     - **Restricted Fields:**
+  471 |         - `spec.securityContext.seLinuxOptions.user`
+  472 |         - `spec.containers[*].securityContext.seLinuxOptions.user`
+  473 |         - `spec.initContainers[*].securityContext.seLinuxOptions.user`
+  474 |         - `spec.securityContext.seLinuxOptions.role`
+  475 |         - `spec.containers[*].securityContext.seLinuxOptions.role`
+  476 |         - `spec.initContainers[*].securityContext.seLinuxOptions.role`
+  477 |     - **Allowed Values:** undefined/empty
+  478 | 
+  479 | - SELinuxOptions.Level
+  480 |     - Unrestricted.
+  481 | 
+  482 | **Non-root Groups** - (restricted) This optional constraint will be omitted from the initial
+  483 | implementation.
+  484 | 
+  485 | **Seccomp**
+  486 | - (restricted) Must be set to anything except `unconfined`. Same reasoning as AppArmor. If the default
+  487 |   value changes from `unconfined` (see https://github.com/kubernetes/enhancements/issues/2413), then
+  488 |   the requirement to set a profile will be lifted.
+  489 | - (baseline) May be unset; any profile except `unconfined` allowed.
+  490 | 
+  491 | **Capabilities** - (baseline) Only the following capabilities may be added:
+  492 | - AUDIT_WRITE
+  493 | - CHOWN
+  494 | - DAC_OVERRIDE
+  495 | - FOWNER
+  496 | - FSETID
+  497 | - KILL
+  498 | - MKNOD
+  499 | - NET_BIND_SERVICE
+  500 | - SETFCAP
+  501 | - SETGID
+  502 | - SETPCAP
+  503 | - SETUID
+  504 | - SYS_CHROOT
+  505 | 
+  506 | Notes:
+  507 | - This set is equal to the [docker default capability
+  508 |   set](https://docs.docker.com/engine/reference/run/#runtime-privilege-and-linux-capabilities) minus
+  509 |   `NET_RAW`.
+  510 | - The [OpenShift default capability
+  511 |   set](https://github.com/openshift/hypershift-toolkit/blob/148be6f31a365dbcdf1cbd647773f59ccbcc282a/assets/ignition/files/etc/crio/crio.conf#L87-L102)
+  512 |   also drops AUDIT_WRITE, MKNOD, SETFCAP, and SYS_CHROOT._
+  513 | - The allowed set for the restricted profile is implicitly empty (no capabilities), since
+  514 |   [Kubernetes does not support ambient
+  515 |   capabilities](https://github.com/kubernetes/kubernetes/issues/56374). If ambient capability
+  516 |   support is ever added, we may want to consider a more conservative allowed set for the restricted
+  517 |   profile.
+  518 | 
+  519 | **Volumes** - Inline CSI volumes will be allowed by the restricted profile. Justification:
+  520 |   - Inline CSI volumes should only be used for ephemeral volumes
+  521 |   - The CSIDriver object spec controls whether a driver can be used inline, and can be modified
+  522 |     without binary changes to disable inline usage.
+  523 |   - Risky inline drivers should already use a 3rd party admission controller, since they are usable
+  524 |     by the baseline policy.
+  525 |   - We should thoroughly document safe usage, both on the documentation for this (pod security
+  526 |     admission) feature, as well as in the CSI driver documentation.
+  527 | 
+  528 | **Windows Host Process** - [Privileged Windows container
+  529 | support](https://github.com/kubernetes/enhancements/tree/master/keps/sig-windows/1981-windows-privileged-container-support)
+  530 | is targeting alpha in v1.22, and adds new fields for running privileged windows containers. These
+  531 | fields will be restricted under the baseline policy.
+  532 | - **Restricted Fields:**
+  533 |   - `spec.securityContext.windowsOptions.hostProcess`
+  534 |   - `spec.containers[*].securityContext.windowsOptions.hostProcess`
+  535 | - **Allowed Values:** false, undefined/nil
+  536 | 
+  537 | _Note: These fields should be unconditionally restricted, regardless of targeted OS._
+  538 | 
+  539 | ### Windows Support
+  540 | 
+  541 | The `privileged` and `baseline` levels do not require any OS-specific fields to be set.
+  542 | 
+  543 | The `restricted` level currently requires fields that are Linux-specific, which may prevent
+  544 | Windows pods from running or require Windows kubelets to ignore those fields.
+  545 | 
+  546 | A mechanism for Windows-specific exemptions or requirements in the `restricted` profile is
+  547 | described in the ["future work" section](#windows-restricted-profile-support) and addressed by
+  548 | [KEP-2802](https://github.com/kubernetes/enhancements/issues/2802).
+  549 | 
+  550 | ### Flexible Extension Support
+  551 | 
+  552 | In order to make it as easy as possible to extend and customize this policy controller, we will
+  553 | publish the following tools:
+  554 | 
+  555 | - Library implementation - The admission plugin will be written using reusable library code.
+  556 | - Webhook implementation - A standalone webhook implementation will be provided (using the same
+  557 |   library code), enabling policy enforcement on older clusters.
+  558 | - Thorough testing resources, which can be used to validate 3rd party implementations of the policy
+  559 |   spec.
+  560 | 
+  561 | ### Test Plan
+  562 | 
+  563 | The admission controller can safely be enabled as a no-op with the default-defaults, i.e. everything
+  564 | is privileged. This will let us run the admission controller in our standard E2E test jobs, by
+  565 | relabeling specific test namespaces.
+  566 | 
+  567 | **E2E Tests:** The following tests should be added:
+  568 | 
+  569 | 1. Enforce mode tests:
+  570 |     - Test all profile levels
+  571 |     - Test profile version support
+  572 | 2. Warning mode tests:
+  573 |     - Profile levels & version support
+  574 | 3. Namespace policy relabeling
+  575 |     - Ensure labeling completes even when there are warnings
+  576 |     - Test warning on violating pods
+  577 |     - Test dry-run mode
+  578 | 
+  579 | Additionally, we should add tests to the upgrade test suite to ensure that version skew is properly
+  580 | handled:
+  581 | 
+  582 | - A minimally specified pod (just a container image) should always be allowed by the baseline
+  583 |   policy.
+  584 | - A privileged pod should never be allowed by baseline or restricted
+  585 | - A Fully specified pod within the bounds of baseline should be allowed by baseline, and rejected by
+  586 |   restricted.
+  587 | - A minimally specified restricted pod should be allowed at a pinned version.
+  588 | 
+  589 | **Integration Tests:** Audit mode tests should be added to integration testing, where we have
+  590 | existing audit logging tests.
+  591 | 
+  592 | **Manual Testing Resources:** Pod resources will be provided covering all dimensions of the baseline
+  593 | & restricted profiles, for validation of 3rd party policy implementations. These have been drafted
+  594 | by @JimBugwadia: https://github.com/JimBugwadia/pod-security-tests
+  595 | 
+  596 | **Unit Tests:** Both the library and admission controller implementations will have thorough
+  597 | coverage of unit tests.
+  598 | 
+  599 | ### Monitoring
+  600 | 
+  601 | Three metrics will be introduced:
+  602 | 
+  603 | ```
+  604 | pod_security_evaluations_total
+  605 | ```
+  606 | 
+  607 | This metric will be added to track policy evaluations against pods and [templated pods].
+  608 | [Namespace evaluations](#namespace-policy-update-warnings) are not counted.
+  609 | The metric will only be incremented when the policy check is actually performed. In other words,
+  610 | this metric will not be incremented if any of the following are true:
+  611 | 
+  612 | - Ignored resource types, subresources, or workload resources without a pod template
+  613 | - Update requests that are out of scope (see [Updates](#updates) above)
+  614 | - Exempt requests (these are reported in the `pod_security_exemptions_total` metric instead)
+  615 | - Errors that make policy evaluation impossible (these are reported in the `pod_security_exemptions_total` metric instead)
+  616 | 
+  617 | The metric will use the following labels:
+  618 | 
+  619 | 1. `decision {allow, deny}` - The policy decision. `allow` is only recorded with `enforce` mode.
+  620 | 3. `policy_level {privileged, baseline, restricted}` - The policy level that the request was
+  621 |    evaluated against.
+  622 | 4. `policy_version {v1.X, v1.Y, latest, future}` - The policy version that was used for the evaluation.
+  623 |    Explicit versions less than or equal to the build of the API server or webhook are recorded in the form `v1.x` (e.g. `v1.22`).
+  624 |    Explicit versions greater than the build of the API server or webhook (which are evaluated as `latest`) are recorded as `future`.
+  625 |    Explicit use of the `latest` version or implicit use by omitting a version or specifying an unparseable version will be recorded as `latest`.
+  626 | 5. `mode {enforce, warn, audit}` - The type of evaluation mode being recorded. Note that a single
+  627 |    request can increment this metric 3 times, once for each mode. `audit` and `warn` mode metrics
+  628 |    are only incremented for violations. If this admission controller is enabled, every
+  629 |    evaluated request will at least increment the `enforce` total.
+  630 | 6. `request_operation {create, update}` - The operation of the request being checked.
+  631 | 7. `resource {pod, controller}` - Whether the request object is a Pod, or a [templated
+  632 |    pod](#podtemplate-resources) resource.
+  633 | 8. `subresource {ephemeralcontainers}` - The subresource, when relevant & in scope.
+  634 | 
+  635 | ```
+  636 | pod_security_exemptions_total
+  637 | ```
+  638 | 
+  639 | This metric will be added to track requests that are considered exempt. Ignored resources and out of
+  640 | scope requests do not count towards the total. Errors encountered before the exemption logic will
+  641 | not be counted as exempt.
+  642 | 
+  643 | The metric will use the following labels. The definitions match from the above label definitions.
+  644 | 
+  645 | 1. `request_operation {create, update}`
+  646 | 2. `resource {pod, controller}`
+  647 | 3. `subresource {ephemeralcontainers}`
+  648 | 
+  649 | ```
+  650 | pod_security_errors_total
+  651 | ```
+  652 | 
+  653 | This metric will be added to track errors encountered during request evaluation.
+  654 | 
+  655 | The metric will use the following labels. The definitions match from the above label definitions.
+  656 | 
+  657 | 1. `fatal {true, false}` - Whether the error prevented evaluation (short-circuit deny). If
+  658 |    `fatal=false` then the latest restricted profile may be used to evaluate the pod.
+  659 | 2. `request_operation {create, update}`
+  660 | 3. `resource {pod, controller}`
+  661 | 4. `subresource {ephemeralcontainers}`
+  662 | 
+  663 | ### Audit Annotations
+  664 | 
+  665 | The following audit annotations will be added:
+  666 | 
+  667 | 1. `pod-security.kubernetes.io/enforce-policy = "<policy_level>:<version>"` - Record which policy was evaluated
+  668 |    for enforcing mode.
+  669 |     - version is `latest` or a specific version in the form `v1.x`
+  670 |     - This annotation is only recorded when a policy is enforced. Specifically, it will not be
+  671 |       recorded for irrelevant updates or exempt requests.
+  672 | 2. `pod-security.kubernetes.io/audit-violations = "<policy violations>"` - When an audit mode policy is violated, record
+  673 |    the violation messages here.
+  674 | 3. `pod-security.kubernetes.io/exempt = "namespace" | "user" | "runtimeClass"` - For exempt requests, record the parameter
+  675 |    that triggered the exemption here. If multiple parameters are exempt, the first in this ordered list will be returned:
+  676 |    - namespace
+  677 |    - user
+  678 |    - runtimeClass
+  679 | 4. `pod-security.kubernetes.io/error = "<evaluation errors>"` - Errors evaluating policies are recorded here
+  680 | 
+  681 | Violation messages returned by enforcing policies are included in the `responseStatus` portion of audit events in the `ResponseComplete` stage.
+  682 | 
+  683 | ### PodSecurityPolicy Migration
+  684 | 
+  685 | Migrating to the replacement policy from PodSecurityPolicies can be done effectively using a
+  686 | combination of dry-run and audit/warn modes (although this becomes harder if mutating PSPs are
+  687 | used).
+  688 | 
+  689 | Publish a step-by-step migration guide. A rough approach might look something like
+  690 | this, with the items tagged (automated) having support from the PSP migration tool.
+  691 | 
+  692 | 1. Enable the `PodSecurity` admission plugin, default everything to privileged.
+  693 | 2. Eliminate mutating PSPs:
+  694 |     1. Clone all mutating PSPs to a non-mutating version
+  695 |     2. Update all ClusterRoles authorizing use of the mutating PSPs to also authorize use of the
+  696 |        non-mutating variant
+  697 |     3. Watch for pods using the mutating PSPs (check via the `kubernetes.io/psp` annotation), and
+  698 |        work with code owners to migrate to valid non-mutating resources.
+  699 |     4. Delete mutating PSPs
+  700 | 3. Select a compatible pod security level for each namespace, based on the existing resources in the namespace
+  701 |     1. Review the pod security level choices
+  702 |     2. Evaluate the difference in privileges that would come from disabling the PSP controller.
+  703 | 4. Apply the pod security levels in `warn` and `audit` mode
+  704 | 5. Iterate on Pod and workload configurations until no warnings or audit violations exist
+  705 | 6. Apply the pod security levels in `enforce` mode
+  706 | 7. Disable `PodSecurityPolicy` admission plugin
+  707 | 
+  708 | This was published at https://kubernetes.io/docs/tasks/configure-pod-container/migrate-from-psp/ in 1.22.
+  709 | 
+  710 | 
+  711 | 
+  712 | ### Graduation Criteria
+  713 | 
+  714 | Maturity level of this feature is defined by:
+  715 | - `PodSecurity` feature gate
+  716 | - Documented maturity of the feature repo (library & webhook implementations)
+  717 | 
+  718 | #### Alpha
+  719 | 
+  720 | The initial alpha implementation targeting v1.22 includes:
+  721 | 
+  722 | - Initial implementation is protected by the default-disabled feature gate `PodSecurity`
+  723 | - The built-in PodSecurity admission controller is defalut-disabled.
+  724 | - Initial set of E2E feature tests implemented and enabled in an alpha test job
+  725 | 
+  726 | #### Beta
+  727 | 
+  728 | We are targeting Beta in v1.23.
+  729 | 
+  730 | 1. Resolve the following sections:
+  731 |     - [x] [Restricted policy support for Windows pods](#windows-restricted-profile-support)
+  732 |     - [x] [Deprecation / removal policy for old profile versions](#versioning)
+  733 |     - [x] [Ephemeral containers support](#ephemeral-containers)
+  734 |     - [x] [PSP migration workflow & support](#podsecuritypolicy-migration)
+  735 | 2. Collect feedback from the alpha, analyze usage of the webhook implementation. In particular, re-assess these API decisions:
+  736 |     - Distinct `audit` and `warn` modes
+  737 |     - Whether `enforce` should warn on templated pod resources
+  738 | 3. Thorough testing is already expected for alpha, but we will review our test coverage and fill any
+  739 |    gaps prior to beta.
+  740 |    - Feature tests are moved to the main test jobs (may postpone to GA)
+  741 | 4. Admission plugin included in the default enabled set (enforcement is still opt-in per-namespace).
+  742 | 
+  743 | #### GA
+  744 | 
+  745 | <<[UNRESOLVED]>>
+  746 | 
+  747 | We are targeting GA in v1.24 to allow for migration off PodSecurityPolicy before it is removed in
+  748 | v1.25.
+  749 | 
+  750 | - Examples of real world usage and positive user feedback.
+  751 | - [Conformance test plan](#conformance)
+  752 | 
+  753 | <<[/UNRESOLVED]>>
+  754 | 
+  755 | ### Upgrade / Downgrade Strategy
+  756 | 
+  757 | Covered under [Versioning](#versioning) and [Test Plan](#test-plan).
+  758 | 
+  759 | ### Version Skew Strategy
+  760 | 
+  761 | Covered under [Versioning](#versioning) and [Test Plan](#test-plan).
+  762 | 
+  763 | ## Production Readiness Review Questionnaire
+  764 | 
+  765 | <!--
+  766 | 
+  767 | Production readiness reviews are intended to ensure that features merging into
+  768 | Kubernetes are observable, scalable and supportable; can be safely operated in
+  769 | production environments, and can be disabled or rolled back in the event they
+  770 | cause increased failures in production. See more in the PRR KEP at
+  771 | https://git.k8s.io/enhancements/keps/sig-architecture/20190731-production-readiness-review-process.md.
+  772 | 
+  773 | The production readiness review questionnaire must be completed for features in
+  774 | v1.19 or later, but is non-blocking at this time. That is, approval is not
+  775 | required in order to be in the release.
+  776 | 
+  777 | In some cases, the questions below should also have answers in `kep.yaml`. This
+  778 | is to enable automation to verify the presence of the review, and to reduce review
+  779 | burden and latency.
+  780 | 
+  781 | The KEP must have a approver from the
+  782 | [`prod-readiness-approvers`](http://git.k8s.io/enhancements/OWNERS_ALIASES)
+  783 | team. Please reach out on the
+  784 | [#prod-readiness](https://kubernetes.slack.com/archives/CPNHUMN74) channel if
+  785 | you need any help or guidance.
+  786 | 
+  787 | -->
+  788 | 
+  789 | ### Feature Enablement and Rollback
+  790 | 
+  791 | _This section must be completed when targeting alpha to a release._
+  792 | 
+  793 | * **How can this feature be enabled / disabled in a live cluster?**
+  794 |   - [x] Feature gate (also fill in values in `kep.yaml`)
+  795 |     - Feature gate name: `PodSecurity`
+  796 |     - Components depending on the feature gate: PodSecurity admission plugin
+  797 |   - [x] Other
+  798 |     - Describe the mechanism:
+  799 |         - The new functionality is entirely encapsulated by the admission controller, so enabling or
+  800 |           disabling the feature is a matter of adding or removing the admission plugin from the list
+  801 |           of enabled admission plugins.
+  802 |     - Will enabling / disabling the feature require downtime of the control
+  803 |       plane?
+  804 |         - Yes. Admission plugins are statically configured, so enabling or disabling will require an
+  805 |           API server restart. This can be done in a rolling manner for HA clusters.
+  806 |     - Will enabling / disabling the feature require downtime or reprovisioning
+  807 |       of a node? (Do not assume `Dynamic Kubelet Config` feature is enabled).
+  808 |         - No. This feature does not touch any node components.
+  809 | 
+  810 | * **Does enabling the feature change any default behavior?**
+  811 |   Any change of default behavior may be surprising to users or break existing
+  812 |   automations, so be extremely careful here.
+  813 |     - No.
+  814 | 
+  815 | * **Can the feature be disabled once it has been enabled (i.e. can we roll back
+  816 |   the enablement)?**
+  817 |   Also set `disable-supported` to `true` or `false` in `kep.yaml`.
+  818 |   Describe the consequences on existing workloads (e.g., if this is a runtime
+  819 |   feature, can it break the existing applications?).
+  820 |   - Yes. Disabling it means that the policies will no longer be enforced, but there are no stateful
+  821 |     changes that will be affected.
+  822 | 
+  823 | * **What happens if we reenable the feature if it was previously rolled back?**
+  824 |   - There might be pods violating the policy in namespaces when it's turned on. The [Updates
+  825 |     section](#updates) explains how this case is handled.
+  826 | 
+  827 | * **Are there any tests for feature enablement/disablement?**
+  828 |   The e2e framework does not currently support enabling or disabling feature
+  829 |   gates. However, unit tests in each component dealing with managing data, created
+  830 |   with and without the feature, are necessary. At the very least, think about
+  831 |   conversion tests if API types are being modified.
+  832 |   - There will be tests for updates to "violating" pods, but I do not think explicit feature
+  833 |     enable/disablement tests are necessary.
+  834 | 
+  835 | ### Rollout, Upgrade and Rollback Planning
+  836 | 
+  837 | * **How can a rollout fail? Can it impact already running workloads?**
+  838 | 
+  839 |   If `pod-security.kubernetes.io/enforce` labels are already present on namespaces,
+  840 |   upgrading to enable the feature could prevent new pods violating the opted-into
+  841 |   policy level from being created. Existing running pods would not be disrupted.
+  842 | 
+  843 | * **What specific metrics should inform a rollback?**
+  844 | 
+  845 |   On a cluster that has not yet opted into enforcement, non-zero counts for either 
+  846 |   of the following metrics mean the feature is not working as expected:
+  847 | 
+  848 |   * `pod_security_evaluations_total{decision=deny,mode=enforce}`
+  849 |   * `pod_security_errors_total`
+  850 | 
+  851 | * **Were upgrade and rollback tested? Was the upgrade->downgrade->upgrade path tested?**
+  852 | 
+  853 |   * Manual upgrade of the control plane to a version with the feature enabled was tested.
+  854 |     Existing pods remained running. Creation of new pods in namespaces that did not opt into enforcement was unaffected.
+  855 | 
+  856 |   * Manual downgrade of the control plane to a version with the feature disabled was tested.
+  857 |     Existing pods remained running. Creation of new pods in namespaces that had previously opted into enforcement was allowed once more.
+  858 | 
+  859 | * **Is the rollout accompanied by any deprecations and/or removals of features, APIs, fields of API types, flags, etc.?**
+  860 |   
+  861 |   No.
+  862 | 
+  863 | ### Monitoring Requirements
+  864 | 
+  865 | * **How can an operator determine if the feature is in use by workloads?**
+  866 |   - non-zero `pod_security_evaluations_total` metrics indicate the feature is in use
+  867 | 
+  868 | * **What are the SLIs (Service Level Indicators) an operator can use to determine the health of the service?**
+  869 |   - [x] Metrics
+  870 |     - Metric name: `pod_security_evaluations_total`, `pod_security_errors_total`
+  871 |     - Components exposing the metric: `kube-apiserver`
+  872 | 
+  873 | * **What are the reasonable SLOs (Service Level Objectives) for the above SLIs?**
+  874 |   - `pod_security_errors_total`
+  875 |     - any rising count of these metrics indicates an unexpected problem evaluating the policy
+  876 |   - `pod_security_errors_total{fatal=true}`
+  877 |     - any rising count of these metrics indicates an unexpected problem evaluating the policy that
+  878 |       is preventing pod write requests
+  879 |   - `pod_security_errors_total{fatal=false}`,
+  880 |     `pod_security_evaluations_total{decision=deny,mode=enforce,level=restricted,version=latest}`
+  881 |     - a rising count of non-fatal errors indicates an error resolving namespace policies, which
+  882 |       causes PodSecurity to default to enforcing `restricted:latest`
+  883 |     - a corresponding rise in `restricted:latest` denials may indicate that these errors are
+  884 |       preventing pod write requests
+  885 |   - `pod_security_evaluations_total{decision=deny,mode=enforce}`
+  886 |     - a rising count indicates that the policy is preventing pod creation as intended, but is
+  887 |       preventing a user or controller from successfully writing pods
+  888 | 
+  889 | * **What are the reasonable SLOs (Service Level Objectives) for the above SLIs?**
+  890 |   
+  891 |   - An error rate other than 0 means invalid policy levels or versions were configured 
+  892 |     on a namespace prior to the feature having been enabled. Until this is corrected, 
+  893 |     that namespace will use the latest version of the "restricted" policy for the mode 
+  894 |     that specified an invalid level/version.
+  895 | 
+  896 | * **Are there any missing metrics that would be useful to have to improve observability of this feature?**
+  897 |   
+  898 |   - None we are aware of
+  899 | 
+  900 | ### Dependencies
+  901 | 
+  902 | * **Does this feature depend on any specific services running in the cluster?**
+  903 | 
+  904 |   * It exists in the kube-apiserver process and makes use of pre-existing
+  905 |     capabilities (etcd, namespace/pod informers) that are already inherent to the
+  906 |     operation of the kube-apiserver.
+  907 | 
+  908 | ### Scalability
+  909 | 
+  910 | _For GA, this section is required: approvers should be able to confirm the
+  911 | previous answers based on experience in the field._
+  912 | 
+  913 | * **Will enabling / using this feature result in any new API calls?**
+  914 |   Describe them, providing:
+  915 |   - Updating namespace enforcement labels will trigger a list of pods in that namespace.
+  916 |     With the built-in admission plugin, this call will be local within the apiserver and will use the existing pod informer.
+  917 |     There will be a hard cap on the number of pods analyzed, and a timeout for the review of those pods 
+  918 |     that ensures evaluation does not exceed a percentage of the time allocated to the request.
+  919 |     See [Namespace policy update warnings](#namespace-policy-update-warnings).
+  920 | 
+  921 | * **Will enabling / using this feature result in introducing new API types?**
+  922 |   - No.
+  923 | 
+  924 | * **Will enabling / using this feature result in any new calls to the cloud provider?**
+  925 |   - No.
+  926 | 
+  927 | * **Will enabling / using this feature result in increasing size or count of the existing API objects?**
+  928 |   Describe them, providing:
+  929 |   - API type(s): Namespaces
+  930 |   - Estimated increase in size: new labels, up to 300 bytes if all are provided
+  931 |   - Estimated amount of new objects: 0
+  932 | 
+  933 | * **Will enabling / using this feature result in increasing time taken by any operations covered by [existing SLIs/SLOs]?**
+  934 |   - This will require negligible additional work in Pod create/update admission.
+  935 |   - Namespace label updates may heavier, but have limits in place.
+  936 | 
+  937 | * **Will enabling / using this feature result in non-negligible increase of resource usage (CPU, RAM, disk, IO, ...) in any components?**
+  938 |   - No. Resource usage will be negligible.
+  939 |   - Initial benchmark cost of pod admission to a fully privileged namespace (default on feature enablement without explicit opt-in)
+  940 |     - Time: 245.4 ns/op
+  941 |     - Memory: 112 B/op
+  942 |     - Allocs: 1 allocs/op
+  943 |   - Initial benchmark cost of pod admission to a namespace requiring both baseline and restricted evaluation
+  944 |     - Time: 4826 ns/op
+  945 |     - Memory: 4616 B/op
+  946 |     - Allocs: 22 allocs/op
+  947 | 
+  948 | ### Troubleshooting
+  949 | 
+  950 | The Troubleshooting section currently serves the `Playbook` role. We may consider
+  951 | splitting it into a dedicated `Playbook` document (potentially with some monitoring
+  952 | details). For now, we leave it here.
+  953 | 
+  954 | * **How does this feature react if the API server and/or etcd is unavailable?**
+  955 | 
+  956 |   - It blocks creation/update of Pod objects, which would have been unavailable anyway.
+  957 | 
+  958 | * **What are other known failure modes?**
+  959 | 
+  960 |   - Invalid admission configuration
+  961 |     - Detection: API server will not start / is unavailable
+  962 |     - Mitigations: Disable the feature or fix the configuration
+  963 |     - Diagnostics: API server error log
+  964 |     - Testing: unit testing on configuration validation
+  965 | 
+  966 |   - Enforce mode rejects pods because invalid level/version defaulted to `restricted` level
+  967 |     - Detection: rising `pod_security_errors_total{fatal=false}` metric counts
+  968 |     - Mitigations: fix the malformed labels
+  969 |     - Diagnostics:
+  970 |       - Locate audit logs containing `pod-security.kubernetes.io/error` annotations on affected requests
+  971 |       - Locate namespaces with malformed level labels:
+  972 |         - `kubectl get ns --show-labels -l "pod-security.kubernetes.io/enforce,pod-security.kubernetes.io/enforce notin (privileged,baseline,restricted)"`
+  973 |       - Locate namespaces with malformed version labels:
+  974 |         - `kubectl get ns --show-labels -l pod-security.kubernetes.io/enforce-version | egrep -v 'pod-security.kubernetes.io/enforce-version=v1\.[0-9]+(,|$)'`
+  975 | 
+  976 | * **What steps should be taken if SLOs are not being met to determine the problem?**
+  977 | 
+  978 | [supported limits]: https://git.k8s.io/community//sig-scalability/configs-and-limits/thresholds.md
+  979 | [existing SLIs/SLOs]: https://git.k8s.io/community/sig-scalability/slos/slos.md#kubernetes-slisslos
+  980 | 
+  981 | ## Optional Future Extensions
+  982 | 
+  983 | The following features have been considered for future extensions of the this proposal. They are out
+  984 | of scope for the initial proposal and/or implementation, but may be implemented in the future (in
+  985 | which case they should be moved out of this section).
+  986 | 
+  987 | This whole section should be considered <<[UNRESOLVED]>>.
+  988 | 
+  989 | ### Automated PSP migration tooling
+  990 | 
+  991 | We could also ship a standalone tool to assist with the steps identified above.
+  992 | Here are some ideas for the sorts of things the tool could assist with:
+  993 | 
+  994 | - Analyze PSP resources
+  995 |   - identify mutating PSPs
+  996 |   - for non-mutating PSPs, identify the closest Pod Security Standards levels and highlight the differences
+  997 | - Check the authorization mode for existing pods. For example, if a pod’s service account is not
+  998 |   authorized to use the PSP that validated it (based on the `kubernetes.io/psp` annotation), then
+  999 |   that should trigger a warning.
+ 1000 | - Automate the dry-run and/or labeling process.
+ 1001 | - Automatically select (and optionally apply) a policy level for each namespace.
+ 1002 | 
+ 1003 | ### Rollout of baseline-by-default for unlabeled namespaces
+ 1004 | 
+ 1005 | If we wanted to change the default-default value from privileged to baseline, here is a possible
+ 1006 | conservative rollout path, potentially with multiple releases between steps. Steps could be dropped
+ 1007 | or combined for a more aggressive rollout:
+ 1008 | 
+ 1009 | 1. Admission plugin goes to GA
+ 1010 | 2. Admission plugin enabled by default; Unlabeled namespaces treated as: `enforce=privileged`.
+ 1011 |    Privileged pod (or PodTemplate controller) creation in an unlabeled namespace triggers the
+ 1012 |    namespace to be labeled as privileged (`pod-security.kubernetes.io/enforce: privileged`).
+ 1013 | 3. Same as (2) but new namespaces are automatically labeled as unprivileged
+ 1014 |    (`pod-security.kubernetes.io/enforce: baseline`).
+ 1015 | 4. Default unlabeled namespaces to enforce=baseline
+ 1016 | 
+ 1017 | Each step in the rollout could be overridden with a flag (e.g. force the admission plugin to step N)
+ 1018 | 
+ 1019 | ### Custom Warning Messages
+ 1020 | 
+ 1021 | An optional `pod-security.kubernetes.io/warn-message` annotation can be used to return a custom
+ 1022 | warning message (in addition to the standard message) whenever a policy warning is triggered. This
+ 1023 | could be useful for announcing the date that new policy will take effect, or providing a point of
+ 1024 | contact if you need to request an exception.
+ 1025 | 
+ 1026 | ### Windows restricted profile support
+ 1027 | 
+ 1028 | Even without built-in support, enforcement for Windows pods can be delegated to a webhook admission
+ 1029 | plugin by exempting the `windows` RuntimeClass. We should investigate built-in Windows support out
+ 1030 | of the box though. Requirements include:
+ 1031 | 
+ 1032 | 1. A standardized identifier for Windows pods
+ 1033 | 2. Write the Pod Security Standards for windows
+ 1034 | 
+ 1035 | Risk: If a Windows RuntimeClass uses a runtime handler that is also configured on linux nodes, then
+ 1036 | a user can just create a linux pod with the Windows RuntimeClass and manually schedule it to a linux
+ 1037 | node to bypass the policy checks. For example, this would be the case if the cluster was exclusively
+ 1038 | using the dockershim runtime, which requires the hardcoded `docker` runtime handler to be set.
+ 1039 | 
+ 1040 | [KEP-2802](https://github.com/kubernetes/enhancements/issues/2802) proposes allowing a Pod to indicate its OS.
+ 1041 | As part of that KEP:
+ 1042 | * Pod validation will be adjusted to ensure values are not required
+ 1043 |   for OS-specific fields that are irrelevant to the Pod's OS.
+ 1044 | * Pod Security Standards will be reviewed and updated to indicate which Pod OSes they apply to
+ 1045 | * The `restricted` Pod Security Standard will be reviewed to see if there are Windows-specific requirements that should be added
+ 1046 | * The PodSecurity admission implementation will be updated to skip checks which do not apply to the Pod's OS.
+ 1047 | 
+ 1048 | ### Offline Policy Checking
+ 1049 | 
+ 1050 | We could provide a standalone tool that is capable of checking the policies against resource files
+ 1051 | or through stdin. It should be capable of evaluating `AdmissionReview` resources, but also pod and
+ 1052 | templated pod resources. This could be useful in CI/CD pipelines and tests.
+ 1053 | 
+ 1054 | ### Conformance
+ 1055 | 
+ 1056 | As this feature progresses towards GA, we should think more about how it interacts with conformance.
+ 1057 | 
+ 1058 | - Enabling the admission controller with the "default-default" enforcing mode of privileged is
+ 1059 |   essentially a no-op without adding namespace labels, so it shouldn't have any impact on
+ 1060 |   conformance.
+ 1061 | - If we want a more restricted version to still be considered conformant, we might need to
+ 1062 |   explicitly label namespaces in the conformance tests with the privilege level the tests require.
+ 1063 | 
+ 1064 | ## Implementation History
+ 1065 | 
+ 1066 | - 2021-03-16: [Initial proposal](https://docs.google.com/document/d/1dpfDF3Dk4HhbQe74AyCpzUYMjp4ZhiEgGXSMpVWLlqQ/edit?ts=604b85df#)
+ 1067 |               provisionally accepted.
+ 1068 | - 2021-08-04: v1.22 Alpha version released
+ 1069 | - 2021-08-24: v1.23 Beta KEP updates
+ 1070 | <!--
+ 1071 | Major milestones in the lifecycle of a KEP should be tracked in this section.
+ 1072 | Major milestones might include:
+ 1073 | - the `Summary` and `Motivation` sections being merged, signaling SIG acceptance
+ 1074 | - the `Proposal` section being merged, signaling agreement on a proposed design
+ 1075 | - the date implementation started
+ 1076 | - the first Kubernetes release where an initial version of the KEP was available
+ 1077 | - the version of Kubernetes where the KEP graduated to general availability
+ 1078 | - when the KEP was retired or superseded
+ 1079 | -->
+ 1080 | 
+ 1081 | ## Drawbacks
+ 1082 | 
+ 1083 | See [Risks and Mitigations](#risks-and-mitigations)
+ 1084 | 
+ 1085 | ## Alternatives
+ 1086 | 
+ 1087 | We have had extensive discussions of alternatives, several of which are captured in the following
+ 1088 | documents:
+ 1089 | 
+ 1090 | - [Future of PodSecurityPolicy](https://docs.google.com/document/d/1VKqjUlpU888OYtIrBwidL43FOLhbmOD5tesYwmjzO4E/edit)
+ 1091 | - [Bare Minimum Pod Security](https://docs.google.com/document/d/10dXwQ7hnf3-3uLqUuXuXGBo8z7eRM9ZjlTeS1y_7Bak/edit)
+ 1092 | - [PSP++ Pre-KEP Proposal](https://docs.google.com/document/d/1F7flSlNTTb7YrzHof-n2JjXbRaOhbJTzvHjlhKTYaD4/edit)
+ 1093 | 
+ 1094 | ## Infrastructure Needed (Optional)
+ 1095 | 
+ 1096 | We will need a new repo to host the code listed under [Flexible Extension
+ 1097 | Support](#flexible-extension-support). This will need to be a staged under
+ 1098 | https://github.com/kubernetes/kubernetes/tree/master/staging/src/k8s.io, since the library code will
+ 1099 | be linked in-tree and needs to track the current API.
+ 1100 | 

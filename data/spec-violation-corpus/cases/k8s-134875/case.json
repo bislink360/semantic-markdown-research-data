@@ -1,0 +1,70 @@
+{
+  "caseId": "k8s-134875",
+  "familyId": "KEP-4680",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 134875,
+    "url": "https://github.com/kubernetes/kubernetes/pull/134875",
+    "title": "Fix bug in reporting health for templated and renamed DRA claims",
+    "author": "Jpsassine",
+    "createdAt": "2025-10-25T01:27:28Z",
+    "mergedAt": "2025-11-04T20:52:12Z",
+    "baseCommit": "3ec72e2e973664a0690bc7122c9cd291702b5f36",
+    "resultCommit": "934c34435ad851469ee6e97e9da0117fe77494bf",
+    "headCommit": "1e8fc543cc7db8433ae0a5e5d48b5198b8cf7b91",
+    "kind": "merge",
+    "changedFiles": 3,
+    "coreLines": 130
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-node/4680-add-resource-health-to-pod-status/README.md",
+    "kind": "md",
+    "pinnedCommit": "363d884be5f231049767237926dfade5febdd4ca",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/363d884be5f231049767237926dfade5febdd4ca/keps/sig-node/4680-add-resource-health-to-pod-status/README.md",
+    "sha256": "223e4c8fb73da4c3184ebb64ecb8eb90925a0c90355b3223a98b5b1ce7035df1",
+    "words": 4284,
+    "substantiveSections": 19,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "github-review",
+    "independentReviewers": [
+      "SergeyKanzhelev"
+    ],
+    "latestApprovalAt": "2025-11-04T19:41:46.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": null,
+    "status": "pending"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.25-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './pkg/kubelet/cm/dra'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

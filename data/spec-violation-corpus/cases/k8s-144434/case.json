@@ -1,0 +1,70 @@
+{
+  "caseId": "k8s-144434",
+  "familyId": "KEP-6032",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 144434,
+    "url": "https://github.com/kubernetes/kubernetes/pull/144434",
+    "title": "Don't reject localhost nodeport connections when feature is disabled",
+    "author": "danwinship",
+    "createdAt": "2026-11-23T21:17:43Z",
+    "mergedAt": "2026-11-25T03:42:28Z",
+    "baseCommit": "eb180eecb22eff4ba46879744d439853c657f74f",
+    "resultCommit": "66bd456f172228e5d5b32db1ed983a9725726683",
+    "headCommit": "c840917d021c1b6f01a672616dc0b76bdad3aeb4",
+    "kind": "merge",
+    "changedFiles": 3,
+    "coreLines": 119
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-network/6032-nftables-localhost-nodeport-userspace-proxy/README.md",
+    "kind": "md",
+    "pinnedCommit": "cac930cb9d7c70192016865425f943c339414011",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/cac930cb9d7c70192016865425f943c339414011/keps/sig-network/6032-nftables-localhost-nodeport-userspace-proxy/README.md",
+    "sha256": "dac097760ee36fa339226210263101d5a592b2a7bdde2bcd28e3ced84e164ca1",
+    "words": 2339,
+    "substantiveSections": 12,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "prow-commands",
+    "independentReviewers": [
+      "aojea"
+    ],
+    "latestApprovalAt": "2026-11-24T17:19:09.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": "@roshanmadhushanka",
+    "status": "cleared"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.27-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './pkg/proxy/nftables'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "excluded",
+    "humanMapper1": "@roshanmadhushanka",
+    "humanMapper2": null,
+    "exclusionReason": "Spec/PR contradiction: pinned KEP-6032 L146 explicitly specifies the pre-PR behavior (TCP packets are also rejected when the feature gate is enabled but no localhost proxy is active), which PR #144434 directly reverses without updating the KEP first."
+  }
+}

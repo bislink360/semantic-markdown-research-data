@@ -1,0 +1,127 @@
+diff --git a/pkg/features/kube_features.go b/pkg/features/kube_features.go
+index 2b932796..78856e5c 100644
+--- a/pkg/features/kube_features.go
++++ b/pkg/features/kube_features.go
+@@ -562,6 +562,14 @@ const (
+ 	// Enables the fast path for inter-pod affinity calculations when the topology key is kubernetes.io/hostname.
+ 	InterPodAffinityHostnameFastPath featuregate.Feature = "InterPodAffinityHostnameFastPath"
+ 
++	// owner: @stlaz
++	// kep: https://kep.k8s.io/6283
++	//
++	// When enabled, the ServiceAccount admission plugin mounts a ClusterTrustBundle
++	// for the kubernetes.io/kube-apiserver-serving signer instead of the
++	// kube-root-ca.crt ConfigMap in the auto-mounted projected volume.
++	KubeAPIServerWorkloadsTrust featuregate.Feature = "KubeAPIServerWorkloadsTrust"
++
+ 	// owner: @adrianmoisey @danwinship
+ 	// kep: https://kep.k8s.io/5495
+ 	//
+@@ -1606,6 +1614,10 @@ var defaultVersionedKubernetesFeatureGates = map[featuregate.Feature]featuregate
+ 		{Version: version.MustParse("1.37"), Default: false, PreRelease: featuregate.Alpha},
+ 	},
+ 
++	KubeAPIServerWorkloadsTrust: {
++		{Version: version.MustParse("1.38"), Default: false, PreRelease: featuregate.Alpha},
++	},
++
+ 	KubeProxyIPVS: {
+ 		{Version: version.MustParse("1.0"), Default: true, PreRelease: featuregate.GA},
+ 		{Version: version.MustParse("1.37"), Default: true, PreRelease: featuregate.Deprecated},
+@@ -2491,6 +2503,8 @@ var defaultKubernetesFeatureGateDependencies = map[featuregate.Feature][]feature
+ 
+ 	InterPodAffinityHostnameFastPath: {},
+ 
++	KubeAPIServerWorkloadsTrust: {ClusterTrustBundle, ClusterTrustBundleProjection},
++
+ 	KubeProxyIPVS: {},
+ 
+ 	KubeProxyNFTablesLocalhostNodePorts: {},
+diff --git a/plugin/pkg/admission/serviceaccount/admission.go b/plugin/pkg/admission/serviceaccount/admission.go
+index 328eccd2..c98e5d35 100644
+--- a/plugin/pkg/admission/serviceaccount/admission.go
++++ b/plugin/pkg/admission/serviceaccount/admission.go
+@@ -32,11 +32,13 @@ import (
+ 	"k8s.io/apiserver/pkg/admission"
+ 	genericadmissioninitializer "k8s.io/apiserver/pkg/admission/initializer"
+ 	"k8s.io/apiserver/pkg/storage/names"
++	utilfeature "k8s.io/apiserver/pkg/util/feature"
+ 	"k8s.io/client-go/informers"
+ 	"k8s.io/client-go/kubernetes"
+ 	corev1listers "k8s.io/client-go/listers/core/v1"
+ 	podutil "k8s.io/kubernetes/pkg/api/pod"
+ 	api "k8s.io/kubernetes/pkg/apis/core"
++	"k8s.io/kubernetes/pkg/features"
+ 	"k8s.io/kubernetes/pkg/serviceaccount"
+ 	"k8s.io/utils/ptr"
+ )
+@@ -485,6 +487,29 @@ func (s *Plugin) mountServiceAccountToken(serviceAccount *corev1.ServiceAccount,
+ 
+ // TokenVolumeSource returns the projected volume source for service account token.
+ func TokenVolumeSource() *api.ProjectedVolumeSource {
++	caSource := api.VolumeProjection{
++		ConfigMap: &api.ConfigMapProjection{
++			LocalObjectReference: api.LocalObjectReference{
++				Name: "kube-root-ca.crt",
++			},
++			Items: []api.KeyToPath{
++				{
++					Key:  "ca.crt",
++					Path: "ca.crt",
++				},
++			},
++		},
++	}
++	if utilfeature.DefaultFeatureGate.Enabled(features.KubeAPIServerWorkloadsTrust) {
++		caSource = api.VolumeProjection{
++			ClusterTrustBundle: &api.ClusterTrustBundleProjection{
++				SignerName:    ptr.To("kubernetes.io/kube-apiserver-serving"),
++				LabelSelector: &metav1.LabelSelector{},
++				Path:          "ca.crt",
++				Optional:      ptr.To(true),
++			},
++		}
++	}
+ 	return &api.ProjectedVolumeSource{
+ 		// explicitly set default value, see #104464
+ 		DefaultMode: ptr.To[int32](corev1.ProjectedVolumeSourceDefaultMode),
+@@ -495,19 +520,7 @@ func TokenVolumeSource() *api.ProjectedVolumeSource {
+ 					ExpirationSeconds: ptr.To[int64](serviceaccount.WarnOnlyBoundTokenExpirationSeconds),
+ 				},
+ 			},
+-			{
+-				ConfigMap: &api.ConfigMapProjection{
+-					LocalObjectReference: api.LocalObjectReference{
+-						Name: "kube-root-ca.crt",
+-					},
+-					Items: []api.KeyToPath{
+-						{
+-							Key:  "ca.crt",
+-							Path: "ca.crt",
+-						},
+-					},
+-				},
+-			},
++			caSource,
+ 			{
+ 				DownwardAPI: &api.DownwardAPIProjection{
+ 					Items: []api.DownwardAPIVolumeFile{
+diff --git a/plugin/pkg/admission/serviceaccount/admission_test.go b/plugin/pkg/admission/serviceaccount/admission_test.go
+index 0bae27c6..29cb3c02 100644
+--- a/plugin/pkg/admission/serviceaccount/admission_test.go
++++ b/plugin/pkg/admission/serviceaccount/admission_test.go
+@@ -29,11 +29,14 @@ import (
+ 	"k8s.io/apimachinery/pkg/types"
+ 	"k8s.io/apiserver/pkg/admission"
+ 	admissiontesting "k8s.io/apiserver/pkg/admission/testing"
++	utilfeature "k8s.io/apiserver/pkg/util/feature"
++	featuregatetesting "k8s.io/component-base/featuregate/testing"
+ 	"k8s.io/client-go/informers"
+ 	"k8s.io/client-go/kubernetes/fake"
+ 	api "k8s.io/kubernetes/pkg/apis/core"
+ 	v1defaults "k8s.io/kubernetes/pkg/apis/core/v1"
+ 	"k8s.io/kubernetes/pkg/controller"
++	"k8s.io/kubernetes/pkg/features"
+ 	kubelet "k8s.io/kubernetes/pkg/kubelet/types"
+ 	"k8s.io/utils/ptr"
+ )

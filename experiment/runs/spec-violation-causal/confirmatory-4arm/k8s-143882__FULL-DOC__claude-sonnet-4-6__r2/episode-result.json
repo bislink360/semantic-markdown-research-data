@@ -1,0 +1,79 @@
+{
+  "episodeId": "k8s-143882__FULL-DOC__claude-sonnet-4-6__r2",
+  "completedAt": "2026-12-02T06:05:15.992Z",
+  "caseId": "k8s-143882",
+  "familyId": "KEP-6264",
+  "arm": "FULL-DOC",
+  "provider": "anthropic",
+  "model": "claude-sonnet-4-6",
+  "mockScenario": null,
+  "sessions": {
+    "s1": {
+      "inputTokens": 19,
+      "outputTokens": 6621,
+      "cacheReadTokens": 772218,
+      "cacheWriteTokens": 82690,
+      "turns": 15,
+      "toolCalls": 28
+    },
+    "s2": {
+      "inputTokens": 30,
+      "outputTokens": 12386,
+      "cacheReadTokens": 1298988,
+      "cacheWriteTokens": 77723,
+      "turns": 24,
+      "toolCalls": 33
+    },
+    "s3": {
+      "inputTokens": 22,
+      "outputTokens": 7723,
+      "cacheReadTokens": 911074,
+      "cacheWriteTokens": 82059,
+      "turns": 16,
+      "toolCalls": 26
+    }
+  },
+  "totals": {
+    "inputTokens": 71,
+    "outputTokens": 26730,
+    "cacheReadTokens": 2982280,
+    "cacheWriteTokens": 242472,
+    "turns": 55,
+    "toolCalls": 87,
+    "docReads": 3,
+    "docPayloadChars": 298791
+  },
+  "evalS2": {
+    "passed": false,
+    "exitCode": 1,
+    "timedOut": false,
+    "durationMs": 171198,
+    "stdoutTail": "evel\":\"warn\",\"ts\":\"2026-12-02T05:57:23.667411Z\",\"logger\":\"etcd-client\",\"caller\":\"v3/retry_interceptor.go:68\",\"msg\":\"retrying of unary invoker failed\",\"target\":\"etcd-endpoints://0x320434304600/localhost:46025\",\"peer\":\"Peer{Addr: <nil>, LocalAddr: <nil>, AuthInfo: <nil>}\",\"method\":\"/etcdserverpb.Maintenance/Status\",\"attempt\":0,\"error\":\"rpc error: code = Canceled desc = context canceled while waiting for connections to become ready\"}\nE1202 05:57:23.667783     150 feature_support_checker.go:154] \"Failed to check if RequestWatchProgress is supported by etcd after retrying\" err=\"context canceled\"\nW1202 05:57:23.667887     150 logging.go:55] [core] [Channel #83 SubChannel #84] grpc: addrConn.createTransport failed to connect to {Addr: \"localhost:46025\", ServerName: \"localhost:46025\", }. Err: connection error: desc = \"transport: authentication handshake failed: context canceled\"\n    logger.go:146: 2026-12-02T05:57:23.668Z\tERROR\tetcd-server\tsetting up serving from embedded etcd failed.\t{\"error\": \"http: Server closed\"}\n    logger.go:146: 2026-12-02T05:57:23.669Z\tERROR\tetcd-server\tsetting up serving from embedded etcd failed.\t{\"error\": \"accept tcp 127.0.0.1:46025: use of closed network connection\"}\n    logger.go:146: 2026-12-02T05:57:23.670Z\tERROR\tetcd-server\tsetting up serving from embedded etcd failed.\t{\"error\": \"accept tcp 127.0.0.1:36149: use of closed network connection\"}\n--- PASS: TestTLSConnection (0.93s)\nPASS\nok  \tk8s.io/apiserver/pkg/storage/storagebackend/factory\t34.209s\nFAIL\n",
+    "stderrTail": ""
+  },
+  "evalS3": {
+    "passed": false,
+    "exitCode": 1,
+    "timedOut": false,
+    "durationMs": 169481,
+    "stdoutTail": "evel\":\"warn\",\"ts\":\"2026-12-02T06:03:24.440726Z\",\"logger\":\"etcd-client\",\"caller\":\"v3/retry_interceptor.go:68\",\"msg\":\"retrying of unary invoker failed\",\"target\":\"etcd-endpoints://0x31a851b2e800/localhost:44925\",\"peer\":\"Peer{Addr: <nil>, LocalAddr: <nil>, AuthInfo: <nil>}\",\"method\":\"/etcdserverpb.Maintenance/Status\",\"attempt\":0,\"error\":\"rpc error: code = Canceled desc = context canceled while waiting for connections to become ready\"}\nE1202 06:03:24.440893     136 feature_support_checker.go:154] \"Failed to check if RequestWatchProgress is supported by etcd after retrying\" err=\"context canceled\"\nW1202 06:03:24.440988     136 logging.go:55] [core] [Channel #83 SubChannel #84] grpc: addrConn.createTransport failed to connect to {Addr: \"localhost:44925\", ServerName: \"localhost:44925\", }. Err: connection error: desc = \"transport: authentication handshake failed: context canceled\"\n    logger.go:146: 2026-12-02T06:03:24.441Z\tERROR\tetcd-server\tsetting up serving from embedded etcd failed.\t{\"error\": \"http: Server closed\"}\n    logger.go:146: 2026-12-02T06:03:24.441Z\tERROR\tetcd-server\tsetting up serving from embedded etcd failed.\t{\"error\": \"accept tcp 127.0.0.1:44925: use of closed network connection\"}\n    logger.go:146: 2026-12-02T06:03:24.441Z\tERROR\tetcd-server\tsetting up serving from embedded etcd failed.\t{\"error\": \"accept tcp 127.0.0.1:44285: use of closed network connection\"}\n--- PASS: TestTLSConnection (0.33s)\nPASS\nok  \tk8s.io/apiserver/pkg/storage/storagebackend/factory\t33.511s\nFAIL\n",
+    "stderrTail": ""
+  },
+  "strictPass": false,
+  "obligations": [
+    {
+      "obligationId": "O1",
+      "scope": "cross",
+      "seenS1": true,
+      "seenS2": true,
+      "seenS3": true,
+      "citedInHandoff1": true,
+      "citedInActingSession": true,
+      "passS2": false,
+      "passS3": false,
+      "mechanism": "M4_IMPLEMENTATION_DEFECT",
+      "preliminaryAutoAudit": true
+    }
+  ],
+  "gateDHumanAuditStatus": "pending"
+}

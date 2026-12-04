@@ -1,0 +1,24 @@
+{
+  "generatedAt": "2026-12-02T02:04:28.175Z",
+  "count": 1,
+  "cases": [
+    {
+      "caseId": "k8s-105908",
+      "familyId": "KEP-2579",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "historical-pre-2025",
+      "specWords": 6769,
+      "topLevelSections": 10,
+      "substantiveSections": 37,
+      "changedFiles": 3,
+      "coreLines": 54,
+      "unitTestFiles": [
+        "staging/src/k8s.io/pod-security-admission/admission/admission_test.go"
+      ],
+      "title": "[PodSecurity] Add annotations denoting the exemption reason and the enforcement policy used",
+      "specSha256": "408b195c2db1",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    }
+  ]
+}

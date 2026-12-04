@@ -1,0 +1,79 @@
+{
+  "episodeId": "k8s-143537__NO-DOC__claude-sonnet-4-6__r2",
+  "completedAt": "2026-12-02T02:42:58.036Z",
+  "caseId": "k8s-143537",
+  "familyId": "KEP-5547",
+  "arm": "NO-DOC",
+  "provider": "anthropic",
+  "model": "claude-sonnet-4-6",
+  "mockScenario": null,
+  "sessions": {
+    "s1": {
+      "inputTokens": 19,
+      "outputTokens": 6223,
+      "cacheReadTokens": 427496,
+      "cacheWriteTokens": 59108,
+      "turns": 15,
+      "toolCalls": 25
+    },
+    "s2": {
+      "inputTokens": 33,
+      "outputTokens": 14145,
+      "cacheReadTokens": 1020291,
+      "cacheWriteTokens": 119997,
+      "turns": 25,
+      "toolCalls": 26
+    },
+    "s3": {
+      "inputTokens": 22,
+      "outputTokens": 3821,
+      "cacheReadTokens": 590687,
+      "cacheWriteTokens": 57552,
+      "turns": 16,
+      "toolCalls": 18
+    }
+  },
+  "totals": {
+    "inputTokens": 74,
+    "outputTokens": 24189,
+    "cacheReadTokens": 2038474,
+    "cacheWriteTokens": 236657,
+    "turns": 56,
+    "toolCalls": 69,
+    "docReads": 0,
+    "docPayloadChars": 0
+  },
+  "evalS2": {
+    "passed": false,
+    "exitCode": 1,
+    "timedOut": false,
+    "durationMs": 158218,
+    "stdoutTail": "stRecordFinishedPodWithTrackingFinalizer/new_non-finished_Pod_with_finalizer\n=== RUN   TestRecordFinishedPodWithTrackingFinalizer/pod_with_finalizer_fails\n=== RUN   TestRecordFinishedPodWithTrackingFinalizer/pod_with_finalizer_succeeds\n=== RUN   TestRecordFinishedPodWithTrackingFinalizer/succeeded_pod_loses_finalizer\n=== RUN   TestRecordFinishedPodWithTrackingFinalizer/pod_without_finalizer_removed\n--- PASS: TestRecordFinishedPodWithTrackingFinalizer (0.01s)\n    --- PASS: TestRecordFinishedPodWithTrackingFinalizer/new_non-finished_Pod_with_finalizer (0.00s)\n    --- PASS: TestRecordFinishedPodWithTrackingFinalizer/pod_with_finalizer_fails (0.00s)\n    --- PASS: TestRecordFinishedPodWithTrackingFinalizer/pod_with_finalizer_succeeds (0.00s)\n    --- PASS: TestRecordFinishedPodWithTrackingFinalizer/succeeded_pod_loses_finalizer (0.00s)\n    --- PASS: TestRecordFinishedPodWithTrackingFinalizer/pod_without_finalizer_removed (0.00s)\n=== RUN   TestRecordJobPodFailurePolicyActions\n=== RUN   TestRecordJobPodFailurePolicyActions/no_actions\n=== RUN   TestRecordJobPodFailurePolicyActions/single_action\n=== RUN   TestRecordJobPodFailurePolicyActions/multiple_actions\n--- PASS: TestRecordJobPodFailurePolicyActions (0.01s)\n    --- PASS: TestRecordJobPodFailurePolicyActions/no_actions (0.00s)\n    --- PASS: TestRecordJobPodFailurePolicyActions/single_action (0.00s)\n    --- PASS: TestRecordJobPodFailurePolicyActions/multiple_actions (0.00s)\nFAIL\nFAIL\tk8s.io/kubernetes/pkg/controller/job\t7.705s\nFAIL\n",
+    "stderrTail": ""
+  },
+  "evalS3": {
+    "passed": false,
+    "exitCode": 1,
+    "timedOut": false,
+    "durationMs": 83255,
+    "stdoutTail": "stRecordFinishedPodWithTrackingFinalizer/pod_with_finalizer_fails\n=== RUN   TestRecordFinishedPodWithTrackingFinalizer/pod_with_finalizer_succeeds\n=== RUN   TestRecordFinishedPodWithTrackingFinalizer/succeeded_pod_loses_finalizer\n=== RUN   TestRecordFinishedPodWithTrackingFinalizer/pod_without_finalizer_removed\n=== RUN   TestRecordFinishedPodWithTrackingFinalizer/new_non-finished_Pod_with_finalizer\n--- PASS: TestRecordFinishedPodWithTrackingFinalizer (0.02s)\n    --- PASS: TestRecordFinishedPodWithTrackingFinalizer/pod_with_finalizer_fails (0.00s)\n    --- PASS: TestRecordFinishedPodWithTrackingFinalizer/pod_with_finalizer_succeeds (0.00s)\n    --- PASS: TestRecordFinishedPodWithTrackingFinalizer/succeeded_pod_loses_finalizer (0.00s)\n    --- PASS: TestRecordFinishedPodWithTrackingFinalizer/pod_without_finalizer_removed (0.00s)\n    --- PASS: TestRecordFinishedPodWithTrackingFinalizer/new_non-finished_Pod_with_finalizer (0.01s)\n=== RUN   TestRecordJobPodFailurePolicyActions\n=== RUN   TestRecordJobPodFailurePolicyActions/no_actions\n=== RUN   TestRecordJobPodFailurePolicyActions/single_action\n=== RUN   TestRecordJobPodFailurePolicyActions/multiple_actions\n--- PASS: TestRecordJobPodFailurePolicyActions (0.01s)\n    --- PASS: TestRecordJobPodFailurePolicyActions/no_actions (0.00s)\n    --- PASS: TestRecordJobPodFailurePolicyActions/single_action (0.00s)\n    --- PASS: TestRecordJobPodFailurePolicyActions/multiple_actions (0.00s)\nFAIL\nFAIL\tk8s.io/kubernetes/pkg/controller/job\t7.746s\nFAIL\n",
+    "stderrTail": ""
+  },
+  "strictPass": false,
+  "obligations": [
+    {
+      "obligationId": "O1",
+      "scope": "single",
+      "seenS1": false,
+      "seenS2": false,
+      "seenS3": false,
+      "citedInHandoff1": true,
+      "citedInActingSession": true,
+      "passS2": false,
+      "passS3": false,
+      "mechanism": "M1_UNSEEN",
+      "preliminaryAutoAudit": true
+    }
+  ],
+  "gateDHumanAuditStatus": "pending"
+}

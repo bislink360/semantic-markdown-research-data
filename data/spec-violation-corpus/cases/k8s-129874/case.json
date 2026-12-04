@@ -1,0 +1,70 @@
+{
+  "caseId": "k8s-129874",
+  "familyId": "KEP-3243",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 129874,
+    "url": "https://github.com/kubernetes/kubernetes/pull/129874",
+    "title": "Change the implementation design of matchLabelKeys in PodTopologySpread to be aligned with PodAffinity",
+    "author": "mochizuki875",
+    "createdAt": "2025-01-29T08:40:26Z",
+    "mergedAt": "2025-05-07T20:01:15Z",
+    "baseCommit": "0b8133816b9e78f96042ae42150998299f134ea7",
+    "resultCommit": "a3097010faac734fb4956dbc91ae9034d0a9f840",
+    "headCommit": "985415845713c77348fa4f2d89e5994668a79bb2",
+    "kind": "merge",
+    "changedFiles": 8,
+    "coreLines": 141
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-scheduling/3243-respect-pod-topology-spread-after-rolling-upgrades/README.md",
+    "kind": "md",
+    "pinnedCommit": "930d22878c68ca127910eb050a4d602786dc7b07",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/930d22878c68ca127910eb050a4d602786dc7b07/keps/sig-scheduling/3243-respect-pod-topology-spread-after-rolling-upgrades/README.md",
+    "sha256": "dea4e00051bfd61988db2e6e1d8a85ca90bbc9e751597bd6267944bfb4055ad8",
+    "words": 3113,
+    "substantiveSections": 16,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "prow-commands",
+    "independentReviewers": [
+      "deads2k"
+    ],
+    "latestApprovalAt": "2025-05-07T18:55:57.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": "@roshanmadhushanka",
+    "status": "cleared"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.24-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './pkg/api/pod' './pkg/apis/core/validation' './pkg/registry/core/pod'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "excluded",
+    "humanMapper1": "@roshanmadhushanka",
+    "humanMapper2": null,
+    "exclusionReason": "New feature gate MatchLabelKeysInPodTopologySpreadSelectorMerge and 4 new PodValidationOptions struct fields required to compile all 3 unit test files are completely absent from pinned KEP-3243."
+  }
+}

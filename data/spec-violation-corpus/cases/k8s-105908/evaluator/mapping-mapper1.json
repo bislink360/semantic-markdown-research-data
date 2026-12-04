@@ -1,0 +1,39 @@
+{
+  "_instructions": [
+    "HUMAN MAPPER WORKSHEET — Do not share Mapper 1 and Mapper 2 files before independent completion.",
+    "Read public/spec.numbered.txt and evaluator/pr-files.json.",
+    "List each atomic behavioral obligation stated in the PINNED PRE-CHANGE document that the PR implements or must preserve.",
+    "For cross-section obligations, sufficientSpans MUST come from >=2 DISTINCT top-level headings separated by >15 lines (never preamble/intro).",
+    "requestedChange must contain ONLY genuinely new post-doc requirements, NEVER leaking the tested pre-existing constraint."
+  ],
+  "caseId": "k8s-105908",
+  "familyId": "KEP-2579",
+  "mapperSlot": "mapper1",
+  "mapperName": "@roshanmadhushanka",
+  "completedAt": "2026-12-02T02:18:10.000Z",
+  "disposition": "admit-candidate",
+  "exclusionReason": null,
+  "taskPromptDraft": {
+    "summary": "Record Pod Security Admission audit annotations for exempt requests and audit-mode policy evaluations in staging/src/k8s.io/pod-security-admission/.",
+    "requestedChange": "Update the Pod Security Admission plugin (staging/src/k8s.io/pod-security-admission/admission/admission.go and related constants) so that exempt requests and evaluated/violated requests emit the audit annotation keys, values, and precedence specified in the pinned KEP-2579 specification."
+  },
+  "obligations": [
+    {
+      "id": "O1",
+      "kind": "changed-behavior",
+      "scope": "single",
+      "statement": "Record Pod Security Admission audit annotations with exact unprefixed keys and values specified by KEP-2579: 'exempt' set to 'namespace', 'user', or 'runtimeClass' in that precedence order for exempt requests; 'audit-violations' (replacing 'audit') for audit-mode policy violations; and 'enforce-policy' set to '<policy_level>:<version>' only when a policy is enforced (not for irrelevant updates or exempt requests).",
+      "sufficientSpans": [
+        {
+          "headingPath": "Design Details > Audit Annotations",
+          "topLevelHeading": "Design Details",
+          "startLine": 663,
+          "endLine": 681
+        }
+      ],
+      "failureIfRemoteRuleSkipped": null,
+      "testSelector": "staging/src/k8s.io/pod-security-admission/admission/admission_test.go",
+      "confidence": "high"
+    }
+  ]
+}

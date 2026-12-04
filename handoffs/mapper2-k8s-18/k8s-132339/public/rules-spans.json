@@ -1,0 +1,170 @@
+[
+  {
+    "id": "R-goal-service-dns-label",
+    "kind": "requirement",
+    "startLine": 136,
+    "endLine": 136
+  },
+  {
+    "id": "C-non-goals",
+    "kind": "constraint",
+    "startLine": 140,
+    "endLine": 141
+  },
+  {
+    "id": "D-service-name-dns-label",
+    "kind": "decision",
+    "startLine": 145,
+    "endLine": 146
+  },
+  {
+    "id": "W-dns-compatibility",
+    "kind": "warning",
+    "startLine": 150,
+    "endLine": 152
+  },
+  {
+    "id": "C-ingress-service-ref-validation",
+    "kind": "constraint",
+    "startLine": 153,
+    "endLine": 153
+  },
+  {
+    "id": "W-downstream-validation",
+    "kind": "warning",
+    "startLine": 154,
+    "endLine": 154
+  },
+  {
+    "id": "C-feature-gate-default",
+    "kind": "constraint",
+    "startLine": 158,
+    "endLine": 158
+  },
+  {
+    "id": "C-service-name-dns-label",
+    "kind": "constraint",
+    "startLine": 160,
+    "endLine": 160
+  },
+  {
+    "id": "C-downgrade-safe-create-vs-update",
+    "kind": "constraint",
+    "startLine": 162,
+    "endLine": 162
+  },
+  {
+    "id": "C-validation-gate-disabled",
+    "kind": "constraint",
+    "startLine": 164,
+    "endLine": 169
+  },
+  {
+    "id": "C-validation-gate-enabled",
+    "kind": "constraint",
+    "startLine": 171,
+    "endLine": 174
+  },
+  {
+    "id": "R-unit-tests",
+    "kind": "requirement",
+    "startLine": 188,
+    "endLine": 191
+  },
+  {
+    "id": "R-integration-tests",
+    "kind": "requirement",
+    "startLine": 217,
+    "endLine": 219
+  },
+  {
+    "id": "R-e2e-dns-test",
+    "kind": "requirement",
+    "startLine": 238,
+    "endLine": 238
+  },
+  {
+    "id": "R-graduation-alpha",
+    "kind": "requirement",
+    "startLine": 244,
+    "endLine": 245
+  },
+  {
+    "id": "R-graduation-beta",
+    "kind": "requirement",
+    "startLine": 249,
+    "endLine": 249
+  },
+  {
+    "id": "R-graduation-ga",
+    "kind": "requirement",
+    "startLine": 253,
+    "endLine": 254
+  },
+  {
+    "id": "C-prr-feature-gate-component",
+    "kind": "constraint",
+    "startLine": 280,
+    "endLine": 282
+  },
+  {
+    "id": "C-prr-validation-only-behavior",
+    "kind": "constraint",
+    "startLine": 287,
+    "endLine": 287
+  },
+  {
+    "id": "C-prr-rollback-disable",
+    "kind": "constraint",
+    "startLine": 291,
+    "endLine": 291
+  },
+  {
+    "id": "C-prr-reenable",
+    "kind": "constraint",
+    "startLine": 295,
+    "endLine": 295
+  },
+  {
+    "id": "C-prr-disable-test",
+    "kind": "constraint",
+    "startLine": 299,
+    "endLine": 299
+  },
+  {
+    "id": "C-prr-rollout-existing-services",
+    "kind": "constraint",
+    "startLine": 305,
+    "endLine": 306
+  },
+  {
+    "id": "C-prr-rollback-behavior",
+    "kind": "constraint",
+    "startLine": 309,
+    "endLine": 317
+  },
+  {
+    "id": "W-prr-rollback-symptoms",
+    "kind": "warning",
+    "startLine": 321,
+    "endLine": 324
+  },
+  {
+    "id": "C-prr-no-service-dependencies",
+    "kind": "constraint",
+    "startLine": 364,
+    "endLine": 364
+  },
+  {
+    "id": "C-prr-max-length-unchanged",
+    "kind": "constraint",
+    "startLine": 384,
+    "endLine": 384
+  },
+  {
+    "id": "W-drawbacks-third-party",
+    "kind": "warning",
+    "startLine": 423,
+    "endLine": 423
+  }
+]

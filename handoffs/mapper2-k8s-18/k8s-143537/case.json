@@ -1,0 +1,73 @@
+{
+  "caseId": "k8s-143537",
+  "familyId": "KEP-5547",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 143537,
+    "url": "https://github.com/kubernetes/kubernetes/pull/143537",
+    "title": "[WAS] KEP-5547: Delete Job PodGroup on suspend and recreate on resume",
+    "author": "helayoty",
+    "createdAt": "2026-10-29T01:13:08Z",
+    "mergedAt": "2026-11-16T13:04:19Z",
+    "baseCommit": "1db1654736737022e146af9d1b00825b583404b7",
+    "resultCommit": "ed404dae6161966e62a9ef1c16659f30f8bf3e33",
+    "headCommit": "78d75e50273c406140e53b333f0de30234aad3f6",
+    "kind": "merge",
+    "changedFiles": 5,
+    "coreLines": 243
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-apps/5547-integrate-workload-with-job/README.md",
+    "kind": "md",
+    "pinnedCommit": "a904b50283fe82d0d4f46988d0fd9d1a35a86c25",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/a904b50283fe82d0d4f46988d0fd9d1a35a86c25/keps/sig-apps/5547-integrate-workload-with-job/README.md",
+    "sha256": "46efbce509f7db923d5a7ea84b4eaa8e791f0992b6a197293b45f486b4449859",
+    "words": 12939,
+    "substantiveSections": 55,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "github-review",
+    "independentReviewers": [
+      "soltysh"
+    ],
+    "latestApprovalAt": "2026-11-14T19:59:14.000Z"
+  },
+  "rights": {
+    "status": "cleared",
+    "distributionRoute": "bundle-with-notices",
+    "humanDecisionBy": "@roshanmadhushanka",
+    "humanDecisionAt": "2026-12-01T17:01:19.471Z"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.27-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './pkg/controller/job'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "human-audited",
+    "smdVersion": "6.0.0",
+    "rawSmdSha256": "807d80cda58f0b4d32d5de5694b5d2f47f1b851140e86997584e3ea0300e1950",
+    "reviewedSmdSha256": "807d80cda58f0b4d32d5de5694b5d2f47f1b851140e86997584e3ea0300e1950",
+    "auditedBy": "@roshanmadhushanka",
+    "auditedAt": "2026-12-02T04:32:31.110Z"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "blinded-for-mapper2",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "caseId": "k8s-115453",
+  "familyId": "KEP-2593",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "historical-pre-2025",
+  "pr": {
+    "number": 115453,
+    "url": "https://github.com/kubernetes/kubernetes/pull/115453",
+    "title": "Add integration tests for MultiCIDRRangeAllocator",
+    "author": "sarveshr7",
+    "createdAt": "2023-02-01T10:58:20Z",
+    "mergedAt": "2023-02-01T20:21:45Z",
+    "baseCommit": "36450ee422d57d53a3edaf960f86b356578fe996",
+    "resultCommit": "f97d14c6c88e92cb505f8a9147294705a93247e3",
+    "headCommit": "c791d69b3e8588fba170b32bb2a1451b4dc78ecb",
+    "kind": "merge",
+    "changedFiles": 3,
+    "coreLines": 40
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-network/2593-multiple-cluster-cidrs/README.md",
+    "kind": "md",
+    "pinnedCommit": "2d3d1d7eda751c8c29aede0d0b479cb3901bc717",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/2d3d1d7eda751c8c29aede0d0b479cb3901bc717/keps/sig-network/2593-multiple-cluster-cidrs/README.md",
+    "sha256": "cde1e83fe4bdaa48c3f8efc213c46ce8d852251733131a44dce54429e1b016e3",
+    "words": 4913,
+    "substantiveSections": 37,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "prow-commands",
+    "independentReviewers": [
+      "aojea"
+    ],
+    "latestApprovalAt": "2023-02-01T19:11:48.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": "@roshanmadhushanka",
+    "status": "cleared"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.19-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './pkg/controller/nodeipam/ipam'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "blinded-for-mapper2",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

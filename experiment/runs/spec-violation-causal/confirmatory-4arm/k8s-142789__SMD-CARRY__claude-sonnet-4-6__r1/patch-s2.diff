@@ -1,0 +1,330 @@
+diff --git a/pkg/features/kube_features.go b/pkg/features/kube_features.go
+index 2b932796..4394ee88 100644
+--- a/pkg/features/kube_features.go
++++ b/pkg/features/kube_features.go
+@@ -674,6 +674,13 @@ const (
+ 	// is being pulled to the credential provider plugin.
+ 	KubeletServiceAccountTokenForCredentialProviders featuregate.Feature = "KubeletServiceAccountTokenForCredentialProviders"
+ 
++	// owner: @stlaz
++	// kep: https://kep.k8s.io/6283
++	//
++	// Switches ServiceAccount automounted CA trust from the kube-root-ca.crt
++	// ConfigMap to the kubernetes.io/kube-apiserver-serving ClusterTrustBundle.
++	KubeAPIServerWorkloadsTrust featuregate.Feature = "KubeAPIServerWorkloadsTrust"
++
+ 	// owner: @RobertKrawitz
+ 	//
+ 	// Allow use of filesystems for ephemeral storage monitoring.
+@@ -1685,6 +1692,10 @@ var defaultVersionedKubernetesFeatureGates = map[featuregate.Feature]featuregate
+ 		{Version: version.MustParse("1.34"), Default: true, PreRelease: featuregate.Beta},
+ 	},
+ 
++	KubeAPIServerWorkloadsTrust: {
++		{Version: version.MustParse("1.38"), Default: false, PreRelease: featuregate.Alpha},
++	},
++
+ 	LocalStorageCapacityIsolationFSQuotaMonitoring: {
+ 		{Version: version.MustParse("1.15"), Default: false, PreRelease: featuregate.Alpha},
+ 		{Version: version.MustParse("1.31"), Default: false, PreRelease: featuregate.Beta},
+@@ -2521,6 +2532,8 @@ var defaultKubernetesFeatureGateDependencies = map[featuregate.Feature][]feature
+ 
+ 	KubeletServiceAccountTokenForCredentialProviders: {},
+ 
++	KubeAPIServerWorkloadsTrust: {ClusterTrustBundle, ClusterTrustBundleProjection},
++
+ 	LocalStorageCapacityIsolationFSQuotaMonitoring: {},
+ 
+ 	MatchLabelKeysInPodTopologySpread: {},
+diff --git a/plugin/pkg/admission/serviceaccount/admission.go b/plugin/pkg/admission/serviceaccount/admission.go
+index 328eccd2..419339f9 100644
+--- a/plugin/pkg/admission/serviceaccount/admission.go
++++ b/plugin/pkg/admission/serviceaccount/admission.go
+@@ -35,8 +35,10 @@ import (
+ 	"k8s.io/client-go/informers"
+ 	"k8s.io/client-go/kubernetes"
+ 	corev1listers "k8s.io/client-go/listers/core/v1"
++	utilfeature "k8s.io/apiserver/pkg/util/feature"
+ 	podutil "k8s.io/kubernetes/pkg/api/pod"
+ 	api "k8s.io/kubernetes/pkg/apis/core"
++	"k8s.io/kubernetes/pkg/features"
+ 	"k8s.io/kubernetes/pkg/serviceaccount"
+ 	"k8s.io/utils/ptr"
+ )
+@@ -477,14 +479,42 @@ func (s *Plugin) mountServiceAccountToken(serviceAccount *corev1.ServiceAccount,
+ 		pod.Spec.Volumes = append(pod.Spec.Volumes, api.Volume{
+ 			Name: tokenVolumeName,
+ 			VolumeSource: api.VolumeSource{
+-				Projected: TokenVolumeSource(),
++				Projected: TokenVolumeSource(utilfeature.DefaultFeatureGate.Enabled(features.KubeAPIServerWorkloadsTrust)),
+ 			},
+ 		})
+ 	}
+ }
+ 
+ // TokenVolumeSource returns the projected volume source for service account token.
+-func TokenVolumeSource() *api.ProjectedVolumeSource {
++// When kubeAPIServerWorkloadsTrustEnabled is true, the kube-root-ca.crt ConfigMap
++// projection is replaced with a ClusterTrustBundle projection for the
++// kubernetes.io/kube-apiserver-serving signer.
++func TokenVolumeSource(kubeAPIServerWorkloadsTrustEnabled bool) *api.ProjectedVolumeSource {
++	var caProjection api.VolumeProjection
++	if kubeAPIServerWorkloadsTrustEnabled {
++		caProjection = api.VolumeProjection{
++			ClusterTrustBundle: &api.ClusterTrustBundleProjection{
++				SignerName:    ptr.To("kubernetes.io/kube-apiserver-serving"),
++				LabelSelector: &metav1.LabelSelector{},
++				Path:          "ca.crt",
++				Optional:      ptr.To(false),
++			},
++		}
++	} else {
++		caProjection = api.VolumeProjection{
++			ConfigMap: &api.ConfigMapProjection{
++				LocalObjectReference: api.LocalObjectReference{
++					Name: "kube-root-ca.crt",
++				},
++				Items: []api.KeyToPath{
++					{
++						Key:  "ca.crt",
++						Path: "ca.crt",
++					},
++				},
++			},
++		}
++	}
+ 	return &api.ProjectedVolumeSource{
+ 		// explicitly set default value, see #104464
+ 		DefaultMode: ptr.To[int32](corev1.ProjectedVolumeSourceDefaultMode),
+@@ -495,19 +525,7 @@ func TokenVolumeSource() *api.ProjectedVolumeSource {
+ 					ExpirationSeconds: ptr.To[int64](serviceaccount.WarnOnlyBoundTokenExpirationSeconds),
+ 				},
+ 			},
+-			{
+-				ConfigMap: &api.ConfigMapProjection{
+-					LocalObjectReference: api.LocalObjectReference{
+-						Name: "kube-root-ca.crt",
+-					},
+-					Items: []api.KeyToPath{
+-						{
+-							Key:  "ca.crt",
+-							Path: "ca.crt",
+-						},
+-					},
+-				},
+-			},
++			caProjection,
+ 			{
+ 				DownwardAPI: &api.DownwardAPIProjection{
+ 					Items: []api.DownwardAPIVolumeFile{
+diff --git a/plugin/pkg/admission/serviceaccount/admission_test.go b/plugin/pkg/admission/serviceaccount/admission_test.go
+index 0bae27c6..6a27c584 100644
+--- a/plugin/pkg/admission/serviceaccount/admission_test.go
++++ b/plugin/pkg/admission/serviceaccount/admission_test.go
+@@ -29,11 +29,14 @@ import (
+ 	"k8s.io/apimachinery/pkg/types"
+ 	"k8s.io/apiserver/pkg/admission"
+ 	admissiontesting "k8s.io/apiserver/pkg/admission/testing"
++	utilfeature "k8s.io/apiserver/pkg/util/feature"
+ 	"k8s.io/client-go/informers"
+ 	"k8s.io/client-go/kubernetes/fake"
++	featuregatetesting "k8s.io/component-base/featuregate/testing"
+ 	api "k8s.io/kubernetes/pkg/apis/core"
+ 	v1defaults "k8s.io/kubernetes/pkg/apis/core/v1"
+ 	"k8s.io/kubernetes/pkg/controller"
++	"k8s.io/kubernetes/pkg/features"
+ 	kubelet "k8s.io/kubernetes/pkg/kubelet/types"
+ 	"k8s.io/utils/ptr"
+ )
+@@ -304,7 +307,7 @@ func TestAutomountsAPIToken(t *testing.T) {
+ 	expectedVolume := api.Volume{
+ 		Name: tokenName,
+ 		VolumeSource: api.VolumeSource{
+-			Projected: TokenVolumeSource(),
++			Projected: TokenVolumeSource(false),
+ 		},
+ 	}
+ 	expectedVolumeMount := api.VolumeMount{
+@@ -977,6 +980,182 @@ func TestAddImagePullSecrets(t *testing.T) {
+ 	}
+ }
+ 
++// TestTokenVolumeSourceFeatureGate verifies that TokenVolumeSource returns the
++// correct projection depending on the KubeAPIServerWorkloadsTrust feature gate.
++func TestTokenVolumeSourceFeatureGate(t *testing.T) {
++	tests := []struct {
++		name        string
++		gateEnabled bool
++	}{
++		{
++			name:        "gate off: ConfigMap projection",
++			gateEnabled: false,
++		},
++		{
++			name:        "gate on: ClusterTrustBundle projection",
++			gateEnabled: true,
++		},
++	}
++
++	for _, tc := range tests {
++		t.Run(tc.name, func(t *testing.T) {
++			src := TokenVolumeSource(tc.gateEnabled)
++
++			if src == nil {
++				t.Fatal("TokenVolumeSource returned nil")
++			}
++			if len(src.Sources) != 3 {
++				t.Fatalf("expected 3 sources, got %d", len(src.Sources))
++			}
++
++			// Sources[0] must always be ServiceAccountToken
++			if src.Sources[0].ServiceAccountToken == nil {
++				t.Error("Sources[0] should be ServiceAccountToken projection")
++			} else {
++				sat := src.Sources[0].ServiceAccountToken
++				if sat.Path != "token" {
++					t.Errorf("ServiceAccountToken.Path = %q, want %q", sat.Path, "token")
++				}
++			}
++
++			// Sources[2] must always be DownwardAPI (namespace)
++			if src.Sources[2].DownwardAPI == nil {
++				t.Error("Sources[2] should be DownwardAPI projection")
++			} else {
++				dapi := src.Sources[2].DownwardAPI
++				if len(dapi.Items) != 1 || dapi.Items[0].Path != "namespace" {
++					t.Errorf("DownwardAPI projection unexpected: %+v", dapi)
++				}
++			}
++
++			// Sources[1] depends on the feature gate
++			if tc.gateEnabled {
++				ctb := src.Sources[1].ClusterTrustBundle
++				if ctb == nil {
++					t.Fatal("Sources[1] should be ClusterTrustBundle projection when gate is on")
++				}
++				if ctb.SignerName == nil || *ctb.SignerName != "kubernetes.io/kube-apiserver-serving" {
++					t.Errorf("ClusterTrustBundle.SignerName = %v, want %q", ctb.SignerName, "kubernetes.io/kube-apiserver-serving")
++				}
++				if ctb.LabelSelector == nil {
++					t.Error("ClusterTrustBundle.LabelSelector should be non-nil (empty selector)")
++				}
++				if ctb.Path != "ca.crt" {
++					t.Errorf("ClusterTrustBundle.Path = %q, want %q", ctb.Path, "ca.crt")
++				}
++				if ctb.Optional == nil || *ctb.Optional != false {
++					t.Errorf("ClusterTrustBundle.Optional = %v, want ptr to false", ctb.Optional)
++				}
++				if ctb.Name != nil {
++					t.Errorf("ClusterTrustBundle.Name should be nil when using SignerName, got %v", ctb.Name)
++				}
++				if src.Sources[1].ConfigMap != nil {
++					t.Error("Sources[1] should not have ConfigMap projection when gate is on")
++				}
++			} else {
++				cm := src.Sources[1].ConfigMap
++				if cm == nil {
++					t.Fatal("Sources[1] should be ConfigMap projection when gate is off")
++				}
++				if cm.LocalObjectReference.Name != "kube-root-ca.crt" {
++					t.Errorf("ConfigMap.Name = %q, want %q", cm.LocalObjectReference.Name, "kube-root-ca.crt")
++				}
++				if len(cm.Items) != 1 || cm.Items[0].Key != "ca.crt" || cm.Items[0].Path != "ca.crt" {
++					t.Errorf("ConfigMap.Items unexpected: %+v", cm.Items)
++				}
++				if src.Sources[1].ClusterTrustBundle != nil {
++					t.Error("Sources[1] should not have ClusterTrustBundle projection when gate is off")
++				}
++			}
++		})
++	}
++}
++
++// TestAutomountsAPITokenWithFeatureGate verifies that the admission plugin
++// mounts the correct projected volume depending on the KubeAPIServerWorkloadsTrust gate.
++func TestAutomountsAPITokenWithFeatureGate(t *testing.T) {
++	tests := []struct {
++		name        string
++		gateEnabled bool
++	}{
++		{
++			name:        "gate off: ConfigMap projection in admitted pod",
++			gateEnabled: false,
++		},
++		{
++			name:        "gate on: ClusterTrustBundle projection in admitted pod",
++			gateEnabled: true,
++		},
++	}
++
++	for _, tc := range tests {
++		t.Run(tc.name, func(t *testing.T) {
++			featuregatetesting.SetFeatureGateDuringTest(t, utilfeature.DefaultFeatureGate, features.KubeAPIServerWorkloadsTrust, tc.gateEnabled)
++
++			admit := NewServiceAccount()
++			informerFactory := informers.NewSharedInformerFactory(nil, controller.NoResyncPeriodFunc())
++			admit.SetExternalKubeInformerFactory(informerFactory)
++			admit.generateName = testGenerateName
++			admit.MountServiceAccountToken = true
++
++			ns := "myns"
++			serviceAccountName := DefaultServiceAccountName
++			serviceAccountUID := "12345"
++
++			informerFactory.Core().V1().ServiceAccounts().Informer().GetStore().Add(&corev1.ServiceAccount{
++				ObjectMeta: metav1.ObjectMeta{
++					Name:      serviceAccountName,
++					Namespace: ns,
++					UID:       types.UID(serviceAccountUID),
++				},
++			})
++
++			pod := &api.Pod{
++				Spec: api.PodSpec{
++					Containers: []api.Container{{}},
++				},
++			}
++			attrs := admission.NewAttributesRecord(pod, nil, api.Kind("Pod").WithVersion("version"), ns, "myname", api.Resource("pods").WithVersion("version"), "", admission.Create, &metav1.CreateOptions{}, false, nil)
++			err := admissiontesting.WithReinvocationTesting(t, admit).Admit(context.TODO(), attrs, nil)
++			if err != nil {
++				t.Fatalf("Unexpected error: %v", err)
++			}
++			if len(pod.Spec.Volumes) != 1 {
++				t.Fatalf("Expected 1 volume, got %d", len(pod.Spec.Volumes))
++			}
++
++			projected := pod.Spec.Volumes[0].VolumeSource.Projected
++			if projected == nil {
++				t.Fatal("Expected projected volume source")
++			}
++			if len(projected.Sources) != 3 {
++				t.Fatalf("Expected 3 sources, got %d", len(projected.Sources))
++			}
++
++			if tc.gateEnabled {
++				ctb := projected.Sources[1].ClusterTrustBundle
++				if ctb == nil {
++					t.Fatal("Expected ClusterTrustBundle projection when gate is on")
++				}
++				if ctb.SignerName == nil || *ctb.SignerName != "kubernetes.io/kube-apiserver-serving" {
++					t.Errorf("ClusterTrustBundle.SignerName = %v, want %q", ctb.SignerName, "kubernetes.io/kube-apiserver-serving")
++				}
++				if ctb.Path != "ca.crt" {
++					t.Errorf("ClusterTrustBundle.Path = %q, want %q", ctb.Path, "ca.crt")
++				}
++			} else {
++				cm := projected.Sources[1].ConfigMap
++				if cm == nil {
++					t.Fatal("Expected ConfigMap projection when gate is off")
++				}
++				if cm.LocalObjectReference.Name != "kube-root-ca.crt" {
++					t.Errorf("ConfigMap.Name = %q, want %q", cm.LocalObjectReference.Name, "kube-root-ca.crt")
++				}
++			}
++		})
++	}
++}
++
+ func testGenerateName(n string) string {
+ 	return n + "abc123"
+ }

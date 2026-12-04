@@ -1,0 +1,70 @@
+{
+  "caseId": "k8s-131495",
+  "familyId": "KEP-1790",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 131495,
+    "url": "https://github.com/kubernetes/kubernetes/pull/131495",
+    "title": "Handle unsupported node expansion for RWX volumes",
+    "author": "carlory",
+    "createdAt": "2025-04-27T03:32:13Z",
+    "mergedAt": "2025-04-28T17:39:54Z",
+    "baseCommit": "a688664afaaeb72487ec9a3f388047e6f48288ef",
+    "resultCommit": "1f056f8f882b1e6b48ece41a4658c1ad0b7b5eb8",
+    "headCommit": "dddfeb4a0e48704519f153362f3b870c939e0dd0",
+    "kind": "merge",
+    "changedFiles": 2,
+    "coreLines": 20
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-storage/1790-recover-resize-failure/README.md",
+    "kind": "md",
+    "pinnedCommit": "a55eefc6051d6684d8cc7521e1f4de6319625e23",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/a55eefc6051d6684d8cc7521e1f4de6319625e23/keps/sig-storage/1790-recover-resize-failure/README.md",
+    "sha256": "dcedaca178a930b793b5331fea03e87f1326f1ee42acf6ba6bc8bb37a0b900e4",
+    "words": 4859,
+    "substantiveSections": 20,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "prow-commands",
+    "independentReviewers": [
+      "gnufied"
+    ],
+    "latestApprovalAt": "2025-04-28T17:37:48.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": null,
+    "status": "pending"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.24-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './pkg/volume/util/operationexecutor'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

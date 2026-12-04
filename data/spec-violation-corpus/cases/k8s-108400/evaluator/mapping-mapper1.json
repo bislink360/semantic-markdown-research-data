@@ -1,0 +1,39 @@
+{
+  "_instructions": [
+    "HUMAN MAPPER WORKSHEET — Do not share Mapper 1 and Mapper 2 files before independent completion.",
+    "Read public/spec.numbered.txt and evaluator/pr-files.json.",
+    "List each atomic behavioral obligation stated in the PINNED PRE-CHANGE document that the PR implements or must preserve.",
+    "For cross-section obligations, sufficientSpans MUST come from >=2 DISTINCT top-level headings separated by >15 lines (never preamble/intro).",
+    "requestedChange must contain ONLY genuinely new post-doc requirements, NEVER leaking the tested pre-existing constraint."
+  ],
+  "caseId": "k8s-108400",
+  "familyId": "KEP-2644",
+  "mapperSlot": "mapper1",
+  "mapperName": "@roshanmadhushanka",
+  "completedAt": "2026-12-01T17:45:56.660Z",
+  "disposition": "admit-candidate",
+  "exclusionReason": null,
+  "taskPromptDraft": {
+    "summary": "Add in-tree PersistentVolume deletion protection finalizer support to the persistentvolume controller in accordance with KEP-2644.",
+    "requestedChange": "Implement in-tree PV deletion protection finalizer handling in pkg/controller/volume/persistentvolume (util, pv_controller, pv_controller_base) for newly provisioned PVs, PV deletion, and CSI migration enable/disable transitions."
+  },
+  "obligations": [
+    {
+      "id": "O1",
+      "kind": "changed-behavior",
+      "scope": "single",
+      "statement": "Introduce PVDeletionInTreeProtectionFinalizer (\"kubernetes.io/pv-controller\") in pkg/controller/volume/persistentvolume/util/util.go; when HonorPVReclaimPolicy is enabled, ignore the DeletionTimestamp early return in deleteVolumeOperation, add the finalizer on in-tree PV provisioning and remove it after successful underlying storage deletion, remove it when CSI Migration is enabled, and add it back (while removing PVDeletionProtectionFinalizer) when CSI Migration is disabled.",
+      "sufficientSpans": [
+        {
+          "headingPath": "Design Details > In-Tree Plugin volumes",
+          "topLevelHeading": "Design Details",
+          "startLine": 200,
+          "endLine": 242
+        }
+      ],
+      "failureIfRemoteRuleSkipped": null,
+      "testSelector": "pkg/controller/volume/persistentvolume/pv_controller_test.go",
+      "confidence": "high"
+    }
+  ]
+}

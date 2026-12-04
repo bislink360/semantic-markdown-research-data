@@ -1,0 +1,445 @@
+[
+  {
+    "session": 1,
+    "turn": 1,
+    "latencyMs": 5427,
+    "usage": {
+      "inputTokens": 3,
+      "outputTokens": 136,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 1144
+    },
+    "assistantText": "I'll systematically explore the codebase to understand the etcd3 storage layer, compression handling, and error classification before writing the handoff plan.",
+    "toolCalls": [
+      {
+        "id": "toolu_01DQUscyfx6qi1JRj3JRH3tC",
+        "name": "list_files",
+        "args": {
+          "dir": "."
+        },
+        "outputChars": 350
+      },
+      {
+        "id": "toolu_017LNuks3p2tSK3FETAAawAp",
+        "name": "grep_files",
+        "args": {
+          "pattern": "KEP.6264|kep6264|kep-6264"
+        },
+        "outputChars": 231
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 2,
+    "latencyMs": 1536,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 123,
+      "cacheReadTokens": 1144,
+      "cacheWriteTokens": 425
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01HRaMsXUnB8BCR3Za4xzHtj",
+        "name": "list_files",
+        "args": {
+          "dir": "staging/src/k8s.io/apiserver/pkg/storage"
+        },
+        "outputChars": 12272
+      },
+      {
+        "id": "toolu_01TMaRvrW14p9mFwKxvUUCd6",
+        "name": "list_files",
+        "args": {
+          "dir": "staging/src/k8s.io/apiserver/pkg/storage/value/compression"
+        },
+        "outputChars": 656
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 3,
+    "latencyMs": 1734,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 135,
+      "cacheReadTokens": 1569,
+      "cacheWriteTokens": 5317
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01N41f2qdNWLbZFN8dTDbSAL",
+        "name": "read_file",
+        "args": {
+          "path": "staging/src/k8s.io/apiserver/pkg/storage/value/compression/format.go"
+        },
+        "outputChars": 14127
+      },
+      {
+        "id": "toolu_012ru8b3x96dv665RMSfomsG",
+        "name": "read_file",
+        "args": {
+          "path": "staging/src/k8s.io/apiserver/pkg/storage/value/compression/compression.go"
+        },
+        "outputChars": 8174
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 4,
+    "latencyMs": 2510,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 178,
+      "cacheReadTokens": 6886,
+      "cacheWriteTokens": 8384
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01UU6zmJMrJvcw4rRknt8pB9",
+        "name": "read_file",
+        "args": {
+          "path": "staging/src/k8s.io/apiserver/pkg/storage/etcd3/store.go",
+          "start_line": 1,
+          "end_line": 100
+        },
+        "outputChars": 4221
+      },
+      {
+        "id": "toolu_01Tz8Nbubqw62CB3WdmJ7g2n",
+        "name": "read_file",
+        "args": {
+          "path": "staging/src/k8s.io/apiserver/pkg/storage/etcd3/corrupt_obj_deleter.go"
+        },
+        "outputChars": 12651
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 5,
+    "latencyMs": 2464,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 178,
+      "cacheReadTokens": 15270,
+      "cacheWriteTokens": 6555
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01Cj2BhBca74HFuaMNJ4mnnq",
+        "name": "read_file",
+        "args": {
+          "path": "staging/src/k8s.io/apiserver/pkg/storage/etcd3/store.go",
+          "start_line": 100,
+          "end_line": 250
+        },
+        "outputChars": 6805
+      },
+      {
+        "id": "toolu_012adaKSnx6QS75Dt9Mr5sWT",
+        "name": "read_file",
+        "args": {
+          "path": "staging/src/k8s.io/apiserver/pkg/storage/storagebackend/factory/etcd3.go"
+        },
+        "outputChars": 15457
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 6,
+    "latencyMs": 2530,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 182,
+      "cacheReadTokens": 21825,
+      "cacheWriteTokens": 8920
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01FznxZaUXxq4wSNtLc7D9ss",
+        "name": "read_file",
+        "args": {
+          "path": "staging/src/k8s.io/apiserver/pkg/storage/storagebackend/factory/etcd3.go",
+          "start_line": 400,
+          "end_line": 505
+        },
+        "outputChars": 4387
+      },
+      {
+        "id": "toolu_013xc3jdzTTjE9EqoaMHmJrN",
+        "name": "read_file",
+        "args": {
+          "path": "staging/src/k8s.io/apiserver/pkg/internal/storagecompression/storagecompression.go"
+        },
+        "outputChars": 6857
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 7,
+    "latencyMs": 2070,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 133,
+      "cacheReadTokens": 30745,
+      "cacheWriteTokens": 4233
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_019ZgsZiUH4JVrbLegMKMC7q",
+        "name": "read_file",
+        "args": {
+          "path": "staging/src/k8s.io/apiserver/pkg/storage/value/corruption.go"
+        },
+        "outputChars": 1463
+      },
+      {
+        "id": "toolu_01UGM2f5LP7x2H5iRu7mmioq",
+        "name": "read_file",
+        "args": {
+          "path": "staging/src/k8s.io/apiserver/pkg/storage/etcd3/decoder.go"
+        },
+        "outputChars": 3848
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 8,
+    "latencyMs": 2547,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 154,
+      "cacheReadTokens": 34978,
+      "cacheWriteTokens": 2093
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01Nj84WMd7mudS2ZHNxaC1EM",
+        "name": "read_file",
+        "args": {
+          "path": "staging/src/k8s.io/apiserver/pkg/storage/value/compression/rule.go"
+        },
+        "outputChars": 2259
+      },
+      {
+        "id": "toolu_01BQHrVuni2Q8Qk4Waci69Hm",
+        "name": "grep_files",
+        "args": {
+          "pattern": "WithCompression|compressionconfig|RuleFor|compression\\.Rule",
+          "dir": "staging/src/k8s.io/apiserver"
+        },
+        "outputChars": 9854
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 9,
+    "latencyMs": 2332,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 158,
+      "cacheReadTokens": 37071,
+      "cacheWriteTokens": 4283
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01H6kCHYxxa8RXgvgXLsMtA3",
+        "name": "read_file",
+        "args": {
+          "path": "staging/src/k8s.io/apiserver/pkg/server/options/compressionconfig/config.go"
+        },
+        "outputChars": 8315
+      },
+      {
+        "id": "toolu_01Q1oygRyeq6HteDoxCLKehy",
+        "name": "grep_files",
+        "args": {
+          "pattern": "WithCompression|compressionconfig\\.RuleFor|compression\\.WithCompression",
+          "dir": "staging/src/k8s.io/apiserver"
+        },
+        "outputChars": 4151
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 10,
+    "latencyMs": 2537,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 171,
+      "cacheReadTokens": 41354,
+      "cacheWriteTokens": 4472
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01KF5MghuNHpfddDbby3xwuH",
+        "name": "grep_files",
+        "args": {
+          "pattern": "WithCompression|compressionconfig|RuleFor|compression\\.Rule|StorageCompressionConfig",
+          "dir": "staging/src/k8s.io/apiserver/pkg/storage/storagebackend"
+        },
+        "outputChars": 12
+      },
+      {
+        "id": "toolu_01DzPQK9vAYKYannTnmfZo7G",
+        "name": "read_file",
+        "args": {
+          "path": "staging/src/k8s.io/apiserver/pkg/storage/storagebackend/config.go"
+        },
+        "outputChars": 5769
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 11,
+    "latencyMs": 3017,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 183,
+      "cacheReadTokens": 45826,
+      "cacheWriteTokens": 2228
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_011iEh72Q9tFXBuqUH8DU8tp",
+        "name": "grep_files",
+        "args": {
+          "pattern": "WithCompression|compressionconfig|RuleFor|CompressionConfiguration",
+          "dir": "staging/src/k8s.io/apiserver/pkg/server"
+        },
+        "outputChars": 3009
+      },
+      {
+        "id": "toolu_016wYePG9JbmJ2qCMLThGJvd",
+        "name": "grep_files",
+        "args": {
+          "pattern": "newETCD3Storage|ConfigForResource|Transformer.*=|transformer.*=",
+          "dir": "staging/src/k8s.io/apiserver/pkg"
+        },
+        "outputChars": 9547
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 12,
+    "latencyMs": 1634,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 113,
+      "cacheReadTokens": 48054,
+      "cacheWriteTokens": 4536
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01FTqfxYnGsq31V9wqe51q9u",
+        "name": "read_file",
+        "args": {
+          "path": "staging/src/k8s.io/apiserver/pkg/server/options/etcd.go",
+          "start_line": 220,
+          "end_line": 420
+        },
+        "outputChars": 7462
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 13,
+    "latencyMs": 3181,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 205,
+      "cacheReadTokens": 52590,
+      "cacheWriteTokens": 3095
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01YVPocMrEfZdeZLmwQpnTgq",
+        "name": "read_file",
+        "args": {
+          "path": "staging/src/k8s.io/apiserver/pkg/server/options/etcd.go",
+          "start_line": 550,
+          "end_line": 654
+        },
+        "outputChars": 4628
+      },
+      {
+        "id": "toolu_01WGM27w4hkBvQeXACCBJi6L",
+        "name": "grep_files",
+        "args": {
+          "pattern": "CompressionConfig|compressionConfig|StorageCompressionConfig|compression-config|storage-compression",
+          "dir": "staging/src/k8s.io/apiserver/pkg/server/options"
+        },
+        "outputChars": 3036
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 14,
+    "latencyMs": 2738,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 179,
+      "cacheReadTokens": 55685,
+      "cacheWriteTokens": 2879
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01DMELaDf64DFCiq15afJXjx",
+        "name": "grep_files",
+        "args": {
+          "pattern": "StorageCompressionConfigFilepath|storage-compression-config|CompressionConfigFilepath|compressionConfigFile",
+          "dir": "staging/src/k8s.io/apiserver"
+        },
+        "outputChars": 287
+      },
+      {
+        "id": "toolu_01FBULzXUHCdyZhxJDKEYXyZ",
+        "name": "grep_files",
+        "args": {
+          "pattern": "IsDataCorruption|DataCorruption",
+          "dir": "staging/src/k8s.io/apiserver"
+        },
+        "outputChars": 2473
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 15,
+    "latencyMs": 81066,
+    "usage": {
+      "inputTokens": 3,
+      "outputTokens": 4096,
+      "cacheReadTokens": 58564,
+      "cacheWriteTokens": 1247
+    },
+    "assistantText": "# Handoff 1 — Implementation Plan\n\n## KEP-6264: Wire Unconditional Compression Reading + Enforce Corrupt-Object Error Classification\n\n---\n\n## 1. Executive Summary\n\nTwo independent but related wiring gaps must be closed:\n\n1. **Compression gap** — `compression.WithCompression` is never called inside `newETCD3Storage`. Every etcd3 store therefore cannot read values that were written with a compression frame (0x00-prefixed), even though the `compression` package is fully implemented and ready. The fix is to call `compression.WithCompression(transformer, compressionConfig.RuleFor(gr), gr)` unconditionally in `newETCD3Storage`, wrapping the existing transformer before it is handed to `etcd3.New`.\n\n2. **Corrupt-object error classification gap** — `corruptObjErrorInterpretingTransformer.TransformFromStorage` wraps *every* transformer error as `corruptObjectError{errType: untransformable}`, which causes `value.IsDataCorruption` to return `true` for errors that are not actual data corruption (e.g., `errUnsupported`, `errCanceled`, `errFormat` from the compression layer). KEP-6264 requires that only a failed CRC32C checksum (`errChecksum`) is treated as data corruption eligible for unsafe deletion. The fix is to consult `value.IsDataCorruption(err)` before wrapping, so non-corruption errors propagate unwrapped.\n\n---\n\n## 2. Target Files\n\n| File | Change type |\n|---|---|\n| `staging/src/k8s.io/apiserver/pkg/storage/storagebackend/factory/etcd3.go` | **Primary** — wire `WithCompression` and thread `CompressionConfiguration` |\n| `staging/src/k8s.io/apiserver/pkg/storage/storagebackend/config.go` | **Primary** — add `CompressionConfiguration` field to `Config` |\n| `staging/src/k8s.io/apiserver/pkg/storage/etcd3/corrupt_obj_deleter.go` | **Primary** — fix `corruptObjErrorInterpretingTransformer.TransformFromStorage` |\n| `staging/src/k8s.io/apiserver/pkg/storage/storagebackend/factory/etcd3_test.go` | Tests |\n| `staging/src/k8s.io/apiserver/pkg/storage/etcd3/corrupt_obj_deleter_test.go` | Tests |\n\n---\n\n## 3. Detailed Specification\n\n### 3.1 `storagebackend/config.go` — Add `CompressionConfiguration` to `Config`\n\n**Change:** Add one field to `Config`:\n\n```go\nimport \"k8s.io/apiserver/pkg/server/options/compressionconfig\"\n\ntype Config struct {\n    // ... existing fields unchanged ...\n\n    // CompressionConfiguration controls per-resource storage compression.\n    // A nil value compresses nothing but still enables reading framed values.\n    // See KEP-6264.\n    CompressionConfiguration *compressionconfig.CompressionConfiguration\n}\n```\n\n**Invariants:**\n- The field is a pointer; `nil` is the valid zero value and means \"no compression config loaded\" — the zero `compression.Rule{}` is used, which compresses nothing on write but still reads framed values.\n- `NewDefaultConfig` must **not** set this field (leave it `nil`); callers that load a compression config file set it themselves.\n- `ForResource` copies `Config` by value, so the pointer is shared — this is intentional and safe because `CompressionConfiguration` is read-only after construction.\n- Do **not** add this field to `ConfigForResource`; it lives on `Config` and is inherited via embedding.\n\n---\n\n### 3.2 `storagebackend/factory/etcd3.go` — Wire `WithCompression` in `newETCD3Storage`\n\n**Current code (lines 470–482, abridged):**\n```go\ntransformer := c.Transformer\nif transformer == nil {\n    transformer = identity.NewEncryptCheckTransformer()\n}\n\nversioner := storage.APIObjectVersioner{}\ndecoder := etcd3.NewDefaultDecoder(c.Codec, versioner)\n\nif utilfeature.DefaultFeatureGate.Enabled(genericfeatures.AllowUnsafeMalformedObjectDeletion) {\n    transformer = etcd3.WithCorruptObjErrorHandlingTransformer(transformer)\n    decoder = etcd3.WithCorruptObjErrorHandlingDecoder(decoder)\n}\nstore, err := etcd3.New(client, compactor, c.Codec, newFunc, newListFunc, reverseKeyFunc,\n    c.Prefix, resourcePrefix, c.GroupResource, transformer, ...)\n```\n\n**Required change — insert `WithCompression` wrapping before the corrupt-object decorator:**\n\n```go\nimport (\n    \"k8s.io/apiserver/pkg/storage/value/compression\"\n)\n\nfunc newETCD3Storage(...) (storage.Interface, DestroyFunc, error) {\n    // ... compactor, client setup unchanged ...\n\n    transformer := c.Transformer\n    if transformer == nil {\n        transformer = identity.NewEncryptCheckTransformer()\n    }\n\n    // KEP-6264: unconditionally wrap with compression so every store can read\n    // framed values. Writing is controlled by the Rule (zero Rule = no writes).\n    // This must wrap the raw encryption transformer, before the corrupt-object\n    // decorator, so that compression errors surface with their own classification.\n    transformer = compression.WithCompression(\n        transformer,\n        c.CompressionConfiguration.RuleFor(c.GroupResource), // nil-safe\n        c.GroupResource,\n    )\n\n    versioner := storage.APIObjectVersioner{}\n    decoder := etcd3.NewDefaultDecoder(c.Codec, versioner)\n\n    if utilfeature.DefaultFeatureGate.Enabled(genericfeatures.AllowUnsafeMalformedObjectDeletion) {\n        transformer = etcd3.WithCorruptObjErrorHandlingTransformer(transformer)\n        decoder = etcd3.WithCorruptObjErrorHandlingDecoder(decoder)\n    }\n    store, err := etcd3.New(client, compactor, c.Codec, newFunc, newListFunc, reverseKeyFunc,\n        c.Prefix, resourcePrefix, c.GroupResource, transformer, ...)\n    // ... rest unchanged ...\n}\n```\n\n**Invariants:**\n- `compression.WithCompression` is called **unconditionally** — not gated on any feature flag, not gated on whether `CompressionConfiguration` is non-nil. The `nil`-safe `RuleFor` returns the zero `Rule{}` when `c.CompressionConfiguration` is nil, which disables writes but enables reads.\n- The wrapping order is: `identity/encryption` → `compression.WithCompression` → (optionally) `WithCorruptObjErrorHandlingTransformer`. This order is mandatory: compression sits between encryption and the corrupt-object decorator so that compression errors are classified by the compression layer's own `DataCorruption()` method before the corrupt-object decorator sees them.\n- `TransformToStorage` with a zero `Rule{}` must pass data through unchanged (no framing, no compression). This is already guaranteed by `compression.go`'s `willFrame` logic — the implementer must not add any condition that skips the `WithCompression` call when the rule is zero.\n- `c.CompressionConfiguration.RuleFor(c.GroupResource)` is nil-safe because `RuleFor` has an explicit `if c == nil { return compression.Rule{} }` guard.\n- No import cycle is introduced: `storagebackend/factory` already imports `k8s.io/apiserver/pkg/storage/value`; adding `k8s.io/apiserver/pkg/storage/value/compression` is a sub-package of the same module.\n\n---\n\n### 3.3 `etcd3/corrupt_obj_deleter.go` — Fix `corruptObjErrorInterpretingTransformer`\n\n**Current code (lines 187–195):**\n```go\nfunc (t *corruptObjErrorInterpretingTransformer) TransformFromStorage(\n    ctx context.Context, data []byte, dataCtx value.Context,\n) ([]byte, bool, error) {\n    out, stale, err := t.Transformer.TransformFromStorage(ctx, data, dataCtx)\n    if err != nil {\n        err = &corruptObjectError{err: err, errType: untransformable}\n    }\n    return out, stale, err\n}\n```\n\n**Problem:** Every transformer error — including `errUnsupported` (intact frame, unknown algorithm), `errCanceled` (context deadline), and `errFormat` (malformed but intact frame) — is wrapped as `corruptObjectError{untransformable}`. The `corruptObjectDeleter.Get` and `corruptObjErrAggregator.Append` then treat all of these as candidates for unsafe deletion. But `value.IsDataCorruption` on a `corruptObjectError` returns `true` (because `corruptObjectError` has no `DataCorruption()` method, so the fallback `return err != nil` fires). This means a value stored with a newer compression algorithm (intact, just unsupported) could be unsafely deleted.\n\n**Required change:**\n\n```go\nfunc (t *corruptObjErrorInterpretingTransformer) TransformFromStorage(\n    ctx context.Context, data []byte, dataCtx value.Context,\n) ([]byte, bool, error) {\n    out, stale, err := t.Transformer.TransformFromStorage(ctx, data, dataCtx)\n    if err != nil {\n        // KEP-6264: only wrap as corruptObjectError when the error represents\n        // actual data corruption (failed checksum). Errors that are not data\n        // corruption — unsupported algorithm, context cancellation, malformed\n        // but intact frame — must not be eligible for unsafe deletion.\n        if value.IsDataCorruption(err) {\n            err = &corruptObjectError{err: err, errType: untransformable}\n        }\n    }\n    return out, stale, err\n}\n```\n\n**Invariants:**\n- `value.IsDataCorruption(err)` is the single gate. It returns `true` when `err` (or any error it wraps) has a `DataCorruption() bool` method that returns `true`, or when no such method exists (legacy path — pre-compression errors from encryption transformers that don't implement the interface).\n- For compression errors specifically:\n  - `errChecksum` → `readError.DataCorruption()` returns `true` → wrapped → eligible for unsafe deletion ✓\n  - `errFormat` → `readError.DataCorruption()` returns `false` → **not** wrapped → not eligible ✓\n  - `errUnsupported` → `readError.DataCorruption()` returns `false` → **not** wrapped → not eligible ✓\n  - `errCanceled` → `readError.DataCorruption()` returns `false` → **not** wrapped → not eligible ✓\n- For legacy encryption transformer errors (aescbc, KMS v1, identity) that do **not** implement `DataCorruption()`: `value.IsDataCorruption` returns `true` (the `err != nil` fallback). These continue to be wrapped as `corruptObjectError` — **backward compatibility is preserved**.\n- The `corruptObjErrorInterpretingDecoder` is **not** changed. Decode errors are always `undecodable` and the classification question doesn't apply there (a decode error is always a corrupt object from the unsafe-deletion perspective).\n- The `TODO` comment in the existing code (\"right now any error is deemed as undecodable, in the future, we can apply some filter\") is the exact hook this change fulfills for the transformer side.\n\n---\n\n## 4. Layering / Call-Stack Invariants\n\nThe transformer stack in `newETCD3Storage` after the change must be, from outermost to innermost:\n\n```\n[corruptObjErrorHandlingTransformer]  ← only when feature gate enabled\n        ↓ wraps\n[compression.transformer]             ← ALWAYS present (new)\n        ↓ wraps\n[identity / encryption transformer]   ← existing, from c.Transformer\n```\n\n**Read path** (`TransformFromStorage`, outermost first):\n1. `corruptObjErrorHandlingTransformer.TransformFromStorage` calls inner\n2. `compression.transformer.TransformFromStorage` calls inner, then calls `unframe(ctx, plain)`\n3. `identity/encryption.TransformFromStorage` decrypts raw etcd bytes\n\n**Write path** (`TransformToStorage`, outermost first):\n1. `corruptObjErrorHandlingTransformer` passes through (no write logic)\n2. `compression.transformer.TransformToStorage` optionally frames/compresses, then calls inner\n3. `identity/encryption.TransformToStorage` encrypts\n\nThis ordering ensures:\n- Compression errors carry their own `DataCorruption()` classification before the corrupt-object decorator sees them.\n- A zero `Rule{}` (no compression config) produces zero write overhead — `willFrame` returns `false`, `TransformToStorage` calls the delegate directly.\n- Reads always attempt `unframe`, which is a no-op for unframed values (first byte ≠ 0x00).\n\n---\n\n## 5. Edge Cases and Gotchas\n\n| Scenario | Expected behavior | Why |\n|---|---|---|\n| `c.CompressionConfiguration == nil` | Zero `Rule{}` used; writes unframed; reads still handle framed values | `RuleFor` nil-guard |\n| Value begins with `0x00` but is not a valid frame (legacy data) | `unframe` returns `errChecksum` (too short or bad CRC); `IsDataCorruption` → `true` | Frame discriminator check in `unframe` |\n| Value written by newer apiserver with unknown algorithm | `errUnsupported`; `IsDataCorruption` → `false`; not eligible for unsafe deletion | `readError.DataCorruption()` |\n| Context canceled while waiting for inflate budget | `errCanceled` wrapping `ctx.Err()`; `IsDataCorruption` → `false` | `readError.DataCorruption()` |\n| Feature gate `AllowUnsafeMalformedObjectDeletion` disabled | `WithCorruptObjErrorHandlingTransformer` not called; compression still wired | Compression is unconditional |\n| Feature gate enabled, checksum failure | `errChecksum` → `IsDataCorruption` → `true` → wrapped → unsafe deletion eligible | Correct path |\n| Feature gate enabled, format error (intact but malformed frame) | `errFormat` → `IsDataCorruption` → `false` → **not** wrapped → list continues | Correct path |\n| Encryption transformer error (no `DataCorruption()` method) | `IsDataCorruption` fallback → `true` → wrapped → backward compatible | Fallback in `value.IsDataCorruption` |\n| `stale` flag from compression layer | Propagated correctly; `markStale` in `compression.transformer` ORs with delegate's stale | Existing logic, unchanged |\n| `WithCompression` called with zero `Rule{}` and `enabled=false` | `TransformToStorage` skips framing; `TransformFromStorage` still calls `unframe` | `willFrame` returns `false`; `unframe` is always called |\n\n---\n\n## 6. Tests the Implementer Must Write or Update\n\n### `storagebackend/factory/etcd3_test.go`\n- **`TestNewETCD3StorageAlwaysInstallsCompression`**: construct a `ConfigForResource` with `CompressionConfiguration: nil`, call `newETCD3Storage`, write a deflate-framed value directly to etcd, read it back via the store — must succeed.\n- **`TestNewETCD3StorageWithCompressionConfig`**: same but with a non-nil `CompressionConfiguration` that enables deflate for the test resource — write via store, verify the stored bytes are framed, read back correctly.\n- **`TestNewETCD3StorageZeroRuleNoWriteOverhead`**: with nil config, `TransformToStorage` on a plain value must return the same bytes (no framing added).\n\n### `etcd3/corrupt_obj_deleter_test.go`\n- **`TestCorruptObjErrorInterpretingTransformer_ChecksumError`**: transformer returns an error where `value.IsDataCorruption` is `true` → must be wrapped as `corruptObjectError`.\n- **`TestCorruptObjErrorInterpretingTransformer_FormatError`**: transformer returns an error where `value.IsDataCorruption`",
+    "toolCalls": []
+  }
+]

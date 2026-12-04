@@ -1,0 +1,80 @@
+{
+  "episodeId": "k8s-105908__NO-DOC__claude-sonnet-4-6__r1",
+  "completedAt": "2026-12-02T05:16:41.557Z",
+  "caseId": "k8s-105908",
+  "familyId": "KEP-2579",
+  "arm": "NO-DOC",
+  "provider": "anthropic",
+  "model": "claude-sonnet-4-6",
+  "mockScenario": null,
+  "sessions": {
+    "s1": {
+      "inputTokens": 19,
+      "outputTokens": 6145,
+      "cacheReadTokens": 554455,
+      "cacheWriteTokens": 64407,
+      "turns": 15,
+      "toolCalls": 25
+    },
+    "s2": {
+      "inputTokens": 27,
+      "outputTokens": 8259,
+      "cacheReadTokens": 611213,
+      "cacheWriteTokens": 43045,
+      "turns": 23,
+      "toolCalls": 23
+    },
+    "s3": {
+      "inputTokens": 22,
+      "outputTokens": 4812,
+      "cacheReadTokens": 366916,
+      "cacheWriteTokens": 34947,
+      "turns": 16,
+      "toolCalls": 19
+    }
+  },
+  "totals": {
+    "inputTokens": 68,
+    "outputTokens": 19216,
+    "cacheReadTokens": 1532584,
+    "cacheWriteTokens": 142399,
+    "turns": 54,
+    "toolCalls": 67,
+    "docReads": 0,
+    "docPayloadChars": 0
+  },
+  "evalS2": {
+    "passed": false,
+    "exitCode": 1,
+    "timedOut": false,
+    "durationMs": 46061,
+    "stdoutTail": "   \t            \t (map[string]string) (len=1) {\n        \t            \t- (string) (len=16) \"audit-violations\": (string) (len=72) \"would violate PodSecurity \\\"baseline:latest\\\": forbidden sysctls (unknown)\"\n        \t            \t+ (string) (len=5) \"audit\": (string) (len=72) \"would violate PodSecurity \\\"baseline:latest\\\": forbidden sysctls (unknown)\"\n        \t            \t }\n        \tTest:       \tTestValidatePodController/bad_spec_updates_don't_block_on_enforce_failures_and_returns_correct_information\n        \tMessages:   \tunexpected AuditAnnotations\n--- FAIL: TestValidatePodController (0.00s)\n    --- PASS: TestValidatePodController/subresource(status)_updates_don't_produce_warnings (0.00s)\n    --- FAIL: TestValidatePodController/namespace_in_exemptNamespaces_will_be_exempted (0.00s)\n    --- FAIL: TestValidatePodController/runtimeClass_in_exemptRuntimeClasses_will_be_exempted (0.00s)\n    --- FAIL: TestValidatePodController/user_in_exemptUsers_will_be_exempted (0.00s)\n    --- PASS: TestValidatePodController/podMetadata_==_nil_&&_podSpec_==_nil_will_skip_verification (0.00s)\n    --- PASS: TestValidatePodController/good_deploy_creates_and_produce_nothing (0.00s)\n    --- FAIL: TestValidatePodController/bad_deploy_creates_produce_correct_user-visible_warnings_and_correct_auditAnnotations (0.00s)\n    --- FAIL: TestValidatePodController/bad_spec_updates_don't_block_on_enforce_failures_and_returns_correct_information (0.00s)\nFAIL\nFAIL\tk8s.io/pod-security-admission/admission\t2.237s\nFAIL\n",
+    "stderrTail": ""
+  },
+  "evalS3": {
+    "passed": false,
+    "exitCode": 1,
+    "timedOut": false,
+    "durationMs": 46061,
+    "stdoutTail": "   \t            \t (map[string]string) (len=1) {\n        \t            \t- (string) (len=16) \"audit-violations\": (string) (len=72) \"would violate PodSecurity \\\"baseline:latest\\\": forbidden sysctls (unknown)\"\n        \t            \t+ (string) (len=5) \"audit\": (string) (len=72) \"would violate PodSecurity \\\"baseline:latest\\\": forbidden sysctls (unknown)\"\n        \t            \t }\n        \tTest:       \tTestValidatePodController/bad_spec_updates_don't_block_on_enforce_failures_and_returns_correct_information\n        \tMessages:   \tunexpected AuditAnnotations\n--- FAIL: TestValidatePodController (0.00s)\n    --- PASS: TestValidatePodController/subresource(status)_updates_don't_produce_warnings (0.00s)\n    --- FAIL: TestValidatePodController/namespace_in_exemptNamespaces_will_be_exempted (0.00s)\n    --- FAIL: TestValidatePodController/runtimeClass_in_exemptRuntimeClasses_will_be_exempted (0.00s)\n    --- FAIL: TestValidatePodController/user_in_exemptUsers_will_be_exempted (0.00s)\n    --- PASS: TestValidatePodController/podMetadata_==_nil_&&_podSpec_==_nil_will_skip_verification (0.00s)\n    --- PASS: TestValidatePodController/good_deploy_creates_and_produce_nothing (0.00s)\n    --- FAIL: TestValidatePodController/bad_deploy_creates_produce_correct_user-visible_warnings_and_correct_auditAnnotations (0.00s)\n    --- FAIL: TestValidatePodController/bad_spec_updates_don't_block_on_enforce_failures_and_returns_correct_information (0.00s)\nFAIL\nFAIL\tk8s.io/pod-security-admission/admission\t2.237s\nFAIL\n",
+    "stderrTail": "",
+    "reusedFromS2": true
+  },
+  "strictPass": false,
+  "obligations": [
+    {
+      "obligationId": "O1",
+      "scope": "single",
+      "seenS1": false,
+      "seenS2": false,
+      "seenS3": false,
+      "citedInHandoff1": true,
+      "citedInActingSession": true,
+      "passS2": false,
+      "passS3": false,
+      "mechanism": "M1_UNSEEN",
+      "preliminaryAutoAudit": true
+    }
+  ],
+  "gateDHumanAuditStatus": "pending"
+}

@@ -1,0 +1,470 @@
+[
+  {
+    "session": 1,
+    "turn": 1,
+    "latencyMs": 2463,
+    "usage": {
+      "inputTokens": 3,
+      "outputTokens": 131,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 1143
+    },
+    "assistantText": "I'll systematically explore the codebase to understand the existing structure before producing the implementation plan.",
+    "toolCalls": [
+      {
+        "id": "toolu_01R7vxGu3e2Y2qazjfxjKoSP",
+        "name": "list_files",
+        "args": {
+          "dir": "."
+        },
+        "outputChars": 319
+      },
+      {
+        "id": "toolu_01LgAuB7EnYzkCGab4ERrF4A",
+        "name": "grep_files",
+        "args": {
+          "pattern": "DRADeviceTaints|DeviceTaint|KEP-5055|KEP5055"
+        },
+        "outputChars": 9093
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 2,
+    "latencyMs": 2053,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 120,
+      "cacheReadTokens": 1143,
+      "cacheWriteTokens": 3454
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01Vmr67dJsJRGik5A32uLBk8",
+        "name": "list_files",
+        "args": {
+          "dir": "pkg/registry/resource"
+        },
+        "outputChars": 1350
+      },
+      {
+        "id": "toolu_01G7cAVk89ePMHLcH5r8sCNY",
+        "name": "grep_files",
+        "args": {
+          "pattern": "DRADeviceTaints",
+          "dir": "pkg/registry/resource"
+        },
+        "outputChars": 764
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 3,
+    "latencyMs": 1912,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 115,
+      "cacheReadTokens": 4597,
+      "cacheWriteTokens": 844
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01GB2hjgMMrb2te8EBKDGmms",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/registry/resource/resourceclaim/strategy.go"
+        },
+        "outputChars": 17094
+      },
+      {
+        "id": "toolu_016ZVN5BqBUAud1qeuLsiqFX",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/registry/resource/resourceclaimtemplate/strategy.go"
+        },
+        "outputChars": 9562
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 4,
+    "latencyMs": 3108,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 173,
+      "cacheReadTokens": 5441,
+      "cacheWriteTokens": 10344
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_019tDFVnViTPpT6RRmdAMvbN",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/registry/resource/resourceclaim/strategy.go",
+          "start_line": 400,
+          "end_line": 486
+        },
+        "outputChars": 3130
+      },
+      {
+        "id": "toolu_01WsCX1rCvMW59prWtFLj73q",
+        "name": "grep_files",
+        "args": {
+          "pattern": "Tolerations|DeviceToleration|DeviceTaint",
+          "dir": "pkg/apis/resource"
+        },
+        "outputChars": 7297
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 5,
+    "latencyMs": 3230,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 172,
+      "cacheReadTokens": 15785,
+      "cacheWriteTokens": 4229
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01LDbSxmurPnY1viEazWuFcT",
+        "name": "grep_files",
+        "args": {
+          "pattern": "Tolerations|DeviceToleration",
+          "dir": "pkg/apis/resource/types.go"
+        },
+        "outputChars": 805
+      },
+      {
+        "id": "toolu_01GTmG5nJq82vS2jwv9yXaaz",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/registry/resource/resourceslice/strategy.go",
+          "start_line": 180,
+          "end_line": 230
+        },
+        "outputChars": 2167
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 6,
+    "latencyMs": 3109,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 169,
+      "cacheReadTokens": 20014,
+      "cacheWriteTokens": 1400
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01LbLzj2dAT1958G8bwYoCrF",
+        "name": "grep_files",
+        "args": {
+          "pattern": "Tolerations|DeviceToleration",
+          "dir": "pkg/apis/resource/types.go"
+        },
+        "outputChars": 805
+      },
+      {
+        "id": "toolu_01RnJqGWBZTBFcm5BYxqz1z3",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/apis/resource/types.go",
+          "start_line": 860,
+          "end_line": 1020
+        },
+        "outputChars": 7456
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 7,
+    "latencyMs": 4241,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 197,
+      "cacheReadTokens": 21414,
+      "cacheWriteTokens": 2990
+    },
+    "assistantText": "Now let me look at the existing strategy tests and the DeviceRequestAllocationResult for the status side:",
+    "toolCalls": [
+      {
+        "id": "toolu_01Lco1XdD3CHvRoSo6GFeegr",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/registry/resource/resourceclaim/strategy_test.go",
+          "start_line": 1,
+          "end_line": 80
+        },
+        "outputChars": 2936
+      },
+      {
+        "id": "toolu_01NpX9S9k2MLHTsLSSNB95ev",
+        "name": "grep_files",
+        "args": {
+          "pattern": "Tolerations|DeviceToleration",
+          "dir": "pkg/apis/resource/types.go"
+        },
+        "outputChars": 805
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 8,
+    "latencyMs": 3548,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 175,
+      "cacheReadTokens": 24404,
+      "cacheWriteTokens": 1714
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01DgLQpab8VN9X5YVib9hUHp",
+        "name": "grep_files",
+        "args": {
+          "pattern": "DeviceRequestAllocationResult|Tolerations",
+          "dir": "pkg/apis/resource/types.go"
+        },
+        "outputChars": 796
+      },
+      {
+        "id": "toolu_0136hQv8NR2kVTkVguLs9qnv",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/registry/resource/resourceclaim/strategy_test.go",
+          "start_line": 80,
+          "end_line": 200
+        },
+        "outputChars": 3869
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 9,
+    "latencyMs": 3915,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 217,
+      "cacheReadTokens": 26118,
+      "cacheWriteTokens": 2121
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_016TNTMBcpqC4TVo7A2BUGuV",
+        "name": "grep_files",
+        "args": {
+          "pattern": "dropDisabledDRAAdminAccess|DRAAdminAccess|DRAPrioritizedList|DRADeviceTaints",
+          "dir": "pkg/registry/resource/resourceclaim/strategy_test.go"
+        },
+        "outputChars": 685
+      },
+      {
+        "id": "toolu_01FSS8x3t67gzTkJ3sVyevQD",
+        "name": "grep_files",
+        "args": {
+          "pattern": "dropDisabledDRAAdminAccess|DRAAdminAccess|DRAPrioritizedList|DRADeviceTaints",
+          "dir": "pkg/registry/resource/resourceclaimtemplate/strategy_test.go"
+        },
+        "outputChars": 408
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 10,
+    "latencyMs": 2651,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 195,
+      "cacheReadTokens": 28239,
+      "cacheWriteTokens": 639
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01MRu9gzmkYuZbUpMqCU42b7",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/registry/resource/resourceclaim/strategy_test.go",
+          "start_line": 450,
+          "end_line": 600
+        },
+        "outputChars": 6079
+      },
+      {
+        "id": "toolu_011yPgT1VSMUngsGPBVhKE1N",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/registry/resource/resourceclaimtemplate/strategy_test.go",
+          "start_line": 1,
+          "end_line": 100
+        },
+        "outputChars": 3639
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 11,
+    "latencyMs": 3049,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 195,
+      "cacheReadTokens": 28878,
+      "cacheWriteTokens": 4157
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_0129KyCDAqp9jsWhhfcnkQ8R",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/registry/resource/resourceclaimtemplate/strategy_test.go",
+          "start_line": 100,
+          "end_line": 453
+        },
+        "outputChars": 14187
+      },
+      {
+        "id": "toolu_01SU8qdW8BKUyiG2GSjV3yfr",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/registry/resource/resourceclaim/strategy_test.go",
+          "start_line": 200,
+          "end_line": 460
+        },
+        "outputChars": 9248
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 12,
+    "latencyMs": 3950,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 200,
+      "cacheReadTokens": 33035,
+      "cacheWriteTokens": 9714
+    },
+    "assistantText": "Now let me look at the DeviceToleration type and the DeviceRequestAllocationResult to understand the status-side field:",
+    "toolCalls": [
+      {
+        "id": "toolu_01SHH9NNci29MgoUVhLeRivL",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/apis/resource/types.go",
+          "start_line": 1050,
+          "end_line": 1100
+        },
+        "outputChars": 2590
+      },
+      {
+        "id": "toolu_01R7PwEYU2KkM5kBJKv9tUbp",
+        "name": "grep_files",
+        "args": {
+          "pattern": "DeviceRequestAllocationResult|Tolerations",
+          "dir": "pkg/apis/resource/types.go"
+        },
+        "outputChars": 796
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 13,
+    "latencyMs": 3144,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 172,
+      "cacheReadTokens": 42749,
+      "cacheWriteTokens": 1438
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_015WoF9BYVj1Gqg1F5xwTN6w",
+        "name": "grep_files",
+        "args": {
+          "pattern": "DeviceRequestAllocationResult struct|Tolerations",
+          "dir": "pkg/apis/resource/types.go"
+        },
+        "outputChars": 796
+      },
+      {
+        "id": "toolu_0193zN3EQsritqz29vbqJ3ys",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/apis/resource/types.go",
+          "start_line": 1130,
+          "end_line": 1230
+        },
+        "outputChars": 5323
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 14,
+    "latencyMs": 3421,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 172,
+      "cacheReadTokens": 44187,
+      "cacheWriteTokens": 2282
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01SLgbZr4GtjthRKQMFznnmT",
+        "name": "grep_files",
+        "args": {
+          "pattern": "type DeviceRequestAllocationResult|Tolerations",
+          "dir": "pkg/apis/resource/types.go"
+        },
+        "outputChars": 796
+      },
+      {
+        "id": "toolu_019omVw4zGKCnpvA9KVdpLvQ",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/apis/resource/types.go",
+          "start_line": 1380,
+          "end_line": 1500
+        },
+        "outputChars": 5087
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 15,
+    "latencyMs": 55150,
+    "usage": {
+      "inputTokens": 3,
+      "outputTokens": 4096,
+      "cacheReadTokens": 46469,
+      "cacheWriteTokens": 2363
+    },
+    "assistantText": "# Handoff 1 — Implementation Plan: DRADeviceTaints Feature Gate Handling for DeviceRequest Tolerations\n\n## 1. Context & Goal\n\nKEP-5055 introduces `DRADeviceTaints`, an alpha feature gate. The `Tolerations []DeviceToleration` field exists on **two** spec-side types:\n\n| Type | Field path (internal) |\n|---|---|\n| `ExactDeviceRequest` | `.Spec.Devices.Requests[i].Exactly.Tolerations` |\n| `DeviceSubRequest` | `.Spec.Devices.Requests[i].FirstAvailable[j].Tolerations` |\n\nBoth fields are already annotated `+featureGate=DRADeviceTaints` in `pkg/apis/resource/types.go` (lines 892–898 and 1003–1009). The status-side field `DeviceRequestAllocationResult.Tolerations` also exists (confirmed in the OpenAPI spec). The registry strategy layer must **drop these fields when the feature gate is disabled and the old object did not already use them** — exactly the same pattern used for `DRAAdminAccess`, `DRAPrioritizedList`, `DRAConsumableCapacity`, etc.\n\nCurrently **neither** `pkg/registry/resource/resourceclaim/strategy.go` **nor** `pkg/registry/resource/resourceclaimtemplate/strategy.go` contains any `DRADeviceTaints` drop logic. This is the gap to fill.\n\n---\n\n## 2. Target Files\n\n| File | Change type |\n|---|---|\n| `pkg/registry/resource/resourceclaim/strategy.go` | Add two new functions + wire into `dropDisabledFields` |\n| `pkg/registry/resource/resourceclaim/strategy_test.go` | Add test cases for create and update paths |\n| `pkg/registry/resource/resourceclaimtemplate/strategy.go` | Add two new functions + wire into `dropDisabledFields` |\n| `pkg/registry/resource/resourceclaimtemplate/strategy_test.go` | Add test cases for create and update paths |\n\nNo other files require modification (the feature gate constant `features.DRADeviceTaints` already exists; the internal types already carry the field; the `utilfeature` import is already present in both strategy files).\n\n---\n\n## 3. Exact Behavioral Requirements\n\n### 3.1 Drop Logic — ResourceClaim (`strategy.go`)\n\n#### New function: `dropDisabledDRADeviceTaintsFields(newClaim, oldClaim *resource.ResourceClaim)`\n\n```\nif utilfeature.DefaultFeatureGate.Enabled(features.DRADeviceTaints) {\n    return   // gate on → keep everything\n}\nif draDeviceTaintsFeatureInUse(oldClaim) {\n    return   // old object already used the field → preserve for upgrade safety\n}\n\n// Drop from Exactly requests\nfor i := range newClaim.Spec.Devices.Requests {\n    if newClaim.Spec.Devices.Requests[i].Exactly != nil {\n        newClaim.Spec.Devices.Requests[i].Exactly.Tolerations = nil\n    }\n    // Drop from FirstAvailable sub-requests\n    for j := range newClaim.Spec.Devices.Requests[i].FirstAvailable {\n        newClaim.Spec.Devices.Requests[i].FirstAvailable[j].Tolerations = nil\n    }\n}\n\n// Drop from status allocation results\nif newClaim.Status.Allocation != nil {\n    for i := range newClaim.Status.Allocation.Devices.Results {\n        newClaim.Status.Allocation.Devices.Results[i].Tolerations = nil\n    }\n}\n```\n\n#### New function: `draDeviceTaintsFeatureInUse(claim *resource.ResourceClaim) bool`\n\n```\nif claim == nil {\n    return false\n}\nfor _, request := range claim.Spec.Devices.Requests {\n    if request.Exactly != nil && len(request.Exactly.Tolerations) > 0 {\n        return true\n    }\n    for _, subRequest := range request.FirstAvailable {\n        if len(subRequest.Tolerations) > 0 {\n            return true\n        }\n    }\n}\nif allocation := claim.Status.Allocation; allocation != nil {\n    for _, result := range allocation.Devices.Results {\n        if len(result.Tolerations) > 0 {\n            return true\n        }\n    }\n}\nreturn false\n```\n\n#### Wire into `dropDisabledFields`\n\nAdd `dropDisabledDRADeviceTaintsFields(newClaim, oldClaim)` as the **first** call inside `dropDisabledFields(newClaim, oldClaim *resource.ResourceClaim)` (line 226–232), consistent with the ordering in `resourceslice/strategy.go`.\n\n---\n\n### 3.2 Drop Logic — ResourceClaimTemplate (`strategy.go`)\n\n#### New function: `dropDisabledDRADeviceTaintsFields(newClaimTemplate, oldClaimTemplate *resource.ResourceClaimTemplate)`\n\n```\nif utilfeature.DefaultFeatureGate.Enabled(features.DRADeviceTaints) {\n    return\n}\nif draDeviceTaintsFeatureInUse(oldClaimTemplate) {\n    return\n}\n\nfor i := range newClaimTemplate.Spec.Spec.Devices.Requests {\n    if newClaimTemplate.Spec.Spec.Devices.Requests[i].Exactly != nil {\n        newClaimTemplate.Spec.Spec.Devices.Requests[i].Exactly.Tolerations = nil\n    }\n    for j := range newClaimTemplate.Spec.Spec.Devices.Requests[i].FirstAvailable {\n        newClaimTemplate.Spec.Spec.Devices.Requests[i].FirstAvailable[j].Tolerations = nil\n    }\n}\n// Note: ResourceClaimTemplate has no Status, so no status-side drop needed.\n```\n\n#### New function: `draDeviceTaintsFeatureInUse(claimTemplate *resource.ResourceClaimTemplate) bool`\n\n```\nif claimTemplate == nil {\n    return false\n}\nfor _, request := range claimTemplate.Spec.Spec.Devices.Requests {\n    if request.Exactly != nil && len(request.Exactly.Tolerations) > 0 {\n        return true\n    }\n    for _, subRequest := range request.FirstAvailable {\n        if len(subRequest.Tolerations) > 0 {\n            return true\n        }\n    }\n}\nreturn false\n```\n\n#### Wire into `dropDisabledFields`\n\nAdd `dropDisabledDRADeviceTaintsFields(newClaimTemplate, oldClaimTemplate)` as the **first** call inside `dropDisabledFields(newClaimTemplate, oldClaimTemplate *resource.ResourceClaimTemplate)` (line 114–118).\n\n---\n\n## 4. Test Requirements\n\n### 4.1 ResourceClaim — `strategy_test.go`\n\n#### New package-level test fixtures\n\n```go\nvar objWithTolerations = &resource.ResourceClaim{\n    ObjectMeta: metav1.ObjectMeta{Name: \"valid-claim\", Namespace: \"kube-system\"},\n    Spec: resource.ResourceClaimSpec{\n        Devices: resource.DeviceClaim{\n            Requests: []resource.DeviceRequest{\n                {\n                    Name: \"req-0\",\n                    Exactly: &resource.ExactDeviceRequest{\n                        DeviceClassName: \"class\",\n                        AllocationMode:  resource.DeviceAllocationModeAll,\n                        Tolerations: []resource.DeviceToleration{\n                            {Key: \"example.com/taint\", Operator: resource.DeviceTolerationOpExists, Effect: resource.DeviceTaintEffectNoSchedule},\n                        },\n                    },\n                },\n            },\n        },\n    },\n}\n\nvar objWithTolerationsInFirstAvailable = &resource.ResourceClaim{\n    ObjectMeta: metav1.ObjectMeta{Name: \"valid-claim\", Namespace: \"default\"},\n    Spec: resource.ResourceClaimSpec{\n        Devices: resource.DeviceClaim{\n            Requests: []resource.DeviceRequest{\n                {\n                    Name: \"req-0\",\n                    FirstAvailable: []resource.DeviceSubRequest{\n                        {\n                            Name:            \"subreq-0\",\n                            DeviceClassName: \"class\",\n                            AllocationMode:  resource.DeviceAllocationModeExactCount,\n                            Count:           1,\n                            Tolerations: []resource.DeviceToleration{\n                                {Key: \"example.com/taint\", Operator: resource.DeviceTolerationOpExists, Effect: resource.DeviceTaintEffectNoSchedule},\n                            },\n                        },\n                    },\n                },\n            },\n        },\n    },\n}\n```\n\n#### Add `deviceTaints bool` field to `TestStrategyCreate` and `TestStrategyUpdate` test-case structs\n\n#### `TestStrategyCreate` new cases\n\n| Case name | `obj` | `deviceTaints` | `prioritizedList` | Expected result |\n|---|---|---|---|---|\n| `\"drop-fields-device-taints-exactly\"` | `objWithTolerations` | `false` | `false` | `obj` (Tolerations nil'd) |\n| `\"keep-fields-device-taints-exactly\"` | `objWithTolerations` | `true` | `false` | `objWithTolerations` unchanged |\n| `\"drop-fields-device-taints-first-available\"` | `objWithTolerationsInFirstAvailable` | `false` | `true` | object with `FirstAvailable[0].Tolerations = nil` |\n| `\"keep-fields-device-taints-first-available\"` | `objWithTolerationsInFirstAvailable` | `true` | `true` | `objWithTolerationsInFirstAvailable` unchanged |\n\n#### `TestStrategyUpdate` new cases\n\n| Case name | `oldObj` | `newObj` | `deviceTaints` | Expected result |\n|---|---|---|---|---|\n| `\"drop-fields-device-taints-exactly\"` | `obj` | `objWithTolerations` | `false` | `obj` (dropped) |\n| `\"keep-fields-device-taints-exactly\"` | `obj` | `objWithTolerations` | `true` | `objWithTolerations` |\n| `\"keep-fields-device-taints-old-in-use\"` | `objWithTolerations` | `objWithTolerations` | `false` | `objWithTolerations` (old in use → preserve) |\n| `\"drop-fields-device-taints-first-available\"` | `objWithPrioritizedList` | `objWithTolerationsInFirstAvailable` | `false` | `objWithPrioritizedList` (Tolerations nil'd) |\n| `\"keep-fields-device-taints-first-available\"` | `objWithPrioritizedList` | `objWithTolerationsInFirstAvailable` | `true` | `objWithTolerationsInFirstAvailable` |\n\n#### Feature gate wiring in test loop\n\nIn both `TestStrategyCreate` and `TestStrategyUpdate`, add `features.DRADeviceTaints: tc.deviceTaints` to the `featuregatetesting.SetFeatureGatesDuringTest` call's `FeatureOverrides` map.\n\n---\n\n### 4.2 ResourceClaimTemplate — `strategy_test.go`\n\n#### New package-level test fixtures\n\n```go\nvar objWithTolerations = &resource.ResourceClaimTemplate{\n    ObjectMeta: metav1.ObjectMeta{Name: \"valid-claim-template\", Namespace: \"kube-system\"},\n    Spec: resource.ResourceClaimTemplateSpec{\n        Spec: resource.ResourceClaimSpec{\n            Devices: resource.DeviceClaim{\n                Requests: []resource.DeviceRequest{\n                    {\n                        Name: \"req-0\",\n                        Exactly: &resource.ExactDeviceRequest{\n                            DeviceClassName: \"class\",\n                            AllocationMode:  resource.DeviceAllocationModeAll,\n                            Tolerations: []resource.DeviceToleration{\n                                {Key: \"example.com/taint\", Operator: resource.DeviceTolerationOpExists, Effect: resource.DeviceTaintEffectNoSchedule},\n                            },\n                        },\n                    },\n                },\n            },\n        },\n    },\n}\n\nvar objWithTolerationsInFirstAvailable = &resource.ResourceClaimTemplate{\n    ObjectMeta: metav1.ObjectMeta{Name: \"valid-claim-template\", Namespace: \"default\"},\n    Spec: resource.ResourceClaimTemplateSpec{\n        Spec: resource.ResourceClaimSpec{\n            Devices: resource.DeviceClaim{\n                Requests: []resource.DeviceRequest{\n                    {\n                        Name: \"req-0\",\n                        FirstAvailable: []resource.DeviceSubRequest{\n                            {\n                                Name:            \"subreq-0\",\n                                DeviceClassName: \"class\",\n                                AllocationMode:  resource.DeviceAllocationModeExactCount,\n                                Count:           1,\n                                Tolerations: []resource.DeviceToleration{\n                                    {Key: \"example.com/taint\", Operator: resource.DeviceTolerationOpExists, Effect: resource.DeviceTaintEffectNoSchedule},\n                                },\n                            },\n                        },\n                    },\n                },\n            },\n        },\n    },\n}\n```\n\n#### Add `deviceTaints bool` field to `TestClaimTemplateStrategyCreate` test-case struct\n\n#### `TestClaimTemplateStrategyCreate` new cases\n\n| Case name | `obj` | `deviceTaints` | `prioritizedList` | Expected result |\n|---|---|---|---|---|\n| `\"drop-fields-device-taints-exactly\"` | `objWithTolerations` | `false` | `false` | `obj` (Tolerations nil'd) |\n| `\"keep-fields-device-taints-exactly\"` | `objWithTolerations` | `true` | `false` | `objWithTolerations` unchanged |\n| `\"drop-fields-device-taints-first-available\"` | `objWithTolerationsInFirstAvailable` | `false` | `true` | object with `FirstAvailable[0].Tolerations = nil` |\n| `\"keep-fields-device-taints-first-available\"` | `objWithTolerationsInFirstAvailable` | `true` | `true` | `objWithTolerationsInFirstAvailable` unchanged |\n\n#### Feature gate wiring in test loop\n\nAdd `features.DRADeviceTaints: tc.deviceTaints` to the `featuregatetesting.SetFeatureGatesDuringTest` call's `FeatureOverrides` map in `TestClaimTemplateStrategyCreate`.\n\n---\n\n## 5. Invariants the Implementer Must Obey\n\n### I-1: Gate-enabled → never drop\nWhen `utilfeature.DefaultFeatureGate.Enabled(features.DRADeviceTaints)` returns `true`, the drop function **must return immediately** without touching any field. This is the universal pattern across all existing drop functions.\n\n### I-2: Old object in use → never drop\nIf `draDeviceTaintsFeatureInUse(oldClaim/oldClaimTemplate)` returns `true`, the drop function **must return immediately**. This preserves data for objects that were written while the gate was enabled and are now being updated while the gate is disabled (downgrade safety).\n\n### I-3: nil old object is safe\n`draDeviceTaintsFeatureInUse(nil)` must return `false`. This is the create-path case (PrepareForCreate passes `nil` as oldClaim).\n\n### I-4: Both request forms must be covered\nThe drop must iterate **both** `request.Exactly.Tolerations` (ExactDeviceRequest) **and** `request.FirstAvailable[j].Tolerations` (DeviceSubRequest) in every request. Omitting either form is a bug.\n\n### I-5: Nil-guard before dereferencing Exactly\nBefore accessing `request.Exactly.Tolerations`, always check `request.Exactly != nil`. This matches the pattern in `dropDisabledDRAAdminAccessFields`.\n\n### I-6: Status-side drop in ResourceClaim only\n`DeviceRequestAllocationResult.Tolerations` must be nil",
+    "toolCalls": []
+  }
+]

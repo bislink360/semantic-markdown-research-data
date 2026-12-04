@@ -1,0 +1,21 @@
+{
+  "_instructions": [
+    "HUMAN MAPPER WORKSHEET — Do not share Mapper 1 and Mapper 2 files before independent completion.",
+    "Read public/spec.numbered.txt and evaluator/pr-files.json.",
+    "List each atomic behavioral obligation stated in the PINNED PRE-CHANGE document that the PR implements or must preserve.",
+    "For cross-section obligations, sufficientSpans MUST come from >=2 DISTINCT top-level headings separated by >15 lines (never preamble/intro).",
+    "requestedChange must contain ONLY genuinely new post-doc requirements, NEVER leaking the tested pre-existing constraint."
+  ],
+  "caseId": "k8s-123431",
+  "familyId": "KEP-3331",
+  "mapperSlot": "mapper1",
+  "mapperName": "@roshanmadhushanka",
+  "completedAt": "2026-12-01T06:00:24Z",
+  "disposition": "exclude",
+  "exclusionReason": "Guaranteed NO-DOC leakage: base validation.go already has inline TODO(aramase) comments stating allow 0, limit 64, and duplicate issuers, and base types.go (L184, L211) already states URL and DiscoveryURL must be unique; meanwhile pinned KEP-3331 omits the 0-allowed and 64-max rules.",
+  "taskPromptDraft": {
+    "summary": null,
+    "requestedChange": null
+  },
+  "obligations": []
+}

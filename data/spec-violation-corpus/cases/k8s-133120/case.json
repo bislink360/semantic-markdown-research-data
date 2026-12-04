@@ -1,0 +1,70 @@
+{
+  "caseId": "k8s-133120",
+  "familyId": "KEP-5229",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 133120,
+    "url": "https://github.com/kubernetes/kubernetes/pull/133120",
+    "title": "KEP-5229: Add the metrics",
+    "author": "utam0k",
+    "createdAt": "2025-07-22T10:48:53Z",
+    "mergedAt": "2025-07-28T10:58:36Z",
+    "baseCommit": "b93bcbfba1327b18efc1689a667700dd41af2bac",
+    "resultCommit": "2a03dd1d5ecc66ca6a21fc9f526d4eedc9fef179",
+    "headCommit": "b956484c25ad1b984e0652c3afd66485aab40ea2",
+    "kind": "merge",
+    "changedFiles": 5,
+    "coreLines": 71
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-scheduling/5229-asynchronous-api-calls-during-scheduling/README.md",
+    "kind": "md",
+    "pinnedCommit": "bdb679de388fb1947e5514fe90d997bad797b4ab",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/bdb679de388fb1947e5514fe90d997bad797b4ab/keps/sig-scheduling/5229-asynchronous-api-calls-during-scheduling/README.md",
+    "sha256": "4a9fdd4bb527cfa287fe601421a115ede29775a0f6a4dbd3dcd4f2a1a4bd1e1a",
+    "words": 7123,
+    "substantiveSections": 36,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "prow-commands",
+    "independentReviewers": [
+      "macsko"
+    ],
+    "latestApprovalAt": "2025-07-25T11:35:23.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": "@roshanmadhushanka",
+    "status": "cleared"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.24-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './pkg/scheduler/backend/api_dispatcher'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "excluded",
+    "humanMapper1": "@roshanmadhushanka",
+    "humanMapper2": null,
+    "exclusionReason": "Spec/test mismatch: pinned KEP-5229 L618 names the histogram async_api_call_duration_seconds while the PR test asserts scheduler_async_api_call_execution_duration_seconds, and tests directly compile against new Go metric variable names."
+  }
+}

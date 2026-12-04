@@ -1,0 +1,70 @@
+{
+  "caseId": "k8s-143109",
+  "familyId": "KEP-5866",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 143109,
+    "url": "https://github.com/kubernetes/kubernetes/pull/143109",
+    "title": "apiserver: return 400 on invalid shardSelector and copy ShardInfo on PartialObjectMetadataList",
+    "author": "Jefftree",
+    "createdAt": "2026-10-16T16:38:02Z",
+    "mergedAt": "2026-10-21T02:35:15Z",
+    "baseCommit": "67557de4f92af7ecc799610f9c1dfd65fce9dff2",
+    "resultCommit": "89b689f6b9f23a4010eee85c27511d434bf6c800",
+    "headCommit": "3cee57bacd2f81108619d906f484a01781a83569",
+    "kind": "merge",
+    "changedFiles": 6,
+    "coreLines": 10
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-api-machinery/5866-server-side-sharded-list-and-watch/README.md",
+    "kind": "md",
+    "pinnedCommit": "6ebe0a94771723b3f27cb4a757f0cc22f29e38a2",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/6ebe0a94771723b3f27cb4a757f0cc22f29e38a2/keps/sig-api-machinery/5866-server-side-sharded-list-and-watch/README.md",
+    "sha256": "dbc262f8f07d35aa8c15e2588e4b526d1df0b196ca9cd7a8cf835f2e284b528c",
+    "words": 3438,
+    "substantiveSections": 26,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "github-review",
+    "independentReviewers": [
+      "jpbetz"
+    ],
+    "latestApprovalAt": "2026-10-21T01:30:37.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": null,
+    "status": "pending"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.27-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v 'k8s.io/apiserver/pkg/endpoints/handlers' 'k8s.io/apiserver/pkg/registry/generic/registry' 'k8s.io/client-go/metadata/metadatainformer'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

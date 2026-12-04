@@ -1,0 +1,70 @@
+{
+  "caseId": "k8s-123640",
+  "familyId": "KEP-3221",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "historical-pre-2025",
+  "pr": {
+    "number": 123640,
+    "url": "https://github.com/kubernetes/kubernetes/pull/123640",
+    "title": "Duplicate v1alpha1 AuthorizationConfiguration to v1beta1",
+    "author": "liggitt",
+    "createdAt": "2024-03-02T07:03:25Z",
+    "mergedAt": "2024-03-02T18:26:27Z",
+    "baseCommit": "0a31504ee114e363df9d69158c2e639858b8273b",
+    "resultCommit": "8674282a054d3ae32e2e009dab6f8a0da3689828",
+    "headCommit": "0605a75c5e3590e2b0ab80d2163a76c4e77f4380",
+    "kind": "merge",
+    "changedFiles": 8,
+    "coreLines": 158
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-auth/3221-structured-authorization-configuration/README.md",
+    "kind": "md",
+    "pinnedCommit": "5b636f05c5175345fedacaea4b18ad1d6296f68d",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/5b636f05c5175345fedacaea4b18ad1d6296f68d/keps/sig-auth/3221-structured-authorization-configuration/README.md",
+    "sha256": "055c930e6447a097c5d8fa90b840c1d853f16b24850c529a94936707230fce5d",
+    "words": 4549,
+    "substantiveSections": 21,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "github-review",
+    "independentReviewers": [
+      "palnabarun"
+    ],
+    "latestApprovalAt": "2024-03-02T12:10:41.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": "@roshanmadhushanka",
+    "status": "cleared"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.22-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v 'k8s.io/apiserver/pkg/apis/apiserver/load'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "blinded-for-mapper2",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

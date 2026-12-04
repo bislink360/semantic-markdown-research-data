@@ -1,0 +1,71 @@
+{
+  "caseId": "k8s-136734",
+  "familyId": "KEP-5075",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 136734,
+    "url": "https://github.com/kubernetes/kubernetes/pull/136734",
+    "title": "Fix missing GetSharedDeviceIDs bug in GatherAllocatedState",
+    "author": "sunya-ch",
+    "createdAt": "2026-02-04T05:00:23Z",
+    "mergedAt": "2026-02-10T19:54:00Z",
+    "baseCommit": "918b5ac90ba2e111b899257965a62d2ab19cb105",
+    "resultCommit": "1bb2e124902dc1d7c31248839f5187895a20a58f",
+    "headCommit": "92fc98de6fd1ff8f467eda508675e0f7266b08d0",
+    "kind": "merge",
+    "changedFiles": 4,
+    "coreLines": 66
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-scheduling/5075-dra-consumable-capacity/README.md",
+    "kind": "md",
+    "pinnedCommit": "534f78639bfeb9518ed65728ccbb425c4cbe21ea",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/534f78639bfeb9518ed65728ccbb425c4cbe21ea/keps/sig-scheduling/5075-dra-consumable-capacity/README.md",
+    "sha256": "c076a63943d5a50e9cb906ea1850ca10963116000f0f6b71f9d209b9d86f6594",
+    "words": 7130,
+    "substantiveSections": 32,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "github-review",
+    "independentReviewers": [
+      "pohly",
+      "towca"
+    ],
+    "latestApprovalAt": "2026-02-10T18:23:28.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": null,
+    "status": "pending"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.25-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './pkg/scheduler/framework/plugins/dynamicresources'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

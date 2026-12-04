@@ -1,0 +1,24 @@
+{
+  "caseId": "k8s-142789",
+  "convertedAt": "2026-12-01T19:33:23.899Z",
+  "converter": "blind-r0-subagent",
+  "smdVersion": "6.0.0",
+  "smdProductCommit": "495c86ba7e0e7aa4a812ad86473c2767bf96b599",
+  "filesRead": [
+    ".claude/skills/semantic-markdown-writer/SKILL.md",
+    ".claude/skills/semantic-markdown-writer/references/syntax.md",
+    ".claude/skills/semantic-markdown-writer/references/syntax/requirements.md",
+    ".claude/skills/semantic-markdown-writer/references/syntax/basics.md",
+    ".claude/skills/semantic-markdown-writer/references/syntax/callouts.md",
+    ".claude/skills/semantic-markdown-writer/references/syntax/project.md",
+    ".claude/skills/semantic-markdown-writer/references/syntax/spec-v2.md",
+    "data/spec-violation-corpus/cases/k8s-142789/public/spec.md",
+    "data/spec-violation-corpus/cases/k8s-142789/public/spec.numbered.txt",
+    "data/spec-violation-corpus/cases/k8s-142789/public/spec.smd"
+  ],
+  "validateExitCode": 0,
+  "blocksFound": 33,
+  "normativeRules": 32,
+  "mappedBlockIds": 33,
+  "status": "pending-gate-c-human-audit"
+}

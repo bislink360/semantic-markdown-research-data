@@ -1,0 +1,40 @@
+{
+  "caseId": "k8s-132927",
+  "familyId": "KEP-5055",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "baseCommit": "7d353c524988a1321ce63bc2e9bea90728b65105",
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "kep": 5055,
+    "path": "keps/sig-scheduling/5055-dra-device-taints-and-tolerations/README.md",
+    "kind": "md",
+    "pinnedCommit": "63d4f6f2aa0e2eb0b83067b067c4949643b1b24c",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": true,
+    "url": "https://github.com/kubernetes/enhancements/blob/63d4f6f2aa0e2eb0b83067b067c4949643b1b24c/keps/sig-scheduling/5055-dra-device-taints-and-tolerations/README.md",
+    "sha256": "422e6cbfdf45c2c0698ee15c9275c5d9b04423c988c91112411bffda15fb46d6",
+    "sourceLines": 938,
+    "words": 3820,
+    "substantiveSections": 14,
+    "topLevelSections": 9,
+    "largestSectionShare": 0.362,
+    "includesResolved": true,
+    "includedPaths": [],
+    "localFile": "public/spec.md"
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "prow-commands",
+    "independentReviewers": [
+      "liggitt"
+    ],
+    "prowLgtm": [
+      "liggitt"
+    ],
+    "prowApprove": [
+      "liggitt"
+    ],
+    "latestApprovalAt": "2025-10-21T12:34:55.000Z"
+  }
+}

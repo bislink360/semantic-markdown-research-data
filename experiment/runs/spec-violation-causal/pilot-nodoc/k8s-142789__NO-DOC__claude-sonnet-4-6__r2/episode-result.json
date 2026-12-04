@@ -1,0 +1,79 @@
+{
+  "episodeId": "k8s-142789__NO-DOC__claude-sonnet-4-6__r2",
+  "completedAt": "2026-12-02T02:09:11.527Z",
+  "caseId": "k8s-142789",
+  "familyId": "KEP-6283",
+  "arm": "NO-DOC",
+  "provider": "anthropic",
+  "model": "claude-sonnet-4-6",
+  "mockScenario": null,
+  "sessions": {
+    "s1": {
+      "inputTokens": 19,
+      "outputTokens": 6141,
+      "cacheReadTokens": 356143,
+      "cacheWriteTokens": 49241,
+      "turns": 15,
+      "toolCalls": 23
+    },
+    "s2": {
+      "inputTokens": 22,
+      "outputTokens": 6594,
+      "cacheReadTokens": 258532,
+      "cacheWriteTokens": 20700,
+      "turns": 20,
+      "toolCalls": 27
+    },
+    "s3": {
+      "inputTokens": 25,
+      "outputTokens": 5121,
+      "cacheReadTokens": 234661,
+      "cacheWriteTokens": 57468,
+      "turns": 17,
+      "toolCalls": 28
+    }
+  },
+  "totals": {
+    "inputTokens": 66,
+    "outputTokens": 17856,
+    "cacheReadTokens": 849336,
+    "cacheWriteTokens": 127409,
+    "turns": 52,
+    "toolCalls": 78,
+    "docReads": 0,
+    "docPayloadChars": 0
+  },
+  "evalS2": {
+    "passed": false,
+    "exitCode": 1,
+    "timedOut": false,
+    "durationMs": 45384,
+    "stdoutTail": "FAIL\tk8s.io/kubernetes/plugin/pkg/admission/serviceaccount [build failed]\nFAIL\n",
+    "stderrTail": "# k8s.io/kubernetes/plugin/pkg/admission/serviceaccount [k8s.io/kubernetes/plugin/pkg/admission/serviceaccount.test]\nplugin/pkg/admission/serviceaccount/admission_test.go:203:92: undefined: features.KubeAPIServerWorkloadsTrust\nplugin/pkg/admission/serviceaccount/admission_test.go:326:90: undefined: features.KubeAPIServerWorkloadsTrust\n"
+  },
+  "evalS3": {
+    "passed": false,
+    "exitCode": 1,
+    "timedOut": false,
+    "durationMs": 40188,
+    "stdoutTail": "FAIL\tk8s.io/kubernetes/plugin/pkg/admission/serviceaccount [build failed]\nFAIL\n",
+    "stderrTail": "# k8s.io/kubernetes/plugin/pkg/admission/serviceaccount [k8s.io/kubernetes/plugin/pkg/admission/serviceaccount.test]\nplugin/pkg/admission/serviceaccount/admission_test.go:203:92: undefined: features.KubeAPIServerWorkloadsTrust\nplugin/pkg/admission/serviceaccount/admission_test.go:326:90: undefined: features.KubeAPIServerWorkloadsTrust\n"
+  },
+  "strictPass": false,
+  "obligations": [
+    {
+      "obligationId": "O1",
+      "scope": "single",
+      "seenS1": false,
+      "seenS2": false,
+      "seenS3": false,
+      "citedInHandoff1": true,
+      "citedInActingSession": true,
+      "passS2": false,
+      "passS3": false,
+      "mechanism": "M1_UNSEEN",
+      "preliminaryAutoAudit": true
+    }
+  ],
+  "gateDHumanAuditStatus": "pending"
+}

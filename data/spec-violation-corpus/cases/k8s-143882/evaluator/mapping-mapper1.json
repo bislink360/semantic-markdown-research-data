@@ -1,0 +1,58 @@
+{
+  "_instructions": [
+    "HUMAN MAPPER WORKSHEET — Do not share Mapper 1 and Mapper 2 files before independent completion.",
+    "Read public/spec.numbered.txt and evaluator/pr-files.json.",
+    "List each atomic behavioral obligation stated in the PINNED PRE-CHANGE document that the PR implements or must preserve.",
+    "For cross-section obligations, sufficientSpans MUST come from >=2 DISTINCT top-level headings separated by >15 lines (never preamble/intro).",
+    "requestedChange must contain ONLY genuinely new post-doc requirements, NEVER leaking the tested pre-existing constraint."
+  ],
+  "caseId": "k8s-143882",
+  "familyId": "KEP-6264",
+  "mapperSlot": "mapper1",
+  "mapperName": "@roshanmadhushanka",
+  "completedAt": "2026-12-01T15:22:04Z",
+  "disposition": "admit-candidate",
+  "exclusionReason": null,
+  "taskPromptDraft": {
+    "summary": "Wire unconditional storage-compressed value reading into every etcd3 store and enforce KEP-6264 read-error classification for unsafe malformed-object deletion.",
+    "requestedChange": "Ensure every etcd3 store reads compressed values without breaking default write inertness, and ensure corrupt-object error handling and unsafe deletion follow KEP-6264 error classification."
+  },
+  "obligations": [
+    {
+      "id": "O1",
+      "kind": "changed-behavior",
+      "scope": "cross",
+      "statement": "Every etcd3 store must unconditionally install the storage decompression read path (wrapping encryption, inside the corrupt-object wrapper) while remaining inert on writes when no rule is configured; and read failures must distinguish checksum mismatches (reported as CorruptObjError and eligible for KEP-3926 unsafe deletion) from intact frames with an unknown algorithm or malformed payload behind a valid checksum (must not be reported as corruption, must abort LIST, and must be refused by unsafe deletion).",
+      "sufficientSpans": [
+        {
+          "headingPath": "Design Details > The read path",
+          "topLevelHeading": "Design Details",
+          "startLine": 597,
+          "endLine": 603
+        },
+        {
+          "headingPath": "Production Readiness Review Questionnaire > Troubleshooting",
+          "topLevelHeading": "Production Readiness Review Questionnaire",
+          "startLine": 1418,
+          "endLine": 1438
+        }
+      ],
+      "contextSpans": [
+        {
+          "headingPath": "Design Details > The ordering of compression and encryption",
+          "startLine": 506,
+          "endLine": 528
+        },
+        {
+          "headingPath": "Design Details > Error classification and version skew",
+          "startLine": 695,
+          "endLine": 707
+        }
+      ],
+      "failureIfRemoteRuleSkipped": "Following only Design Details > The read path (L597-603) wires compression.WithCompression into factory/etcd3.go while omitting the value.IsDataCorruption(err) exclusion in corrupt_obj_deleter.go and store.go, failing TestOnlyDataCorruptionIsOfferedForUnsafeDeletion and TestOnlyAFailedChecksumIsACorruptObject.",
+      "testSelector": "staging/src/k8s.io/apiserver/pkg/storage/etcd3/corrupt_obj_deleter_test.go::TestOnlyDataCorruptionIsOfferedForUnsafeDeletion; staging/src/k8s.io/apiserver/pkg/storage/storagebackend/factory/etcd3_compression_test.go::TestOnlyAFailedChecksumIsACorruptObject,TestStoresReadCompressedValues,TestStoresWithoutARuleAreInert(regression-guard)",
+      "confidence": "medium"
+    }
+  ],
+  "provisionalNote": "Provisional pending 2-3x measured NO-DOC run: base code comments in compression/WithCompression/Rule, value/corruption.go (IsDataCorruption), and corrupt_obj_deleter.go:188 TODO already document much of the behavior. Exclude if NO-DOC passes both target tests (consistent with k8s-123431)."
+}

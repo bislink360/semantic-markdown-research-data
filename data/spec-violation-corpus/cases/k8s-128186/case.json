@@ -1,0 +1,71 @@
+{
+  "caseId": "k8s-128186",
+  "familyId": "KEP-1287",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "historical-pre-2025",
+  "pr": {
+    "number": 128186,
+    "url": "https://github.com/kubernetes/kubernetes/pull/128186",
+    "title": "Updated version skew strategy for InPlacePodVerticalScaling",
+    "author": "sreeram-venkitesh",
+    "createdAt": "2024-10-18T14:10:34Z",
+    "mergedAt": "2024-11-08T02:21:15Z",
+    "baseCommit": "154b756e2ed850d2e64baea269dbb749ac02a77d",
+    "resultCommit": "46b3d9b320094ed2c0ba452f14b215e60c74d5b6",
+    "headCommit": "851dbf25e5984f9409ac9a73d3996b960065d759",
+    "kind": "merge",
+    "changedFiles": 2,
+    "coreLines": 21
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-node/1287-in-place-update-pod-resources/README.md",
+    "kind": "md",
+    "pinnedCommit": "e1d4725d07a07c40da7ded6e1dd44c0f9aaeaeb9",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/e1d4725d07a07c40da7ded6e1dd44c0f9aaeaeb9/keps/sig-node/1287-in-place-update-pod-resources/README.md",
+    "sha256": "10c81bf92d6e29e26f239e771d0a660c04843e24e19ed60094999a6b9c72d309",
+    "words": 9524,
+    "substantiveSections": 52,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "github-review",
+    "independentReviewers": [
+      "thockin",
+      "tallclair"
+    ],
+    "latestApprovalAt": "2024-11-07T22:40:54.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": null,
+    "status": "pending"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.23-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './pkg/apis/core/validation'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

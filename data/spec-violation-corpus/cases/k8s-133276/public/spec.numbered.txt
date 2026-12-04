@@ -1,0 +1,803 @@
+    1 | <!--
+    2 | **Note:** When your KEP is complete, all of these comment blocks should be removed.
+    3 | 
+    4 | To get started with this template:
+    5 | 
+    6 | - [ ] **Pick a hosting SIG.**
+    7 |   Make sure that the problem space is something the SIG is interested in taking
+    8 |   up. KEPs should not be checked in without a sponsoring SIG.
+    9 | - [ ] **Create an issue in kubernetes/enhancements**
+   10 |   When filing an enhancement tracking issue, please make sure to complete all
+   11 |   fields in that template. One of the fields asks for a link to the KEP. You
+   12 |   can leave that blank until this KEP is filed, and then go back to the
+   13 |   enhancement and add the link.
+   14 | - [ ] **Make a copy of this template directory.**
+   15 |   Copy this template into the owning SIG's directory and name it
+   16 |   `NNNN-short-descriptive-title`, where `NNNN` is the issue number (with no
+   17 |   leading-zero padding) assigned to your enhancement above.
+   18 | - [ ] **Fill out as much of the kep.yaml file as you can.**
+   19 |   At minimum, you should fill in the "Title", "Authors", "Owning-sig",
+   20 |   "Status", and date-related fields.
+   21 | - [ ] **Fill out this file as best you can.**
+   22 |   At minimum, you should fill in the "Summary" and "Motivation" sections.
+   23 |   These should be easy if you've preflighted the idea of the KEP with the
+   24 |   appropriate SIG(s).
+   25 | - [ ] **Create a PR for this KEP.**
+   26 |   Assign it to people in the SIG who are sponsoring this process.
+   27 | - [ ] **Merge early and iterate.**
+   28 |   Avoid getting hung up on specific details and instead aim to get the goals of
+   29 |   the KEP clarified and merged quickly. The best way to do this is to just
+   30 |   start with the high-level sections and fill out details incrementally in
+   31 |   subsequent PRs.
+   32 | 
+   33 | Just because a KEP is merged does not mean it is complete or approved. Any KEP
+   34 | marked as `provisional` is a working document and subject to change. You can
+   35 | denote sections that are under active debate as follows:
+   36 | 
+   37 | ```
+   38 | <<[UNRESOLVED optional short context or usernames ]>>
+   39 | Stuff that is being argued.
+   40 | <<[/UNRESOLVED]>>
+   41 | ```
+   42 | 
+   43 | When editing KEPS, aim for tightly-scoped, single-topic PRs to keep discussions
+   44 | focused. If you disagree with what is already in a document, open a new PR
+   45 | with suggested changes.
+   46 | 
+   47 | One KEP corresponds to one "feature" or "enhancement" for its whole lifecycle.
+   48 | You do not need a new KEP to move from beta to GA, for example. If
+   49 | new details emerge that belong in the KEP, edit the KEP. Once a feature has become
+   50 | "implemented", major changes should get new KEPs.
+   51 | 
+   52 | The canonical place for the latest set of instructions (and the likely source
+   53 | of this file) is [here](/keps/NNNN-kep-template/README.md).
+   54 | 
+   55 | **Note:** Any PRs to move a KEP to `implementable`, or significant changes once
+   56 | it is marked `implementable`, must be approved by each of the KEP approvers.
+   57 | If none of those approvers are still appropriate, then changes to that list
+   58 | should be approved by the remaining approvers and/or the owning SIG (or
+   59 | SIG Architecture for cross-cutting KEPs).
+   60 | -->
+   61 | # KEP-5278: Nominated node name for an expected pod placement
+   62 | 
+   63 | <!--
+   64 | This is the title of your KEP. Keep it short, simple, and descriptive. A good
+   65 | title can help communicate what the KEP is and should be considered as part of
+   66 | any review.
+   67 | -->
+   68 | 
+   69 | <!--
+   70 | A table of contents is helpful for quickly jumping to sections of a KEP and for
+   71 | highlighting any additional information provided beyond the standard KEP
+   72 | template.
+   73 | 
+   74 | Ensure the TOC is wrapped with
+   75 |   <code>&lt;!-- toc --&rt;&lt;!-- /toc --&rt;</code>
+   76 | tags, and then generate with `hack/update-toc.sh`.
+   77 | -->
+   78 | 
+   79 | <!-- toc -->
+   80 | - [Release Signoff Checklist](#release-signoff-checklist)
+   81 | - [Summary](#summary)
+   82 | - [Motivation](#motivation)
+   83 |   - [External components need to know where the pod is going to be bound](#external-components-need-to-know-where-the-pod-is-going-to-be-bound)
+   84 |   - [External components want to specify a preferred pod placement](#external-components-want-to-specify-a-preferred-pod-placement)
+   85 |   - [Retain the scheduling decision](#retain-the-scheduling-decision)
+   86 |   - [Goals](#goals)
+   87 |   - [Non-Goals](#non-goals)
+   88 | - [Proposal](#proposal)
+   89 |   - [User Stories (Optional)](#user-stories-optional)
+   90 |     - [Story 1: Prevent inappropriate scale downs by Cluster Autoscaler](#story-1-prevent-inappropriate-scale-downs-by-cluster-autoscaler)
+   91 |     - [Story 2: Scheduler can resume its work after restart](#story-2-scheduler-can-resume-its-work-after-restart)
+   92 |     - [Story 3: ClusterAutoscaler or Karpenter can influence scheduling decisions](#story-3-clusterautoscaler-or-karpenter-can-influence-scheduling-decisions)
+   93 |     - [Story 4: Kueue specifies <code>NominatedNodeName</code> to indicate where it prefers pods being scheduled to](#story-4-kueue-specifies-nominatednodename-to-indicate-where-it-prefers-pods-being-scheduled-to)
+   94 |   - [Risks and Mitigations](#risks-and-mitigations)
+   95 |     - [NominatedNodeName can already be set by other components now.](#nominatednodename-can-already-be-set-by-other-components-now)
+   96 |     - [Confusing semantics of <code>NominatedNodeName</code>](#confusing-semantics-of-nominatednodename)
+   97 |     - [Increasing the load to kube-apiserver](#increasing-the-load-to-kube-apiserver)
+   98 |     - [Race condition](#race-condition)
+   99 |     - [Confusion if <code>NominatedNodeName</code> is different from <code>NodeName</code> after all](#confusion-if-nominatednodename-is-different-from-nodename-after-all)
+  100 |     - [What if there are multiple components that could set <code>NominatedNodeName</code> on the same pod](#what-if-there-are-multiple-components-that-could-set-nominatednodename-on-the-same-pod)
+  101 |     - [Invalid <code>NominatedNodeName</code> prevents the pod from scheduling](#invalid-nominatednodename-prevents-the-pod-from-scheduling)
+  102 | - [Design Details](#design-details)
+  103 |   - [The scheduler puts <code>NominatedNodeName</code>](#the-scheduler-puts-nominatednodename)
+  104 |   - [External components put <code>NominatedNodeName</code>](#external-components-put-nominatednodename)
+  105 |   - [The scheduler's cache for <code>NominatedNodeName</code>](#the-schedulers-cache-for-nominatednodename)
+  106 |     - [The scheduler only modifies <code>NominatedNodeName</code>, does not clear it in any case](#the-scheduler-only-modifies-nominatednodename-does-not-clear-it-in-any-case)
+  107 |   - [Kube-apiserver clears <code>NominatedNodeName</code> when receiving binding requests](#kube-apiserver-clears-nominatednodename-when-receiving-binding-requests)
+  108 |   - [Test Plan](#test-plan)
+  109 |       - [Prerequisite testing updates](#prerequisite-testing-updates)
+  110 |       - [Unit tests](#unit-tests)
+  111 |       - [Integration tests](#integration-tests)
+  112 |       - [e2e tests](#e2e-tests)
+  113 |   - [Graduation Criteria](#graduation-criteria)
+  114 |     - [Beta](#beta)
+  115 | - [GA](#ga)
+  116 |   - [Upgrade / Downgrade Strategy](#upgrade--downgrade-strategy)
+  117 |   - [Version Skew Strategy](#version-skew-strategy)
+  118 | - [Production Readiness Review Questionnaire](#production-readiness-review-questionnaire)
+  119 |   - [Feature Enablement and Rollback](#feature-enablement-and-rollback)
+  120 |   - [Rollout, Upgrade and Rollback Planning](#rollout-upgrade-and-rollback-planning)
+  121 |   - [Monitoring Requirements](#monitoring-requirements)
+  122 |   - [Dependencies](#dependencies)
+  123 |   - [Scalability](#scalability)
+  124 |   - [Troubleshooting](#troubleshooting)
+  125 | - [Implementation History](#implementation-history)
+  126 | - [Drawbacks](#drawbacks)
+  127 | - [Alternatives](#alternatives)
+  128 |     - [Introduce a new field](#introduce-a-new-field)
+  129 | - [Infrastructure Needed (Optional)](#infrastructure-needed-optional)
+  130 | <!-- /toc -->
+  131 | 
+  132 | ## Release Signoff Checklist
+  133 | 
+  134 | <!--
+  135 | **ACTION REQUIRED:** In order to merge code into a release, there must be an
+  136 | issue in [kubernetes/enhancements] referencing this KEP and targeting a release
+  137 | milestone **before the [Enhancement Freeze](https://git.k8s.io/sig-release/releases)
+  138 | of the targeted release**.
+  139 | 
+  140 | For enhancements that make changes to code or processes/procedures in core
+  141 | Kubernetes—i.e., [kubernetes/kubernetes], we require the following Release
+  142 | Signoff checklist to be completed.
+  143 | 
+  144 | Check these off as they are completed for the Release Team to track. These
+  145 | checklist items _must_ be updated for the enhancement to be released.
+  146 | -->
+  147 | 
+  148 | Items marked with (R) are required *prior to targeting to a milestone / release*.
+  149 | 
+  150 | - [X] (R) Enhancement issue in release milestone, which links to KEP dir in [kubernetes/enhancements] (not the initial KEP PR)
+  151 | - [X] (R) KEP approvers have approved the KEP status as `implementable`
+  152 | - [X] (R) Design details are appropriately documented
+  153 | - [X] (R) Test plan is in place, giving consideration to SIG Architecture and SIG Testing input (including test refactors)
+  154 |   - [ ] e2e Tests for all Beta API Operations (endpoints)
+  155 |   - [ ] (R) Ensure GA e2e tests meet requirements for [Conformance Tests](https://github.com/kubernetes/community/blob/master/contributors/devel/sig-architecture/conformance-tests.md) 
+  156 |   - [ ] (R) Minimum Two Week Window for GA e2e tests to prove flake free
+  157 | - [X] (R) Graduation criteria is in place
+  158 |   - [ ] (R) [all GA Endpoints](https://github.com/kubernetes/community/pull/1806) must be hit by [Conformance Tests](https://github.com/kubernetes/community/blob/master/contributors/devel/sig-architecture/conformance-tests.md) 
+  159 | - [X] (R) Production readiness review completed
+  160 | - [X] (R) Production readiness review approved
+  161 | - [X] "Implementation History" section is up-to-date for milestone
+  162 | - [X] User-facing documentation has been created in [kubernetes/website], for publication to [kubernetes.io]
+  163 | - [X] Supporting documentation—e.g., additional design documents, links to mailing list discussions/SIG meetings, relevant PRs/issues, release notes
+  164 | 
+  165 | <!--
+  166 | **Note:** This checklist is iterative and should be reviewed and updated every time this enhancement is being considered for a milestone.
+  167 | -->
+  168 | 
+  169 | [kubernetes.io]: https://kubernetes.io/
+  170 | [kubernetes/enhancements]: https://git.k8s.io/enhancements
+  171 | [kubernetes/kubernetes]: https://git.k8s.io/kubernetes
+  172 | [kubernetes/website]: https://git.k8s.io/website
+  173 | 
+  174 | ## Summary
+  175 | 
+  176 | <!--
+  177 | This section is incredibly important for producing high-quality, user-focused
+  178 | documentation such as release notes or a development roadmap. It should be
+  179 | possible to collect this information before implementation begins, in order to
+  180 | avoid requiring implementors to split their attention between writing release
+  181 | notes and implementing the feature itself. KEP editors and SIG Docs
+  182 | should help to ensure that the tone and content of the `Summary` section is
+  183 | useful for a wide audience.
+  184 | 
+  185 | A good summary is probably at least a paragraph in length.
+  186 | 
+  187 | Both in this section and below, follow the guidelines of the [documentation
+  188 | style guide]. In particular, wrap lines to a reasonable length, to make it
+  189 | easier for reviewers to cite specific portions, and to minimize diff churn on
+  190 | updates.
+  191 | 
+  192 | [documentation style guide]: https://github.com/kubernetes/community/blob/master/contributors/guide/style-guide.md
+  193 | -->
+  194 | 
+  195 | Use `NominatedNodeName` to express pod placement, expected by the scheduler or expected by other components.
+  196 | 
+  197 | Besides of using `NominatedNodeName` to indicate ongoing preemption, the scheduler can specify it at the beginning of a binding cycle to show an expected pod placement to other components.
+  198 | And, also other components can put `NominatedNodeName` on pending pods to indicate the pod is preferred to be scheduled on a specific node.
+  199 | 
+  200 | ## Motivation
+  201 | 
+  202 | ### External components need to know where the pod is going to be bound 
+  203 | 
+  204 | The scheduler reserves the place for the pod when the pod is entering the binding cycle.
+  205 | This reservation is internally implemented in the scheduler's cache, and is not visible to other components.
+  206 | 
+  207 | The specific problem is, as shown at [#125491](https://github.com/kubernetes/kubernetes/issues/125491),
+  208 | if the binding cycle takes time before binding pods to nodes (e.g., PreBind takes time to handle volumes)
+  209 | the cluster autoscaler cannot understand the pod is going to be bound there,
+  210 | misunderstands the node is low-utilized (because the scheduler keeps the place of the pod), and deletes the node. 
+  211 | 
+  212 | We can expose those internal reservations with `NominatedNodeName` so that external components can take a more appropriate action
+  213 | based on the expected pod placement.
+  214 | 
+  215 | ### External components want to specify a preferred pod placement
+  216 | 
+  217 | The ClusterAutoscaler or Karpenter internally calculate the pod placement,
+  218 | and create new nodes or un-gate pods based on the calculation result.
+  219 | The shape and count of newly added nodes assumes some particular pod placement
+  220 | and the pods may not fit or satisfy scheduling constraints if placed differently.
+  221 | 
+  222 | By specifying their expectation on `NominatedNodeName`, the scheduler can first check
+  223 | whether the pod can go to the nominated node, reducing end-to-end scheduling time.
+  224 | 
+  225 | ### Retain the scheduling decision
+  226 | 
+  227 | At the binding cycle (e.g., PreBind), some plugins could handle something (e.g., volumes, devices) based on the pod's scheduling result.
+  228 | 
+  229 | If the scheduler restarts while it's handling some pods at binding cycles,
+  230 | kube-scheduler could decide to schedule a pod to a different node. 
+  231 | If we can keep where the pod was going to go at `NominatedNodeName`, the scheduler likely picks up the same node,
+  232 | and the PreBind plugins can restart their work from where they were before the restart.
+  233 | 
+  234 | ### Goals
+  235 | 
+  236 | - The scheduler will use `NominatedNodeName` to express where the pod is going to go before actually binding them.
+  237 | - Make sure external components can use `NominatedNodeName` to express where they prefer the pod is going to.
+  238 |   - Probably, you can do this with a today's scheduler as well. This proposal wants to discuss/make sure if it actually works, and then add tests etc.
+  239 | 
+  240 | ### Non-Goals
+  241 | 
+  242 | - External components can enforce the scheduler to pick up a specific node via `NominatedNodeName`.
+  243 |   - `NominatedNodeName` is just a hint for scheduler and doesn't represent a hard requirement
+  244 | 
+  245 | ## Proposal
+  246 | 
+  247 | ### User Stories (Optional)
+  248 | 
+  249 | Here is the all use cases of NominatedNodeNames that we're taking into consideration:
+  250 | - The scheduler puts it after the preemption (already implemented)
+  251 | - The scheduler puts it at the beginning of binding cycles (only if the binding cycles involve PreBind or WaitOnPermit phase)
+  252 | - The ClusterAutoscaler or Karpenter puts it after creating a new node for pending pod(s) so that the scheduler
+  253 |    can utilize the result of scheduling simulations already made by those components
+  254 | 
+  255 | (Possibly, our future initiative around the workload scheduling (including gang scheduling) can also utilize it,
+  256 | but we don't discuss it here because it's not yet concrete.)
+  257 | 
+  258 | #### Story 1: Prevent inappropriate scale downs by Cluster Autoscaler 
+  259 | 
+  260 | Pod binding may take significant amount of time (even at the order of minutes, e.g. due to volume binding).
+  261 | During that time, components other than the scheduler don't have the information that such a placement decision
+  262 | has already been made and is already executed. Without having this information, other components may decide
+  263 | to take conflicting actions (e.g. ClusterAutoscaler or Karpenter may decide to delete that particular node).
+  264 | 
+  265 | We need a way to share the information about already made scheduling decisions with those components to prevent that. 
+  266 | 
+  267 | #### Story 2: Scheduler can resume its work after restart
+  268 | 
+  269 | Pod binding may take significant amount of time (even at the order of minutes, e.g. due to volume binding).
+  270 | During that time, scheduler may be restarted, lost its leader lock etc.
+  271 | Given the placement decision was only stored in schedulers memory, the new incarnation of the scheduler
+  272 | has no visibility into it and can decide to put a pod on a different node. This would result in wasting
+  273 | the work that has already been done and increase the end-to-end pod startup latency.
+  274 | 
+  275 | We need a mechanism to be able to resume the already started work in majority of such situations.
+  276 | 
+  277 | #### Story 3: ClusterAutoscaler or Karpenter can influence scheduling decisions
+  278 | 
+  279 | ClusterAutoscaler or Karpenter perform scheduling simulations to decide what nodes should be
+  280 | added to make pending pods schedulable. Their decisions assume a certain placement - if pending
+  281 | pods are placed differently, they may not fit on the newly added nodes or may not satisfy their
+  282 | scheduling constraints.
+  283 | 
+  284 | In order to improve the end-to-end pod startup latency when cluster scale-up is needed, we need a
+  285 | mechanism to communicate the results of scheduling simulations from ClusterAutoscaler or Karpenter
+  286 | to scheduler.
+  287 | 
+  288 | #### Story 4: Kueue specifies `NominatedNodeName` to indicate where it prefers pods being scheduled to
+  289 | 
+  290 | Kueue supports scheduling features that are not (yet) supported in core scheduling, such as topology-aware scheduling. 
+  291 | When it determines the optimal placement, it needs a mechanism to pass that information to the scheduler.
+  292 | Currently it is using NodeSelector to enforce placement of pods and only then ungates the pods. Scheduler doesn't take that information into account until pods are ungated and can schedule other pods in those places in the meantime. 
+  293 | It would be beneficial to pass that information to scheduler sooner, as well as allow scheduler to change the decision if the topology constraints are just the soft ones.
+  294 | 
+  295 | ### Risks and Mitigations
+  296 | 
+  297 | #### NominatedNodeName can already be set by other components now.
+  298 | 
+  299 | There aren't any guardrails preventing other components from setting NominatedNodeName now.
+  300 | In such cases, the semantic is not well defined now and the outcome of it may not match user
+  301 | expectations.
+  302 | 
+  303 | This KEP is a step towards clarifying this semantic instead of maintaining status-quo.
+  304 | 
+  305 | #### Confusing semantics of `NominatedNodeName`
+  306 | 
+  307 | Up until now, `NominatedNodeName` was expressing the decision made by scheduler to put a given
+  308 | pod on a given node, while waiting for the preemption. The decision could be changed later so
+  309 | it didn't have to be a final decision, but it was describing the "current plan of record".
+  310 | 
+  311 | If we put more components into the picture (e.g. ClusterAutoscaler and Karpenter), we effectively
+  312 | get a more complex state machine, with the following states:
+  313 | 
+  314 | 1. pending pod
+  315 | 2. pod proposed to node (by external component) [not approved by scheduler]
+  316 | 3. pod nominated to node (based on external proposal) and waiting for node (e.g. being created & ready)
+  317 | 4. pod nominated to node and waiting for preemption
+  318 | 5. pod allocated to node and waiting for binding
+  319 | 6. pod bound
+  320 | 
+  321 | The important part is that if we decide to use `NominatedNodeName` to store all that information,
+  322 | we're effectively losing the ability to distinguish between those states.
+  323 | 
+  324 | We may argue that as long as the decision was made by the scheduler, the exact reason and state
+  325 | probably isn't that important - the content of `NominatedNodeName` can be interpreted as
+  326 | "current plan of record for this pod from scheduler perspective".
+  327 | 
+  328 | But the `pod proposed to node` state is visibly different. In particular external components
+  329 | may overallocate the pods on the node, those pods may not match scheduling constraints etc.
+  330 | We can't claim that it's a current plan of record of the scheduler. It's a hint that we want
+  331 | scheduler to take into account.
+  332 | 
+  333 | In other words, from state machine perspective, there is visible difference in who sets the
+  334 | `NominatedNodeName`. If it was scheduler, it may mean that there is already ongoing preemption.
+  335 | If it was an external component, it's just a hint that may even be ignored.
+  336 | However, if we look from consumption point of view - these are effectively the same. We want
+  337 | to expose the information, that as of now a given node is considered as a potential placement
+  338 | for a given pod. It may change, but for now that's what considered. 
+  339 | 
+  340 | Eventually, we may introduce some state machine, where external components could also approve
+  341 | schedulers decisions by exposing these states more concretely via the API. But we will be
+  342 | able to achieve it in an additive way by exposing the information about the state.
+  343 | 
+  344 | However, we don't need this state machine now, so we just introduce the following rules:
+  345 | - Any component can set `NominatedNodeName` if it is currently unset.
+  346 | - Scheduler is allowed to overwrite `NominatedNodeName` at any time in case of preemption or
+  347 | the beginning of the binding cycle.
+  348 | - No external components can overwrite `NominatedNodeName` set by a different component.
+  349 | - If `NominatedNodeName` is set, the component who set it is responsible for updating or
+  350 | clearing it if its plans were changed (using PUT or APPLY to ensure it won't conflict with
+  351 | potential update from scheduler) to reflect the new hint.
+  352 | 
+  353 | Moreover:
+  354 | - Regardless of who set `NominatedNodeName`, its readers should always take that into
+  355 | consideration (e.g. ClusterAutoscaler or Karpenter when trying to scale down nodes).
+  356 | - In case of faulty components (e.g. overallocation the nodes), these decisions will
+  357 | simply be rejected by the scheduler (although the `NominatedNodeName` will remain set
+  358 | for the unschedulability period).
+  359 | 
+  360 | #### Increasing the load to kube-apiserver
+  361 | 
+  362 | Setting a NominatedNodeName is an additional API call that then multiple components in the system
+  363 | need to process. In the extreme case when this is always set before binding the pod, this would
+  364 | double the number of API calls from scheduler, which isn't really acceptable from scalability and
+  365 | performance reasons.
+  366 | 
+  367 | To mitigate this problem, we:
+  368 | - skip setting `NNN` when all `Permit` and `PreBind` plugins have no work to do for this pod.
+  369 | (We'll discuss how-to in the later section.)
+  370 | 
+  371 | For cases with delayed binding, we make an argument that the additional calls are acceptable, as
+  372 | there are other calls related to those operations (e.g. PV creation, PVC binding, etc.) - so the
+  373 | overhead of setting `NNN` is a smaller percentage of the whole e2e pod startup flow.
+  374 | 
+  375 | #### Race condition
+  376 | 
+  377 | If an external component adds `NominatedNodeName` to the pod that is going through a scheduling cycle,
+  378 | `NominatedNodeName` isn't taken into account (of course), and the pod could be scheduled onto a different node.
+  379 | 
+  380 | But, this should be fine because, either way, we're not saying `NominatedNodeName` is something
+  381 | forcing the scheduler to pick up the node, rather it's just a preference.
+  382 | 
+  383 | #### Confusion if `NominatedNodeName` is different from `NodeName` after all
+  384 | 
+  385 | If an external component adds `NominatedNodeName`, but the scheduler picks up a different node,
+  386 | `NominatedNodeName` is just overwritten by a final decision of the scheduler.
+  387 | 
+  388 | But, if an external component updates `NominatedNodeName` that is set by the scheduler, 
+  389 | the pod could end up having different `NominatedNodeName` and `NodeName`.
+  390 | 
+  391 | We will update the logic so that `NominatedNodeName` field is cleared during `binding` call
+  392 | 
+  393 | We believe that ensuring that `NominatedNodeName` can't be set after the pod is already bound
+  394 | is niche enough feature that doesn't justify an attempt to strengthening the validation.
+  395 | 
+  396 | #### What if there are multiple components that could set `NominatedNodeName` on the same pod
+  397 | 
+  398 | It's not something newly introduced by this KEP because anyone can set NominatedNodeName today,
+  399 | but discuss here to form our suggestion. 
+  400 | 
+  401 | Multiple controllers might keep overwriting NominatedNodeName that is set by the others. 
+  402 | Of course, we can regard that just as user's fault though, that'd be undesired situation.
+  403 | 
+  404 | There could be several ideas to mitigate, or even completely solve by adding a new API.
+  405 | But, we wouldn't like to introduce any complexity right now because we're not sure how many users would start using this,
+  406 | and hit this problem.
+  407 | 
+  408 | So, for now, we'll just document it somewhere as a risk, unrecommended situation, 
+  409 | and in the future, we'll consider something
+  410 | if we actually observe this problem getting bigger by many people starting using it.
+  411 | 
+  412 | #### Invalid `NominatedNodeName` prevents the pod from scheduling
+  413 | 
+  414 | Currently, `NominatedNodeName` field is cleared at the end of failed scheduling cycle if it found the nominated node
+  415 | unschedulable for the pod. However, in order to make it work for ClusterAutoscaler and Karpenter, we will remove this
+  416 | logic, and `NominatedNodeName` could stay on the node forever, despite not being a valid suggestions anymore.
+  417 | As an example, imagine a scenario, where ClusterAutoscaler created a new node a nominated a pod to it, but
+  418 | before that pod was scheduled, a new higher-priority pod appeared and used the space on that newly created node.
+  419 | In such a case, it all worked as expected, but we ended up with `NominatedNodeName` set uncorrectly.
+  420 | 
+  421 | As a mitigation:
+  422 | - an external component that originally set the `NominatedNodeName` is responsible for clearing or updating
+  423 | the field to reflect the state
+  424 | - if it won't happen, given that `NominatedNodeName` is just a hint for scheduler, it will continue to processing
+  425 | the pod just having a minor performance hit (trying to process a node set via `NNN` first, but falling back to
+  426 | all nodes anyway). We claim that the additional cost of checking `NominatedNodeName` first is acceptable (even
+  427 | for big clusters where the performance is critical) because it's just one iteration of Filter plugins
+  428 | (e.g., if you have 1000 nodes and 16 parallelism (default value), the scheduler needs around 62 iterations of
+  429 | Filter plugins, approximately. So, adding one iteration on top of that doesn't matter).
+  430 | 
+  431 | 
+  432 | ## Design Details
+  433 | 
+  434 | <!--
+  435 | This section should contain enough information that the specifics of your
+  436 | change are understandable. This may include API specs (though not always
+  437 | required) or even code snippets. If there's any ambiguity about HOW your
+  438 | proposal will be implemented, this is the place to discuss them.
+  439 | -->
+  440 | ### The scheduler puts `NominatedNodeName`
+  441 | 
+  442 | The scheduler needs to update `NominatedNodeName` with the node that it determines the pod is going to at the beginning of binding cycles.
+  443 | 
+  444 | As discussed at [Increasing the load to kube-apiserver](#increasing-the-load-to-kube-apiserver), we should set `NominatedNodeName` only when some Permit plugins (at WaitOnPermit) or PreBind plugins work. 
+  445 | 
+  446 | We can know when there is Permit plugins that will work at WaitOnPermit or not by the status returned from Permit() functions.
+  447 | If one or more Permit() returned `Wait` status, we have to put `NominatedNodeName` at the beginning of binding cycles, before actually starting to wait at WaitOnPermit.
+  448 | 
+  449 | And, for PreBind plugins, we need to add a new function to `PreBindPlugin`.
+  450 | 
+  451 | ```go
+  452 | type PreBindPlugin interface {
+  453 | 	Plugin
+  454 | 	// **New Function** (or we can have a separate Plugin interface for this, if we're concerned about a breaking change for custom plugins)
+  455 | 	// It's called before PreBind, and the plugin is supposed to return Success, Skip, or Error status.
+  456 | 	// If it returns Skip, it means this PreBind plugin has nothing to do with the pod.
+  457 | 	// This function should be lightweight, and shouldn't do any actual operation, e.g., creating a volume etc
+  458 | 	PreBindPreFlight(ctx context.Context, state *CycleState, p *v1.Pod, nodeName string) *Status
+  459 | 
+  460 | 	PreBind(ctx context.Context, state *CycleState, p *v1.Pod, nodeName string) *Status
+  461 | }
+  462 | ```
+  463 | 
+  464 | The scheduler would run a new function `PreBindPreFlight()` before `PreBind()` functions, 
+  465 | and if all PreBind plugins return Skip status from new functions, we can skip setting `NominatedNodeName`.
+  466 | 
+  467 | This is a similar approach we're doing with PreFilter/PreScore -> Filter/Score. 
+  468 | We determine if each plugin is relevant to the pod by Skip status from PreFilter/PreScore, and then determine whether to run Filter/Score function accordingly.
+  469 | 
+  470 | In this way, even if users have some PreBind custom plugins, they can implement `PreBindPreFlight()` appropriately 
+  471 | so that the scheduler can wisely skip setting `NominatedNodeName`, taking their custom logic into consideration.
+  472 | 
+  473 | ### External components put `NominatedNodeName`
+  474 | 
+  475 | There aren't any restrictions preventing other components from setting NominatedNodeName as of now.
+  476 | However, we don't have any validation of how that currently works.
+  477 | To support the usecases mentioned above we will adjust the scheduler to do the following:
+  478 | - if NominatedNodeName is set, but corresponding Node doesn't exist, kube-scheduler will NOT clear it when the pod is unschedulable [assuming that a node might appear soon]
+  479 | - We will rely on the fact that a pod with NominatedNodeName set is resulting in the in-memory reservation for requested resources. 
+  480 | Higher-priority pods can ignore it, but pods with equal or lower priority don't have access to these resources. 
+  481 | This allows us to prioritize nominated pods when nomination was done by external components. 
+  482 | We just need to ensure that in case when NominatedNodeName was assigned by an external component, this nomination will get reflected in scheduler memory.
+  483 | 
+  484 | We will implement integration tests simulating the above behavior of external components.
+  485 | 
+  486 | ### The scheduler's cache for `NominatedNodeName`
+  487 | 
+  488 | Here, we'll ensure that works for non-existing nodes too and if those nodes won't appear in the future, it won't leak the memory.
+  489 | 
+  490 | The scheduler stores `NominatedNodeName` data at [`nominator`](https://github.com/kubernetes/kubernetes/blob/master/pkg/scheduler/backend/queue/nominator.go).
+  491 | This `nominator` holds `NominatedNodeName` data even if the node doesn't exist.
+  492 | So, this caching mechanism should work correctly for non-existing NNN node scenario.
+  493 | 
+  494 | Also, this cached info is cleared 
+  495 | [`deletePodFromSchedulingQueue`](https://github.com/kubernetes/kubernetes/blob/b2dfba4151b859c31a27fe31f8703f9b2b758270/pkg/scheduler/eventhandlers.go#L199).
+  496 | This `deletePodFromSchedulingQueue` is called when unscheduled pods are removed, 
+  497 | or pods are assigned to nodes (EventHandler calls `DeleteFunc` handler when [the condition](https://github.com/kubernetes/kubernetes/blob/b2dfba4151b859c31a27fe31f8703f9b2b758270/pkg/scheduler/eventhandlers.go#L416) is no longer met).
+  498 | 
+  499 | So, as a conclusion, there should be nothing to implement newly around it.
+  500 | Again, we'll ensure this scenario works correctly via tests.
+  501 | 
+  502 | #### The scheduler only modifies `NominatedNodeName`, does not clear it in any case
+  503 | 
+  504 | As of now, scheduler clears the `NominatedNodeName` field at the end of failed scheduling cycle if it
+  505 | found the nominated node unschedulable for the pod. However, this won't work if ClusterAutoscaler or Karpenter
+  506 | would set it during scale up.
+  507 | 
+  508 | In the most basic case, the node may not yet exist, so clearly it would be unschedulable for the pod.
+  509 | However, potential mitigation of ignoring non-existing nodes wouldn't work either in the following case:
+  510 | 
+  511 | 1. Pods are unschedulable. For the simplicity, let's say all of them are rejected by NodeResourceFit plugin. (i.e., no node has enough CPU/memory for pod's request)
+  512 | 2. CA finds them, calculates nodes necessary to be created
+  513 | 3. CA puts `NominatedNodeName` on each pod
+  514 | 4. The scheduler keeps trying to schedule those pending pods though, here let's say they're unschedulable (no cluster event happens that could make pods schedulable) until the node is created.
+  515 | 5. The nodes are created, and registered to kube-apiserver. Let's say, at this point, nodes have un-ready taints.
+  516 | 6. The scheduler observes `Node/Create` event, `NodeResourceFit` plugin QHint returns `Queue`, and those pending pods are requeued to activeQ.
+  517 | 7. The scheduling cycle starts handling those pending pods.
+  518 | 8. However, because nodes have un-ready taints, pods are rejected by `TaintToleration` plugin.
+  519 | 9. The scheduler clears `NominatedNodeName` because it finds the nominated node (= new node) unschedulable.
+  520 | 
+  521 | In order to avoid the above scenarios, we simply remove the clearing logic. This means that scheduler
+  522 | will never clear the `NominatedNodeName` - it may update it though if based on its scheduling algorithm
+  523 | it decides to ignore the current value of `NominatedNodeName` and put it on a different node (either to
+  524 | signal the preemption, or record the decision before binding as described in the above sections).
+  525 |  
+  526 | ### Kube-apiserver clears `NominatedNodeName` when receiving binding requests
+  527 | 
+  528 | As discussed at [Confusion if `NominatedNodeName` is different from `NodeName` after all](#confusion-if-nominatednodename-is-different-from-nodename-after-all),
+  529 | we update kube-apiserver so that it clears `NominatedNodeName` when receiving binding requests.
+  530 | 
+  531 | ### Test Plan
+  532 | 
+  533 | [x] I/we understand the owners of the involved components may require updates to
+  534 | existing tests to make this code solid enough prior to committing the changes necessary
+  535 | to implement this enhancement.
+  536 | 
+  537 | ##### Prerequisite testing updates
+  538 | 
+  539 | ##### Unit tests
+  540 | 
+  541 | - `k8s.io/kubernetes/pkg/scheduler`: `2025-05-28` - `81.4`
+  542 | 
+  543 | ##### Integration tests
+  544 | 
+  545 | We're going to add these integration tests:
+  546 | - The scheduler prefers to picking up nodes based on NominatedNodeName on pods, if the nodes are available.
+  547 | - The scheduler ignores NominatedNodeName reservations on pods when it's scheduling higher priority pods.
+  548 | - The scheduler doesn't clear NominatedNodeName when the nominated node isn't available and the pod is unschedulable.
+  549 |   - And, once the nodes appears, the pod with NNN set is scheduled there (even if there are other equal-priority pending pods).
+  550 | - The scheduler overwrites NominatedNodeName when it performs the preemption, or when it finds another spot in another node and proceeding to the binding cycle (assuming there's a PreBind plugin).
+  551 | - The scheduler puts NominatedNodeName at the beginning of binding cycles if Permit or PreBind plugin will do some work.
+  552 |   - And, the scheduler (actually kube-apiserver, when receiving a binding request) clears NominatedNodeName when the pod is actually bound.
+  553 | 
+  554 | Also, with [scheduler-perf](https://github.com/kubernetes/kubernetes/tree/master/test/integration/scheduler_perf), we'll make sure the scheduling throughputs for pods that go through Permit or PreBind don't get regress too much.
+  555 | We need to accept a small regression to some extent since there'll be a new API call to set NominatedNodeName. 
+  556 | But, as discussed, assuming PreBind already makes some API calls for the pods, the regrassion there should be small.
+  557 | 
+  558 | ##### e2e tests
+  559 | 
+  560 | We won't implement any e2e tests because we can test everything with integration tests described above,
+  561 | and an e2e test wouldn't add any additional value.
+  562 | 
+  563 | ### Graduation Criteria
+  564 | 
+  565 | #### Beta 
+  566 | 
+  567 | - The feature is implemented behind the feature gate.
+  568 | - The tests are implemented. 
+  569 | 
+  570 | ## GA
+  571 | 
+  572 | - There are several official components starting to use this:
+  573 |   - The cluster autoscaler starts to use this feature.
+  574 |   - Kueue starts to use this feature.
+  575 | - No negative feedback or bug.
+  576 | 
+  577 | ### Upgrade / Downgrade Strategy
+  578 | 
+  579 | **Upgrade**
+  580 | 
+  581 | During the beta period, the feature gate `NominatedNodeNameForExpectation` is enabled by default, so users don't need to opt in.
+  582 | 
+  583 | **Downgrade**
+  584 | 
+  585 | Users need to disable the feature gate, and restart kube-scheduler and kube-apiserver.
+  586 | 
+  587 | On downgrade to the version that doesn't have this feature, there aren't any action that users need to take. For pods that have NominatedNodeName set, scheduler will try to honor it, but:
+  588 | - if the pod is still not schedulable, it will clear the field
+  589 | - if the pod is schedulable, but to a different node - it will also clear it (and potentially set it to a different value if preemption is needed)
+  590 | 
+  591 | ### Version Skew Strategy
+  592 | 
+  593 | If kube-apiserver's version is older than kube-scheduler,
+  594 | and doesn't have the implementation change from this KEP,
+  595 | `NominatedNodeName` won't be cleared at the binding api call. 
+  596 | But, ideally, users should use the same version of kube-scheduler and kube-apiserver.
+  597 | For old kube-apiserver, the `NominateNodeName` will not be cleared on binding - this is fine,
+  598 | because unsetting it is not critical for correctness, it's only done to reduce potential user confusion.
+  599 | 
+  600 | However, it's not that not clearing `NominatedNodeName` will actually cause something wrong in the scheduling flow, 
+  601 | but, it's just that it might lead to a user's confusion, 
+  602 | as discussed in [Confusion if `NominatedNodeName` is different from `NodeName` after all](#confusion-if-nominatednodename-is-different-from-nodename-after-all).
+  603 | 
+  604 | So, we can say the risk caused by this version difference would be fairly low.
+  605 | 
+  606 | On the other hand, if kube-scheduler's version is older than kube-apiserver,
+  607 | and doesn't have the implementation change from this KEP,
+  608 | nothing goes wrong because kube-apiserver just clears `NominatedNodeName` from the pods at the binding API,
+  609 | which is fine by the today's scheduler implementation as well.
+  610 | 
+  611 | ## Production Readiness Review Questionnaire
+  612 | 
+  613 | ### Feature Enablement and Rollback
+  614 | 
+  615 | ###### How can this feature be enabled / disabled in a live cluster?
+  616 | 
+  617 | - [x] Feature gate (also fill in values in `kep.yaml`)
+  618 |   - Feature gate name: NominatedNodeNameForExpectation
+  619 |   - Components depending on the feature gate: kube-scheduler, kube-apiserver
+  620 | 
+  621 | ###### Does enabling the feature change any default behavior?
+  622 | 
+  623 | Pods that are processed by Permit or PreBind plugins get NominatedNodeName during binding cycles.
+  624 | 
+  625 | ###### Can the feature be disabled once it has been enabled (i.e. can we roll back the enablement)?
+  626 | 
+  627 | Yes.
+  628 | The feature can be disabled in Beta version by restarting the kube-scheduler and kube-apiserver with the feature-gate off.
+  629 | 
+  630 | ###### What happens if we reenable the feature if it was previously rolled back?
+  631 | 
+  632 | The scheduler just again starts to put NominatedNodeName at the beginning of binding cycles (if applicable). 
+  633 | 
+  634 | ###### Are there any tests for feature enablement/disablement?
+  635 | 
+  636 | No.
+  637 | This feature is only changing when a NominatedNodeName field will be set - it doesn't introduce a new API. 
+  638 | However reacting to it is purely in-memory, so enablement/disablement tests wouldn't really differ from regular feature tests.
+  639 | 
+  640 | ### Rollout, Upgrade and Rollback Planning
+  641 | 
+  642 | ###### How can a rollout or rollback fail? Can it impact already running workloads?
+  643 | 
+  644 | The scheduler and kube-apiserver are involved in this feature.
+  645 | 
+  646 | If upgrading the scheduler fails somehow, new Pods won't be scheduled anymore until rolling back,
+  647 | while Pods, which are already scheduled, won't be affected.
+  648 | If upgrading kube-apiserver fails somehow, the whole Kubernetes will not be able to function properly until rolling back.
+  649 | 
+  650 | Even if one of them cannot be upgraded properly somehow, and gets rolled back,
+  651 | there'll be nothing behaving wrong in the scheduling flow, see [Version Skew Strategy](#version-skew-strategy).
+  652 | 
+  653 | ###### What specific metrics should inform a rollback?
+  654 | 
+  655 | - The `schedule_attempts_total` metric with the `error` label is increasing abnormally.
+  656 | - The `scheduler_pod_scheduling_sli_duration_seconds` or `scheduling_attempt_duration_seconds` gets too long.
+  657 |   - Although, for pods that have to go through Permit/PreBind plugins, it's expected that their scheduling+binding latency would get higher because of an additional API call for NominatedNodeName.
+  658 | 
+  659 | ###### Were upgrade and rollback tested? Was the upgrade->downgrade->upgrade path tested?
+  660 | 
+  661 | We will do the following manual test after implementing the feature:
+  662 | 
+  663 | 1. upgrade
+  664 | 2. set NNN to non-existing node
+  665 | 3. ensure it won't get cleared
+  666 | 4. downgrade
+  667 | 5. ensure that it gets cleared
+  668 | 6. upgrade
+  669 | 7. set NNN to non-existing node
+  670 | 8. ensure it isn't cleared again
+  671 | 
+  672 | ###### Is the rollout accompanied by any deprecations and/or removals of features, APIs, fields of API types, flags, etc.?
+  673 | 
+  674 | No.
+  675 | 
+  676 | ### Monitoring Requirements
+  677 | 
+  678 | ###### How can an operator determine if the feature is in use by workloads?
+  679 | 
+  680 | They can check that pods with delayed binding gets `NominatedNodeName`
+  681 | while waiting for the scheduler to provision their resources at PreBind.
+  682 | 
+  683 | ###### How can someone using this feature know that it is working for their instance?
+  684 | 
+  685 | - [x] Other (treat as last resort)
+  686 |   - Details: `NominatedNodeName` on the pods during its scheduling period.
+  687 | 
+  688 | ###### What are the reasonable SLOs (Service Level Objectives) for the enhancement?
+  689 | 
+  690 | We need to make sure the scheduling throughput doesn't get much regressed by this enhancements, especially for pods that go through PreBind or Permit.
+  691 | 
+  692 | The scheduling throughput depends on what types of pods are in your cluster,
+  693 | and also what types of scheduler customization you add.
+  694 | 
+  695 | So, here we just give a hint of a reasonable SLO, you need to adjust it based on your cluster's usual behaviors.
+  696 | 
+  697 | In the default scheduler, we should see the throughput around 100-150 pods/s ([ref](https://perf-dash.k8s.io/#/?jobname=gce-5000Nodes&metriccategoryname=Scheduler&metricname=LoadSchedulingThroughput&TestName=load)), and this feature shouldn't bring any regression there.
+  698 | 
+  699 | Based on that: 
+  700 | - `schedule_attempts_total` shouldn't be less than 100 in a second.
+  701 | - the average of `scheduling_algorithm_duration_seconds` shouldn't be above 10 ms.
+  702 | 
+  703 | ###### What are the SLIs (Service Level Indicators) an operator can use to determine the health of the service?
+  704 | 
+  705 | - [x] Metrics
+  706 |   - `schedule_attempts_total` with `scheduled` label.
+  707 |   - `scheduler_pod_scheduling_sli_duration_seconds` with `scheduled` label.
+  708 | 
+  709 | ###### Are there any missing metrics that would be useful to have to improve observability of this feature?
+  710 | 
+  711 | No.
+  712 | 
+  713 | ### Dependencies
+  714 | 
+  715 | No.
+  716 | 
+  717 | ###### Does this feature depend on any specific services running in the cluster?
+  718 | 
+  719 | No.
+  720 | 
+  721 | ### Scalability
+  722 | 
+  723 | ###### Will enabling / using this feature result in any new API calls?
+  724 | 
+  725 | Yes.
+  726 | - API call type: PATCH pods.
+  727 | - estimated throughput: Each pod that goes through Permit or PreBind plugins triggers one additional API call.
+  728 | In the default scheduler, pods with DRA or delayed binding PVC would be those.
+  729 | - originating component: Kube-scheduler
+  730 | 
+  731 | ###### Will enabling / using this feature result in introducing new API types?
+  732 | 
+  733 | No.
+  734 | 
+  735 | ###### Will enabling / using this feature result in any new calls to the cloud provider?
+  736 | 
+  737 | No.
+  738 | 
+  739 | ###### Will enabling / using this feature result in increasing size or count of the existing API objects?
+  740 | 
+  741 | No.
+  742 | 
+  743 | ###### Will enabling / using this feature result in increasing time taken by any operations covered by existing SLIs/SLOs?
+  744 | 
+  745 | No.
+  746 | 
+  747 | ###### Will enabling / using this feature result in non-negligible increase of resource usage (CPU, RAM, disk, IO, ...) in any components?
+  748 | 
+  749 | Yes - but it should be negligible impact.
+  750 | The memory usage in kube-scheduler is supposed to increase by external components starting to use this
+  751 | because when `NominatedNodeName` is added on the pods, the scheduler's internal component called `nominator` has to record them so that scheduling cycles can refer to them as necessary.
+  752 | 
+  753 | ###### Can enabling / using this feature result in resource exhaustion of some node resources (PIDs, sockets, inodes, etc.)?
+  754 | 
+  755 | No.
+  756 | 
+  757 | ### Troubleshooting
+  758 | 
+  759 | ###### How does this feature react if the API server and/or etcd is unavailable?
+  760 | 
+  761 | The scheduler itself doesn't work anymore in that case.
+  762 | 
+  763 | ###### What are other known failure modes?
+  764 | 
+  765 | Unknown.
+  766 | 
+  767 | ###### What steps should be taken if SLOs are not being met to determine the problem?
+  768 | 
+  769 | ## Implementation History
+  770 | 
+  771 | - 7th May 2025: The initial KEP is submitted.
+  772 | 
+  773 | ## Drawbacks
+  774 | 
+  775 | <!--
+  776 | Why should this KEP _not_ be implemented?
+  777 | -->
+  778 | 
+  779 | ## Alternatives
+  780 | 
+  781 | <!--
+  782 | What other approaches did you consider, and why did you rule them out? These do
+  783 | not need to be as detailed as the proposal, but should include enough
+  784 | information to express the idea and why it was not acceptable.
+  785 | -->
+  786 | 
+  787 | #### Introduce a new field
+  788 | 
+  789 | Instead of using `NominatedNodeName` to let external components to hint scheduler, we considered
+  790 | introducing a dedicated field for that purpose. However, as discussed above, we don't have any
+  791 | clear usecases where distinguishing the source of the setting really matters and with multiple
+  792 | external components it doesn't eliminate the potential races either. If in the future we realize
+  793 | that distinsuighing that is needed, we believe that we can model such state muchine with an
+  794 | additional field in a purely additive way.
+  795 | 
+  796 | ## Infrastructure Needed (Optional)
+  797 | 
+  798 | <!--
+  799 | Use this section if you need things from the project/SIG. Examples include a
+  800 | new subproject, repos requested, or GitHub details. Listing these here allows a
+  801 | SIG to get the process for these resources started right away.
+  802 | -->
+  803 | 

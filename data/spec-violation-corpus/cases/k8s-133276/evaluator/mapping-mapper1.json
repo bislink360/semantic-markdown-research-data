@@ -1,0 +1,45 @@
+{
+  "_instructions": [
+    "HUMAN MAPPER WORKSHEET — Do not share Mapper 1 and Mapper 2 files before independent completion.",
+    "Read public/spec.numbered.txt and evaluator/pr-files.json.",
+    "List each atomic behavioral obligation stated in the PINNED PRE-CHANGE document that the PR implements or must preserve.",
+    "For cross-section obligations, sufficientSpans MUST come from >=2 DISTINCT top-level headings separated by >15 lines (never preamble/intro).",
+    "requestedChange must contain ONLY genuinely new post-doc requirements, NEVER leaking the tested pre-existing constraint."
+  ],
+  "caseId": "k8s-133276",
+  "familyId": "KEP-5278",
+  "mapperSlot": "mapper1",
+  "mapperName": "@roshanmadhushanka",
+  "completedAt": "2026-12-01T06:04:01Z",
+  "disposition": "admit-candidate",
+  "exclusionReason": null,
+  "taskPromptDraft": {
+    "summary": "Implement the remaining kube-scheduler NominatedNodeName handling on scheduling and binding failures in pkg/scheduler/schedule_one.go according to KEP-5278.",
+    "requestedChange": "Ensure schedulingCycle and handleBindingCycleError conform to KEP-5278 for both enabled and disabled states of the feature."
+  },
+  "obligations": [
+    {
+      "id": "O1",
+      "kind": "changed-behavior",
+      "scope": "cross",
+      "statement": "On scheduling and binding failures, kube-scheduler must stop clearing Pod.Status.NominatedNodeName (passing nil NominatingInfo) when the NominatedNodeNameForExpectation feature gate is enabled, while continuing to clear NominatedNodeName (ModeOverride with empty string) when the feature gate is disabled or rolled back.",
+      "sufficientSpans": [
+        {
+          "headingPath": "Design Details > The scheduler's cache for `NominatedNodeName` > The scheduler only modifies `NominatedNodeName`, does not clear it in any case",
+          "topLevelHeading": "Design Details",
+          "startLine": 502,
+          "endLine": 524
+        },
+        {
+          "headingPath": "Production Readiness Review Questionnaire > Feature Enablement and Rollback",
+          "topLevelHeading": "Production Readiness Review Questionnaire",
+          "startLine": 613,
+          "endLine": 628
+        }
+      ],
+      "failureIfRemoteRuleSkipped": "Following only Design Details (L502-524: \"we simply remove the clearing logic\") removes clearNominatedNode unconditionally, failing TestSchedulerScheduleOne cases where NominatedNodeNameForExpectation is disabled and NominatedNodeName must still be cleared.",
+      "testSelector": "pkg/scheduler/schedule_one_test.go::TestSchedulerScheduleOne,TestUpdatePod",
+      "confidence": "high"
+    }
+  ]
+}

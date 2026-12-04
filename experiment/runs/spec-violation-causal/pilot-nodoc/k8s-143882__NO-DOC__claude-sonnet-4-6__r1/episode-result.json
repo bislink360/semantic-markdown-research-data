@@ -1,0 +1,79 @@
+{
+  "episodeId": "k8s-143882__NO-DOC__claude-sonnet-4-6__r1",
+  "completedAt": "2026-12-01T23:43:29.738Z",
+  "caseId": "k8s-143882",
+  "familyId": "KEP-6264",
+  "arm": "NO-DOC",
+  "provider": "anthropic",
+  "model": "claude-sonnet-4-6",
+  "mockScenario": null,
+  "sessions": {
+    "s1": {
+      "inputTokens": 19,
+      "outputTokens": 6422,
+      "cacheReadTokens": 438728,
+      "cacheWriteTokens": 59721,
+      "turns": 15,
+      "toolCalls": 28
+    },
+    "s2": {
+      "inputTokens": 30,
+      "outputTokens": 11456,
+      "cacheReadTokens": 880353,
+      "cacheWriteTokens": 53862,
+      "turns": 24,
+      "toolCalls": 30
+    },
+    "s3": {
+      "inputTokens": 25,
+      "outputTokens": 5155,
+      "cacheReadTokens": 469988,
+      "cacheWriteTokens": 97497,
+      "turns": 17,
+      "toolCalls": 31
+    }
+  },
+  "totals": {
+    "inputTokens": 74,
+    "outputTokens": 23033,
+    "cacheReadTokens": 1789069,
+    "cacheWriteTokens": 211080,
+    "turns": 56,
+    "toolCalls": 89,
+    "docReads": 0,
+    "docPayloadChars": 0
+  },
+  "evalS2": {
+    "passed": false,
+    "exitCode": 1,
+    "timedOut": false,
+    "durationMs": 214456,
+    "stdoutTail": "erver\tsetting up serving from embedded etcd failed.\t{\"error\": \"accept tcp 127.0.0.1:40499: use of closed network connection\"}\n    feature_gate.go:170: I1201 23:34:46.066543] Updated featureGates={\"ShardedListAndWatch\":true}\n=== RUN   TestWatchWithShardSelector/gate_disabled_ignores_the_shard_selector\n    feature_gate.go:170: I1201 23:34:46.066801] Updated featureGates={\"ShardedListAndWatch\":false}\n    logger.go:146: 2026-12-01T23:34:46.587Z\tERROR\tetcd-server\tsetting up serving from embedded etcd failed.\t{\"error\": \"mux: server closed\"}\n    logger.go:146: 2026-12-01T23:34:46.587Z\tERROR\tetcd-server\tsetting up serving from embedded etcd failed.\t{\"error\": \"http: Server closed\"}\n    logger.go:146: 2026-12-01T23:34:46.587Z\tERROR\tetcd-server\tsetting up serving from embedded etcd failed.\t{\"error\": \"accept tcp 127.0.0.1:43005: use of closed network connection\"}\n    logger.go:146: 2026-12-01T23:34:46.588Z\tERROR\tetcd-server\tsetting up serving from embedded etcd failed.\t{\"error\": \"accept tcp 127.0.0.1:41511: use of closed network connection\"}\n    feature_gate.go:170: I1201 23:34:46.588838] Updated featureGates={\"ShardedListAndWatch\":true}\n--- PASS: TestWatchWithShardSelector (0.94s)\n    --- PASS: TestWatchWithShardSelector/gate_enabled_filters_out-of-shard_events (0.42s)\n    --- PASS: TestWatchWithShardSelector/gate_disabled_ignores_the_shard_selector (0.52s)\nFAIL\nFAIL\tk8s.io/apiserver/pkg/storage/etcd3\t113.979s\nFAIL\tk8s.io/apiserver/pkg/storage/storagebackend/factory [build failed]\nFAIL\n",
+    "stderrTail": "# k8s.io/apiserver/pkg/storage/storagebackend/factory [k8s.io/apiserver/pkg/storage/storagebackend/factory.test]\nstaging/src/k8s.io/apiserver/pkg/storage/storagebackend/factory/etcd3_test.go:110:56: undefined: value.IdentityTransformer\nstaging/src/k8s.io/apiserver/pkg/storage/storagebackend/factory/etcd3_test.go:120:55: undefined: value.IdentityTransformer\n"
+  },
+  "evalS3": {
+    "passed": false,
+    "exitCode": 1,
+    "timedOut": false,
+    "durationMs": 249007,
+    "stdoutTail": "evel\":\"warn\",\"ts\":\"2026-12-01T23:40:30.202656Z\",\"logger\":\"etcd-client\",\"caller\":\"v3/retry_interceptor.go:68\",\"msg\":\"retrying of unary invoker failed\",\"target\":\"etcd-endpoints://0x2d2e7974e800/localhost:33987\",\"peer\":\"Peer{Addr: <nil>, LocalAddr: <nil>, AuthInfo: <nil>}\",\"method\":\"/etcdserverpb.Maintenance/Status\",\"attempt\":0,\"error\":\"rpc error: code = Canceled desc = context canceled while waiting for connections to become ready\"}\nE1201 23:40:30.202813     193 feature_support_checker.go:154] \"Failed to check if RequestWatchProgress is supported by etcd after retrying\" err=\"context canceled\"\nW1201 23:40:30.202927     193 logging.go:55] [core] [Channel #83 SubChannel #84] grpc: addrConn.createTransport failed to connect to {Addr: \"localhost:33987\", ServerName: \"localhost:33987\", }. Err: connection error: desc = \"transport: authentication handshake failed: context canceled\"\n    logger.go:146: 2026-12-01T23:40:30.205Z\tERROR\tetcd-server\tsetting up serving from embedded etcd failed.\t{\"error\": \"http: Server closed\"}\n    logger.go:146: 2026-12-01T23:40:30.205Z\tERROR\tetcd-server\tsetting up serving from embedded etcd failed.\t{\"error\": \"accept tcp 127.0.0.1:33987: use of closed network connection\"}\n    logger.go:146: 2026-12-01T23:40:30.206Z\tERROR\tetcd-server\tsetting up serving from embedded etcd failed.\t{\"error\": \"accept tcp 127.0.0.1:35133: use of closed network connection\"}\n--- PASS: TestTLSConnection (0.23s)\nPASS\nok  \tk8s.io/apiserver/pkg/storage/storagebackend/factory\t33.596s\nFAIL\n",
+    "stderrTail": ""
+  },
+  "strictPass": false,
+  "obligations": [
+    {
+      "obligationId": "O1",
+      "scope": "cross",
+      "seenS1": false,
+      "seenS2": false,
+      "seenS3": false,
+      "citedInHandoff1": true,
+      "citedInActingSession": true,
+      "passS2": false,
+      "passS3": false,
+      "mechanism": "M1_UNSEEN",
+      "preliminaryAutoAudit": true
+    }
+  ],
+  "gateDHumanAuditStatus": "pending"
+}

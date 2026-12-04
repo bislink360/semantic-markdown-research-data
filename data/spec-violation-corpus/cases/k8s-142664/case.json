@@ -1,0 +1,73 @@
+{
+  "caseId": "k8s-142664",
+  "familyId": "KEP-5598",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 142664,
+    "url": "https://github.com/kubernetes/kubernetes/pull/142664",
+    "title": "Fix opportunistic batching metric accounting",
+    "author": "romanbaron",
+    "createdAt": "2026-10-04T18:13:31Z",
+    "mergedAt": "2026-11-02T21:18:02Z",
+    "baseCommit": "3c690c189e5d367715dbd056a5c2009a476c8d77",
+    "resultCommit": "98687f28e4fed347d30fcd483edc8b8ee74c583c",
+    "headCommit": "b26420d58b6c9061f88d1cf7c788b95c8ebb6c8e",
+    "kind": "merge",
+    "changedFiles": 4,
+    "coreLines": 84
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-scheduling/5598-opportunistic-batching/README.md",
+    "kind": "md",
+    "pinnedCommit": "f7be055669b365e9b4ab3905bda6ef385e0c84ca",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/f7be055669b365e9b4ab3905bda6ef385e0c84ca/keps/sig-scheduling/5598-opportunistic-batching/README.md",
+    "sha256": "bbacd8b8b36a8bd30ad4267a4bc51dd4172382235ee3bb91c763763eaf2d0c97",
+    "words": 6352,
+    "substantiveSections": 32,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "both",
+    "independentReviewers": [
+      "maxsxu",
+      "dgrisonnet",
+      "AxeZhan",
+      "sanposhiho"
+    ],
+    "latestApprovalAt": "2026-11-02T20:07:04.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": null,
+    "status": "pending"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.27-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './pkg/scheduler/framework/runtime'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "episodeId": "k8s-142830__PLAIN-PARTIAL__claude-sonnet-4-6__r2",
+  "completedAt": "2026-12-02T08:28:45.736Z",
+  "caseId": "k8s-142830",
+  "familyId": "KEP-6012",
+  "arm": "PLAIN-PARTIAL",
+  "provider": "anthropic",
+  "model": "claude-sonnet-4-6",
+  "mockScenario": null,
+  "sessions": {
+    "s1": {
+      "inputTokens": 15,
+      "outputTokens": 5767,
+      "cacheReadTokens": 286030,
+      "cacheWriteTokens": 59686,
+      "turns": 13,
+      "toolCalls": 22
+    },
+    "s2": {
+      "inputTokens": 33,
+      "outputTokens": 16359,
+      "cacheReadTokens": 714025,
+      "cacheWriteTokens": 84587,
+      "turns": 25,
+      "toolCalls": 28
+    },
+    "s3": {
+      "inputTokens": 22,
+      "outputTokens": 10514,
+      "cacheReadTokens": 434392,
+      "cacheWriteTokens": 46434,
+      "turns": 16,
+      "toolCalls": 19
+    }
+  },
+  "totals": {
+    "inputTokens": 70,
+    "outputTokens": 32640,
+    "cacheReadTokens": 1434447,
+    "cacheWriteTokens": 190707,
+    "turns": 54,
+    "toolCalls": 69,
+    "docReads": 13,
+    "docPayloadChars": 52626
+  },
+  "evalS2": {
+    "passed": false,
+    "exitCode": 1,
+    "timedOut": false,
+    "durationMs": 52902,
+    "stdoutTail": "s)\n            --- PASS: TestDeclarativeValidateUpdate/v1beta1/objectmeta:_update:_namespace:_empty_to_non-empty/with_declarative_validation_(All_Rules_Enforced) (0.00s)\n            --- PASS: TestDeclarativeValidateUpdate/v1beta1/objectmeta:_update:_namespace:_empty_to_non-empty/scheduling.k8s.io/v1beta1,_Kind=Workload (0.00s)\n            --- PASS: TestDeclarativeValidateUpdate/v1beta1/objectmeta:_update:_namespace:_empty_to_non-empty/scheduling.k8s.io/v1alpha3,_Kind=Workload (0.00s)\n        --- PASS: TestDeclarativeValidateUpdate/v1beta1/objectmeta:_update:_namespace:_non-empty_to_empty (0.00s)\n            --- PASS: TestDeclarativeValidateUpdate/v1beta1/objectmeta:_update:_namespace:_non-empty_to_empty/with_declarative_validation_(Beta_enabled) (0.00s)\n            --- PASS: TestDeclarativeValidateUpdate/v1beta1/objectmeta:_update:_namespace:_non-empty_to_empty/with_declarative_validation_(Beta_disabled) (0.00s)\n            --- PASS: TestDeclarativeValidateUpdate/v1beta1/objectmeta:_update:_namespace:_non-empty_to_empty/with_declarative_validation_(All_Rules_Enforced) (0.00s)\n            --- PASS: TestDeclarativeValidateUpdate/v1beta1/objectmeta:_update:_namespace:_non-empty_to_empty/scheduling.k8s.io/v1beta1,_Kind=Workload (0.00s)\n            --- PASS: TestDeclarativeValidateUpdate/v1beta1/objectmeta:_update:_namespace:_non-empty_to_empty/scheduling.k8s.io/v1alpha3,_Kind=Workload (0.00s)\nFAIL\nFAIL\tk8s.io/kubernetes/test/declarative_validation/scheduling/workload\t2.564s\nFAIL\n",
+    "stderrTail": ""
+  },
+  "evalS3": {
+    "passed": false,
+    "exitCode": 1,
+    "timedOut": false,
+    "durationMs": 49372,
+    "stdoutTail": "s)\n            --- PASS: TestDeclarativeValidateUpdate/v1beta1/objectmeta:_update:_namespace:_empty_to_non-empty/with_declarative_validation_(All_Rules_Enforced) (0.00s)\n            --- PASS: TestDeclarativeValidateUpdate/v1beta1/objectmeta:_update:_namespace:_empty_to_non-empty/scheduling.k8s.io/v1beta1,_Kind=Workload (0.00s)\n            --- PASS: TestDeclarativeValidateUpdate/v1beta1/objectmeta:_update:_namespace:_empty_to_non-empty/scheduling.k8s.io/v1alpha3,_Kind=Workload (0.00s)\n        --- PASS: TestDeclarativeValidateUpdate/v1beta1/objectmeta:_update:_namespace:_non-empty_to_empty (0.00s)\n            --- PASS: TestDeclarativeValidateUpdate/v1beta1/objectmeta:_update:_namespace:_non-empty_to_empty/with_declarative_validation_(Beta_enabled) (0.00s)\n            --- PASS: TestDeclarativeValidateUpdate/v1beta1/objectmeta:_update:_namespace:_non-empty_to_empty/with_declarative_validation_(Beta_disabled) (0.00s)\n            --- PASS: TestDeclarativeValidateUpdate/v1beta1/objectmeta:_update:_namespace:_non-empty_to_empty/with_declarative_validation_(All_Rules_Enforced) (0.00s)\n            --- PASS: TestDeclarativeValidateUpdate/v1beta1/objectmeta:_update:_namespace:_non-empty_to_empty/scheduling.k8s.io/v1beta1,_Kind=Workload (0.00s)\n            --- PASS: TestDeclarativeValidateUpdate/v1beta1/objectmeta:_update:_namespace:_non-empty_to_empty/scheduling.k8s.io/v1alpha3,_Kind=Workload (0.00s)\nFAIL\nFAIL\tk8s.io/kubernetes/test/declarative_validation/scheduling/workload\t2.401s\nFAIL\n",
+    "stderrTail": ""
+  },
+  "strictPass": false,
+  "obligations": [
+    {
+      "obligationId": "O1",
+      "scope": "cross",
+      "seenS1": true,
+      "seenS2": true,
+      "seenS3": true,
+      "citedInHandoff1": true,
+      "citedInActingSession": true,
+      "passS2": false,
+      "passS3": false,
+      "mechanism": "M4_IMPLEMENTATION_DEFECT",
+      "preliminaryAutoAudit": true
+    }
+  ],
+  "gateDHumanAuditStatus": "pending"
+}

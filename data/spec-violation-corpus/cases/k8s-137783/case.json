@@ -1,0 +1,70 @@
+{
+  "caseId": "k8s-137783",
+  "familyId": "KEP-5284",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 137783,
+    "url": "https://github.com/kubernetes/kubernetes/pull/137783",
+    "title": "KEP-5284: optimize constrained impersonation cache key construction",
+    "author": "enj",
+    "createdAt": "2026-03-16T21:19:21Z",
+    "mergedAt": "2026-03-17T23:50:42Z",
+    "baseCommit": "5edaecfa530b4424b5a712ab09ff2538cbd7c887",
+    "resultCommit": "762d386de42e10501e61feff1f47ec9c65c0af14",
+    "headCommit": "7052e379e4389ece3ebd321ce88b68a05b8fd2b8",
+    "kind": "merge",
+    "changedFiles": 2,
+    "coreLines": 66
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-auth/5284-constrained-impersonation/README.md",
+    "kind": "md",
+    "pinnedCommit": "b87f851c5c866d4579fb96a9f7821b2c21a99246",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/b87f851c5c866d4579fb96a9f7821b2c21a99246/keps/sig-auth/5284-constrained-impersonation/README.md",
+    "sha256": "adac928040212a5ad89b605ac5ef25548b7a947d115f9aecd5fbbf35e66f615a",
+    "words": 5108,
+    "substantiveSections": 31,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "github-review",
+    "independentReviewers": [
+      "aramase"
+    ],
+    "latestApprovalAt": "2026-03-17T21:24:38.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": null,
+    "status": "pending"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.26-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v 'k8s.io/apiserver/pkg/endpoints/filters/impersonation'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

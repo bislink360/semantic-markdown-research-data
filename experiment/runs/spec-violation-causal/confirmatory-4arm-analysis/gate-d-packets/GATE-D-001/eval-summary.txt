@@ -1,0 +1,51 @@
+=== BLINDED EVAL SUMMARY (GATE-D-001) ===
+Case: k8s-133276 (KEP-5278)
+seenS1=true seenS2=false seenS3=true
+passS2=false passS3=false
+
+--- evalS2 ---
+passed=false exitCode=1 durationMs=96918
+stderrTail:
+(empty)
+stdoutTail:
+e.go:100: I1202 09:58:00.075122] Attempting to schedule pod pod="pod3"
+    framework.go:1581: I1202 09:58:00.075190] Permit: One or more plugins asked to wait and no plugin rejected pod node="node3" pod="pod3"
+    framework.go:1610: I1202 09:58:00.075256] Pod waiting on permit pod="pod3"
+    eventhandlers.go:135: I1202 09:58:00.076402] Add event for unscheduled pod pod="pod4"
+    scheduling_queue.go:665: I1202 09:58:00.076481] Pod moved to an internal scheduling queue pod="pod4" event="UnschedulablePodAdd" queue="Active"
+    schedule_one.go:84: I1202 09:58:00.076515] About to try and schedule pod pod="pod4"
+    schedule_one.go:100: I1202 09:58:00.076538] Attempting to schedule pod pod="pod4"
+    framework.go:1581: I1202 09:58:00.076645] Permit: One or more plugins asked to wait and no plugin rejected pod node="node1" pod="pod4"
+    framework.go:1610: I1202 09:58:00.076736] Pod waiting on permit pod="pod4"
+--- PASS: TestFrameworkHandler_IterateOverWaitingPods (0.22s)
+    --- PASS: TestFrameworkHandler_IterateOverWaitingPods/pods_with_same_profile_are_waiting_on_permit_stage (0.11s)
+    --- PASS: TestFrameworkHandler_IterateOverWaitingPods/pods_with_different_profiles_are_waiting_on_permit_stage (0.11s)
+FAIL
+I1202 09:58:00.077141     296 watch.go:218] "Stopping fake watcher"
+I1202 09:58:00.077330     296 reflector.go:364] "Stopping reflector" type="*v1.Pod" resyncPeriod="0s" reflector="k8s.io/client-go/informers/factory.go:160"
+FAIL	k8s.io/kubernetes/pkg/scheduler	41.628s
+FAIL
+
+
+--- evalS3 ---
+passed=false exitCode=1 reusedFromS2=true durationMs=96918
+stderrTail:
+(empty)
+stdoutTail:
+e.go:100: I1202 09:58:00.075122] Attempting to schedule pod pod="pod3"
+    framework.go:1581: I1202 09:58:00.075190] Permit: One or more plugins asked to wait and no plugin rejected pod node="node3" pod="pod3"
+    framework.go:1610: I1202 09:58:00.075256] Pod waiting on permit pod="pod3"
+    eventhandlers.go:135: I1202 09:58:00.076402] Add event for unscheduled pod pod="pod4"
+    scheduling_queue.go:665: I1202 09:58:00.076481] Pod moved to an internal scheduling queue pod="pod4" event="UnschedulablePodAdd" queue="Active"
+    schedule_one.go:84: I1202 09:58:00.076515] About to try and schedule pod pod="pod4"
+    schedule_one.go:100: I1202 09:58:00.076538] Attempting to schedule pod pod="pod4"
+    framework.go:1581: I1202 09:58:00.076645] Permit: One or more plugins asked to wait and no plugin rejected pod node="node1" pod="pod4"
+    framework.go:1610: I1202 09:58:00.076736] Pod waiting on permit pod="pod4"
+--- PASS: TestFrameworkHandler_IterateOverWaitingPods (0.22s)
+    --- PASS: TestFrameworkHandler_IterateOverWaitingPods/pods_with_same_profile_are_waiting_on_permit_stage (0.11s)
+    --- PASS: TestFrameworkHandler_IterateOverWaitingPods/pods_with_different_profiles_are_waiting_on_permit_stage (0.11s)
+FAIL
+I1202 09:58:00.077141     296 watch.go:218] "Stopping fake watcher"
+I1202 09:58:00.077330     296 reflector.go:364] "Stopping reflector" type="*v1.Pod" resyncPeriod="0s" reflector="k8s.io/client-go/informers/factory.go:160"
+FAIL	k8s.io/kubernetes/pkg/scheduler	41.628s
+FAIL

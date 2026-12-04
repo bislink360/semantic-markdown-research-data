@@ -1,0 +1,100 @@
+diff --git a/cmd/kubelet/app/options/options.go b/cmd/kubelet/app/options/options.go
+index 40720a96..be949822 100644
+--- a/cmd/kubelet/app/options/options.go
++++ b/cmd/kubelet/app/options/options.go
+@@ -500,8 +500,8 @@ func AddKubeletConfigFlags(mainfs *pflag.FlagSet, c *kubeletconfigapi.KubeletCon
+ 	fs.StringVar(&c.TopologyManagerScope, "topology-manager-scope", c.TopologyManagerScope, "Scope to which topology hints applied. Topology Manager collects hints from Hint Providers and applies them to defined scope to ensure the pod admission. Possible values: 'container', 'pod'.")
+ 	fs.Var(cliflag.NewMapStringString(&c.TopologyManagerPolicyOptions), "topology-manager-policy-options", "A set of key=value Topology Manager policy options to use, to fine tune their behaviour. If not supplied, keep the default behaviour.")
+ 	// Node Allocatable Flags
+-	fs.Var(cliflag.NewMapStringString(&c.SystemReserved), "system-reserved", "A set of ResourceName=ResourceQuantity (e.g. cpu=200m,memory=500Mi,ephemeral-storage=1Gi,pid=1000) pairs that describe resources reserved for non-kubernetes components. Currently only cpu, memory, pid and local ephemeral storage for root file system are supported. See https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/ for more detail. [default=none]")
+-	fs.Var(cliflag.NewMapStringString(&c.KubeReserved), "kube-reserved", "A set of ResourceName=ResourceQuantity (e.g. cpu=200m,memory=500Mi,ephemeral-storage=1Gi,pid=1000) pairs that describe resources reserved for kubernetes system components. Currently only cpu, memory, pid and local ephemeral storage for root file system are supported. See https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/ for more detail. [default=none]")
++	fs.Var(cliflag.NewMapStringString(&c.SystemReserved), "system-reserved", "A set of ResourceName=ResourceQuantity (e.g. cpu=200m,memory=500Mi,ephemeral-storage=1Gi,pid=1000,hugepages-2Mi=512Mi) pairs that describe resources reserved for non-kubernetes components. Currently cpu, memory, pid, local ephemeral storage for root file system, and hugepages are supported. See https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/ for more detail. [default=none]")
++	fs.Var(cliflag.NewMapStringString(&c.KubeReserved), "kube-reserved", "A set of ResourceName=ResourceQuantity (e.g. cpu=200m,memory=500Mi,ephemeral-storage=1Gi,pid=1000,hugepages-2Mi=512Mi) pairs that describe resources reserved for kubernetes system components. Currently cpu, memory, pid, local ephemeral storage for root file system, and hugepages are supported. See https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/ for more detail. [default=none]")
+ 	fs.StringSliceVar(&c.EnforceNodeAllocatable, "enforce-node-allocatable", c.EnforceNodeAllocatable, "A comma separated list of levels of node allocatable enforcement to be enforced by kubelet. Acceptable options are 'none', 'pods', 'system-reserved', 'system-reserved-compressible', 'kube-reserved' and 'kube-reserved-compressible'. If any of the latter four options are specified, '--system-reserved-cgroup' and '--kube-reserved-cgroup' must also be set, respectively. If 'none' is specified, no additional options should be set. See https://kubernetes.io/docs/tasks/administer-cluster/reserve-compute-resources/ for more details.")
+ 	fs.StringVar(&c.SystemReservedCgroup, "system-reserved-cgroup", c.SystemReservedCgroup, "Absolute name of the top level cgroup that is used to manage non-kubernetes components for which compute resources were reserved via '--system-reserved' flag. Ex. '/system-reserved'. [default='']")
+ 	fs.StringVar(&c.KubeReservedCgroup, "kube-reserved-cgroup", c.KubeReservedCgroup, "Absolute name of the top level cgroup that is used to manage kubernetes components for which compute resources were reserved via '--kube-reserved' flag. Ex. '/kube-reserved'. [default='']")
+diff --git a/cmd/kubelet/app/server.go b/cmd/kubelet/app/server.go
+index dcd25b1d..5bd764bb 100644
+--- a/cmd/kubelet/app/server.go
++++ b/cmd/kubelet/app/server.go
+@@ -95,6 +95,7 @@ import (
+ 	kubeletconfigv1beta1 "k8s.io/kubelet/config/v1beta1"
+ 	"k8s.io/kubernetes/cmd/kubelet/app/options"
+ 	"k8s.io/kubernetes/pkg/api/legacyscheme"
++	v1helper "k8s.io/kubernetes/pkg/apis/core/v1/helper"
+ 	"k8s.io/kubernetes/pkg/capabilities"
+ 	"k8s.io/kubernetes/pkg/credentialprovider"
+ 	"k8s.io/kubernetes/pkg/features"
+@@ -1415,9 +1416,11 @@ func parseResourceList(m map[string]string) (v1.ResourceList, error) {
+ 	}
+ 	rl := make(v1.ResourceList)
+ 	for k, v := range m {
+-		switch v1.ResourceName(k) {
++		rName := v1.ResourceName(k)
++		switch {
+ 		// CPU, memory, local storage, and PID resources are supported.
+-		case v1.ResourceCPU, v1.ResourceMemory, v1.ResourceEphemeralStorage, pidlimit.PIDs:
++		case rName == v1.ResourceCPU, rName == v1.ResourceMemory,
++			rName == v1.ResourceEphemeralStorage, rName == pidlimit.PIDs:
+ 			q, err := resource.ParseQuantity(v)
+ 			if err != nil {
+ 				return nil, fmt.Errorf("failed to parse quantity %q for %q resource: %w", v, k, err)
+@@ -1425,7 +1428,7 @@ func parseResourceList(m map[string]string) (v1.ResourceList, error) {
+ 			if q.Sign() == -1 {
+ 				return nil, fmt.Errorf("resource quantity for %q cannot be negative: %v", k, v)
+ 			}
+-			if v1.ResourceName(k) == v1.ResourceCPU {
++			if rName == v1.ResourceCPU {
+ 				// Round to the nearest milli while micro-cores fit an int64, where
+ 				// micro+500 used to wrap into a negative reservation. Past that the
+ 				// value is kept as parsed, so the cutoff is a step, not a no-op.
+@@ -1437,7 +1440,19 @@ func parseResourceList(m map[string]string) (v1.ResourceList, error) {
+ 					q.SetMilli(milli)
+ 				}
+ 			}
+-			rl[v1.ResourceName(k)] = q
++			rl[rName] = q
++		case v1helper.IsHugePageResourceName(rName):
++			q, err := resource.ParseQuantity(v)
++			if err != nil {
++				return nil, fmt.Errorf("failed to parse quantity %q for %q resource: %w", v, k, err)
++			}
++			if q.Sign() == -1 {
++				return nil, fmt.Errorf("resource quantity for %q cannot be negative: %v", k, v)
++			}
++			if !isHugePageResourceValueDivisible(rName, q) {
++				return nil, fmt.Errorf("resource quantity for %q must be divisible by page size: %v", k, v)
++			}
++			rl[rName] = q
+ 		default:
+ 			return nil, fmt.Errorf("cannot reserve %q resource", k)
+ 		}
+@@ -1445,6 +1460,28 @@ func parseResourceList(m map[string]string) (v1.ResourceList, error) {
+ 	return rl, nil
+ }
+ 
++// isHugePageResourceValueDivisible returns true if the quantity is an integer
++// multiple of the hugepage size encoded in the resource name.
++// A quantity of zero is considered divisible (0 % pageSize == 0).
++// Returns false if the page size cannot be parsed or is not a positive whole number of bytes.
++func isHugePageResourceValueDivisible(name v1.ResourceName, quantity resource.Quantity) bool {
++	pageSize, err := v1helper.HugePageSizeFromResourceName(name)
++	if err != nil {
++		return false
++	}
++	milli, ok := pageSize.AsMilliInt64()
++	if pageSize.Sign() <= 0 || !ok || milli%1000 != 0 {
++		return false
++	}
++	// milli is a positive multiple of 1000, so this is the page size in whole bytes.
++	size := milli / 1000
++	value, ok := quantity.AsScaledInt64(0)
++	if !ok {
++		return false
++	}
++	return value%size == 0
++}
++
+ func newTracerProvider(s *options.KubeletServer) (oteltrace.TracerProvider, error) {
+ 	if s.KubeletConfiguration.Tracing == nil {
+ 		return noopoteltrace.NewTracerProvider(), nil

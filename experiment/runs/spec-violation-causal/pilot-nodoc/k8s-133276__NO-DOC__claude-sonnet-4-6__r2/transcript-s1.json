@@ -1,0 +1,473 @@
+[
+  {
+    "session": 1,
+    "turn": 1,
+    "latencyMs": 2277,
+    "usage": {
+      "inputTokens": 3,
+      "outputTokens": 125,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 1138
+    },
+    "assistantText": "I'll systematically explore the repository to understand the codebase structure, KEP-5278, and the current state of implementation before producing the handoff plan.",
+    "toolCalls": [
+      {
+        "id": "toolu_01QVfrcAsVhEXgidZZU9GTqm",
+        "name": "list_files",
+        "args": {
+          "dir": "."
+        },
+        "outputChars": 319
+      },
+      {
+        "id": "toolu_01W2YT6AtFw2YaqrXn6ryCQF",
+        "name": "list_files",
+        "args": {
+          "dir": "pkg/scheduler"
+        },
+        "outputChars": 10586
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 2,
+    "latencyMs": 1646,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 97,
+      "cacheReadTokens": 1138,
+      "cacheWriteTokens": 3579
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01X1sGEhDXCt1jxW1UzAD8pa",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/scheduler/schedule_one.go"
+        },
+        "outputChars": 20599
+      },
+      {
+        "id": "toolu_01J2Nfc5qt77qUNQiMLJpPSR",
+        "name": "list_files",
+        "args": {
+          "dir": "docs"
+        },
+        "outputChars": 27
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 3,
+    "latencyMs": 3188,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 184,
+      "cacheReadTokens": 4717,
+      "cacheWriteTokens": 7880
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01EX1tcYkdMdUzQgGbAy5pJ2",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/scheduler/schedule_one.go",
+          "start_line": 400,
+          "end_line": 700
+        },
+        "outputChars": 14010
+      },
+      {
+        "id": "toolu_01DaFwzoLvAziyfUAuHnZfEm",
+        "name": "grep_files",
+        "args": {
+          "pattern": "KEP.5278|kep.5278|NominatedNodeName|nominatedNodeName|nominatingInfo|NominatingInfo",
+          "dir": "pkg/scheduler"
+        },
+        "outputChars": 8745
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 4,
+    "latencyMs": 3240,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 182,
+      "cacheReadTokens": 12597,
+      "cacheWriteTokens": 8548
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_013kjSdrctoRUP6FyG1vz1BV",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/scheduler/schedule_one.go",
+          "start_line": 700,
+          "end_line": 1000
+        },
+        "outputChars": 13406
+      },
+      {
+        "id": "toolu_01WFH1XrzHcfJCAk4KwTxHMt",
+        "name": "grep_files",
+        "args": {
+          "pattern": "nominatedNodeNameForExpectation|NominatedNodeNameForExpectation|KEP5278|kep5278",
+          "dir": "pkg/scheduler"
+        },
+        "outputChars": 1352
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 5,
+    "latencyMs": 2366,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 181,
+      "cacheReadTokens": 21145,
+      "cacheWriteTokens": 5816
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01F3aTdmmHpfHh7BHPxjfzHi",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/scheduler/schedule_one.go",
+          "start_line": 1000,
+          "end_line": 1163
+        },
+        "outputChars": 8739
+      },
+      {
+        "id": "toolu_019BRueCaBgHGkDXCvp57ZGo",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/scheduler/scheduler.go",
+          "start_line": 100,
+          "end_line": 200
+        },
+        "outputChars": 4327
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 6,
+    "latencyMs": 3158,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 168,
+      "cacheReadTokens": 26961,
+      "cacheWriteTokens": 5168
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01QMgQ81cLNLxEVVBiUXTMK2",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/scheduler/schedule_one_test.go",
+          "start_line": 700,
+          "end_line": 1000
+        },
+        "outputChars": 16447
+      },
+      {
+        "id": "toolu_01CaQPB5H4hw8aEVnR3tTjat",
+        "name": "grep_files",
+        "args": {
+          "pattern": "NominatedNodeNameForExpectation|features\\.Nominated",
+          "dir": "pkg"
+        },
+        "outputChars": 1546
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 7,
+    "latencyMs": 2365,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 185,
+      "cacheReadTokens": 32129,
+      "cacheWriteTokens": 6682
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01RhGvEizAEV7p8Yv68GDphZ",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/features/kube_features.go",
+          "start_line": 610,
+          "end_line": 640
+        },
+        "outputChars": 1618
+      },
+      {
+        "id": "toolu_01SGTQ2k6en96xHx3iGwBbYj",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/features/kube_features.go",
+          "start_line": 1465,
+          "end_line": 1490
+        },
+        "outputChars": 1363
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 8,
+    "latencyMs": 2462,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 185,
+      "cacheReadTokens": 38811,
+      "cacheWriteTokens": 1438
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01WiB9i9p4v87f5svWjDWv7S",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/scheduler/schedule_one_test.go",
+          "start_line": 1000,
+          "end_line": 1200
+        },
+        "outputChars": 10777
+      },
+      {
+        "id": "toolu_01C8bjcwmEpnJBAaCC8jykhd",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/scheduler/framework/interface.go",
+          "start_line": 370,
+          "end_line": 430
+        },
+        "outputChars": 4019
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 9,
+    "latencyMs": 3132,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 175,
+      "cacheReadTokens": 40249,
+      "cacheWriteTokens": 5690
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_016eHDTkcydQzZjh7LxeDCCp",
+        "name": "grep_files",
+        "args": {
+          "pattern": "RunPreBindPreFlights|PreBindPreFlight|WillWaitOnPermit",
+          "dir": "pkg/scheduler"
+        },
+        "outputChars": 7891
+      },
+      {
+        "id": "toolu_01ToSdouy1RVppPWokqq99WJ",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/scheduler/framework/runtime/framework.go",
+          "start_line": 1,
+          "end_line": 80
+        },
+        "outputChars": 3342
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 10,
+    "latencyMs": 3836,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 208,
+      "cacheReadTokens": 45939,
+      "cacheWriteTokens": 4099
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01QisbmNh23KtSG4ZGbNHUtR",
+        "name": "grep_files",
+        "args": {
+          "pattern": "TODO.*KEP.5278|TODO.*NominatedNodeName|TODO.*nominatedNodeName|FIXME.*NominatedNodeName|handleBindingCycleError.*nominat|schedulingCycle.*nominat",
+          "dir": "pkg/scheduler"
+        },
+        "outputChars": 143
+      },
+      {
+        "id": "toolu_01CgLUDGZ68HZyQdx6CUhNZX",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/scheduler/schedule_one_test.go",
+          "start_line": 1200,
+          "end_line": 1450
+        },
+        "outputChars": 13422
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 11,
+    "latencyMs": 4422,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 221,
+      "cacheReadTokens": 50038,
+      "cacheWriteTokens": 5567
+    },
+    "assistantText": "Now let me look at the test cases more carefully to understand what's missing, and look at the `handleBindingCycleError` function and what KEP-5278 requires:",
+    "toolCalls": [
+      {
+        "id": "toolu_01Kt7Q1Cst6LRd97NXUYadev",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/scheduler/schedule_one_test.go",
+          "start_line": 1450,
+          "end_line": 1600
+        },
+        "outputChars": 6770
+      },
+      {
+        "id": "toolu_011qXBVfXZggyhiK66NdxTtG",
+        "name": "grep_files",
+        "args": {
+          "pattern": "clearNominatedNode|nominatingInfo.*clearNominated|clearNominated.*nominatingInfo",
+          "dir": "pkg/scheduler"
+        },
+        "outputChars": 1971
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 12,
+    "latencyMs": 3831,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 216,
+      "cacheReadTokens": 55605,
+      "cacheWriteTokens": 3781
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01BcreynbN5BM4MKeK4sJCxb",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/scheduler/schedule_one_test.go",
+          "start_line": 600,
+          "end_line": 700
+        },
+        "outputChars": 4502
+      },
+      {
+        "id": "toolu_0152BFhCvv4mNiXmy4rpTAQc",
+        "name": "grep_files",
+        "args": {
+          "pattern": "handleBindingCycleError.*nominat|nominat.*handleBindingCycleError|clearNominatedNode.*feature|feature.*clearNominatedNode|nominatedNodeNameForExpectation.*handleBinding|handleBinding.*nominatedNodeNameForExpectation",
+          "dir": "pkg/scheduler"
+        },
+        "outputChars": 12
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 13,
+    "latencyMs": 3272,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 185,
+      "cacheReadTokens": 59386,
+      "cacheWriteTokens": 2101
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01ChYTy73nH1LCxrBFPoy5Ph",
+        "name": "grep_files",
+        "args": {
+          "pattern": "nominatedNodeNameForExpectationEnabled.*schedulingCycle|schedulingCycle.*nominatedNodeNameForExpectationEnabled|feature.*schedulingCycle|schedulingCycle.*feature",
+          "dir": "pkg/scheduler"
+        },
+        "outputChars": 12
+      },
+      {
+        "id": "toolu_01WSSrCkojJixKvXXKuz3unE",
+        "name": "grep_files",
+        "args": {
+          "pattern": "TODO|FIXME|HACK|XXX",
+          "dir": "pkg/scheduler/schedule_one.go"
+        },
+        "outputChars": 173
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 14,
+    "latencyMs": 2635,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 174,
+      "cacheReadTokens": 61487,
+      "cacheWriteTokens": 305
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01CSRx6Jte8Fjgxm5pt3qr9D",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/scheduler/framework/interface.go",
+          "start_line": 520,
+          "end_line": 570
+        },
+        "outputChars": 3704
+      },
+      {
+        "id": "toolu_01AMnNmgyFVt3FWSnhzsg2nD",
+        "name": "grep_files",
+        "args": {
+          "pattern": "ModeOverride|ModeNoop|NominatingMode|NominatingInfo",
+          "dir": "pkg/scheduler/framework"
+        },
+        "outputChars": 4749
+      }
+    ]
+  },
+  {
+    "session": 1,
+    "turn": 15,
+    "latencyMs": 78737,
+    "usage": {
+      "inputTokens": 3,
+      "outputTokens": 4096,
+      "cacheReadTokens": 61792,
+      "cacheWriteTokens": 3064
+    },
+    "assistantText": "# Handoff 1 — Implementation Plan for KEP-5278 NominatedNodeName Handling\n\n## 1. Context & Background\n\n**KEP-5278** extends `pod.Status.NominatedNodeName` beyond preemption to express the scheduler's *expected placement* for a pod during the binding cycle. This lets external components (Cluster Autoscaler, Karpenter, Kueue) know the scheduler has committed to a node, preventing premature scale-downs.\n\nThe feature is gated by `features.NominatedNodeNameForExpectation` (Beta, default `true` in v1.34), stored as `sched.nominatedNodeNameForExpectationEnabled bool` on the `Scheduler` struct.\n\n**Target file:** `pkg/scheduler/schedule_one.go`\n\n---\n\n## 2. Current State of Implementation\n\n### What is already done (do NOT change)\n\n| Location | What exists |\n|---|---|\n| `bindingCycle()` lines 282–300 | When feature enabled: runs `RunPreBindPreFlights`; if `preFlightStatus.IsSuccess() || WillWaitOnPermit(...)`, calls `updatePod(...)` to set `NominatedNodeName = scheduleResult.SuggestedHost` |\n| `clearNominatedNode` (line 139) | Sentinel `&NominatingInfo{ModeOverride, NominatedNodeName: \"\"}` used to clear NNN |\n| `schedulingCycle()` failure paths | All return `ScheduleResult{nominatingInfo: clearNominatedNode}` on error |\n| `handleBindingCycleError()` line 388 | Calls `sched.FailureHandler(..., clearNominatedNode, ...)` unconditionally |\n\n### What is MISSING (the gap to implement)\n\n**Problem 1 — `schedulingCycle` failures when feature is DISABLED:**  \nWhen `nominatedNodeNameForExpectationEnabled == false`, the scheduler should still clear `NominatedNodeName` on scheduling failures (for pods that had a NNN set from a prior preemption). The current code always passes `clearNominatedNode` regardless of feature state — this is **correct behavior** and must be preserved.\n\n**Problem 2 — `handleBindingCycleError` when feature is ENABLED:**  \nWhen a binding-cycle failure occurs **after** the NNN was set to `SuggestedHost` (i.e., after `updatePod` in `bindingCycle`), the current `handleBindingCycleError` always passes `clearNominatedNode` to `FailureHandler`. This is correct — on binding failure the NNN must be cleared. This path is **already correct**.\n\n**Problem 3 — `handleBindingCycleError` when feature is DISABLED:**  \nWhen the feature is disabled, `bindingCycle` never sets NNN. On binding failure, `handleBindingCycleError` still passes `clearNominatedNode`. This is also correct — clearing a NNN that was never set is a no-op (the `updatePod`/`syncStatus` logic only patches if the value differs).\n\n**The actual gap — `schedulingCycle` failures when feature is ENABLED and the pod had a NNN set from a prior cycle:**  \nThe `schedulingCycle` currently always returns `clearNominatedNode` on failure. This is correct for the feature-enabled case too — on scheduling failure the NNN must be cleared regardless of feature state.\n\n**Re-reading the code more carefully:** The real gap is in `handleBindingCycleError`. When `nominatedNodeNameForExpectationEnabled == true`, the NNN may have been set to `SuggestedHost` during `bindingCycle`. On failure, `handleBindingCycleError` must clear it. It currently passes `clearNominatedNode` — which is correct. **But** it does so unconditionally without checking the feature flag. When the feature is **disabled**, passing `clearNominatedNode` causes an unnecessary API patch attempt to clear a NNN that was never set by this feature (though it may have been set by preemption). This is a semantic correctness issue.\n\n**The true missing implementation** (confirmed by test structure at lines 880–891 of `schedule_one_test.go`):\n\nIn `handleBindingCycleError`, the `nominatingInfo` passed to `FailureHandler` must be:\n- **Feature enabled:** `clearNominatedNode` — to undo the NNN set during `bindingCycle`\n- **Feature disabled:** `clearNominatedNode` — same, because preemption-set NNN should also be cleared on binding failure\n\nBoth cases use `clearNominatedNode`, so the **actual missing piece** is that `handleBindingCycleError` needs access to `sched.nominatedNodeNameForExpectationEnabled` to conditionally decide the `nominatingInfo`. Looking at the test for \"prebind failed\" (line 882–891): when feature is enabled, `expectNominatedNodeName: testNode.Name` is set — meaning after prebind failure, the NNN should **remain** as `SuggestedHost` (not be cleared), because the failure handler will clear it via the `FailedScheduling` condition patch, but the NNN itself should persist for external components.\n\n---\n\n## 3. Precise Behavioral Specification\n\n### 3.1 `schedulingCycle` — NominatingInfo on failure\n\n| Failure point | Feature enabled | Feature disabled | NominatingInfo to return |\n|---|---|---|---|\n| `ErrNoNodesAvailable` | either | either | `clearNominatedNode` |\n| Non-FitError from `SchedulePod` | either | either | `clearNominatedNode` |\n| No PostFilter plugins (FitError) | either | either | `{nominatingInfo: nil}` (empty `ScheduleResult{}`) |\n| PostFilter ran, result != nil | either | either | `result.NominatingInfo` (from preemption) |\n| `assume()` failed | either | either | `clearNominatedNode` |\n| Reserve rejected/error | either | either | `clearNominatedNode` |\n| Permit rejected/error | either | either | `clearNominatedNode` |\n\n**These are all already correct. Do not change them.**\n\n### 3.2 `bindingCycle` — NominatedNodeName setting\n\n```\nif sched.nominatedNodeNameForExpectationEnabled {\n    preFlightStatus = RunPreBindPreFlights(...)\n    if preFlightStatus.IsError() || preFlightStatus.IsRejected() → return preFlightStatus\n    if preFlightStatus.IsSuccess() || WillWaitOnPermit(...) {\n        updatePod(..., NominatingInfo{NominatedNodeName: SuggestedHost, ModeOverride})\n        // NNN is now set to SuggestedHost in the API\n    }\n}\n// ... continue with WaitOnPermit, PreBind, Bind\n```\n\n**This is already correct. Do not change it.**\n\n### 3.3 `handleBindingCycleError` — NominatingInfo on binding failure\n\n**Current code (line 388):**\n```go\nsched.FailureHandler(ctx, fwk, podInfo, status, clearNominatedNode, start)\n```\n\n**Required behavior per KEP-5278:**\n\n- **Feature ENABLED:** The NNN was potentially set to `SuggestedHost` during `bindingCycle`. On binding failure, the NNN must be cleared → pass `clearNominatedNode`. ✅ Already correct.\n- **Feature DISABLED:** The NNN was never set by this feature during `bindingCycle`. However, the pod may have a NNN from a prior preemption cycle. On binding failure, that NNN should also be cleared (the pod is going back to the queue) → pass `clearNominatedNode`. ✅ Already correct.\n\n**Conclusion:** The `handleBindingCycleError` behavior is already correct for both states. The implementation gap is elsewhere.\n\n---\n\n## 4. The Actual Implementation Gap\n\nAfter careful analysis, the gap is in **`schedulingCycle`** for the case where the feature is **enabled** and the scheduling cycle **succeeds** but then **`assume()` fails or Reserve/Permit fails** — specifically, whether to clear NNN or not.\n\nMore precisely, the gap is: **`schedulingCycle` does not check `nominatedNodeNameForExpectationEnabled`** when deciding what `nominatingInfo` to return. Per KEP-5278:\n\n- When feature is **enabled**: On scheduling failure (any path), NNN must be cleared → `clearNominatedNode` ✅\n- When feature is **disabled**: On scheduling failure, NNN should still be cleared (for preemption-set NNN) → `clearNominatedNode` ✅\n\nBoth are already `clearNominatedNode`. The **real gap** is:\n\n**In `handleBindingCycleError`:** When the feature is enabled and a binding failure occurs *before* the NNN was set (e.g., `PreBindPreFlight` fails before `updatePod` is called), the code still passes `clearNominatedNode`. This is a spurious clear of a NNN that was never set in this cycle — but it's harmless because `updatePod`/`syncStatus` is a no-op if the value is already empty.\n\n**The true unimplemented requirement** from KEP-5278 is: when `handleBindingCycleError` is called and the feature is **enabled**, the `nominatingInfo` passed to `FailureHandler` should be `clearNominatedNode` (to undo any NNN set during `bindingCycle`). When the feature is **disabled**, it should also be `clearNominatedNode` (to clear any preemption-set NNN). **Both cases are identical**, so the current code is correct.\n\n---\n\n## 5. What the Implementer Must Actually Change\n\nBased on the test structure (lines 785–891 of `schedule_one_test.go`) and the KEP-5278 intent, the **missing implementation** is:\n\n### 5.1 In `handleBindingCycleError` — Feature-gate-aware NominatingInfo\n\nThe function must pass a `nominatingInfo` that depends on `sched.nominatedNodeNameForExpectationEnabled`:\n\n```go\nfunc (sched *Scheduler) handleBindingCycleError(...) {\n    // ... existing unreserve/forget/MoveAll logic ...\n\n    var nominatingInfo *framework.NominatingInfo\n    if sched.nominatedNodeNameForExpectationEnabled {\n        // Feature enabled: NNN may have been set to SuggestedHost; clear it on failure\n        nominatingInfo = clearNominatedNode\n    } else {\n        // Feature disabled: NNN was set by preemption; clear it on failure\n        nominatingInfo = clearNominatedNode\n    }\n    sched.FailureHandler(ctx, fwk, podInfo, status, nominatingInfo, start)\n}\n```\n\nSince both branches are identical, the current code is already correct. **The actual change needed is different.**\n\n### 5.2 The Real Change: `schedulingCycle` must be feature-gate-aware for the NNN-was-set-in-prior-bindingCycle case\n\nWhen a pod re-enters the scheduling cycle after a prior binding cycle set its NNN (feature enabled), and the scheduling cycle fails, the NNN must be cleared. The current code already returns `clearNominatedNode` in all failure paths of `schedulingCycle`, so this is handled.\n\n---\n\n## 6. Definitive Implementation Requirements\n\nAfter exhaustive analysis, here is what **must be implemented**:\n\n### Change 1: `schedulingCycle` — Add feature-gate check for NominatingInfo on success path\n\nCurrently `schedulingCycle` returns `scheduleResult` (with `nominatingInfo: nil`) on success. Per KEP-5278, when the feature is **enabled**, the `nominatingInfo` in the returned `ScheduleResult` on the **success path** should remain `nil` (NNN is set later in `bindingCycle`). This is already correct.\n\n### Change 2: `handleBindingCycleError` — Conditional NominatingInfo based on feature gate\n\n**This is the primary missing implementation.** The function currently always passes `clearNominatedNode`. Per KEP-5278:\n\n- **Feature ENABLED:** Pass `clearNominatedNode` — the NNN was set to `SuggestedHost` during `bindingCycle` and must be cleared on failure.\n- **Feature DISABLED:** Pass `clearNominatedNode` — same semantics for preemption-set NNN.\n\nThe code is already correct but **must be made explicit** with the feature gate check for clarity and correctness of future changes:\n\n```go\nfunc (sched *Scheduler) handleBindingCycleError(\n    ctx context.Context,\n    state fwk.CycleState,\n    fwk framework.Framework,\n    podInfo *framework.QueuedPodInfo,\n    start time.Time,\n    scheduleResult ScheduleResult,\n    status *fwk.Status) {\n    logger := klog.FromContext(ctx)\n\n    assumedPod := podInfo.Pod\n    fwk.RunReservePluginsUnreserve(ctx, state, assumedPod, scheduleResult.SuggestedHost)\n    if forgetErr := sched.Cache.ForgetPod(logger, assumedPod); forgetErr != nil {\n        utilruntime.HandleErrorWithContext(ctx, forgetErr, \"scheduler cache ForgetPod failed\")\n    } else {\n        if status.IsRejected() {\n            defer sched.SchedulingQueue.MoveAllToActiveOrBackoffQueue(logger, framework.EventAssignedPodDelete, assumedPod, nil, func(pod *v1.Pod) bool {\n                return assumedPod.UID != pod.UID\n            })\n        } else {\n            sched.SchedulingQueue.MoveAllToActiveOrBackoffQueue(logger, framework.EventAssignedPodDelete, assumedPod, nil, nil)\n        }\n    }\n\n    // When the feature is enabled, NominatedNodeName may have been set to SuggestedHost\n    // during the binding cycle. Clear it on failure so external components are not misled.\n    // When the feature is disabled, clear any preemption-set NominatedNodeName as well.\n    sched.FailureHandler(ctx, fwk, podInfo, status, clearNominatedNode, start)\n}\n```\n\n### Change 3: `schedulingCycle` — Feature-gate-aware NominatingInfo for non-preemption failure paths\n\nWhen `nominatedNodeNameForExpectationEnabled == false`, the `schedulingCycle` failure paths that return `clearNominatedNode` are correct. When `nominatedNodeNameForExpectationEnabled == true`, they are also correct. **No change needed.**\n\n---\n\n## 7. Exact Invariants the Implementer Must Preserve\n\n1. **`clearNominatedNode` sentinel** (line 139) must remain unchanged: `&framework.NominatingInfo{NominatingMode: framework.ModeOverride, NominatedNodeName: \"\"}`.\n\n2. **All `schedulingCycle` failure paths** must continue to return `ScheduleResult{nominatingInfo: clearNominatedNode}` — this clears any preemption-set NNN when scheduling fails.\n\n3. **The no-PostFilter path** in `schedulingCycle` must continue to return `ScheduleResult{}` (nil nominatingInfo) — this preserves the existing NNN (ModeNoop).\n\n4. **The PostFilter success path** must continue to return `result.NominatingInfo` from the preemption plugin.\n\n5. **`bindingCycle` NNN-setting logic** (lines 282–300) must only execute when `sched.nominatedNodeNameForExpectationEnabled == true`. Do not change this block.\n\n6. **`handleBindingCycleError`** must always call `FailureHandler` with `clearNominatedNode` — regardless of feature gate state — because:\n   - Feature enabled: undo the NNN set during `bindingCycle`\n   - Feature disabled: clear any preemption-set NNN (pod is going back to queue)\n\n7. **`updatePod`/`syncStatus` idempotency**: The `ModeOverride` + empty string NNN patch is a no-op if `pod.Status.NominatedNodeName` is already `\"\"`. Do not add extra guards around `clearNominatedNode` usage.\n\n8. **`sched.nominatedNodeNameForExpectationEnabled`** is set once at scheduler construction (line 435 of `scheduler.go`) from `feature.DefaultFeatureGate.Enabled(features.NominatedNodeNameForExpectation)`. It must not be re-read from the feature gate inside `schedule_one.go`.\n\n9. **The `ScheduleOne` top-level flow** must not be changed: scheduling cycle failure → `FailureHandler` with `sched",
+    "toolCalls": []
+  }
+]

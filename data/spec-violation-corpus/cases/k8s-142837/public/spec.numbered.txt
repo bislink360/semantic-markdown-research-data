@@ -1,0 +1,737 @@
+    1 | # KEP-6252: Hugepages Reservation
+    2 | 
+    3 | <!-- toc -->
+    4 | - [Release Signoff Checklist](#release-signoff-checklist)
+    5 | - [Summary](#summary)
+    6 | - [Motivation](#motivation)
+    7 |   - [Goals](#goals)
+    8 |   - [Non-Goals](#non-goals)
+    9 | - [Proposal](#proposal)
+   10 |   - [User Stories](#user-stories)
+   11 |     - [Story 1: OVS-DPDK](#story-1-ovs-dpdk)
+   12 |     - [Story 2: Other system daemons](#story-2-other-system-daemons)
+   13 |   - [Notes/Constraints/Caveats (Optional)](#notesconstraintscaveats-optional)
+   14 |   - [Risks and Mitigations](#risks-and-mitigations)
+   15 | - [Design Details](#design-details)
+   16 |   - [Flag Parsing](#flag-parsing)
+   17 |   - [Allocatable Computation](#allocatable-computation)
+   18 |   - [Cgroup Enforcement](#cgroup-enforcement)
+   19 |   - [Memory Manager Integration](#memory-manager-integration)
+   20 |   - [Feature Gate](#feature-gate)
+   21 |   - [Test Plan](#test-plan)
+   22 |       - [Prerequisite testing updates](#prerequisite-testing-updates)
+   23 |       - [Unit tests](#unit-tests)
+   24 |       - [Integration tests](#integration-tests)
+   25 |       - [e2e tests](#e2e-tests)
+   26 |   - [Graduation Criteria](#graduation-criteria)
+   27 |     - [Alpha](#alpha)
+   28 |     - [Beta](#beta)
+   29 |     - [GA](#ga)
+   30 |     - [Deprecation](#deprecation)
+   31 |   - [Upgrade / Downgrade Strategy](#upgrade--downgrade-strategy)
+   32 |   - [Version Skew Strategy](#version-skew-strategy)
+   33 | - [Production Readiness Review Questionnaire](#production-readiness-review-questionnaire)
+   34 |   - [Feature Enablement and Rollback](#feature-enablement-and-rollback)
+   35 |   - [Rollout, Upgrade and Rollback Planning](#rollout-upgrade-and-rollback-planning)
+   36 |   - [Monitoring Requirements](#monitoring-requirements)
+   37 |   - [Dependencies](#dependencies)
+   38 |   - [Scalability](#scalability)
+   39 |   - [Troubleshooting](#troubleshooting)
+   40 | - [Implementation History](#implementation-history)
+   41 | - [Drawbacks](#drawbacks)
+   42 | - [Alternatives](#alternatives)
+   43 | - [Infrastructure Needed (Optional)](#infrastructure-needed-optional)
+   44 | <!-- /toc -->
+   45 | 
+   46 | ## Release Signoff Checklist
+   47 | 
+   48 | Items marked with (R) are required *prior to targeting to a milestone / release*.
+   49 | 
+   50 | - [ ] (R) Enhancement issue in release milestone, which links to KEP dir in [kubernetes/enhancements] (not the initial KEP PR)
+   51 | - [ ] (R) KEP approvers have approved the KEP status as `implementable`
+   52 | - [ ] (R) Design details are appropriately documented
+   53 | - [ ] (R) Test plan is in place, giving consideration to SIG Architecture and SIG Testing input (including test refactors)
+   54 |   - [ ] e2e Tests for all Beta API Operations (endpoints)
+   55 |   - [ ] (R) Ensure GA e2e tests meet requirements for [Conformance Tests](https://github.com/kubernetes/community/blob/master/contributors/devel/sig-architecture/conformance-tests.md)
+   56 |   - [ ] (R) Minimum Two Week Window for GA e2e tests to prove flake free
+   57 | - [ ] (R) Graduation criteria is in place
+   58 |   - [ ] (R) [all GA Endpoints](https://github.com/kubernetes/community/pull/1806) must be hit by [Conformance Tests](https://github.com/kubernetes/community/blob/master/contributors/devel/sig-architecture/conformance-tests.md) within one minor version of promotion to GA
+   59 | - [ ] (R) Production readiness review completed
+   60 | - [ ] (R) Production readiness review approved
+   61 | - [ ] "Implementation History" section is up-to-date for milestone
+   62 | - [ ] User-facing documentation has been created in [kubernetes/website], for publication to [kubernetes.io]
+   63 | - [ ] Supporting documentation—e.g., additional design documents, links to mailing list discussions/SIG meetings, relevant PRs/issues, release notes
+   64 | 
+   65 | [kubernetes.io]: https://kubernetes.io/
+   66 | [kubernetes/enhancements]: https://git.k8s.io/enhancements
+   67 | [kubernetes/kubernetes]: https://git.k8s.io/kubernetes
+   68 | [kubernetes/website]: https://git.k8s.io/website
+   69 | 
+   70 | ## Summary
+   71 | 
+   72 | This KEP proposes extending kubelet's `--system-reserved` and `--kube-reserved`
+   73 | flags to accept hugepages resources (e.g., `hugepages-2Mi=512Mi`). When set,
+   74 | the specified hugepages are subtracted from the node's `Allocatable` capacity,
+   75 | preventing kubelet from offering hugepages that are already consumed by system
+   76 | daemons to pods. Accepting hugepages in those flags also unblocks
+   77 | `--reserved-memory` hugepage reservations used by Memory Manager.
+   78 | 
+   79 | ## Motivation
+   80 | 
+   81 | System daemons such as OVS-DPDK allocate hugepages at startup for their own use
+   82 | (see [OVS-DPDK hugepages setup](https://docs.openvswitch.org/en/latest/intro/install/dpdk/#setup-hugepages)).
+   83 | When this happens, kubelet is unaware that those hugepages are taken and
+   84 | continues to report them as `Allocatable`. This leads to pods being scheduled
+   85 | with hugepages requests that cannot actually be fulfilled, causing allocation
+   86 | failures at runtime.
+   87 | 
+   88 | Today, `--system-reserved` and `--kube-reserved` only accept `cpu`, `memory`,
+   89 | `pid`, and `ephemeral-storage`. There is no supported way to tell kubelet to
+   90 | exclude system-consumed hugepages from the allocatable pool.
+   91 | 
+   92 | See also [kubernetes/kubernetes#140544](https://github.com/kubernetes/kubernetes/issues/140544)
+   93 | and [kubernetes/kubernetes#124357](https://github.com/kubernetes/kubernetes/pull/124357),
+   94 | which implemented this feature but went stale due to lack of a concrete use case
+   95 | at the time.
+   96 | 
+   97 | ### Goals
+   98 | 
+   99 | - Allow `hugepages-<size>` resource types in `--system-reserved` and
+  100 |   `--kube-reserved` kubelet flags.
+  101 | - Subtract reserved hugepages from node `Allocatable` so the scheduler does not
+  102 |   over-commit hugepages that are consumed by system processes.
+  103 | - Enable `--reserved-memory` to work with hugepages end-to-end. The memory
+  104 |   manager's validation requires that `--reserved-memory` totals match
+  105 |   `system-reserved + kube-reserved + eviction-threshold` for memory and hugepages resource type.
+  106 |   Once hugepages are accepted in `--system-reserved` / `--kube-reserved`, this
+  107 |   validation will naturally pass (see [`validateReservedMemory` L445](https://github.com/kubernetes/kubernetes/blob/4b19e2b0244b00b56d6604deab3ff32b1c7e5706/pkg/kubelet/cm/memorymanager/memory_manager.go#L445)).
+  108 | - Document the two-flag workflow: node-wide hugepage totals in
+  109 |   `--system-reserved` / `--kube-reserved`, and the per-NUMA split in
+  110 |   `--reserved-memory`.
+  111 | 
+  112 | ### Non-Goals
+  113 | 
+  114 | - Changes to the Kubernetes scheduler.
+  115 | - Hugepages support in eviction thresholds.
+  116 | - Windows kubelet support. This work is Linux-only.
+  117 | 
+  118 | ## Proposal
+  119 | 
+  120 | Extend `--system-reserved` and `--kube-reserved` to accept `hugepages-<size>`
+  121 | keys (including config file-based values). Kubelet already subtracts matching
+  122 | `system-reserved` and `kube-reserved` entries from node capacity when computing
+  123 | Allocatable, so hugepages flow through that path with no scheduler changes.
+  124 | The same totals unblock `--reserved-memory`: Memory Manager requires per-type
+  125 | reserved-memory sums to equal system-reserved + kube-reserved +
+  126 | eviction-threshold. Kubelet applies these reservations through the existing
+  127 | node-allocatable enforcement path, as it already does for cpu and memory.
+  128 | 
+  129 | ### User Stories
+  130 | 
+  131 | #### Story 1: OVS-DPDK
+  132 | 
+  133 | As a cluster administrator running OVS-DPDK for high-performance networking,
+  134 | I configure OVS to use DPDK which requires allocating hugepages for packet
+  135 | buffers. I want to reserve those hugepages via `--system-reserved` so that
+  136 | kubelet does not offer them to pods, avoiding runtime allocation failures.
+  137 | When the daemon is NUMA-bound, I split the same total across NUMA nodes with
+  138 | `--reserved-memory`.
+  139 | 
+  140 | Example:
+  141 | ```
+  142 | --system-reserved=cpu=500m,memory=1Gi,hugepages-2Mi=512Mi
+  143 | --reserved-memory 0:hugepages-2Mi=256Mi --reserved-memory 1:hugepages-2Mi=256Mi
+  144 | ```
+  145 | 
+  146 | #### Story 2: Other system daemons
+  147 | 
+  148 | As a cluster administrator running system daemons that require hugepages,
+  149 | I need to reserve those hugepages at the kubelet level to prevent resource
+  150 | contention with pods.
+  151 | 
+  152 | ### Notes/Constraints/Caveats (Optional)
+  153 | 
+  154 | The `--reserved-memory` flag already shows hugepages in its help text example
+  155 | (`--reserved-memory 0:memory=1Gi,hugepages-1M=2Gi`), but in practice this
+  156 | cannot be used for hugepages today because the memory manager's validation
+  157 | requires matching values in `system-reserved + kube-reserved +
+  158 | eviction-threshold`, which don't accept hugepages. This KEP unblocks that
+  159 | path.
+  160 | 
+  161 | The administrator must keep the per-NUMA `--reserved-memory` totals equal to
+  162 | `system-reserved + kube-reserved` for memory and hugepages specifically, just
+  163 | as with ordinary memory today. Eviction thresholds never include hugepages, so they do not contribute to
+  164 | that equality for hugepage resources. There are two reasons hugepage eviction
+  165 | is not meaningful:
+  166 | 
+  167 | 1. **No overcommit.** Unlike standard memory, hugepages cannot be
+  168 |    overcommitted — even for Burstable pods. A pod's hugepage `requests` must
+  169 |    equal its `limits`. A pod therefore can never consume more hugepages than
+  170 |    its pre-allocated limit, so there is no surprise pressure to react to.
+  171 | 
+  172 | 2. **Separate accounting pool.** The eviction threshold mechanism exists to
+  173 |    maintain a small amount of free general memory so critical system processes
+  174 |    can continue to function. When `memory.available` falls below the threshold,
+  175 |    kubelet evicts pods to relieve pressure. Hugepages are accounted in their
+  176 |    own kernel pool and do not count toward `memory.available`. Evicting a
+  177 |    hugepage-consuming pod would not reduce general memory pressure — the
+  178 |    pressure would remain.
+  179 | 
+  180 | `node.status.capacity` and `node.status.allocatable` report node-wide totals
+  181 | per hugepage size. They do not expose per-NUMA hugepages.
+  182 | 
+  183 | **NUMA-local exhaustion with Memory Manager policy `None`:**
+  184 | This KEP fixes global node-level accounting - it ensures `Allocatable`
+  185 | correctly reflects hugepages consumed by system daemons. However, on
+  186 | multi-NUMA nodes with Memory Manager policy `None`, it does not prevent
+  187 | per-NUMA exhaustion. This limitation is acceptable for alpha, which focuses
+  188 | on solving the global accounting problem. Pairing this KEP with Memory
+  189 | Manager policy `Static` and `--reserved-memory` resolves the NUMA-local
+  190 | exhaustion problem by pinning reserved hugepages to specific NUMA nodes.
+  191 | 
+  192 | Kubelet does not allocate hugepages from the kernel. The host must still
+  193 | pre-allocate the pool through sysfs before kubelet can reserve or schedule
+  194 | against it.
+  195 | 
+  196 | When [KEP-5894 Node System Partition](/keps/sig-node/5894-node-system-partition)
+  197 | is enabled, hugepages reservation is configured via `--system-reserved` and
+  198 | `--kube-reserved`, not under `systemPartition`. KEP-5894's `systemPartition`
+  199 | reserves resources for system pods; this KEP reserves hugepages for host-level
+  200 | services (kubelet, container runtime, OS daemons). The two are orthogonal:
+  201 | this KEP does not depend on or modify KEP-5894.
+  202 | 
+  203 | ### Risks and Mitigations
+  204 | 
+  205 | **Risk:** Misconfiguration — an administrator reserves more hugepages than
+  206 | available on the node.
+  207 | **Mitigation:** Kubelet already validates that reservations do not exceed node
+  208 | capacity via `validateNodeAllocatable()`. This validation applies to all
+  209 | resource types including hugepages once they are accepted.
+  210 | 
+  211 | **Risk:** Feature interaction with Memory Manager — reserved hugepages must be
+  212 | consistent with `--reserved-memory` when the Memory Manager is enabled.
+  213 | **Mitigation:** The existing `validateReservedMemory()` check enforces this
+  214 | consistency. No additional validation is needed.
+  215 | 
+  216 | ## Design Details
+  217 | 
+  218 | ### Flag Parsing
+  219 | 
+  220 | `--system-reserved` and `--kube-reserved` use `MapStringString` and accept
+  221 | arbitrary key-value pairs. The values are parsed by `parseResourceList()` in
+  222 | `cmd/kubelet/app/server.go`, which has a switch case that only accepts `cpu`,
+  223 | `memory`, `ephemeral-storage`, and `pid`. Any other resource type is rejected
+  224 | with `"cannot reserve %q resource"`.
+  225 | 
+  226 | `parseResourceList()` must be extended to also accept keys for which
+  227 | `v1helper.IsHugePageResourceName` is true. No feature gate guards
+  228 | this change - the flags themselves are the opt-in mechanism: clusters
+  229 | that do not add hugepages entries under the KubeletConfig keep current behavior.
+  230 | 
+  231 | Hugepage quantities should be divisible by the page size, matching pod
+  232 | admission (`IsHugePageResourceValueDivisible`). Non-divisible values should
+  233 | be rejected at parse time.
+  234 | 
+  235 | The `--system-reserved` and `--kube-reserved` flag help text in
+  236 | `cmd/kubelet/app/options/options.go` should list hugepages as an accepted
+  237 | resource type.
+  238 | 
+  239 | The two flags are independent of each other; no cross-validation between them
+  240 | is performed. Their combined value is validated against node capacity by
+  241 | `validateNodeAllocatable()` at kubelet startup, which rejects configurations
+  242 | where `system-reserved + kube-reserved + eviction-threshold` exceeds capacity
+  243 | for any resource type.
+  244 | 
+  245 | ### Allocatable Computation
+  246 | 
+  247 | `CapacityFromMachineInfo()` in `pkg/kubelet/cadvisor/util.go` populates
+  248 | `cm.capacity` from cAdvisor machine info, including hugepage entries for each
+  249 | pre-allocated page size. No changes are needed there.
+  250 | 
+  251 | `GetNodeAllocatableReservation()` in
+  252 | `pkg/kubelet/cm/node_container_manager_linux.go` iterates over `cm.capacity`
+  253 | keys and sums `SystemReserved[k] + KubeReserved[k] + evictionReservation[k]`
+  254 | for each. Because `cm.capacity` is the key universe, a hugepage reservation
+  255 | only takes effect if the corresponding page size exists in `cm.capacity` -
+  256 | i.e. the host has that hugepage pool pre-allocated. That reservation is
+  257 | subtracted from `Capacity` to compute `Allocatable` on the node status (used
+  258 | for scheduling).
+  259 | 
+  260 | `GetNodeAllocatableAbsolute()` is `capacity - system-reserved - kube-reserved`
+  261 | with no eviction component. It is the value used when applying node-allocatable
+  262 | cgroup limits.
+  263 | 
+  264 | `hardEvictionReservation` only handles `memory` and `ephemeral-storage`, so
+  265 | the eviction term for hugepages is always zero. For hugepages,
+  266 | `GetNodeAllocatableReservation()` and `GetNodeAllocatableAbsolute()` therefore
+  267 | produce the same result: `capacity - system-reserved - kube-reserved`.
+  268 | 
+  269 | ```mermaid
+  270 | flowchart TD
+  271 |     cadvisor["CapacityFromMachineInfo()\ncadvisor/util.go"]
+  272 |     parse["parseResourceList()\nserver.go"]
+  273 |     capacity["cm.capacity"]
+  274 |     nodeConfig["NodeConfig.SystemReserved\nNodeConfig.KubeReserved"]
+  275 | 
+  276 |     GNAR["GetNodeAllocatableReservation()\nSystemReserved[k] + KubeReserved[k]\n+ hardEvictionReservation[k]\n(hugepages eviction = 0)"]
+  277 |     GNAA["GetNodeAllocatableAbsolute()\ncapacity - SystemReserved\n- KubeReserved (no eviction)"]
+  278 | 
+  279 |     nodeStatus["node.status.allocatable\nscheduler accounting"]
+  280 |     validate["validateNodeAllocatable()\ncapacity[k] - reservation[k] >= 0\n(kubelet startup)"]
+  281 | 
+  282 |     internalAbs["getNodeAllocatableInternalAbsolute()"]
+  283 |     enforceNA["enforceNodeAllocatableCgroups()"]
+  284 |     getCgroup["getCgroupConfig()\ngetCgroupConfigInternal()\n└─► HugePageLimits(rl)\n    no change needed"]
+  285 |     enforceEC["enforceExistingCgroup()"]
+  286 |     kubepods["kubepods cgroup\nhugetlb limit"]
+  287 |     reservedCgroups["system/kube-reserved cgroups\nhugetlb limit"]
+  288 | 
+  289 |     cadvisor --> capacity
+  290 |     parse --> nodeConfig
+  291 |     capacity --> GNAR
+  292 |     nodeConfig --> GNAR
+  293 |     capacity --> GNAA
+  294 |     nodeConfig --> GNAA
+  295 |     GNAR --> nodeStatus
+  296 |     GNAR --> validate
+  297 |     GNAA --> internalAbs --> enforceNA --> getCgroup --> kubepods
+  298 |     enforceNA --> enforceEC --> getCgroup
+  299 |     nodeConfig --> enforceEC
+  300 |     getCgroup --> reservedCgroups
+  301 | ```
+  302 | 
+  303 | ### Cgroup Enforcement
+  304 | 
+  305 | Memory and hugepages use separate cgroup controllers: the `memory` controller
+  306 | for RAM, and the `hugetlb` controller for hugepages. There is a kernel mount
+  307 | option (`memory_hugetlb_accounting`) that routes hugepage accounting through
+  308 | the memory controller instead, but Kubernetes does not enable it. Doing so
+  309 | would conflict with container runtimes, which set the two controllers
+  310 | independently based on pod resource requests.
+  311 | 
+  312 | [getCgroupConfigInternal()](https://github.com/kubernetes/kubernetes/blob/457ebaa229bda1f835c508c402391711adc9c32f/pkg/kubelet/cm/node_container_manager_linux.go#L220)
+  313 | already calls `HugePageLimits(rl)` unconditionally. Every enforcement path -
+  314 | `kubepods` via `enforceNodeAllocatableCgroups()`, and the system-reserved /
+  315 | kube-reserved cgroups via `enforceExistingCgroup()` - goes through this
+  316 | function. Those paths require no changes once hugepages are in the parsed
+  317 | `ResourceList`.
+  318 | 
+  319 | The only issue is the QoS cgroup manager which runs [UpdateCgroups()](https://github.com/kubernetes/kubernetes/blob/457ebaa229bda1f835c508c402391711adc9c32f/pkg/kubelet/cm/qos_container_manager_linux.go#L371)
+  320 | every minute and currently sets hugepage limits to unbounded on all QoS tiers,
+  321 | including Guaranteed. Because the Guaranteed tier maps to the `kubepods` root,
+  322 | this overwrites the limits that node-allocatable enforcement applied.
+  323 | 
+  324 | The fix is to apply `GetNodeAllocatableAbsolute()` hugepage limits on the
+  325 | Guaranteed / `kubepods` root tier and keep Burstable and BestEffort unbounded,
+  326 | matching the existing QoS cgroup design for other resources.
+  327 | 
+  328 | ### Memory Manager Integration
+  329 | 
+  330 | The Memory Manager plumbing for hugepages in `--reserved-memory` already
+  331 | exists: `validateReservedMemory()` already handles hugepage resource names
+  332 | (via `IsHugePageResourceName`) alongside memory. However, the end-to-end
+  333 | flow is currently blocked because `--system-reserved` and `--kube-reserved`
+  334 | do not accept hugepages, so `validateReservedMemory()` always sees a zero
+  335 | node-allocatable reservation for hugepages and rejects any non-zero
+  336 | `--reserved-memory` hugepage value. This KEP completes the end-to-end flow
+  337 | by accepting hugepages in those flags, allowing the per-NUMA
+  338 | `--reserved-memory` values to match and pass validation.
+  339 | 
+  340 | The administrator sets node-wide totals in `--system-reserved` / `--kube-reserved`
+  341 | and splits them per NUMA in `--reserved-memory` to match where system daemons
+  342 | bind. For example:
+  343 | 
+  344 | ```
+  345 | --system-reserved=hugepages-2Mi=512Mi
+  346 | --reserved-memory 0:hugepages-2Mi=256Mi --reserved-memory 1:hugepages-2Mi=256Mi
+  347 | ```
+  348 | 
+  349 | `node.status.allocatable` reports node-wide totals per page size; per-NUMA
+  350 | state is internal to Memory Manager.
+  351 | 
+  352 | ### Feature Gate
+  353 | 
+  354 | N/A
+  355 | 
+  356 | This enhancement does not use a feature gate. The `--system-reserved` and
+  357 | `--kube-reserved` flags themselves serve as the opt-in mechanism: unless an
+  358 | administrator explicitly adds `hugepages-<size>` entries to these flags,
+  359 | behavior is identical to today. Hugepages are already a GA resource type, and
+  360 | this change only extends which resource keys the existing flags accept - it
+  361 | does not introduce a new API or resource model. A dedicated feature gate would
+  362 | be a redundant guard that adds no additional rollback safety beyond what
+  363 | removing the flag entries already provides.
+  364 | 
+  365 | ### Test Plan
+  366 | 
+  367 | [x] I/we understand the owners of the involved components may require updates to
+  368 | existing tests to make this code solid enough prior to committing the changes
+  369 | necessary to implement this enhancement.
+  370 | 
+  371 | ##### Prerequisite testing updates
+  372 | 
+  373 | None.
+  374 | 
+  375 | ##### Unit tests
+  376 | 
+  377 | - `k8s.io/kubernetes/cmd/kubelet/app`: `parseResourceList` with
+  378 |   `hugepages-<size>` keys, and quantities that are not divisible by the page
+  379 |   size.
+  380 | - `k8s.io/kubernetes/pkg/kubelet/cm`: extend
+  381 |   `TestNodeAllocatableReservationForScheduling` in
+  382 |   `node_container_manager_linux_test.go` so `GetNodeAllocatableReservation`
+  383 |   and `GetNodeAllocatableAbsolute` include hugepages in `SystemReserved` and/or
+  384 |   `KubeReserved`. QoS manager tests: Guaranteed tier gets limited hugepages;
+  385 |   Burstable and BestEffort stay unbounded.
+  386 | - [validateReservedMemory](https://github.com/kubernetes/kubernetes/blob/457ebaa229bda1f835c508c402391711adc9c32f/pkg/kubelet/cm/memorymanager/memory_manager.go#L433)
+  387 |   with matching hugepage totals across `--reserved-memory` and
+  388 |   system/kube-reserved.
+  389 | 
+  390 | ##### Integration tests
+  391 | 
+  392 | None planned at this time, because e2e test will cover the flows.
+  393 | 
+  394 | ##### e2e tests
+  395 | 
+  396 | Extend `test/e2e_node/node_container_manager_test.go`:
+  397 | 
+  398 | - Configure both 2Mi and 1Gi hugepages on the host.
+  399 | - Set `--system-reserved` to `hugepages-2Mi=2Mi,hugepages-1Gi=1Gi` and
+  400 |   `--kube-reserved` to `hugepages-2Mi=2Mi,hugepages-1Gi=1Gi`
+  401 |   (4Mi and 2Gi reserved in total respectively).
+  402 | - Set `enforce-node-allocatable` to `[pods, system-reserved, kube-reserved]`.
+  403 | - Verify:
+  404 |   - `kubepods` `hugetlb.2MB.max` equals 2Mi capacity minus 4Mi.
+  405 |   - `kubepods` `hugetlb.1GB.max` equals 1Gi capacity minus 2Gi.
+  406 |   - `node.status.allocatable[hugepages-2Mi]` and
+  407 |     `node.status.allocatable[hugepages-1Gi]` match their respective values.
+  408 |   - system-reserved and kube-reserved cgroup hugepage limits match the
+  409 |     configured 2Mi and 1Gi each.
+  410 | 
+  411 | - Upgrade behavior - reservation introduced while node is over-committed:
+  412 |   - Start kubelet with no hugepage reservation; schedule a pod consuming all
+  413 |     available 2Mi hugepages.
+  414 |   - Restart kubelet with `--system-reserved=hugepages-2Mi=2Mi`.
+  415 |   - Verify kubelet fails to start because `Allocatable` has changed and now it requires
+  416 |     deletion of the memory-manager checkpoint file.
+  417 |     see: [policy_static.go#L1089-L1094](https://github.com/kubernetes/kubernetes/blob/30536385bedcaa871f7c07da79af171224ef02e2/pkg/kubelet/cm/memorymanager/policy_static.go#L1089-L1094)
+  418 |   - Delete checkpoint file and restart kubelet; verify it starts successfully and the pod will failed to start on the node due to insufficient resources.
+  419 | 
+  420 | - QoS cgroup periodic reconciliation regression test:
+  421 |   - Configure 2Mi hugepages and set `--system-reserved=hugepages-2Mi=2Mi`.
+  422 |   - After initial enforcement, wait for at least one full QoS cgroup manager
+  423 |     reconciliation cycle (`UpdateCgroups` runs every minute).
+  424 |   - Re-read `kubepods` `hugetlb.2MB.max` and verify it still equals capacity
+  425 |     minus the reserved value - i.e. the periodic `UpdateCgroups` call on the
+  426 |     Guaranteed / `kubepods` tier did not overwrite the limit back to unbounded.
+  427 | 
+  428 | ### Graduation Criteria
+  429 | 
+  430 | #### Alpha
+  431 | 
+  432 | - Feature implemented — `parseResourceList()` accepts hugepages keys.
+  433 | - Unit tests covering flag validation and allocatable computation.
+  434 | - Initial e2e tests completed and enabled.
+  435 | 
+  436 | #### Beta
+  437 | 
+  438 | - Gather feedback from developers and users, by verifying no reported issues, and no collisions with other features were reported.
+  439 | - Extend e2e test coverage based on feedback and reported issues.
+  440 | 
+  441 | #### GA
+  442 | 
+  443 | - At least two releases since beta with no major bugs.
+  444 | - Real-world usage confirmed - i.e. users are using this feature to reserve HugePages for their ovs-dpdk app.
+  445 | 
+  446 | #### Deprecation
+  447 | 
+  448 | N/A — this feature extends existing flags; no deprecation is planned.
+  449 | 
+  450 | ### Upgrade / Downgrade Strategy
+  451 | 
+  452 | No special upgrade steps required. The feature is opt-in via
+  453 | `--system-reserved` / `--kube-reserved` flags. Existing clusters that do not
+  454 | add hugepages entries to these flags are unaffected.
+  455 | 
+  456 | When introducing a hugepage reservation on a node that is already running
+  457 | workloads and/or system processes that consume hugepages, the outcome depends
+  458 | on the subject and the configuration:
+  459 | 
+  460 | **Host processes:**
+  461 | See [How can a rollout or rollback fail?](#how-can-a-rollout-or-rollback-fail-can-it-impact-already-running-workloads)
+  462 | for the enforcement behavior when host daemons are consuming hugepages.
+  463 | 
+  464 | **Pods:**
+  465 | Unlike other resources, hugepage `requests` must equal `limits` regardless of
+  466 | the pod's QoS class. When upgrading to a version that supports hugepages
+  467 | reservation while pods are already consuming hugepages, the behavior depends
+  468 | on the Memory Manager policy:
+  469 | 
+  470 | - **Memory Manager policy `None`:**
+  471 |   Here Memory Manger is not part of the flow (no-op).
+  472 |   When `--system-reserved` is configured for hugepages and all hugepages are
+  473 |   already allocated to pods, the kernel will reject setting `hugetlb.max` on
+  474 |   the `kubepods` cgroup below the current usage. This cap is applied during
+  475 |   the periodic QoS cgroup [update](https://github.com/kubernetes/kubernetes/blob/f341cb461861b3af9743262e57390120dedae96e/pkg/kubelet/cm/qos_container_manager_linux.go#L180),
+  476 |   which logs the error and continues. Kubelet will keep operating.
+  477 | 
+  478 | - **Memory Manager policy `Static`:**
+  479 |   When `--system-reserved` is configured for hugepages, the Memory Manager
+  480 |   recomputes `Allocatable` and validates it against its checkpoint file. This
+  481 |   causes the Memory Manager to return an
+  482 |   [error](https://github.com/kubernetes/kubernetes/blob/f341cb461861b3af9743262e57390120dedae96e/pkg/kubelet/cm/memorymanager/policy_static.go#L1092) and the only fix is deleting the checkpoint file.
+  483 |   By deleting the checkpoint file, the Memory Manager reallocates hugepages
+  484 |   for all pods. If there are not enough hugepages - because some are now
+  485 |   reserved - some pods will not be admitted. It is the administrator's
+  486 |   responsibility to ensure the system has enough resources to accommodate all
+  487 |   pod requests while setting aside hugepages for system processes.
+  488 | 
+  489 | On downgrade to a kubelet version that does not support hugepages in these
+  490 | flags, remove hugepages entries from `--system-reserved` and
+  491 | `--kube-reserved` first. If those keys remain, kubelet will fail to start.
+  492 | 
+  493 | ### Version Skew Strategy
+  494 | 
+  495 | This feature is kubelet-only and does not involve coordination with the control
+  496 | plane. The kubelet independently computes `Allocatable` and reports it on the
+  497 | node status. No version skew concerns exist.
+  498 | 
+  499 | ## Production Readiness Review Questionnaire
+  500 | 
+  501 | ### Feature Enablement and Rollback
+  502 | 
+  503 | ###### How can this feature be enabled / disabled in a live cluster?
+  504 | 
+  505 | - [x] Other
+  506 |   - Describe the mechanism: Add or remove `hugepages-<size>` entries in the
+  507 |     kubelet `--system-reserved` and/or `--kube-reserved` flags and restart
+  508 |     kubelet. The flags themselves serve as the opt-in mechanism - no feature
+  509 |     gate is needed because hugepages are already a GA resource type and the
+  510 |     change only extends which resource keys these existing flags accept.
+  511 | 
+  512 | ###### Does enabling the feature change any default behavior?
+  513 | 
+  514 | No. The feature only takes effect when an administrator explicitly adds
+  515 | hugepages entries to `--system-reserved` and/or `--kube-reserved`. Without those
+  516 | entries, behavior is identical to today.
+  517 | 
+  518 | see [Cgroup Enforcement](#cgroup-enforcement) for changes in the QoS cgroup manager behavior for hugepages.
+  519 | Also note those changes will take effect on when `--system-reserved` and/or `--kube-reserved` are
+  520 | set for hugepages.
+  521 | 
+  522 | ###### Can the feature be disabled once it has been enabled (i.e. can we roll back the enablement)?
+  523 | 
+  524 | Yes. Remove hugepages entries from `--system-reserved` / `--kube-reserved`
+  525 | and restart kubelet. The node's `Allocatable` will return to its previous
+  526 | values.
+  527 | 
+  528 | ###### What happens if we reenable the feature if it was previously rolled back?
+  529 | 
+  530 | Re-adding hugepages entries to `--system-reserved` / `--kube-reserved` and
+  531 | restarting kubelet will subtract them from `Allocatable` again. No state is
+  532 | persisted beyond the flag values.
+  533 | 
+  534 | ###### Are there any tests for feature enablement/disablement?
+  535 | 
+  536 | Unit tests will verify that hugepages keys are accepted by `parseResourceList()`
+  537 | and that allocatable computation correctly subtracts them.
+  538 | 
+  539 | ### Rollout, Upgrade and Rollback Planning
+  540 | 
+  541 | ###### How can a rollout or rollback fail? Can it impact already running workloads?
+  542 | 
+  543 | **Case 1 — enforcement caps a running daemon below its demand:**
+  544 | An administrator sets `--system-reserved=hugepages-2Mi=512Mi` with
+  545 | `--enforce-node-allocatable=pods,system-reserved`. Kubelet starts, subtracts
+  546 | 512Mi from allocatable, and writes `hugetlb.2MB.max=512Mi` on the
+  547 | system-reserved cgroup. If the host daemon (e.g. OVS-DPDK) running in that
+  548 | cgroup later tries to allocate beyond 512Mi, the kernel refuses the extra
+  549 | pages and the daemon must handle the rejection in its own code. This is the
+  550 | intended behavior: `--enforce-node-allocatable` sets a hard cap to prevent a
+  551 | specific application from over-committing and putting pressure on the rest of
+  552 | the system, exactly as it does for cpu and memory.
+  553 | 
+  554 | **Case 2 — daemon already exceeds the reservation before kubelet starts:**
+  555 | A host daemon is already using 600Mi of hugepages. The administrator adds
+  556 | `--system-reserved=hugepages-2Mi=512Mi` with system-reserved enforcement and
+  557 | starts kubelet. Kubelet tries to write `hugetlb.2MB.max=512Mi` on the
+  558 | system-reserved cgroup, but the kernel rejects the write because current
+  559 | usage exceeds the requested limit. This follows the same pattern as other
+  560 | resources: [`enforceExistingCgroup()`](https://github.com/kubernetes/kubernetes/blob/6d13e54a08b511582318f24ba0a5bb670214693e/pkg/kubelet/cm/node_container_manager_linux.go#L141-L148)
+  561 | returns an error and kubelet fails to start. The administrator must either
+  562 | reduce the daemon's hugepage consumption or increase the reservation before
+  563 | restarting kubelet.
+  564 | 
+  565 | **Rollback to an older kubelet version:**
+  566 | A downgrade to a kubelet version that does not support hugepages in these
+  567 | flags while hugepages entries are still present causes kubelet to reject the
+  568 | configuration on restart. Administrators must remove the entries first.
+  569 | 
+  570 | ###### What specific metrics should inform a rollback?
+  571 | 
+  572 | The same kube-state-metrics used for other reserved resources apply.
+  573 | kube-state-metrics explicitly handles hugepage resource names via
+  574 | `isHugePageResourceName` in both
+  575 | [`createNodeStatusAllocatableFamilyGenerator`](https://github.com/kubernetes/kube-state-metrics/blob/ca59026251fddbc245a37015f94e4d9cee945474/internal/store/node.go#L379)
+  576 | and
+  577 | [`createNodeStatusCapacityFamilyGenerator`](https://github.com/kubernetes/kube-state-metrics/blob/ca59026251fddbc245a37015f94e4d9cee945474/internal/store/node.go#L462),
+  578 | so these metrics are emitted out of the box once hugepages appear in
+  579 | `node.Status.Allocatable`:
+  580 | 
+  581 | - `kube_node_status_capacity{resource="hugepages_<size>",unit="byte"}` and
+  582 |   `kube_node_status_allocatable{resource="hugepages_<size>",unit="byte"}`
+  583 |   (resource names are sanitized: e.g. `hugepages-2Mi` → `hugepages_2mi`,
+  584 |   `hugepages-1Gi` → `hugepages_1gi`; one metric series per configured page size).
+  585 | 
+  586 | The difference between the two reflects the active reservation.
+  587 | A successful rollback is confirmed when the difference
+  588 | returns to zero (no reservation) and allocatable equals capacity.
+  589 | 
+  590 | ###### Were upgrade and rollback tested? Was the upgrade->downgrade->upgrade path tested?
+  591 | 
+  592 | Will be tested during alpha.
+  593 | 
+  594 | ###### Is the rollout accompanied by any deprecations and/or removals of features, APIs, fields of API types, flags, etc.?
+  595 | 
+  596 | No.
+  597 | 
+  598 | ### Monitoring Requirements
+  599 | 
+  600 | ###### How can an operator determine if the feature is in use by workloads?
+  601 | 
+  602 | Check the node's `status.allocatable` for hugepages resources and compare with
+  603 | `status.capacity`. If they differ, hugepages reservation is active.
+  604 | 
+  605 | ###### How can someone using this feature know that it is working for their instance?
+  606 | 
+  607 | - [x] API .status
+  608 |   - Other field: `node.status.allocatable[hugepages-<size>]` reflects
+  609 |     `capacity - system-reserved - kube-reserved`.
+  610 | 
+  611 | ###### What are the reasonable SLOs (Service Level Objectives) for the enhancement?
+  612 | 
+  613 | No new SLOs. This feature affects node status reporting, which is covered by
+  614 | existing kubelet SLOs.
+  615 | 
+  616 | ###### What are the SLIs (Service Level Indicators) an operator can use to determine the health of the service?
+  617 | 
+  618 | - [x] Other (treat as last resort)
+  619 |   - Details: Compare `node.status.capacity[hugepages-<size>]` with
+  620 |     `node.status.allocatable[hugepages-<size>]`. The difference should equal
+  621 |     the configured reservation.
+  622 | 
+  623 | ###### Are there any missing metrics that would be useful to have to improve observability of this feature?
+  624 | 
+  625 | No. The existing node capacity and allocatable fields provide sufficient
+  626 | observability.
+  627 | 
+  628 | ### Dependencies
+  629 | 
+  630 | ###### Does this feature depend on any specific services running in the cluster?
+  631 | 
+  632 | No.
+  633 | 
+  634 | ### Scalability
+  635 | 
+  636 | ###### Will enabling / using this feature result in any new API calls?
+  637 | 
+  638 | No.
+  639 | 
+  640 | ###### Will enabling / using this feature result in introducing new API types?
+  641 | 
+  642 | No.
+  643 | 
+  644 | ###### Will enabling / using this feature result in any new calls to the cloud provider?
+  645 | 
+  646 | No.
+  647 | 
+  648 | ###### Will enabling / using this feature result in increasing size or count of the existing API objects?
+  649 | 
+  650 | No. The node status already includes hugepages in capacity and allocatable.
+  651 | 
+  652 | ###### Will enabling / using this feature result in increasing time taken by any operations covered by existing SLIs/SLOs?
+  653 | 
+  654 | No.
+  655 | 
+  656 | ###### Will enabling / using this feature result in non-negligible increase of resource usage (CPU, RAM, disk, IO, ...) in any components?
+  657 | 
+  658 | No.
+  659 | 
+  660 | ###### Can enabling / using this feature result in resource exhaustion of some node resources (PIDs, sockets, inodes, etc.)?
+  661 | 
+  662 | No.
+  663 | 
+  664 | ### Troubleshooting
+  665 | 
+  666 | ###### How does this feature react if the API server and/or etcd is unavailable?
+  667 | 
+  668 | Kubelet computes `Allocatable` locally, but it needs the API server to update
+  669 | the node status. If the API server is unavailable, the node status will not
+  670 | reflect the reserved hugepages until connectivity is restored. This is the same
+  671 | behavior as existing resource reservations (cpu, memory).
+  672 | 
+  673 | ###### What are other known failure modes?
+  674 | 
+  675 | - Misconfigured hugepages reservation exceeding node capacity
+  676 |   - Detection: Kubelet will fail to start with a validation error.
+  677 |   - Mitigations: Fix the `--system-reserved` / `--kube-reserved` values.
+  678 |   - Diagnostics: Kubelet logs will contain the validation error message.
+  679 |   - Testing: Unit tests cover this case.
+  680 | - `--reserved-memory` hugepage totals do not match system-reserved +
+  681 |   kube-reserved for that resource type
+  682 |   - Detection: Kubelet fails `validateReservedMemory()` at startup.
+  683 |   - Mitigations: Align the per-NUMA `--reserved-memory` values with the
+  684 |     node-wide reserved flags.
+  685 |   - Diagnostics: Kubelet logs will contain the validation error message.
+  686 |   - Testing: Unit tests cover this case.
+  687 | - Kernel hugepage pool is smaller than the configured reservation, or was
+  688 |   never pre-allocated
+  689 |   - Detection: `validateNodeAllocatable()` fails, or pods and system daemons
+  690 |     cannot obtain hugepages at runtime.
+  691 |   - Mitigations: Pre-allocate the kernel pool via sysfs so capacity covers
+  692 |     reserved plus pod demand.
+  693 |   - Diagnostics: Compare sysfs hugepage counts with `node.status.capacity`
+  694 |     and the reserved flag values.
+  695 |   - Testing: e2e_node configures host hugepages before applying reserved
+  696 |     flags.
+  697 | 
+  698 | ###### What steps should be taken if SLOs are not being met to determine the problem?
+  699 | 
+  700 | This feature does not introduce new SLOs. It modifies a static value on the
+  701 | node status at kubelet startup. If the node's `Allocatable` hugepages value
+  702 | is incorrect, check the `--system-reserved` and `--kube-reserved` flag values.
+  703 | 
+  704 | ## Implementation History
+  705 | 
+  706 | - 2024-04-18: Prior implementation PR [kubernetes/kubernetes#124357](https://github.com/kubernetes/kubernetes/pull/124357) opened.
+  707 | - 2024-10-15: PR closed as stale.
+  708 | - 2026-07-20: KEP created.
+  709 | - 2026-09-24: KEP updated with implementation scope, Memory Manager workflow,
+  710 |   and a concrete test plan.
+  711 | 
+  712 | ## Drawbacks
+  713 | 
+  714 | This feature extends the accepted resource types for existing flags, which
+  715 | increases the surface area for misconfiguration. However, the existing
+  716 | validation mechanisms (`validateNodeAllocatable`) already handle this.
+  717 | 
+  718 | ## Alternatives
+  719 | 
+  720 | **Run system daemons as pods.** Give those workloads ordinary pod hugepage
+  721 | requests instead of system-reserved. This is not always possible: daemons
+  722 | such as OVS-DPDK are often started on the host, outside the pod lifecycle.
+  723 | 
+  724 | **Placeholder pods.** Deploy a pod that requests the exact hugepage
+  725 | amount the system daemon consumes. This requires no kubelet changes and the
+  726 | scheduler accounts for the reservation correctly. It is however a hack: the
+  727 | pod serves no workload purpose, must be kept in sync with the daemon's actual
+  728 | consumption, and adds operational overhead.
+  729 | plus, the pod should started first (or among the first),
+  730 | but there's no real direct/explicit control over the ordering on which kubelet restore pods
+  731 | 
+  732 | ## Infrastructure Needed (Optional)
+  733 | 
+  734 | Existing CI lanes already run tests with hugepages pre-allocated on the host.
+  735 | These lanes are not part of the default test environment. The tests planned
+  736 | for this KEP will reuse those same lanes.
+  737 | 

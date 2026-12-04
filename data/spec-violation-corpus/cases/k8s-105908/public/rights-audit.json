@@ -1,0 +1,58 @@
+{
+  "caseId": "k8s-105908",
+  "repository": "kubernetes/kubernetes",
+  "repoDefaultSpdx": "Apache-2.0",
+  "licensePath": "LICENSE",
+  "noticePath": null,
+  "documentRights": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-auth/2579-psp-replacement/README.md",
+    "pinnedCommit": "9e5e92ec0a693f114a687f05c909ec3d0ca1ea0a",
+    "url": "https://github.com/kubernetes/enhancements/blob/9e5e92ec0a693f114a687f05c909ec3d0ca1ea0a/keps/sig-auth/2579-psp-replacement/README.md",
+    "sha256": "408b195c2db17783c55e299fbd157ee15d514388f2e5f422bfc017ef5a356f39",
+    "includedPaths": [],
+    "spdxDetected": null,
+    "copyrightLines": [],
+    "needsManualHeaderCheck": true
+  },
+  "touchedFilesCount": 3,
+  "touchedFiles": [
+    {
+      "filename": "staging/src/k8s.io/pod-security-admission/admission/admission.go",
+      "status": "modified",
+      "additions": 42,
+      "deletions": 8,
+      "patchHeaderCheck": {
+        "spdxDetected": null,
+        "copyrightLines": [],
+        "needsManualHeaderCheck": true
+      }
+    },
+    {
+      "filename": "staging/src/k8s.io/pod-security-admission/admission/admission_test.go",
+      "status": "modified",
+      "additions": 20,
+      "deletions": 17,
+      "patchHeaderCheck": {
+        "spdxDetected": null,
+        "copyrightLines": [],
+        "needsManualHeaderCheck": true
+      }
+    },
+    {
+      "filename": "staging/src/k8s.io/pod-security-admission/api/constants.go",
+      "status": "modified",
+      "additions": 4,
+      "deletions": 0,
+      "patchHeaderCheck": {
+        "spdxDetected": null,
+        "copyrightLines": [],
+        "needsManualHeaderCheck": true
+      }
+    }
+  ],
+  "distributionRoute": "bundle-with-notices",
+  "humanDecisionBy": "@roshanmadhushanka",
+  "humanDecisionAt": "2026-12-02T02:18:10.000Z",
+  "status": "cleared"
+}

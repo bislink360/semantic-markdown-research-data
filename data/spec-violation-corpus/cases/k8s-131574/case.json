@@ -1,0 +1,70 @@
+{
+  "caseId": "k8s-131574",
+  "familyId": "KEP-3331",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 131574,
+    "url": "https://github.com/kubernetes/kubernetes/pull/131574",
+    "title": "jwt: support CEL expressions with escaped names",
+    "author": "enj",
+    "createdAt": "2025-05-01T18:23:46Z",
+    "mergedAt": "2025-05-02T23:29:57Z",
+    "baseCommit": "72ffb70d3ec0fff9b13b7871873cd16a25e27034",
+    "resultCommit": "43a5c18ebacf57b23f8431f270bef6c361631f20",
+    "headCommit": "7b50c8a510f2645219ee05da5195042c02552932",
+    "kind": "merge",
+    "changedFiles": 2,
+    "coreLines": 61
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-auth/3331-structured-authentication-configuration/README.md",
+    "kind": "md",
+    "pinnedCommit": "a55eefc6051d6684d8cc7521e1f4de6319625e23",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/a55eefc6051d6684d8cc7521e1f4de6319625e23/keps/sig-auth/3331-structured-authentication-configuration/README.md",
+    "sha256": "ecc6acdd5671fe8b176f6e07e8d53a648ef9691d189c59b05be0516035d8c57c",
+    "words": 5540,
+    "substantiveSections": 22,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "github-review",
+    "independentReviewers": [
+      "hashim21223445"
+    ],
+    "latestApprovalAt": "2025-05-04T11:40:28.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": null,
+    "status": "pending"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.24-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v 'k8s.io/apiserver/plugin/pkg/authenticator/token/oidc'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

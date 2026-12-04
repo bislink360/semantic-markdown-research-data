@@ -1,0 +1,82 @@
+{
+  "caseId": "k8s-132927",
+  "repository": "kubernetes/kubernetes",
+  "repoDefaultSpdx": "Apache-2.0",
+  "licensePath": "LICENSE",
+  "noticePath": null,
+  "documentRights": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-scheduling/5055-dra-device-taints-and-tolerations/README.md",
+    "pinnedCommit": "63d4f6f2aa0e2eb0b83067b067c4949643b1b24c",
+    "url": "https://github.com/kubernetes/enhancements/blob/63d4f6f2aa0e2eb0b83067b067c4949643b1b24c/keps/sig-scheduling/5055-dra-device-taints-and-tolerations/README.md",
+    "sha256": "422e6cbfdf45c2c0698ee15c9275c5d9b04423c988c91112411bffda15fb46d6",
+    "includedPaths": [],
+    "spdxDetected": null,
+    "copyrightLines": [],
+    "needsManualHeaderCheck": true
+  },
+  "touchedFilesCount": 5,
+  "touchedFiles": [
+    {
+      "filename": "pkg/api/resourceclaimspec/util.go",
+      "status": "added",
+      "additions": 177,
+      "deletions": 0,
+      "patchHeaderCheck": {
+        "spdxDetected": "Apache-2.0 (text header)",
+        "copyrightLines": [
+          "+Copyright 2025 The Kubernetes Authors."
+        ],
+        "needsManualHeaderCheck": false
+      }
+    },
+    {
+      "filename": "pkg/registry/resource/resourceclaim/strategy.go",
+      "status": "modified",
+      "additions": 29,
+      "deletions": 117,
+      "patchHeaderCheck": {
+        "spdxDetected": null,
+        "copyrightLines": [],
+        "needsManualHeaderCheck": true
+      }
+    },
+    {
+      "filename": "pkg/registry/resource/resourceclaim/strategy_test.go",
+      "status": "modified",
+      "additions": 189,
+      "deletions": 1,
+      "patchHeaderCheck": {
+        "spdxDetected": null,
+        "copyrightLines": [],
+        "needsManualHeaderCheck": true
+      }
+    },
+    {
+      "filename": "pkg/registry/resource/resourceclaimtemplate/strategy.go",
+      "status": "modified",
+      "additions": 5,
+      "deletions": 112,
+      "patchHeaderCheck": {
+        "spdxDetected": null,
+        "copyrightLines": [],
+        "needsManualHeaderCheck": true
+      }
+    },
+    {
+      "filename": "pkg/registry/resource/resourceclaimtemplate/strategy_test.go",
+      "status": "modified",
+      "additions": 384,
+      "deletions": 1,
+      "patchHeaderCheck": {
+        "spdxDetected": null,
+        "copyrightLines": [],
+        "needsManualHeaderCheck": true
+      }
+    }
+  ],
+  "distributionRoute": "bundle-with-notices",
+  "humanDecisionBy": "@roshanmadhushanka",
+  "humanDecisionAt": "2026-11-30T05:43:08Z",
+  "status": "cleared"
+}

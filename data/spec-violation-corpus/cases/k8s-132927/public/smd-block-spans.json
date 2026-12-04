@@ -1,0 +1,152 @@
+{
+  "B1": {
+    "startLine": 172,
+    "endLine": 173,
+    "kind": "non-goals"
+  },
+  "W-device-identity-complexity": {
+    "startLine": 198,
+    "endLine": 203,
+    "kind": "warning"
+  },
+  "W-no-kubectl-extension": {
+    "startLine": 205,
+    "endLine": 210,
+    "kind": "warning"
+  },
+  "W-user-toleration-risk": {
+    "startLine": 212,
+    "endLine": 217,
+    "kind": "warning"
+  },
+  "C-eviction-lifecycle": {
+    "startLine": 222,
+    "endLine": 230,
+    "kind": "constraint"
+  },
+  "C-taints-cumulative": {
+    "startLine": 232,
+    "endLine": 235,
+    "kind": "constraint"
+  },
+  "C-duplicate-taint-keys": {
+    "startLine": 237,
+    "endLine": 250,
+    "kind": "constraint"
+  },
+  "D-tolerations-on-claim": {
+    "startLine": 252,
+    "endLine": 255,
+    "kind": "decision"
+  },
+  "C-device-node-taint-independence": {
+    "startLine": 257,
+    "endLine": 259,
+    "kind": "constraint"
+  },
+  "C-api-device-taint": {
+    "startLine": 263,
+    "endLine": 342,
+    "kind": "constraint"
+  },
+  "C-api-device-toleration": {
+    "startLine": 344,
+    "endLine": 427,
+    "kind": "constraint"
+  },
+  "D-duplicate-taint-types": {
+    "startLine": 431,
+    "endLine": 438,
+    "kind": "decision"
+  },
+  "C-resourceslice-tracker-merge": {
+    "startLine": 440,
+    "endLine": 450,
+    "kind": "constraint"
+  },
+  "C-api-device-taint-rule": {
+    "startLine": 454,
+    "endLine": 536,
+    "kind": "constraint"
+  },
+  "R-integration-eviction-permissions": {
+    "startLine": 582,
+    "endLine": 583,
+    "kind": "requirement"
+  },
+  "C-e2e-eviction-requirement": {
+    "startLine": 597,
+    "endLine": 599,
+    "kind": "constraint"
+  },
+  "C-alpha-graduation": {
+    "startLine": 605,
+    "endLine": 606,
+    "kind": "constraint"
+  },
+  "C-upgrade-downgrade": {
+    "startLine": 623,
+    "endLine": 624,
+    "kind": "constraint"
+  },
+  "C-version-skew": {
+    "startLine": 628,
+    "endLine": 630,
+    "kind": "constraint"
+  },
+  "C-feature-gate-disable-and-reenable": {
+    "startLine": 636,
+    "endLine": 640,
+    "kind": "constraint"
+  },
+  "C-feature-gate-components": {
+    "startLine": 645,
+    "endLine": 653,
+    "kind": "constraint"
+  },
+  "C-rollback-safety": {
+    "startLine": 664,
+    "endLine": 665,
+    "kind": "constraint"
+  },
+  "W-reenable-eviction": {
+    "startLine": 669,
+    "endLine": 669,
+    "kind": "warning"
+  },
+  "R-feature-gate-unit-tests": {
+    "startLine": 673,
+    "endLine": 673,
+    "kind": "requirement"
+  },
+  "W-scalability-complexity": {
+    "startLine": 812,
+    "endLine": 818,
+    "kind": "warning"
+  },
+  "C-devicetaintrule-explicit-creation": {
+    "startLine": 830,
+    "endLine": 834,
+    "kind": "constraint"
+  },
+  "W-distributed-taint-view": {
+    "startLine": 900,
+    "endLine": 901,
+    "kind": "warning"
+  },
+  "D-clone-eviction-controller": {
+    "startLine": 907,
+    "endLine": 908,
+    "kind": "decision"
+  },
+  "D-reject-pod-tolerations": {
+    "startLine": 912,
+    "endLine": 915,
+    "kind": "decision"
+  },
+  "D-reject-slice-patching": {
+    "startLine": 920,
+    "endLine": 937,
+    "kind": "decision"
+  }
+}

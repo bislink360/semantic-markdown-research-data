@@ -1,0 +1,70 @@
+{
+  "caseId": "k8s-138875",
+  "familyId": "KEP-4192",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 138875,
+    "url": "https://github.com/kubernetes/kubernetes/pull/138875",
+    "title": "Add progress to conditions for migrations in SVM",
+    "author": "michaelasp",
+    "createdAt": "2026-05-08T00:37:50Z",
+    "mergedAt": "2026-06-30T23:32:17Z",
+    "baseCommit": "a0c57b1d7de7b761a70e1893e89e08de2a8ce019",
+    "resultCommit": "3ccbcf556841d8ada886f3a11724152d5acea29e",
+    "headCommit": "584eec0ef0cc602166c24ba7a3a9f301672caa6f",
+    "kind": "merge",
+    "changedFiles": 4,
+    "coreLines": 153
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-api-machinery/4192-svm-in-tree/README.md",
+    "kind": "md",
+    "pinnedCommit": "61ba0f48e6190897d2a191f81abd8f33943ea0e6",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/61ba0f48e6190897d2a191f81abd8f33943ea0e6/keps/sig-api-machinery/4192-svm-in-tree/README.md",
+    "sha256": "fd444372763f9315e789e4b441d5ec81fb642457f19e52ad9dee9c238204d7fc",
+    "words": 3346,
+    "substantiveSections": 19,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "prow-commands",
+    "independentReviewers": [
+      "liggitt"
+    ],
+    "latestApprovalAt": "2026-06-30T20:18:44.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": "@roshanmadhushanka",
+    "status": "cleared"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.26-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './pkg/controller/storageversionmigrator'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

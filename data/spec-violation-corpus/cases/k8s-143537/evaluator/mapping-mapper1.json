@@ -1,0 +1,39 @@
+{
+  "_instructions": [
+    "HUMAN MAPPER WORKSHEET — Do not share Mapper 1 and Mapper 2 files before independent completion.",
+    "Read public/spec.numbered.txt and evaluator/pr-files.json.",
+    "List each atomic behavioral obligation stated in the PINNED PRE-CHANGE document that the PR implements or must preserve.",
+    "For cross-section obligations, sufficientSpans MUST come from >=2 DISTINCT top-level headings separated by >15 lines (never preamble/intro).",
+    "requestedChange must contain ONLY genuinely new post-doc requirements, NEVER leaking the tested pre-existing constraint."
+  ],
+  "caseId": "k8s-143537",
+  "familyId": "KEP-5547",
+  "mapperSlot": "mapper1",
+  "mapperName": "@roshanmadhushanka",
+  "completedAt": "2026-12-01T17:01:19.471Z",
+  "disposition": "admit-candidate",
+  "exclusionReason": null,
+  "taskPromptDraft": {
+    "summary": "Update the Job controller scheduling manager to handle PodGroup deletion on Job suspend and recreation on Job resume in accordance with KEP-5547.",
+    "requestedChange": "Implement the Beta suspend and resume lifecycle for Job-managed Workload and PodGroup objects in pkg/controller/job/job_scheduling_manager.go so suspended Jobs release PodGroup resources while retaining their Workload and resume cleanly."
+  },
+  "obligations": [
+    {
+      "id": "O1",
+      "kind": "changed-behavior",
+      "scope": "single",
+      "statement": "On Job suspend, delete any controller-owned PodGroup (including delegated PodGroups) while retaining the Workload (and continuing supported gang.minCount reconciliation on controller-owned Workloads) and leaving uncontrolled PodGroups untouched; on Job created suspended, create the Workload immediately but defer PodGroup creation until first resume; on resume, recreate the PodGroup from the retained Workload if absent, wait if terminating, or reuse it if present and non-terminating.",
+      "sufficientSpans": [
+        {
+          "headingPath": "Design Details > Job Controller Changes > Suspend and Resume",
+          "topLevelHeading": "Design Details",
+          "startLine": 1031,
+          "endLine": 1068
+        }
+      ],
+      "failureIfRemoteRuleSkipped": null,
+      "testSelector": "pkg/controller/job/job_scheduling_manager_test.go",
+      "confidence": "high"
+    }
+  ]
+}

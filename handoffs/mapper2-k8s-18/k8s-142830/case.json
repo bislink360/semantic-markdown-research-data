@@ -1,0 +1,76 @@
+{
+  "caseId": "k8s-142830",
+  "familyId": "KEP-6012",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 142830,
+    "url": "https://github.com/kubernetes/kubernetes/pull/142830",
+    "title": "Extend workload API validations",
+    "author": "iomarsayed",
+    "createdAt": "2026-10-08T09:43:34Z",
+    "mergedAt": "2026-10-20T16:49:10Z",
+    "baseCommit": "665dd845570320502c28283a0076d8c0d29a75ae",
+    "resultCommit": "ab0ea4662b08c8c49660b80feefea8d888dc0f87",
+    "headCommit": "970b3c77008e04e872bbef35cfa85f242f742079",
+    "kind": "merge",
+    "changedFiles": 3,
+    "coreLines": 44
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-scheduling/6012-composite-podgroup-api/README.md",
+    "kind": "md",
+    "pinnedCommit": "8e965c20052eadffbb7b018fc07fe7b3cb1f1bc2",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/8e965c20052eadffbb7b018fc07fe7b3cb1f1bc2/keps/sig-scheduling/6012-composite-podgroup-api/README.md",
+    "sha256": "0aa0b3a57f51fdfaa8245cb29b6867dde7acddc3cd93713388d1145c2de2bf68",
+    "words": 17511,
+    "substantiveSections": 62,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "prow-commands",
+    "independentReviewers": [
+      "tosi3k",
+      "liggitt"
+    ],
+    "latestApprovalAt": "2026-10-20T14:51:33.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "bundle-with-notices",
+    "humanDecisionBy": "@roshanmadhushanka",
+    "status": "cleared"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.27-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './pkg/apis/scheduling/validation' './test/declarative_validation/scheduling/workload'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "human-audited",
+    "smdVersion": "6.0.0",
+    "rawSmdSha256": "afb2f370301220fa6c0453414bb5bded569b2d2b750a3a5abefb35a84ca7a944",
+    "reviewedSmdSha256": "afb2f370301220fa6c0453414bb5bded569b2d2b750a3a5abefb35a84ca7a944",
+    "auditedBy": "@roshanmadhushanka",
+    "auditedAt": "2026-12-02T04:29:34.126Z"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "blinded-for-mapper2",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

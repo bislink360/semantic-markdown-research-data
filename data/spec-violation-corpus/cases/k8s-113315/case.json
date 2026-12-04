@@ -1,0 +1,70 @@
+{
+  "caseId": "k8s-113315",
+  "familyId": "KEP-3077",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "historical-pre-2025",
+  "pr": {
+    "number": 113315,
+    "url": "https://github.com/kubernetes/kubernetes/pull/113315",
+    "title": "resourcequota: use contextual logging",
+    "author": "ncdc",
+    "createdAt": "2022-10-25T02:11:13Z",
+    "mergedAt": "2023-02-14T15:19:31Z",
+    "baseCommit": "5ad9e418791de9820f4287bd57ea3594b884c0eb",
+    "resultCommit": "71ec5ed81df288a8bd4c1c6a89df404d30ed0cd3",
+    "headCommit": "7968d63c9e85f6450a11237e7251f32ff4e4c507",
+    "kind": "merge",
+    "changedFiles": 5,
+    "coreLines": 183
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-instrumentation/3077-contextual-logging/README.md",
+    "kind": "md",
+    "pinnedCommit": "f905a70adc9f9f629f77830a9c8c58a8830939df",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/f905a70adc9f9f629f77830a9c8c58a8830939df/keps/sig-instrumentation/3077-contextual-logging/README.md",
+    "sha256": "c8908bef532e6b08ee38fad8ae08bb6b05ea1cbb3bb9808df92b2ce239e62bd2",
+    "words": 5842,
+    "substantiveSections": 38,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "github-review",
+    "independentReviewers": [
+      "soltysh"
+    ],
+    "latestApprovalAt": "2023-02-14T12:27:59.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": null,
+    "status": "pending"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.20-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './pkg/controller/resourcequota'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

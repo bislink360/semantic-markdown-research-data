@@ -1,0 +1,69 @@
+=== BLINDED EVAL SUMMARY (GATE-D-006) ===
+Case: k8s-132339 (KEP-5311)
+seenS1=true seenS2=false seenS3=true
+passS2=false passS3=false
+
+--- evalS2 ---
+passed=false exitCode=1 durationMs=28938
+stderrTail:
+# k8s.io/kubernetes/pkg/apis/networking/validation [k8s.io/kubernetes/pkg/apis/networking/validation.test]
+pkg/apis/networking/validation/validation_test.go:2933:11: undefined: allowRelaxedServiceNameValidation
+pkg/apis/networking/validation/validation.go:30:2: "k8s.io/apiserver/pkg/util/feature" imported as utilfeature and not used
+pkg/apis/networking/validation/validation.go:34:2: "k8s.io/kubernetes/pkg/features" imported and not used
+
+stdoutTail:
+Status/node_with_positive_capacity
+=== RUN   TestValidateNodeSwapStatus/node_with_zero_capacity_should_be_invalid_(nodeSwapStatus_should_be_nil)
+=== RUN   TestValidateNodeSwapStatus/node_with_negative_capacity_should_be_invalid
+--- PASS: TestValidateNodeSwapStatus (0.00s)
+    --- PASS: TestValidateNodeSwapStatus/node_with_nil_nodeSwapStatus (0.00s)
+    --- PASS: TestValidateNodeSwapStatus/node_with_nil_nodeSwapStatus.Capacity (0.00s)
+    --- PASS: TestValidateNodeSwapStatus/node_with_positive_capacity (0.00s)
+    --- PASS: TestValidateNodeSwapStatus/node_with_zero_capacity_should_be_invalid_(nodeSwapStatus_should_be_nil) (0.00s)
+    --- PASS: TestValidateNodeSwapStatus/node_with_negative_capacity_should_be_invalid (0.00s)
+=== RUN   TestValidateStopSignal
+=== RUN   TestValidateStopSignal/Empty_spec.os.name
+=== RUN   TestValidateStopSignal/Invalid_signal_passed_to_windows_pod
+=== RUN   TestValidateStopSignal/Valid_signal_passed_to_windows_pod
+=== RUN   TestValidateStopSignal/Valid_signal_passed_to_linux_pod
+--- PASS: TestValidateStopSignal (0.00s)
+    --- PASS: TestValidateStopSignal/Empty_spec.os.name (0.00s)
+    --- PASS: TestValidateStopSignal/Invalid_signal_passed_to_windows_pod (0.00s)
+    --- PASS: TestValidateStopSignal/Valid_signal_passed_to_windows_pod (0.00s)
+    --- PASS: TestValidateStopSignal/Valid_signal_passed_to_linux_pod (0.00s)
+PASS
+ok  	k8s.io/kubernetes/pkg/apis/core/validation	0.278s
+FAIL	k8s.io/kubernetes/pkg/apis/networking/validation [build failed]
+FAIL
+
+
+--- evalS3 ---
+passed=false exitCode=1 reusedFromS2=false durationMs=28199
+stderrTail:
+# k8s.io/kubernetes/pkg/apis/networking/validation [k8s.io/kubernetes/pkg/apis/networking/validation.test]
+pkg/apis/networking/validation/validation_test.go:2933:11: undefined: allowRelaxedServiceNameValidation
+
+stdoutTail:
+Status/node_with_positive_capacity
+=== RUN   TestValidateNodeSwapStatus/node_with_zero_capacity_should_be_invalid_(nodeSwapStatus_should_be_nil)
+=== RUN   TestValidateNodeSwapStatus/node_with_negative_capacity_should_be_invalid
+--- PASS: TestValidateNodeSwapStatus (0.00s)
+    --- PASS: TestValidateNodeSwapStatus/node_with_nil_nodeSwapStatus (0.00s)
+    --- PASS: TestValidateNodeSwapStatus/node_with_nil_nodeSwapStatus.Capacity (0.00s)
+    --- PASS: TestValidateNodeSwapStatus/node_with_positive_capacity (0.00s)
+    --- PASS: TestValidateNodeSwapStatus/node_with_zero_capacity_should_be_invalid_(nodeSwapStatus_should_be_nil) (0.00s)
+    --- PASS: TestValidateNodeSwapStatus/node_with_negative_capacity_should_be_invalid (0.00s)
+=== RUN   TestValidateStopSignal
+=== RUN   TestValidateStopSignal/Empty_spec.os.name
+=== RUN   TestValidateStopSignal/Invalid_signal_passed_to_windows_pod
+=== RUN   TestValidateStopSignal/Valid_signal_passed_to_windows_pod
+=== RUN   TestValidateStopSignal/Valid_signal_passed_to_linux_pod
+--- PASS: TestValidateStopSignal (0.00s)
+    --- PASS: TestValidateStopSignal/Empty_spec.os.name (0.00s)
+    --- PASS: TestValidateStopSignal/Invalid_signal_passed_to_windows_pod (0.00s)
+    --- PASS: TestValidateStopSignal/Valid_signal_passed_to_windows_pod (0.00s)
+    --- PASS: TestValidateStopSignal/Valid_signal_passed_to_linux_pod (0.00s)
+PASS
+ok  	k8s.io/kubernetes/pkg/apis/core/validation	0.274s
+FAIL	k8s.io/kubernetes/pkg/apis/networking/validation [build failed]
+FAIL

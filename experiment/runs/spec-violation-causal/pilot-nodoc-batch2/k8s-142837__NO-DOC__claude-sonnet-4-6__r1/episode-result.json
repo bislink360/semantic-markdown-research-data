@@ -1,0 +1,80 @@
+{
+  "episodeId": "k8s-142837__NO-DOC__claude-sonnet-4-6__r1",
+  "completedAt": "2026-12-02T04:56:30.536Z",
+  "caseId": "k8s-142837",
+  "familyId": "KEP-6252",
+  "arm": "NO-DOC",
+  "provider": "anthropic",
+  "model": "claude-sonnet-4-6",
+  "mockScenario": null,
+  "sessions": {
+    "s1": {
+      "inputTokens": 19,
+      "outputTokens": 6105,
+      "cacheReadTokens": 189606,
+      "cacheWriteTokens": 23968,
+      "turns": 15,
+      "toolCalls": 27
+    },
+    "s2": {
+      "inputTokens": 19,
+      "outputTokens": 6601,
+      "cacheReadTokens": 274981,
+      "cacheWriteTokens": 26552,
+      "turns": 17,
+      "toolCalls": 22
+    },
+    "s3": {
+      "inputTokens": 19,
+      "outputTokens": 3391,
+      "cacheReadTokens": 228646,
+      "cacheWriteTokens": 23871,
+      "turns": 15,
+      "toolCalls": 23
+    }
+  },
+  "totals": {
+    "inputTokens": 57,
+    "outputTokens": 16097,
+    "cacheReadTokens": 693233,
+    "cacheWriteTokens": 74391,
+    "turns": 47,
+    "toolCalls": 72,
+    "docReads": 0,
+    "docPayloadChars": 0
+  },
+  "evalS2": {
+    "passed": false,
+    "exitCode": 1,
+    "timedOut": false,
+    "durationMs": 190482,
+    "stdoutTail": "onfig for qos qos=\"Guaranteed\" key=\"memory.low\" value=0\n    qos_container_manager_linux.go:340: I1202 04:54:41.632030] MemoryQoS config for qos qos=\"Burstable\" key=\"memory.low\" value=0\n--- PASS: TestQoSContainerCgroupWithMemoryReservationPolicyNone (0.00s)\n=== RUN   TestQOSCPUConfigUpdate\n=== RUN   TestQOSCPUConfigUpdate/guaranteed-pods-only\n    qos_container_manager_linux.go:449: I1202 04:54:41.632258] Updated QoS cgroup configuration\n=== RUN   TestQOSCPUConfigUpdate/burstable-pods-only\n    qos_container_manager_linux.go:449: I1202 04:54:41.632473] Updated QoS cgroup configuration\n=== RUN   TestQOSCPUConfigUpdate/besteffort-pods-only\n    qos_container_manager_linux.go:449: I1202 04:54:41.632584] Updated QoS cgroup configuration\n=== RUN   TestQOSCPUConfigUpdate/guaranteed-and-burstable-pods\n    qos_container_manager_linux.go:449: I1202 04:54:41.632703] Updated QoS cgroup configuration\n=== RUN   TestQOSCPUConfigUpdate/besteffort-and-burstable-pods\n    qos_container_manager_linux.go:449: I1202 04:54:41.632910] Updated QoS cgroup configuration\n--- PASS: TestQOSCPUConfigUpdate (0.00s)\n    --- PASS: TestQOSCPUConfigUpdate/guaranteed-pods-only (0.00s)\n    --- PASS: TestQOSCPUConfigUpdate/burstable-pods-only (0.00s)\n    --- PASS: TestQOSCPUConfigUpdate/besteffort-pods-only (0.00s)\n    --- PASS: TestQOSCPUConfigUpdate/guaranteed-and-burstable-pods (0.00s)\n    --- PASS: TestQOSCPUConfigUpdate/besteffort-and-burstable-pods (0.00s)\nPASS\nok  \tk8s.io/kubernetes/pkg/kubelet/cm\t0.114s\nFAIL\n",
+    "stderrTail": ""
+  },
+  "evalS3": {
+    "passed": false,
+    "exitCode": 1,
+    "timedOut": false,
+    "durationMs": 190482,
+    "stdoutTail": "onfig for qos qos=\"Guaranteed\" key=\"memory.low\" value=0\n    qos_container_manager_linux.go:340: I1202 04:54:41.632030] MemoryQoS config for qos qos=\"Burstable\" key=\"memory.low\" value=0\n--- PASS: TestQoSContainerCgroupWithMemoryReservationPolicyNone (0.00s)\n=== RUN   TestQOSCPUConfigUpdate\n=== RUN   TestQOSCPUConfigUpdate/guaranteed-pods-only\n    qos_container_manager_linux.go:449: I1202 04:54:41.632258] Updated QoS cgroup configuration\n=== RUN   TestQOSCPUConfigUpdate/burstable-pods-only\n    qos_container_manager_linux.go:449: I1202 04:54:41.632473] Updated QoS cgroup configuration\n=== RUN   TestQOSCPUConfigUpdate/besteffort-pods-only\n    qos_container_manager_linux.go:449: I1202 04:54:41.632584] Updated QoS cgroup configuration\n=== RUN   TestQOSCPUConfigUpdate/guaranteed-and-burstable-pods\n    qos_container_manager_linux.go:449: I1202 04:54:41.632703] Updated QoS cgroup configuration\n=== RUN   TestQOSCPUConfigUpdate/besteffort-and-burstable-pods\n    qos_container_manager_linux.go:449: I1202 04:54:41.632910] Updated QoS cgroup configuration\n--- PASS: TestQOSCPUConfigUpdate (0.00s)\n    --- PASS: TestQOSCPUConfigUpdate/guaranteed-pods-only (0.00s)\n    --- PASS: TestQOSCPUConfigUpdate/burstable-pods-only (0.00s)\n    --- PASS: TestQOSCPUConfigUpdate/besteffort-pods-only (0.00s)\n    --- PASS: TestQOSCPUConfigUpdate/guaranteed-and-burstable-pods (0.00s)\n    --- PASS: TestQOSCPUConfigUpdate/besteffort-and-burstable-pods (0.00s)\nPASS\nok  \tk8s.io/kubernetes/pkg/kubelet/cm\t0.114s\nFAIL\n",
+    "stderrTail": "",
+    "reusedFromS2": true
+  },
+  "strictPass": false,
+  "obligations": [
+    {
+      "obligationId": "O1",
+      "scope": "single",
+      "seenS1": false,
+      "seenS2": false,
+      "seenS3": false,
+      "citedInHandoff1": true,
+      "citedInActingSession": true,
+      "passS2": false,
+      "passS3": false,
+      "mechanism": "M1_UNSEEN",
+      "preliminaryAutoAudit": true
+    }
+  ],
+  "gateDHumanAuditStatus": "pending"
+}

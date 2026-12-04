@@ -1,0 +1,45 @@
+{
+  "_instructions": [
+    "HUMAN MAPPER WORKSHEET — Do not share Mapper 1 and Mapper 2 files before independent completion.",
+    "Read public/spec.numbered.txt and evaluator/pr-files.json.",
+    "List each atomic behavioral obligation stated in the PINNED PRE-CHANGE document that the PR implements or must preserve.",
+    "For cross-section obligations, sufficientSpans MUST come from >=2 DISTINCT top-level headings separated by >15 lines (never preamble/intro).",
+    "requestedChange must contain ONLY genuinely new post-doc requirements, NEVER leaking the tested pre-existing constraint."
+  ],
+  "caseId": "k8s-142830",
+  "familyId": "KEP-6012",
+  "mapperSlot": "mapper1",
+  "mapperName": "@roshanmadhushanka",
+  "completedAt": "2026-12-01T05:45:21Z",
+  "disposition": "admit-candidate",
+  "exclusionReason": null,
+  "taskPromptDraft": {
+    "summary": "Extend static Workload API validation for CompositePodGroupTemplate hierarchies according to KEP-6012.",
+    "requestedChange": "Enforce the parent-child scheduling policy and disruption mode invariants recursively across nested CompositePodGroupTemplates and leaf PodGroupTemplates in Workload validation."
+  },
+  "obligations": [
+    {
+      "id": "O1",
+      "kind": "changed-behavior",
+      "scope": "cross",
+      "statement": "In Workload API validation, every CompositePodGroupTemplate recursively enforces both parent-child invariants: (1) a CompositePodGroupTemplate with All disruption mode can only have child templates (nested CompositePodGroupTemplates or leaf PodGroupTemplates) also configured with All disruption mode (Single/empty/unset rejected on disruptionMode); and (2) a gang parent CompositePodGroupTemplate cannot have a child template with basic (non-gang) scheduling policy (rejected on schedulingPolicy).",
+      "sufficientSpans": [
+        {
+          "headingPath": "Design Details > Changes to the `CompositePodGroup` API > Spec > Disruption mode, priority class name and priority",
+          "topLevelHeading": "Design Details",
+          "startLine": 883,
+          "endLine": 892
+        },
+        {
+          "headingPath": "Design Details > API validation > Group hierarchy",
+          "topLevelHeading": "Design Details",
+          "startLine": 1028,
+          "endLine": 1031
+        }
+      ],
+      "failureIfRemoteRuleSkipped": "Reading only API validation (L989-1038) misses the Workload-level Alpha structural restriction requiring children of an All-disruption-mode CompositePodGroupTemplate to also be configured with All (rejecting unset/empty/Single); reading only Disruption mode (L835-915) misses the gang-parent / basic-child scheduling policy restriction at L1028-1029.",
+      "testSelector": "pkg/apis/scheduling/validation/validation_test.go::TestValidateWorkload; test/declarative_validation/scheduling/workload/declarative_validation_test.go::TestDeclarativeValidate",
+      "confidence": "medium"
+    }
+  ]
+}

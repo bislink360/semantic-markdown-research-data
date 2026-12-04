@@ -1,0 +1,70 @@
+{
+  "caseId": "k8s-138394",
+  "familyId": "KEP-5304",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 138394,
+    "url": "https://github.com/kubernetes/kubernetes/pull/138394",
+    "title": "KEP-5304, fix: merge same request metadata across drivers",
+    "author": "oshoval",
+    "createdAt": "2026-04-15T12:10:17Z",
+    "mergedAt": "2026-04-23T01:51:12Z",
+    "baseCommit": "b2f73c0d6b427e2ab5ba225375aaefc0b9bc45b2",
+    "resultCommit": "5f2ae7db8ab40f4218f6e72dcab70ac52f9864ec",
+    "headCommit": "2acc463d5f4e8827758ef095c49c9664d57a5f28",
+    "kind": "merge",
+    "changedFiles": 2,
+    "coreLines": 10
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-node/5304-dra-attributes-downward-api/README.md",
+    "kind": "md",
+    "pinnedCommit": "2c36c52e32abc8def011c3432f94f8a4cca2f19a",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/2c36c52e32abc8def011c3432f94f8a4cca2f19a/keps/sig-node/5304-dra-attributes-downward-api/README.md",
+    "sha256": "da56ec569326e1485d7af2c2d7b3051eb1b9da45350aded06bfbfb7314cf6321",
+    "words": 6470,
+    "substantiveSections": 32,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "github-review",
+    "independentReviewers": [
+      "pohly"
+    ],
+    "latestApprovalAt": "2026-04-16T15:42:26.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": null,
+    "status": "pending"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.26-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v 'k8s.io/dynamic-resource-allocation/devicemetadata'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

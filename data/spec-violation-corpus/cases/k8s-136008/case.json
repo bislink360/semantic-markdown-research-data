@@ -1,0 +1,70 @@
+{
+  "caseId": "k8s-136008",
+  "familyId": "KEP-5647",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 136008,
+    "url": "https://github.com/kubernetes/kubernetes/pull/136008",
+    "title": "Add atomic resync operation for real fifo",
+    "author": "michaelasp",
+    "createdAt": "2026-01-02T22:13:57Z",
+    "mergedAt": "2026-01-15T23:31:11Z",
+    "baseCommit": "fd41228d1ad1ce1e95c29c654de2373557af35d3",
+    "resultCommit": "b82b03b9240e13b72635a39304b352afdf6a1fde",
+    "headCommit": "6fbaebc054fc61f4775bb3a803beba7e924e266b",
+    "kind": "merge",
+    "changedFiles": 5,
+    "coreLines": 81
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-api-machinery/5647-stale-controller-handling/README.md",
+    "kind": "md",
+    "pinnedCommit": "b33d3a317675c1f77286cb969b0bece5255dec76",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/b33d3a317675c1f77286cb969b0bece5255dec76/keps/sig-api-machinery/5647-stale-controller-handling/README.md",
+    "sha256": "17b9fd0253387d54d2d25904e340404e50fab023a110b6985dcf6b66c2b00905",
+    "words": 2723,
+    "substantiveSections": 18,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "prow-commands",
+    "independentReviewers": [
+      "liggitt"
+    ],
+    "latestApprovalAt": "2026-01-15T21:28:58.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": null,
+    "status": "pending"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.25-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v 'k8s.io/client-go/tools/cache'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

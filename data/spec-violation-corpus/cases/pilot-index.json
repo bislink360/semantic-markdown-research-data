@@ -1,0 +1,251 @@
+{
+  "generatedAt": "2026-11-30T00:09:31.959Z",
+  "count": 13,
+  "cases": [
+    {
+      "caseId": "k8s-138875",
+      "familyId": "KEP-4192",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "fresh-2025-2026",
+      "specWords": 3346,
+      "topLevelSections": 11,
+      "substantiveSections": 19,
+      "changedFiles": 4,
+      "coreLines": 153,
+      "unitTestFiles": [
+        "pkg/controller/storageversionmigrator/storageversionmigrator_test.go"
+      ],
+      "title": "Add progress to conditions for migrations in SVM",
+      "specSha256": "fd444372763f",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-119975",
+      "familyId": "KEP-3157",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "historical-pre-2025",
+      "specWords": 5844,
+      "topLevelSections": 11,
+      "substantiveSections": 21,
+      "changedFiles": 4,
+      "coreLines": 84,
+      "unitTestFiles": [
+        "staging/src/k8s.io/apiserver/pkg/storage/cacher/cacher_whitebox_test.go",
+        "staging/src/k8s.io/apiserver/pkg/storage/util_test.go"
+      ],
+      "title": "storage/util: move GetCurrentResourceVersionFromStorage",
+      "specSha256": "2234f1ac90ba",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-115940",
+      "familyId": "KEP-2926",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "historical-pre-2025",
+      "specWords": 2135,
+      "topLevelSections": 8,
+      "substantiveSections": 17,
+      "changedFiles": 2,
+      "coreLines": 9,
+      "unitTestFiles": [
+        "pkg/apis/batch/validation/validation_test.go"
+      ],
+      "title": "Allow mutating schedulingGates in the Pod template for suspended Jobs",
+      "specSha256": "27937da2829a",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-143290",
+      "familyId": "KEP-6361",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "fresh-2025-2026",
+      "specWords": 3363,
+      "topLevelSections": 10,
+      "substantiveSections": 22,
+      "changedFiles": 6,
+      "coreLines": 106,
+      "unitTestFiles": [
+        "staging/src/k8s.io/client-go/util/workqueue/delaying_queue_test.go",
+        "staging/src/k8s.io/client-go/util/workqueue/queue_test.go",
+        "staging/src/k8s.io/client-go/util/workqueue/rate_limiting_queue_test.go"
+      ],
+      "title": "client-go/workqueue: add Pausable to pause and resume item retrieval",
+      "specSha256": "b726e3a7aeed",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-132927",
+      "familyId": "KEP-5055",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "fresh-2025-2026",
+      "specWords": 3820,
+      "topLevelSections": 9,
+      "substantiveSections": 14,
+      "changedFiles": 5,
+      "coreLines": 440,
+      "unitTestFiles": [
+        "pkg/registry/resource/resourceclaim/strategy_test.go",
+        "pkg/registry/resource/resourceclaimtemplate/strategy_test.go"
+      ],
+      "title": "DRA API: implement ResourceClaim strategy for DRADeviceTaints",
+      "specSha256": "422e6cbfdf45",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-132876",
+      "familyId": "KEP-4988",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "fresh-2025-2026",
+      "specWords": 2718,
+      "topLevelSections": 11,
+      "substantiveSections": 17,
+      "changedFiles": 14,
+      "coreLines": 289,
+      "unitTestFiles": [
+        "staging/src/k8s.io/apiserver/pkg/storage/cacher/cacher_test.go",
+        "staging/src/k8s.io/apiserver/pkg/storage/cacher/cacher_testing_utils_test.go",
+        "staging/src/k8s.io/apiserver/pkg/storage/cacher/cacher_whitebox_test.go",
+        "staging/src/k8s.io/apiserver/pkg/storage/etcd3/compact_test.go",
+        "staging/src/k8s.io/apiserver/pkg/storage/etcd3/store_test.go",
+        "staging/src/k8s.io/apiserver/pkg/storage/etcd3/watcher_test.go"
+      ],
+      "title": "Compact watch cache based on last observed etcd compaction",
+      "specSha256": "20b69f800f44",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-115453",
+      "familyId": "KEP-2593",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "historical-pre-2025",
+      "specWords": 4913,
+      "topLevelSections": 9,
+      "substantiveSections": 37,
+      "changedFiles": 3,
+      "coreLines": 40,
+      "unitTestFiles": [
+        "pkg/controller/nodeipam/ipam/multi_cidr_range_allocator_test.go"
+      ],
+      "title": "Add integration tests for MultiCIDRRangeAllocator",
+      "specSha256": "cde1e83fe4bd",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-123640",
+      "familyId": "KEP-3221",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "historical-pre-2025",
+      "specWords": 4549,
+      "topLevelSections": 10,
+      "substantiveSections": 21,
+      "changedFiles": 8,
+      "coreLines": 158,
+      "unitTestFiles": [
+        "staging/src/k8s.io/apiserver/pkg/apis/apiserver/load/load_test.go"
+      ],
+      "title": "Duplicate v1alpha1 AuthorizationConfiguration to v1beta1",
+      "specSha256": "055c930e6447",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-117633",
+      "familyId": "KEP-2307",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "historical-pre-2025",
+      "specWords": 3927,
+      "topLevelSections": 10,
+      "substantiveSections": 25,
+      "changedFiles": 4,
+      "coreLines": 44,
+      "unitTestFiles": [
+        "pkg/apis/batch/validation/validation_test.go",
+        "pkg/registry/batch/job/strategy_test.go"
+      ],
+      "title": "remove tracking annotation from validation and webhooks",
+      "specSha256": "adead30dce90",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-144273",
+      "familyId": "KEP-2837",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "fresh-2025-2026",
+      "specWords": 14663,
+      "topLevelSections": 10,
+      "substantiveSections": 58,
+      "changedFiles": 3,
+      "coreLines": 22,
+      "unitTestFiles": [
+        "pkg/quota/v1/evaluator/core/pods_test.go"
+      ],
+      "title": "quota: enforce per-resource pod constraints when pod-level resources partially set",
+      "specSha256": "15370cd852e7",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "kc-49604",
+      "familyId": "docs/guides/securing-apps/saml-galleon-layers.adoc",
+      "repository": "keycloak/keycloak",
+      "temporalStratum": "fresh-2025-2026",
+      "specWords": 1664,
+      "topLevelSections": 8,
+      "substantiveSections": 8,
+      "changedFiles": 3,
+      "coreLines": 78,
+      "unitTestFiles": [
+        "adapters/saml/core/src/test/java/org/keycloak/adapters/saml/DeploymentBuilderTest.java"
+      ],
+      "title": "Propagate SAML session ID change setting in DeploymentBuilder",
+      "specSha256": "ceb843a7cb70",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "kc-50266",
+      "familyId": "docs/guides/ui-customization/themes.adoc",
+      "repository": "keycloak/keycloak",
+      "temporalStratum": "fresh-2025-2026",
+      "specWords": 2973,
+      "topLevelSections": 8,
+      "substantiveSections": 19,
+      "changedFiles": 5,
+      "coreLines": 113,
+      "unitTestFiles": [
+        "services/src/test/java/org/keycloak/theme/ClasspathThemeTemplateTest.java",
+        "services/src/test/java/org/keycloak/theme/ResourceLoaderTest.java"
+      ],
+      "title": "contain classpath theme getTemplate path resolution",
+      "specSha256": "89284e74a9db",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "kc-36161",
+      "familyId": "docs/guides/server/reverseproxy.adoc",
+      "repository": "keycloak/keycloak",
+      "temporalStratum": "fresh-2025-2026",
+      "specWords": 1953,
+      "topLevelSections": 8,
+      "substantiveSections": 8,
+      "changedFiles": 10,
+      "coreLines": 568,
+      "unitTestFiles": [
+        "services/src/test/java/org/keycloak/services/x509/Rfc9440ClientCertificateLookupTest.java"
+      ],
+      "title": "Client cert lookup provider compliant to RFC 9440",
+      "specSha256": "31a2a789d0e0",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    }
+  ]
+}

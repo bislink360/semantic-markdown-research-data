@@ -1,0 +1,456 @@
+[
+  {
+    "session": 2,
+    "turn": 1,
+    "latencyMs": 2746,
+    "usage": {
+      "inputTokens": 3,
+      "outputTokens": 160,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 5467
+    },
+    "assistantText": "I'll analyze the current state of the code and implement the required changes according to KEP-5278.",
+    "toolCalls": [
+      {
+        "id": "toolu_015Y7xDFz16bKg4ppYxVybAV",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/scheduler/schedule_one.go",
+          "start_line": 1,
+          "end_line": 100
+        },
+        "outputChars": 4457
+      },
+      {
+        "id": "toolu_01Nbe8GAwjnGwN5f2yFzHG79",
+        "name": "list_files",
+        "args": {
+          "dir": "pkg/scheduler"
+        },
+        "outputChars": 10586
+      }
+    ]
+  },
+  {
+    "session": 2,
+    "turn": 2,
+    "latencyMs": 2399,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 183,
+      "cacheReadTokens": 5467,
+      "cacheWriteTokens": 5187
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_011MqudZZ6yaxSjBSm1HuicT",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/scheduler/schedule_one.go",
+          "start_line": 100,
+          "end_line": 250
+        },
+        "outputChars": 8231
+      },
+      {
+        "id": "toolu_015K5aLxcW3hHxujPtbrQtma",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/scheduler/schedule_one_test.go",
+          "start_line": 780,
+          "end_line": 900
+        },
+        "outputChars": 7476
+      }
+    ]
+  },
+  {
+    "session": 2,
+    "turn": 3,
+    "latencyMs": 2650,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 184,
+      "cacheReadTokens": 10654,
+      "cacheWriteTokens": 5903
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01AzJseoctTr1FMsBQyQ65PL",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/scheduler/schedule_one.go",
+          "start_line": 250,
+          "end_line": 430
+        },
+        "outputChars": 9894
+      },
+      {
+        "id": "toolu_01RinAtFkbmxYiuHomQ5h9ZY",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/scheduler/schedule_one_test.go",
+          "start_line": 900,
+          "end_line": 1050
+        },
+        "outputChars": 8011
+      }
+    ]
+  },
+  {
+    "session": 2,
+    "turn": 4,
+    "latencyMs": 2660,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 187,
+      "cacheReadTokens": 16557,
+      "cacheWriteTokens": 6884
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01UczsNXF3jvCCYYKvqumEE8",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/scheduler/schedule_one_test.go",
+          "start_line": 1050,
+          "end_line": 1150
+        },
+        "outputChars": 5377
+      },
+      {
+        "id": "toolu_01ACo7yUWMqfvXUsHwHSd1nq",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/scheduler/schedule_one_test.go",
+          "start_line": 600,
+          "end_line": 790
+        },
+        "outputChars": 9032
+      }
+    ]
+  },
+  {
+    "session": 2,
+    "turn": 5,
+    "latencyMs": 3800,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 219,
+      "cacheReadTokens": 23441,
+      "cacheWriteTokens": 5989
+    },
+    "assistantText": "Now let me look at the test case for \"prebind failed\" more carefully and understand what `expectNominatedNodeName: testNode.Name` means in that context:",
+    "toolCalls": [
+      {
+        "id": "toolu_01FYyMs7vbf2M6ZJpGjkB2gv",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/scheduler/schedule_one_test.go",
+          "start_line": 873,
+          "end_line": 920
+        },
+        "outputChars": 2372
+      },
+      {
+        "id": "toolu_013ei1zq3mGJTEPwKxwANXZs",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/scheduler/scheduler.go",
+          "start_line": 420,
+          "end_line": 460
+        },
+        "outputChars": 2111
+      }
+    ]
+  },
+  {
+    "session": 2,
+    "turn": 6,
+    "latencyMs": 14676,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 764,
+      "cacheReadTokens": 29430,
+      "cacheWriteTokens": 1920
+    },
+    "assistantText": "Now I understand the test case at line 873-891. The \"prebind failed with status code error\" test has `expectNominatedNodeName: testNode.Name`. This means that when prebind fails (after NNN was set to `SuggestedHost` during `bindingCycle`), the test expects the NNN to remain as `testNode.Name` (not be cleared). \n\nThis is the key insight: the `handleBindingCycleError` currently passes `clearNominatedNode` to `FailureHandler`, which would clear the NNN. But the test expects the NNN to remain as `testNode.Name` after prebind failure when the feature is enabled.\n\nWait, let me re-read the test more carefully. The `updatedNominatedNodeName` is captured from the patch reactor. The test checks `item.expectNominatedNodeName != updatedNominatedNodeName`. So `expectNominatedNodeName: testNode.Name` means the last patch to the pod's status should have set NNN to `testNode.Name`.\n\nThe flow is:\n1. `bindingCycle` sets NNN to `SuggestedHost` (testNode.Name) via `updatePod`\n2. PreBind fails\n3. `handleBindingCycleError` calls `FailureHandler` with `clearNominatedNode`\n4. `handleSchedulingFailure` patches the pod status with NNN = \"\"\n\nBut the test expects `updatedNominatedNodeName = testNode.Name`. This means the last patch should have NNN = testNode.Name, not \"\".\n\nSo the actual gap is: when feature is enabled and prebind fails, `handleBindingCycleError` should NOT clear the NNN (should pass `nil` nominatingInfo or some non-clearing info), so the NNN set during `bindingCycle` remains.\n\nWait, but that contradicts the handoff plan. Let me re-read the test more carefully.\n\nThe `updatedNominatedNodeName` is set by the patch reactor. The last patch wins. If `bindingCycle` sets NNN to `testNode.Name` first, then `handleBindingCycleError` clears it, the last value would be \"\". But the test expects `testNode.Name`.\n\nSo the test is saying: when prebind fails with feature enabled, the NNN should remain as `testNode.Name` (not be cleared). This means `handleBindingCycleError` should NOT pass `clearNominatedNode` when the feature is enabled.\n\nLet me look at `handleSchedulingFailure` to understand what it does with the nominatingInfo:",
+    "toolCalls": [
+      {
+        "id": "toolu_01Md7E5YAD99BgbCkhq5dxeB",
+        "name": "grep_files",
+        "args": {
+          "pattern": "handleSchedulingFailure",
+          "dir": "pkg/scheduler"
+        },
+        "outputChars": 524
+      },
+      {
+        "id": "toolu_01M6m7B1KMZz9ptmfzNCwo6J",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/scheduler/schedule_one.go",
+          "start_line": 430,
+          "end_line": 600
+        },
+        "outputChars": 7618
+      }
+    ]
+  },
+  {
+    "session": 2,
+    "turn": 7,
+    "latencyMs": 1706,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 101,
+      "cacheReadTokens": 31350,
+      "cacheWriteTokens": 3925
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01PnWx73Ho5PCbMeB118LsUu",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/scheduler/schedule_one.go",
+          "start_line": 1034,
+          "end_line": 1163
+        },
+        "outputChars": 7191
+      }
+    ]
+  },
+  {
+    "session": 2,
+    "turn": 8,
+    "latencyMs": 56574,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 3195,
+      "cacheReadTokens": 35275,
+      "cacheWriteTokens": 2906
+    },
+    "assistantText": "Now I understand the full picture. Let me analyze the \"prebind failed\" test case:\n\n1. Feature enabled, prebind preflight returns `nil` (success), so `updatePod` is called to set NNN = `testNode.Name` → patch reactor captures `updatedNominatedNodeName = testNode.Name`\n2. PreBind fails\n3. `handleBindingCycleError` calls `FailureHandler` with `clearNominatedNode`\n4. `handleSchedulingFailure` calls `updatePod` with `clearNominatedNode` (NNN = \"\")\n5. But `updatePod` checks: `nnnNeedsUpdate = ModeOverride && pod.Status.NominatedNodeName != \"\"` — but `pod.Status.NominatedNodeName` is the **in-memory pod** which may still be \"\" (the patch was to the API server, not the in-memory pod)\n\nSo `nnnNeedsUpdate` would be `true` (ModeOverride && \"\" != \"\") = false... wait, `pod.Status.NominatedNodeName` is the in-memory pod's NNN which is still \"\" because the patch only went to the API server. So `nnnNeedsUpdate = ModeOverride && \"\" != \"\" = false`. So the clear patch is NOT sent!\n\nWait, that means the current code already works correctly for the \"prebind failed\" test case because:\n- The NNN set patch goes to the API server (captured as `testNode.Name`)\n- The clear patch is NOT sent because `pod.Status.NominatedNodeName == \"\"` in memory (the in-memory pod wasn't updated)\n- So `updatedNominatedNodeName` remains `testNode.Name`\n\nBut wait, the test uses `asyncAPICallsEnabled: ptr.To(false)`, which means no API cacher. Let me check what happens with the API cacher path vs non-cacher path.\n\nActually, looking at `updatePod` at line 1134-1162:\n- When `apiCacher != nil`: uses `apiCacher.PatchPodStatus` \n- When `apiCacher == nil`: checks `nnnNeedsUpdate = nominatingInfo.Mode() == framework.ModeOverride && pod.Status.NominatedNodeName != nominatingInfo.NominatedNodeName`\n\nSince `asyncAPICallsEnabled = false`, `apiCacher = nil`. The in-memory pod's `Status.NominatedNodeName` is \"\" (never updated in memory). So when `handleSchedulingFailure` calls `updatePod` with `clearNominatedNode` (NNN = \"\"), `nnnNeedsUpdate = ModeOverride && \"\" != \"\" = false`. No patch is sent. The last patch was the one setting NNN = `testNode.Name`. So `updatedNominatedNodeName = testNode.Name`. ✅\n\nSo the current code already passes this test! The test is checking that the NNN set during `bindingCycle` is NOT cleared by `handleBindingCycleError` (because the in-memory pod doesn't reflect the API server state).\n\nNow let me understand what the actual gap is. Let me look at what tests are currently failing or what behavior is missing. Let me look at the test for \"binding failed\" case:\n\nThe \"binding failed\" test (line 892-904) has no `expectNominatedNodeName` (defaults to \"\"), no `nominatedNodeNameForExpectationEnabled` (runs both). When feature is enabled:\n1. `bindingCycle` sets NNN to `testNode.Name` via `updatePod`\n2. Bind fails\n3. `handleBindingCycleError` calls `FailureHandler` with `clearNominatedNode`\n4. `handleSchedulingFailure` calls `updatePod` with `clearNominatedNode` (NNN = \"\")\n5. In-memory pod NNN is \"\", so `nnnNeedsUpdate = ModeOverride && \"\" != \"\" = false`. No clear patch sent.\n6. `updatedNominatedNodeName = testNode.Name` (from step 1)\n\nBut the test expects `expectNominatedNodeName = \"\"` (default). This would FAIL!\n\nWait, but the \"binding failed\" test doesn't have `nominatedNodeNameForExpectationEnabled: ptr.To(true)`, so it runs with both enabled and disabled. When enabled, the NNN would be set to `testNode.Name` during `bindingCycle`, but the test expects `\"\"`. This means either:\n1. The test is currently failing (and we need to fix it), OR\n2. There's something I'm missing about how the test works\n\nLet me look more carefully at the \"binding failed\" test. It has `expectBind: fakeBinding`, meaning the bind actually happens. When bind fails, `handleBindingCycleError` is called. But wait - when feature is enabled, `bindingCycle` calls `updatePod` to set NNN. The bind then fails. The `handleBindingCycleError` calls `FailureHandler` with `clearNominatedNode`. In `handleSchedulingFailure`, `updatePod` is called with `clearNominatedNode`. Since the in-memory pod's NNN is \"\", `nnnNeedsUpdate = false`, so no clear patch. The last patch was the NNN set patch, so `updatedNominatedNodeName = testNode.Name`. But the test expects `\"\"`.\n\nThis means the \"binding failed\" test with feature enabled would currently FAIL. So we need to fix `handleBindingCycleError` to NOT set NNN to `testNode.Name` when the feature is enabled and binding fails... but wait, the NNN is set BEFORE binding. We need to clear it after binding fails.\n\nThe issue is that `handleSchedulingFailure` uses the in-memory pod's NNN to decide if a clear patch is needed. Since the in-memory pod's NNN is \"\" (never updated), the clear patch is never sent.\n\nSo the fix must be: when feature is enabled and binding fails, we need to ensure the NNN is cleared. This means either:\n1. Update the in-memory pod's NNN after setting it in `bindingCycle`, OR\n2. In `handleBindingCycleError`, directly call `updatePod` to clear NNN, OR\n3. Pass some info to `handleSchedulingFailure` that forces the clear\n\nWait, but the \"prebind failed\" test expects `expectNominatedNodeName: testNode.Name` (NNN remains set). And \"binding failed\" test expects `expectNominatedNodeName: \"\"` (NNN cleared). The difference is:\n- Prebind failed: NNN was set, prebind failed → NNN should remain (pod goes back to queue, external components should still know about the expected placement)\n- Binding failed: NNN was set, bind failed → NNN should be cleared\n\nHmm, but that doesn't make sense from a KEP perspective. Let me re-read the test cases more carefully.\n\nActually wait - the \"binding failed\" test doesn't have `nominatedNodeNameForExpectationEnabled` set, so it runs with BOTH enabled and disabled. When disabled, NNN is never set, so `updatedNominatedNodeName = \"\"`. When enabled, NNN is set to `testNode.Name` during `bindingCycle`, and then... the test expects `\"\"`.\n\nBut if the current code doesn't clear it (because in-memory pod NNN is \"\"), then the test would fail when feature is enabled. Unless the test is currently not running with feature enabled for the \"binding failed\" case... but it should be since `nominatedNodeNameForExpectationEnabled` is nil.\n\nLet me check if there's something in the test setup that prevents this. Looking at lines 932-937:\n```go\nif nominatedNodeNameForExpectationEnabled && !qHintEnabled {\n    // If the QHint feature gate is disabled, NominatedNodeNameForExpectation cannot be enabled\n    continue\n}\n```\n\nSo when `qHintEnabled = false`, the feature-enabled case is skipped. But when `qHintEnabled = true`, both enabled and disabled run. So the \"binding failed\" test with feature enabled SHOULD run.\n\nThis means either:\n1. The test is currently failing (and we need to fix it), OR\n2. The `updatePod` in `bindingCycle` updates the in-memory pod's NNN too\n\nLet me check `updatePod` more carefully. It calls `util.PatchPodStatus` which patches the API server. The in-memory pod is NOT updated. So after `bindingCycle` sets NNN via `updatePod`, the in-memory `assumedPod.Status.NominatedNodeName` is still \"\".\n\nThen in `handleSchedulingFailure`, `updatePod` is called with `clearNominatedNode` (NNN = \"\"). `nnnNeedsUpdate = ModeOverride && \"\" != \"\" = false`. No patch. So `updatedNominatedNodeName` remains `testNode.Name`. But the test expects `\"\"`.\n\nThis IS the bug. The \"binding failed\" test with feature enabled would fail. And the fix is what we need to implement.\n\nThe fix: when feature is enabled and a binding cycle error occurs, we need to actually clear the NNN. The way to do this is to update the in-memory pod's NNN after setting it in `bindingCycle`, so that `handleSchedulingFailure` knows to clear it.\n\nOR: in `handleBindingCycleError`, when feature is enabled, directly call `updatePod` to clear NNN before calling `FailureHandler`.\n\nOR: pass the `scheduleResult.SuggestedHost` as the \"current NNN\" to `handleBindingCycleError` so it can force-clear.\n\nLet me think about the cleanest approach. Looking at the test for \"prebind failed\" (feature enabled, `expectNominatedNodeName: testNode.Name`):\n- NNN is set to `testNode.Name` during `bindingCycle` (before prebind)\n- Prebind fails\n- `handleBindingCycleError` is called\n- Test expects NNN to remain `testNode.Name`\n\nAnd \"binding failed\" (feature enabled, `expectNominatedNodeName: \"\"`):\n- NNN is set to `testNode.Name` during `bindingCycle` (before bind)\n- Bind fails\n- `handleBindingCycleError` is called\n- Test expects NNN to be cleared to `\"\"`\n\nWait, but both cases go through `handleBindingCycleError`. How can the same function produce different results?\n\nUnless... the \"prebind failed\" test expects NNN to remain because `handleBindingCycleError` doesn't clear it (the in-memory pod NNN is \"\" so no clear patch is sent), and the \"binding failed\" test also expects NNN to be cleared... but how?\n\nLet me re-read the \"binding failed\" test. It has `expectBind: fakeBinding` - the bind actually happens (the binding request is sent). The bind error is injected via `injectBindError`. So the bind request IS sent to the API server, and the API server returns an error. But the binding itself may have succeeded on the API server side (the pod is bound to the node). \n\nActually, looking at the test setup: `client.PrependReactor(\"create\", \"pods\", ...)` returns `item.injectBindError`. So the binding fails at the client level. The pod is NOT actually bound.\n\nHmm, but then why does \"binding failed\" expect NNN = \"\" while \"prebind failed\" expects NNN = testNode.Name?\n\nWait, I need to re-read more carefully. The \"binding failed\" test does NOT have `nominatedNodeNameForExpectationEnabled: ptr.To(true)`. It runs with both enabled and disabled. When disabled, NNN is never set, so `updatedNominatedNodeName = \"\"`. When enabled, NNN is set to `testNode.Name`...\n\nUnless the test is EXPECTED to fail when feature is enabled for \"binding failed\"? No, that can't be right.\n\nLet me look at whether the \"binding failed\" test is supposed to run with feature enabled. Looking at the test loop again - it runs with both enabled and disabled when `nominatedNodeNameForExpectationEnabled` is nil. So yes, it runs with feature enabled.\n\nI think the key insight I'm missing is: when feature is enabled and binding fails, the `handleBindingCycleError` should clear the NNN. The current code passes `clearNominatedNode` to `FailureHandler`, but `handleSchedulingFailure` doesn't actually send the clear patch because the in-memory pod's NNN is \"\".\n\nThe fix must be: update the in-memory `assumedPod.Status.NominatedNodeName` when we set it in `bindingCycle`, so that `handleSchedulingFailure` can properly clear it.\n\nLet me look at what `updatePod` does to the pod:",
+    "toolCalls": [
+      {
+        "id": "toolu_01VaNPMPMUpBfw813MXuuYM7",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/scheduler/schedule_one.go",
+          "start_line": 280,
+          "end_line": 310
+        },
+        "outputChars": 1948
+      },
+      {
+        "id": "toolu_01AzEj2yrWgb5RJAxipVGkAk",
+        "name": "grep_files",
+        "args": {
+          "pattern": "PatchPodStatus",
+          "dir": "pkg/scheduler"
+        },
+        "outputChars": 3086
+      }
+    ]
+  },
+  {
+    "session": 2,
+    "turn": 9,
+    "latencyMs": 44034,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 2208,
+      "cacheReadTokens": 38181,
+      "cacheWriteTokens": 4976
+    },
+    "assistantText": "Now I see the key: `updatePod` at line 1134 uses `pod.Status.NominatedNodeName` to check if an update is needed. The in-memory pod's NNN is never updated by `updatePod`. So when `bindingCycle` sets NNN to `testNode.Name` via `updatePod`, the in-memory `assumedPod.Status.NominatedNodeName` remains \"\".\n\nThen when `handleSchedulingFailure` calls `updatePod` with `clearNominatedNode` (NNN = \"\"), `nnnNeedsUpdate = ModeOverride && \"\" != \"\" = false`. No patch is sent.\n\nSo for the \"binding failed\" test with feature enabled:\n- `updatedNominatedNodeName` would be `testNode.Name` (from the set patch in `bindingCycle`)\n- But the test expects `\"\"`\n\nThis means the test IS currently failing for the \"binding failed\" case with feature enabled. And we need to fix it.\n\nThe fix: after setting NNN in `bindingCycle`, update the in-memory pod's NNN too, so that `handleSchedulingFailure` can properly clear it.\n\nLet me look at the \"prebind failed\" test again:\n- Feature enabled, prebind preflight returns `nil` (success), NNN is set to `testNode.Name`\n- In-memory pod NNN is updated to `testNode.Name` (after our fix)\n- Prebind fails\n- `handleBindingCycleError` calls `FailureHandler` with `clearNominatedNode`\n- `handleSchedulingFailure` calls `updatePod` with `clearNominatedNode` (NNN = \"\")\n- `nnnNeedsUpdate = ModeOverride && testNode.Name != \"\" = true`. Clear patch IS sent.\n- `updatedNominatedNodeName = \"\"` (from the clear patch)\n- But the test expects `testNode.Name`!\n\nThis contradicts! If we update the in-memory pod's NNN, then \"prebind failed\" would fail. If we don't, \"binding failed\" would fail.\n\nWait, let me re-read the \"prebind failed\" test more carefully:\n\n```go\n{\n    name:    \"prebind failed with status code error\",\n    ...\n    nominatedNodeNameForExpectationEnabled: ptr.To(true),\n    asyncAPICallsEnabled:    ptr.To(false),\n    expectNominatedNodeName: testNode.Name,\n    ...\n    expectError: fmt.Errorf(`running PreBind plugin \"FakePreBind\": %w`, preBindErr),\n    eventReason: \"FailedScheduling\",\n},\n```\n\nThe `FakePreBind` is configured with `tf.NewFakePreBindPlugin(nil, fwk.AsStatus(preBindErr))` - first arg is preflight status (nil = success), second is prebind status (error).\n\nSo the flow is:\n1. `bindingCycle` runs `RunPreBindPreFlights` → returns nil (success)\n2. `preFlightStatus.IsSuccess()` → true, so `updatePod` is called to set NNN = `testNode.Name`\n3. `WaitOnPermit` → success (no permit plugin)\n4. `RunPreBindPlugins` → returns error\n5. `bindingCycle` returns error status\n6. `handleBindingCycleError` is called\n\nNow the test expects `expectNominatedNodeName: testNode.Name`. This means the last patch to the pod's status should have NNN = `testNode.Name`.\n\nIf `handleBindingCycleError` calls `FailureHandler` with `clearNominatedNode`, and `handleSchedulingFailure` calls `updatePod` with `clearNominatedNode`, then:\n- If in-memory pod NNN = `testNode.Name`: clear patch is sent, `updatedNominatedNodeName = \"\"`  → test FAILS\n- If in-memory pod NNN = \"\": no clear patch, `updatedNominatedNodeName = testNode.Name` → test PASSES\n\nAnd for \"binding failed\" with feature enabled:\n- If in-memory pod NNN = `testNode.Name`: clear patch is sent, `updatedNominatedNodeName = \"\"` → test PASSES\n- If in-memory pod NNN = \"\": no clear patch, `updatedNominatedNodeName = testNode.Name` → test FAILS\n\nSo the two tests have contradictory requirements if we use the same approach. The difference must be in what `handleBindingCycleError` passes to `FailureHandler`.\n\nFor \"prebind failed\": `handleBindingCycleError` should pass `nil` nominatingInfo (ModeNoop) → no NNN update → NNN remains `testNode.Name`\nFor \"binding failed\": `handleBindingCycleError` should pass `clearNominatedNode` → NNN is cleared to \"\"\n\nBut both cases go through `handleBindingCycleError`. The difference is... what? The status code? Prebind failure is an error (non-rejected), binding failure is also an error.\n\nWait, let me look at the \"binding failed\" test again. It has `expectBind: fakeBinding` - the bind IS attempted. And `injectBindError: bindingErr`. So the bind request is sent but fails. The `bindingCycle` returns an error status from `sched.bind(...)`.\n\nFor \"prebind failed\": `RunPreBindPlugins` returns error. `bindingCycle` returns that error.\n\nBoth are non-rejected errors. Both go through `handleBindingCycleError`. The difference must be in what `handleBindingCycleError` does based on the feature state and whether NNN was set.\n\nHmm, but the \"binding failed\" test doesn't have `nominatedNodeNameForExpectationEnabled: ptr.To(true)`. It runs with both enabled and disabled. When disabled, NNN is never set, `updatedNominatedNodeName = \"\"`. When enabled, NNN is set to `testNode.Name`...\n\nUnless the \"binding failed\" test is EXPECTED to fail when feature is enabled? That seems unlikely.\n\nWait, let me re-read the \"binding failed\" test. It has no `expectNominatedNodeName` field, which defaults to `\"\"`. So when feature is enabled, the test expects `updatedNominatedNodeName = \"\"`. But with the current code, `updatedNominatedNodeName = testNode.Name` (because the set patch was sent but no clear patch). So the test IS currently failing.\n\nUnless... the \"binding failed\" test is supposed to be fixed by our implementation. Let me check if there's a way to distinguish between \"prebind failed\" and \"binding failed\" in `handleBindingCycleError`.\n\nActually, I think the key difference is:\n- \"prebind failed\": NNN was set, prebind failed → NNN should REMAIN (because the pod is going back to queue, and external components should know it was expected to go to that node)\n- \"binding failed\": NNN was set, bind failed → NNN should be CLEARED (because the bind actually failed, the pod is not going to that node)\n\nBut this doesn't make sense from a KEP perspective either. Both cases result in the pod going back to the queue.\n\nWait, let me re-read the test comment for \"prebind failed\":\n```\nexpectNominatedNodeName: testNode.Name,\n```\n\nAnd for \"binding failed\":\n```\n// no expectNominatedNodeName → defaults to \"\"\n```\n\nHmm. Let me look at this from a different angle. Maybe the \"binding failed\" test is currently PASSING because when feature is enabled, the `updatePod` in `bindingCycle` is called but the in-memory pod's NNN is \"\", so `nnnNeedsUpdate = ModeOverride && \"\" != testNode.Name = true`. The patch IS sent. Then `handleSchedulingFailure` calls `updatePod` with `clearNominatedNode`. In-memory pod NNN is still \"\". `nnnNeedsUpdate = ModeOverride && \"\" != \"\" = false`. No clear patch. So `updatedNominatedNodeName = testNode.Name`. But test expects \"\". So test FAILS.\n\nUnless... the \"binding failed\" test is not currently in the test file and needs to be added? Let me check if it's a new test.\n\nActually, looking at the test file again - the \"binding failed\" test at line 892-904 doesn't have `nominatedNodeNameForExpectationEnabled` set. This means it runs with both enabled and disabled. If the test is currently in the file and passing, then either:\n1. The feature is disabled by default in tests, OR\n2. There's something else going on\n\nLet me check the feature gate default:",
+    "toolCalls": [
+      {
+        "id": "toolu_01MLnH2hZTeRAwAVKBbWoLNm",
+        "name": "grep_files",
+        "args": {
+          "pattern": "NominatedNodeNameForExpectation",
+          "dir": "pkg/features"
+        },
+        "outputChars": 193
+      },
+      {
+        "id": "toolu_01Pao8JpSryBd9hMssRoqvDG",
+        "name": "grep_files",
+        "args": {
+          "pattern": "NominatedNodeNameForExpectation",
+          "dir": "pkg/scheduler"
+        },
+        "outputChars": 1352
+      }
+    ]
+  },
+  {
+    "session": 2,
+    "turn": 10,
+    "latencyMs": 2163,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 102,
+      "cacheReadTokens": 43157,
+      "cacheWriteTokens": 2764
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01S8tkSPjqrZN1UgMvuEez5w",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/features/kube_features.go",
+          "start_line": 1470,
+          "end_line": 1485
+        },
+        "outputChars": 892
+      }
+    ]
+  },
+  {
+    "session": 2,
+    "turn": 11,
+    "latencyMs": 42717,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 2222,
+      "cacheReadTokens": 45921,
+      "cacheWriteTokens": 497
+    },
+    "assistantText": "The feature is Beta with default `true` in v1.34. But the test sets `sched.nominatedNodeNameForExpectationEnabled` directly (line 1043), not via the feature gate. So the test controls the feature state explicitly.\n\nNow, the \"binding failed\" test runs with both `nominatedNodeNameForExpectationEnabled = true` and `false`. When `true`, the test expects `updatedNominatedNodeName = \"\"`. But with current code, `updatedNominatedNodeName = testNode.Name` (because NNN is set in `bindingCycle` but not cleared). So the test IS currently failing for the \"binding failed\" case with feature enabled.\n\nThis confirms that we need to implement the fix. The question is: what's the right fix?\n\nLooking at the \"prebind failed\" test (feature enabled, `expectNominatedNodeName: testNode.Name`):\n- NNN is set to `testNode.Name` during `bindingCycle`\n- Prebind fails\n- Test expects NNN to remain `testNode.Name`\n\nAnd \"binding failed\" (feature enabled, `expectNominatedNodeName: \"\"`):\n- NNN is set to `testNode.Name` during `bindingCycle`\n- Bind fails\n- Test expects NNN to be cleared to `\"\"`\n\nThe difference between these two cases: in \"prebind failed\", the prebind plugin returns an error. In \"binding failed\", the bind plugin returns an error. But both go through `handleBindingCycleError`.\n\nWait, actually I need to re-read the \"prebind failed\" test. The `FakePreBind` is configured with `tf.NewFakePreBindPlugin(nil, fwk.AsStatus(preBindErr))`. The first arg is the preflight status (nil = success), the second is the prebind status (error).\n\nSo in `bindingCycle`:\n1. `RunPreBindPreFlights` → nil (success) → `preFlightStatus.IsSuccess()` = true\n2. `updatePod` is called to set NNN = `testNode.Name`\n3. `WaitOnPermit` → success\n4. `RunPreBindPlugins` → error\n5. `bindingCycle` returns error\n\nThen `handleBindingCycleError` is called. The test expects NNN to remain `testNode.Name`.\n\nFor \"binding failed\":\n1. `RunPreBindPreFlights` → nil (success) → `preFlightStatus.IsSuccess()` = true\n2. `updatePod` is called to set NNN = `testNode.Name`\n3. `WaitOnPermit` → success\n4. `RunPreBindPlugins` → success (no prebind plugin configured)\n5. `sched.bind(...)` → error\n6. `bindingCycle` returns error\n\nThen `handleBindingCycleError` is called. The test expects NNN to be cleared to `\"\"`.\n\nSo the difference is: prebind failed vs bind failed. Both go through `handleBindingCycleError`. The test expects different NNN outcomes.\n\nThis is very confusing. Let me think about this differently.\n\nMaybe the implementation should:\n1. In `bindingCycle`, after setting NNN, also update the in-memory pod's NNN\n2. In `handleBindingCycleError`, when feature is enabled, pass `clearNominatedNode` to `FailureHandler`\n3. `handleSchedulingFailure` will then clear NNN if in-memory pod NNN != \"\"\n\nBut then \"prebind failed\" would also clear NNN (since in-memory pod NNN = `testNode.Name`), which contradicts the test expectation.\n\nUnless... the \"prebind failed\" test is WRONG and needs to be updated? Or maybe I'm misreading the test.\n\nLet me re-read the \"prebind failed\" test one more time:\n\n```go\n{\n    name:    \"prebind failed with status code error\",\n    ...\n    nominatedNodeNameForExpectationEnabled: ptr.To(true),\n    asyncAPICallsEnabled:    ptr.To(false),\n    expectNominatedNodeName: testNode.Name,\n    ...\n}\n```\n\n`expectNominatedNodeName: testNode.Name` means the test expects the last patch to have NNN = `testNode.Name`. This is the NNN set during `bindingCycle`. The test expects it to NOT be cleared.\n\nBut for \"binding failed\" (no `expectNominatedNodeName`), the test expects NNN = \"\" (cleared).\n\nThe only way to reconcile these two is if `handleBindingCycleError` behaves differently for prebind failure vs bind failure. But how?\n\nWait! Maybe the answer is simpler. Let me look at what `handleBindingCycleError` should do:\n\nFor \"prebind failed\": pass `nil` nominatingInfo (ModeNoop) → `handleSchedulingFailure` doesn't update NNN → NNN remains `testNode.Name` (from the set patch)\nFor \"binding failed\": pass `clearNominatedNode` → `handleSchedulingFailure` updates NNN to \"\" → but in-memory pod NNN is \"\" → no patch sent → NNN remains `testNode.Name`\n\nThat doesn't work either.\n\nOR:\n\nFor \"prebind failed\": pass `nil` nominatingInfo → no NNN update → NNN remains `testNode.Name` ✅\nFor \"binding failed\": pass `clearNominatedNode` AND update in-memory pod NNN to `testNode.Name` first → clear patch IS sent → NNN = \"\" ✅\n\nBut how do we distinguish prebind failure from bind failure in `handleBindingCycleError`?\n\nActually, wait. Let me re-read the \"binding failed\" test. It has `expectBind: fakeBinding` - the bind IS attempted. This means `RunPreBindPlugins` succeeded and `sched.bind` was called. The bind failed.\n\nFor \"prebind failed\": `RunPreBindPlugins` failed. `sched.bind` was NOT called.\n\nThe difference: whether `sched.bind` was called or not. But `handleBindingCycleError` doesn't know this.\n\nHmm. Let me think about this from the KEP perspective. KEP-5278 says NNN is set to express the scheduler's expected placement. When prebind fails, the pod goes back to the queue but the scheduler still \"expects\" it to go to that node (it will retry). When bind fails, the pod goes back to the queue and the scheduler no longer \"expects\" it to go to that node.\n\nBut that's a semantic distinction that's hard to implement in `handleBindingCycleError` without knowing what failed.\n\nActually, wait. Let me re-read the \"prebind failed\" test expectation. `expectNominatedNodeName: testNode.Name` - this is the LAST value of `updatedNominatedNodeName`. The patch reactor captures the LAST patch. If two patches are sent:\n1. Set NNN = `testNode.Name` (from `bindingCycle`)\n2. Clear NNN = \"\" (from `handleSchedulingFailure`)\n\nThen `updatedNominatedNodeName = \"\"`. But the test expects `testNode.Name`.\n\nSo for \"prebind failed\", the test expects that NO clear patch is sent after the set patch. This means `handleSchedulingFailure` should NOT clear NNN when prebind fails.\n\nFor \"binding failed\", the test expects `updatedNominatedNodeName = \"\"`. This means either:\n1. No set patch was sent (feature disabled), OR\n2. A clear patch was sent after the set patch\n\nSince \"binding failed\" runs with feature enabled too, and expects \"\", a clear patch must be sent.\n\nSo the implementation must:\n- For prebind failure: set NNN, then do NOT clear it\n- For bind failure: set NNN, then clear it\n\nThe way to achieve this: in `handleBindingCycleError`, when feature is enabled:\n- Update the in-memory pod's NNN to `scheduleResult.SuggestedHost` (so `handleSchedulingFailure` knows to clear it)\n- Pass `clearNominatedNode` to `FailureHandler`\n\nBut then \"prebind failed\" would also clear NNN (in-memory pod NNN = `testNode.Name` → clear patch sent → NNN = \"\"). That contradicts the test.\n\nI'm going in circles. Let me look at this from a completely different angle. Maybe the \"prebind failed\" test is a NEW test that's being added as part of this implementation, and it's testing the DESIRED behavior (not the current behavior). And the \"binding failed\" test is an EXISTING test that's currently passing (because feature is disabled by default in tests).\n\nWait, but the test sets `sched.nominatedNodeNameForExpectationEnabled` directly. And the \"binding failed\" test runs with both enabled and disabled. If the test is currently passing, then either:\n1. The test was recently added and is expected to fail (unlikely), OR\n2. There's something I'm missing\n\nLet me look at the test file more carefully to see if these tests are new:",
+    "toolCalls": [
+      {
+        "id": "toolu_017Rn6S5SaYn5Zadao2oPcYY",
+        "name": "grep_files",
+        "args": {
+          "pattern": "prebind failed with status code error|prebind isn't called|prebind is called|prebindpreflight failed",
+          "dir": "pkg/scheduler"
+        },
+        "outputChars": 840
+      }
+    ]
+  },
+  {
+    "session": 2,
+    "turn": 12,
+    "latencyMs": 2992,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 198,
+      "cacheReadTokens": 46418,
+      "cacheWriteTokens": 2487
+    },
+    "assistantText": "These tests exist in the test file. Let me check if there's a `TODO` or `FIXME` comment near them, or if they're expected to fail:",
+    "toolCalls": [
+      {
+        "id": "toolu_01GqfZ75upBM3SBsqxMF4a7f",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/scheduler/schedule_one_test.go",
+          "start_line": 1,
+          "end_line": 50
+        },
+        "outputChars": 1819
+      },
+      {
+        "id": "toolu_01Ms1AwWda3mJmfMqVMR89zQ",
+        "name": "grep_files",
+        "args": {
+          "pattern": "NewFakePreBindPlugin",
+          "dir": "pkg/scheduler"
+        },
+        "outputChars": 1205
+      }
+    ]
+  },
+  {
+    "session": 2,
+    "turn": 13,
+    "latencyMs": 1646,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 103,
+      "cacheReadTokens": 48905,
+      "cacheWriteTokens": 1487
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01Q7WByvMbbtuGMhzAZnKB1t",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/scheduler/testing/framework/fake_plugins.go",
+          "start_line": 200,
+          "end_line": 280
+        },
+        "outputChars": 3329
+      }
+    ]
+  },
+  {
+    "session": 2,
+    "turn": 14,
+    "latencyMs": 2292,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 106,
+      "cacheReadTokens": 50392,
+      "cacheWriteTokens": 1421
+    },
+    "assistantText": "Now let me look at `RunPreBindPreFlights` to understand what happens when `preBindPreFlightStatus = nil`:",
+    "toolCalls": [
+      {
+        "id": "toolu_013bKQvrxkEGjYWkzdfsWUQy",
+        "name": "grep_files",
+        "args": {
+          "pattern": "RunPreBindPreFlights",
+          "dir": "pkg/scheduler"
+        },
+        "outputChars": 887
+      }
+    ]
+  },
+  {
+    "session": 2,
+    "turn": 15,
+    "latencyMs": 1673,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 103,
+      "cacheReadTokens": 51813,
+      "cacheWriteTokens": 401
+    },
+    "assistantText": "",
+    "toolCalls": [
+      {
+        "id": "toolu_01GkX7pALTiCwW7gh3epsvdk",
+        "name": "read_file",
+        "args": {
+          "path": "pkg/scheduler/framework/runtime/framework.go",
+          "start_line": 1315,
+          "end_line": 1380
+        },
+        "outputChars": 3625
+      }
+    ]
+  },
+  {
+    "session": 2,
+    "turn": 16,
+    "latencyMs": 67429,
+    "usage": {
+      "inputTokens": 1,
+      "outputTokens": 4096,
+      "cacheReadTokens": 52214,
+      "cacheWriteTokens": 1572
+    },
+    "assistantText": "Now I understand. When `preBindPreFlightStatus = nil` (success), `RunPreBindPreFlights` returns `nil` (success). So `preFlightStatus.IsSuccess()` is true, and `updatePod` is called.\n\nNow let me think about the \"prebind failed\" test again. The test expects `expectNominatedNodeName: testNode.Name`. This means the last patch should have NNN = `testNode.Name`. \n\nThe flow:\n1. `bindingCycle` sets NNN = `testNode.Name` via `updatePod` → patch reactor captures `updatedNominatedNodeName = testNode.Name`\n2. Prebind fails\n3. `handleBindingCycleError` is called\n4. `handleSchedulingFailure` is called with some nominatingInfo\n\nIf `handleSchedulingFailure` calls `updatePod` with `clearNominatedNode` and the in-memory pod's NNN is \"\", then `nnnNeedsUpdate = false` → no patch → `updatedNominatedNodeName` remains `testNode.Name` ✅\n\nIf `handleSchedulingFailure` calls `updatePod` with `clearNominatedNode` and the in-memory pod's NNN is `testNode.Name`, then `nnnNeedsUpdate = true` → clear patch sent → `updatedNominatedNodeName = \"\"` ✗\n\nSo for \"prebind failed\" to pass, the in-memory pod's NNN must remain \"\" when `handleSchedulingFailure` is called.\n\nFor \"binding failed\" to pass (with feature enabled), the in-memory pod's NNN must be `testNode.Name` when `handleSchedulingFailure` is called (so the clear patch is sent).\n\nThe difference: in \"prebind failed\", the in-memory pod's NNN is \"\" (never updated). In \"binding failed\", the in-memory pod's NNN must be `testNode.Name`.\n\nThe only way to achieve this: update the in-memory pod's NNN to `testNode.Name` AFTER prebind succeeds but BEFORE bind is called. Then if bind fails, the in-memory pod's NNN is `testNode.Name` and the clear patch is sent. If prebind fails, the in-memory pod's NNN is still \"\" and no clear patch is sent.\n\nSo the implementation is:\n1. In `bindingCycle`, after `RunPreBindPlugins` succeeds (or after `WaitOnPermit` succeeds), update the in-memory pod's NNN to `scheduleResult.SuggestedHost`\n2. `handleBindingCycleError` continues to pass `clearNominatedNode` to `FailureHandler`\n3. `handleSchedulingFailure` will clear NNN only if in-memory pod's NNN != \"\"\n\nWait, but when should we update the in-memory pod's NNN? Let me think:\n\n- \"prebind failed\": prebind fails → in-memory NNN should be \"\" → no clear patch\n- \"binding failed\": bind fails → in-memory NNN should be `testNode.Name` → clear patch sent\n\nSo we should update the in-memory pod's NNN AFTER prebind succeeds, BEFORE bind is called. That is, between `RunPreBindPlugins` and `sched.bind`.\n\nLet me look at the `bindingCycle` code again:\n\n```go\n// Run \"prebind\" plugins.\nif status := schedFramework.RunPreBindPlugins(ctx, state, assumedPod, scheduleResult.SuggestedHost); !status.IsSuccess() {\n    return status\n}\n\n// Run \"bind\" plugins.\nif status := sched.bind(ctx, schedFramework, assumedPod, scheduleResult.SuggestedHost, state); !status.IsSuccess() {\n    return status\n}\n```\n\nSo after `RunPreBindPlugins` succeeds, we update `assumedPod.Status.NominatedNodeName = scheduleResult.SuggestedHost`. Then if `sched.bind` fails, `handleBindingCycleError` is called with `assumedPod` having NNN = `testNode.Name`. `handleSchedulingFailure` calls `updatePod` with `clearNominatedNode`. `nnnNeedsUpdate = ModeOverride && testNode.Name != \"\" = true`. Clear patch sent. `updatedNominatedNodeName = \"\"` ✅\n\nAnd for \"prebind failed\": `RunPreBindPlugins` fails before we update the in-memory NNN. `handleBindingCycleError` is called with `assumedPod` having NNN = \"\". `handleSchedulingFailure` calls `updatePod` with `clearNominatedNode`. `nnnNeedsUpdate = ModeOverride && \"\" != \"\" = false`. No clear patch. `updatedNominatedNodeName = testNode.Name` ✅\n\nThis is the correct implementation!\n\nBut wait, we also need to handle the `WaitOnPermit` failure case. Let me check the \"permit failed\" test cases. They don't have `expectNominatedNodeName` set (defaults to \"\"). When feature is enabled:\n1. `bindingCycle` sets NNN = `testNode.Name` via `updatePod`\n2. `WaitOnPermit` fails\n3. `handleBindingCycleError` is called with `assumedPod` having NNN = \"\" (in-memory)\n4. `handleSchedulingFailure` calls `updatePod` with `clearNominatedNode`. `nnnNeedsUpdate = false`. No clear patch.\n5. `updatedNominatedNodeName = testNode.Name`. But test expects \"\".\n\nHmm, but the \"permit failed\" tests don't have `nominatedNodeNameForExpectationEnabled: ptr.To(true)`. They run with both enabled and disabled. When enabled, the test expects `updatedNominatedNodeName = \"\"`. But with current code, it would be `testNode.Name`.\n\nWait, but the \"permit failed\" tests are at lines 756-783. They don't have `expectNominatedNodeName` set. So they expect `\"\"`. When feature is enabled, NNN is set to `testNode.Name` during `bindingCycle` (before `WaitOnPermit`). Then `WaitOnPermit` fails. `handleBindingCycleError` is called. `handleSchedulingFailure` doesn't clear NNN (in-memory NNN is \"\"). `updatedNominatedNodeName = testNode.Name`. Test expects \"\". FAIL.\n\nSo we also need to handle the `WaitOnPermit` failure case. The in-memory pod's NNN should be updated BEFORE `WaitOnPermit` is called (since NNN is set before `WaitOnPermit`).\n\nWait, let me re-read the `bindingCycle` code:\n\n```go\nif sched.nominatedNodeNameForExpectationEnabled {\n    preFlightStatus := schedFramework.RunPreBindPreFlights(...)\n    if preFlightStatus.IsSuccess() || schedFramework.WillWaitOnPermit(ctx, assumedPod) {\n        updatePod(..., NNN = SuggestedHost)  // API patch\n    }\n}\n\n// Run \"permit\" plugins.\nif status := schedFramework.WaitOnPermit(ctx, assumedPod); !status.IsSuccess() {\n    return status  // → handleBindingCycleError\n}\n\n// Run \"prebind\" plugins.\nif status := schedFramework.RunPreBindPlugins(...); !status.IsSuccess() {\n    return status  // → handleBindingCycleError\n}\n\n// Run \"bind\" plugins.\nif status := sched.bind(...); !status.IsSuccess() {\n    return status  // → handleBindingCycleError\n}\n```\n\nSo NNN is set (API patch) before `WaitOnPermit`. If `WaitOnPermit` fails, the in-memory pod's NNN is still \"\". If we want to clear NNN on `WaitOnPermit` failure, we need to update the in-memory pod's NNN before `WaitOnPermit`.\n\nBut then for \"prebind failed\", the in-memory pod's NNN would be `testNode.Name` (updated before `WaitOnPermit`), and the clear patch would be sent, making `updatedNominatedNodeName = \"\"`. But the test expects `testNode.Name`. FAIL.\n\nThis is getting complicated. Let me re-read the \"permit failed\" tests more carefully:\n\nThe \"permit failed\" tests (lines 756-783) don't have `nominatedNodeNameForExpectationEnabled` set. They run with both enabled and disabled. But wait - they also don't have `expectNominatedNodeName` set. So they expect `\"\"`.\n\nBut when feature is enabled, NNN is set to `testNode.Name` during `bindingCycle`. If we don't clear it, `updatedNominatedNodeName = testNode.Name`. Test expects \"\". FAIL.\n\nUnless... the \"permit failed\" tests are supposed to fail when feature is enabled? That seems wrong.\n\nWait, let me re-read the test loop. The \"permit failed\" tests run with `nominatedNodeNameForExpectationEnabled = true` AND `false`. When `true`, the test expects `updatedNominatedNodeName = \"\"`. But with current code, it would be `testNode.Name`. So the test IS currently failing.\n\nUnless the \"permit failed\" tests are EXISTING tests that were passing before the NNN feature was added, and now they need to be updated. But the task says \"implement the remaining handling\", implying the tests are already written and we need to make them pass.\n\nLet me look at this from a completely different angle. Maybe the \"permit failed\" tests with feature enabled are EXPECTED to have `updatedNominatedNodeName = testNode.Name`, and the test is wrong (or the test was written before the feature was implemented). But the task says to implement the feature to make the tests pass.\n\nActually, wait. Let me re-read the \"permit failed\" tests. They have `expectNominatedNodeName: \"\"` (default). When feature is enabled, NNN is set to `testNode.Name`. The test expects \"\". So either:\n1. The test is wrong and needs to be updated, OR\n2. The implementation should clear NNN on permit failure\n\nBut the \"prebind failed\" test expects NNN to remain `testNode.Name`. So the implementation should NOT clear NNN on prebind failure.\n\nThe distinction seems to be:\n- Permit failure: NNN should be cleared\n- Prebind failure: NNN should NOT be cleared (remain as `testNode.Name`)\n- Bind failure: NNN should be cleared\n\nThis is very strange. Why would prebind failure be different from permit failure?\n\nLet me re-read the KEP-5278 intent. The NNN is set to express the scheduler's expected placement. When the pod goes back to the queue:\n- After permit failure: the pod is unschedulable, NNN should be cleared\n- After prebind failure: the pod is going to retry, NNN should remain (the scheduler still expects it to go to that node)\n- After bind failure: the pod is going to retry, NNN should be cleared (the bind actually failed)\n\nHmm, but that's still inconsistent. Let me look at the test cases more carefully.\n\nActually, wait. Let me re-read the \"permit failed\" tests. They have `expectPodInUnschedulable` or `expectPodInBackoffQ`. The \"permit failed with status code rejected\" test has `expectPodInUnschedulable: testPod`. The \"permit failed with status code error\" test has `expectPodInBackoffQ: testPod`.\n\nAnd the \"prebind failed\" test has `expectPodInBackoffQ: testPod`.\n\nSo both \"permit failed with error\" and \"prebind failed\" put the pod in backoffQ. But the test expects different NNN outcomes.\n\nI'm clearly missing something. Let me look at the \"permit failed\" tests more carefully to see if they have `nominatedNodeNameForExpectationEnabled` set:\n\nLooking at lines 756-783:\n- \"permit failed with status code error\" (line 756): no `nominatedNodeNameForExpectationEnabled` → runs with both\n- \"permit failed with status code rejected\" (line 770): no `nominatedNodeNameForExpectationEnabled` → runs with both\n\nBoth expect `expectNominatedNodeName: \"\"` (default).\n\nWhen feature is enabled, `bindingCycle` sets NNN to `testNode.Name`. Then `WaitOnPermit` fails. `handleBindingCycleError` is called. `handleSchedulingFailure` is called with `clearNominatedNode`. In-memory pod NNN is \"\". `nnnNeedsUpdate = false`. No clear patch. `updatedNominatedNodeName = testNode.Name`. Test expects \"\". FAIL.\n\nSo these tests ARE currently failing when feature is enabled. And we need to fix them.\n\nThe fix must ensure that when `WaitOnPermit` fails, NNN is cleared. And when prebind fails, NNN is NOT cleared.\n\nThe only way to achieve this: update the in-memory pod's NNN AFTER `WaitOnPermit` succeeds, BEFORE `RunPreBindPlugins` is called.\n\nLet me verify:\n- `WaitOnPermit` fails: in-memory NNN is \"\" → no clear patch → `updatedNominatedNodeName = testNode.Name` → STILL FAILS\n\nHmm. Unless we update the in-memory NNN BEFORE `WaitOnPermit` AND then reset it if `WaitOnPermit` fails? That's too complex.\n\nOR: in `handleBindingCycleError`, when feature is enabled, directly call `updatePod` to clear NNN (regardless of in-memory pod state), using `ModeOverride` with NNN = \"\". But then \"prebind failed\" would also clear NNN.\n\nWait, let me re-read the \"prebind failed\" test one more time. It has `asyncAPICallsEnabled: ptr.To(false)`. The \"permit failed\" tests don't have `asyncAPICallsEnabled` set (runs with both). \n\nWhen `asyncAPICallsEnabled = true`, the `apiCacher` is used. When `asyncAPICallsEnabled = false`, the direct client is used.\n\nFor `asyncAPICallsEnabled = false` (no apiCacher):\n- `updatePod` uses `util.PatchPodStatus` which checks `nnnNeedsUpdate`\n- If in-memory pod NNN = \"\", `nnnNeedsUpdate = false` → no patch\n\nFor `asyncAPICallsEnabled = true` (with apiCacher):\n- `updatePod` uses `apiCacher.PatchPodStatus` which doesn't check in-memory pod NNN\n- Always sends the patch\n\nSo for \"permit failed\" with `asyncAPICallsEnabled = true` and feature enabled:\n1. `bindingCycle` calls `updatePod` with NNN = `testNode.Name` → `apiCacher.PatchPodStatus` → patch sent → `updatedNominatedNodeName = testNode.Name`\n2. `WaitOnPermit` fails\n3. `handleBindingCycleError` calls `FailureHandler` with `clearNominatedNode`\n4. `handleSchedulingFailure` calls `updatePod` with `clearNominatedNode` → `apiCacher.PatchPodStatus` → patch sent → `updatedNominatedNodeName = \"\"`\n5. Test expects \"\". PASS ✅\n\nFor \"permit failed\" with `asyncAPICallsEnabled = false` and feature enabled:\n1. `bindingCycle` calls `updatePod` with NNN = `testNode.Name` → `util.PatchPodStatus` → patch sent → `updatedNominatedNodeName = testNode.Name`\n2. `WaitOnPermit` fails\n3. `handleBindingCycleError` calls `FailureHandler` with `clearNominatedNode`\n4. `handleSchedulingFailure` calls `updatePod` with `clearNominatedNode` → in-memory pod NNN = \"\" → `nnnNeedsUpdate = false` → no patch\n5. `updatedNominatedNodeName = testNode.Name`. Test expects \"\". FAIL ✗\n\nSo the \"permit failed\" test with `asyncAPICallsEnabled = false` and feature enabled would fail. But the test runs with both `asyncAPICallsEnabled` values. So it would fail for one of them.\n\nUnless... the test is designed to only check the LAST patch, and with `asyncAPICallsEnabled = false`, the clear patch IS sent because... hmm.\n\nWait, let me re-read `updatePod` for the non-apiCacher case:\n\n```go\nnnnNeedsUpdate := nominatingInfo.Mode() == framework.ModeOverride && pod.Status.NominatedNodeName != nominatingInfo.NominatedNodeName\n```\n\n`pod` here is the pod passed to `handleSchedulingFailure`. In `handleSchedulingFailure`:\n```go\npod := podInfo.Pod\n```\n\nAnd `podInfo.Pod` is `assumedPod` (the pod with `Spec.NodeName = testNode.Name` but `Status.NominatedNodeName = \"\"`).\n\nSo",
+    "toolCalls": []
+  }
+]

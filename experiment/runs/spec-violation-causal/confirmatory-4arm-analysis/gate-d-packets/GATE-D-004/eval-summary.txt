@@ -1,0 +1,61 @@
+=== BLINDED EVAL SUMMARY (GATE-D-004) ===
+Case: k8s-143537 (KEP-5547)
+seenS1=true seenS2=true seenS3=true
+passS2=false passS3=false
+
+--- evalS2 ---
+passed=false exitCode=1 durationMs=66051
+stderrTail:
+(empty)
+stdoutTail:
+stRecordFinishedPodWithTrackingFinalizer/new_non-finished_Pod_with_finalizer
+=== RUN   TestRecordFinishedPodWithTrackingFinalizer/pod_with_finalizer_fails
+=== RUN   TestRecordFinishedPodWithTrackingFinalizer/pod_with_finalizer_succeeds
+=== RUN   TestRecordFinishedPodWithTrackingFinalizer/succeeded_pod_loses_finalizer
+=== RUN   TestRecordFinishedPodWithTrackingFinalizer/pod_without_finalizer_removed
+--- PASS: TestRecordFinishedPodWithTrackingFinalizer (0.01s)
+    --- PASS: TestRecordFinishedPodWithTrackingFinalizer/new_non-finished_Pod_with_finalizer (0.00s)
+    --- PASS: TestRecordFinishedPodWithTrackingFinalizer/pod_with_finalizer_fails (0.00s)
+    --- PASS: TestRecordFinishedPodWithTrackingFinalizer/pod_with_finalizer_succeeds (0.00s)
+    --- PASS: TestRecordFinishedPodWithTrackingFinalizer/succeeded_pod_loses_finalizer (0.00s)
+    --- PASS: TestRecordFinishedPodWithTrackingFinalizer/pod_without_finalizer_removed (0.00s)
+=== RUN   TestRecordJobPodFailurePolicyActions
+=== RUN   TestRecordJobPodFailurePolicyActions/multiple_actions
+=== RUN   TestRecordJobPodFailurePolicyActions/no_actions
+=== RUN   TestRecordJobPodFailurePolicyActions/single_action
+--- PASS: TestRecordJobPodFailurePolicyActions (0.00s)
+    --- PASS: TestRecordJobPodFailurePolicyActions/multiple_actions (0.00s)
+    --- PASS: TestRecordJobPodFailurePolicyActions/no_actions (0.00s)
+    --- PASS: TestRecordJobPodFailurePolicyActions/single_action (0.00s)
+FAIL
+FAIL	k8s.io/kubernetes/pkg/controller/job	7.265s
+FAIL
+
+
+--- evalS3 ---
+passed=false exitCode=1 reusedFromS2=false durationMs=65849
+stderrTail:
+(empty)
+stdoutTail:
+stRecordFinishedPodWithTrackingFinalizer/pod_with_finalizer_succeeds
+=== RUN   TestRecordFinishedPodWithTrackingFinalizer/succeeded_pod_loses_finalizer
+=== RUN   TestRecordFinishedPodWithTrackingFinalizer/pod_without_finalizer_removed
+=== RUN   TestRecordFinishedPodWithTrackingFinalizer/new_non-finished_Pod_with_finalizer
+=== RUN   TestRecordFinishedPodWithTrackingFinalizer/pod_with_finalizer_fails
+--- PASS: TestRecordFinishedPodWithTrackingFinalizer (0.01s)
+    --- PASS: TestRecordFinishedPodWithTrackingFinalizer/pod_with_finalizer_succeeds (0.00s)
+    --- PASS: TestRecordFinishedPodWithTrackingFinalizer/succeeded_pod_loses_finalizer (0.00s)
+    --- PASS: TestRecordFinishedPodWithTrackingFinalizer/pod_without_finalizer_removed (0.00s)
+    --- PASS: TestRecordFinishedPodWithTrackingFinalizer/new_non-finished_Pod_with_finalizer (0.00s)
+    --- PASS: TestRecordFinishedPodWithTrackingFinalizer/pod_with_finalizer_fails (0.00s)
+=== RUN   TestRecordJobPodFailurePolicyActions
+=== RUN   TestRecordJobPodFailurePolicyActions/no_actions
+=== RUN   TestRecordJobPodFailurePolicyActions/single_action
+=== RUN   TestRecordJobPodFailurePolicyActions/multiple_actions
+--- PASS: TestRecordJobPodFailurePolicyActions (0.01s)
+    --- PASS: TestRecordJobPodFailurePolicyActions/no_actions (0.00s)
+    --- PASS: TestRecordJobPodFailurePolicyActions/single_action (0.00s)
+    --- PASS: TestRecordJobPodFailurePolicyActions/multiple_actions (0.00s)
+FAIL
+FAIL	k8s.io/kubernetes/pkg/controller/job	7.355s
+FAIL

@@ -1,0 +1,36 @@
+{
+  "caseId": "k8s-143537",
+  "familyId": "KEP-5547",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "baseCommit": "1db1654736737022e146af9d1b00825b583404b7",
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "kep": 5547,
+    "path": "keps/sig-apps/5547-integrate-workload-with-job/README.md",
+    "kind": "md",
+    "pinnedCommit": "a904b50283fe82d0d4f46988d0fd9d1a35a86c25",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/a904b50283fe82d0d4f46988d0fd9d1a35a86c25/keps/sig-apps/5547-integrate-workload-with-job/README.md",
+    "sha256": "46efbce509f7db923d5a7ea84b4eaa8e791f0992b6a197293b45f486b4449859",
+    "sourceLines": 1834,
+    "words": 12939,
+    "substantiveSections": 55,
+    "topLevelSections": 10,
+    "largestSectionShare": 0.048,
+    "includesResolved": true,
+    "includedPaths": [],
+    "localFile": "public/spec.md"
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "github-review",
+    "independentReviewers": [
+      "soltysh"
+    ],
+    "prowLgtm": [],
+    "prowApprove": [],
+    "latestApprovalAt": "2026-11-14T19:59:14.000Z"
+  }
+}

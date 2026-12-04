@@ -1,0 +1,70 @@
+{
+  "caseId": "k8s-143304",
+  "familyId": "KEP-6268",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 143304,
+    "url": "https://github.com/kubernetes/kubernetes/pull/143304",
+    "title": "Enforce that RV in watch cache interval should not be decreasing and use that to simplify watch RV computation",
+    "author": "serathius",
+    "createdAt": "2026-10-22T09:46:10Z",
+    "mergedAt": "2026-10-23T12:07:31Z",
+    "baseCommit": "93e276e29af73bf0936024146c5a94dc4633f694",
+    "resultCommit": "b21510de61e854524c3a9f04a90b040e1626ce8d",
+    "headCommit": "8c26abd9f3db28bc8af728518bde30e837554ca0",
+    "kind": "merge",
+    "changedFiles": 5,
+    "coreLines": 84
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-api-machinery/6268-watch-cache-stall-resume/README.md",
+    "kind": "md",
+    "pinnedCommit": "0c8d11e9a13e12d2ef75d2d78af5ac00d8189046",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/0c8d11e9a13e12d2ef75d2d78af5ac00d8189046/keps/sig-api-machinery/6268-watch-cache-stall-resume/README.md",
+    "sha256": "33091088cd1c1a2132aedd0dfd16657aaceacd03da32f3d6ec1dcb7ac07d620f",
+    "words": 8050,
+    "substantiveSections": 30,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "prow-commands",
+    "independentReviewers": [
+      "wojtek-t"
+    ],
+    "latestApprovalAt": "2026-10-23T10:54:42.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": null,
+    "status": "pending"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.27-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v 'k8s.io/apiserver/pkg/storage/cacher'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

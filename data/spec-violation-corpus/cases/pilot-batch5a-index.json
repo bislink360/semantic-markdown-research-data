@@ -1,0 +1,97 @@
+{
+  "generatedAt": "2026-12-01T16:49:51.186Z",
+  "count": 5,
+  "cases": [
+    {
+      "caseId": "k8s-130595",
+      "familyId": "KEP-3926",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "fresh-2025-2026",
+      "specWords": 2189,
+      "topLevelSections": 10,
+      "substantiveSections": 14,
+      "changedFiles": 2,
+      "coreLines": 10,
+      "unitTestFiles": [
+        "staging/src/k8s.io/apiserver/pkg/registry/generic/registry/corrupt_obj_deleter_test.go"
+      ],
+      "title": "KEP-3926: skip admission validation for unsafe delete",
+      "specSha256": "c3fc68cc4134",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-131574",
+      "familyId": "KEP-3331",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "fresh-2025-2026",
+      "specWords": 5540,
+      "topLevelSections": 11,
+      "substantiveSections": 22,
+      "changedFiles": 2,
+      "coreLines": 61,
+      "unitTestFiles": [
+        "staging/src/k8s.io/apiserver/plugin/pkg/authenticator/token/oidc/oidc_test.go"
+      ],
+      "title": "jwt: support CEL expressions with escaped names",
+      "specSha256": "ecc6acdd5671",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-143537",
+      "familyId": "KEP-5547",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "fresh-2025-2026",
+      "specWords": 12939,
+      "topLevelSections": 10,
+      "substantiveSections": 55,
+      "changedFiles": 5,
+      "coreLines": 243,
+      "unitTestFiles": [
+        "pkg/controller/job/job_controller_test.go",
+        "pkg/controller/job/job_scheduling_manager_test.go"
+      ],
+      "title": "[WAS] KEP-5547: Delete Job PodGroup on suspend and recreate on resume",
+      "specSha256": "46efbce509f7",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-132551",
+      "familyId": "KEP-2837",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "fresh-2025-2026",
+      "specWords": 11888,
+      "topLevelSections": 10,
+      "substantiveSections": 50,
+      "changedFiles": 2,
+      "coreLines": 10,
+      "unitTestFiles": [
+        "pkg/apis/core/validation/validation_test.go"
+      ],
+      "title": "fix: improve the pod level request validation",
+      "specSha256": "6e24707c1a82",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    },
+    {
+      "caseId": "k8s-138394",
+      "familyId": "KEP-5304",
+      "repository": "kubernetes/kubernetes",
+      "temporalStratum": "fresh-2025-2026",
+      "specWords": 6470,
+      "topLevelSections": 10,
+      "substantiveSections": 32,
+      "changedFiles": 2,
+      "coreLines": 10,
+      "unitTestFiles": [
+        "staging/src/k8s.io/dynamic-resource-allocation/devicemetadata/decode_test.go"
+      ],
+      "title": "KEP-5304, fix: merge same request metadata across drivers",
+      "specSha256": "da56ec569326",
+      "mappingStatus": "pending-human-mapping",
+      "rightsStatus": "pending"
+    }
+  ]
+}

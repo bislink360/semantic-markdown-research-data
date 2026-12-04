@@ -1,0 +1,58 @@
+{
+  "caseId": "k8s-133276",
+  "repository": "kubernetes/kubernetes",
+  "repoDefaultSpdx": "Apache-2.0",
+  "licensePath": "LICENSE",
+  "noticePath": null,
+  "documentRights": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-scheduling/5278-nominated-node-name-for-expectation/README.md",
+    "pinnedCommit": "889a7c94633bda2669ca1e63e8e2f076536c224f",
+    "url": "https://github.com/kubernetes/enhancements/blob/889a7c94633bda2669ca1e63e8e2f076536c224f/keps/sig-scheduling/5278-nominated-node-name-for-expectation/README.md",
+    "sha256": "5a476cf6c027ea00679a272c1cc28c742263fbc22401b73066f497b41e2a2ace",
+    "includedPaths": [],
+    "spdxDetected": null,
+    "copyrightLines": [],
+    "needsManualHeaderCheck": true
+  },
+  "touchedFilesCount": 3,
+  "touchedFiles": [
+    {
+      "filename": "pkg/scheduler/schedule_one.go",
+      "status": "modified",
+      "additions": 17,
+      "deletions": 9,
+      "patchHeaderCheck": {
+        "spdxDetected": null,
+        "copyrightLines": [],
+        "needsManualHeaderCheck": true
+      }
+    },
+    {
+      "filename": "pkg/scheduler/schedule_one_test.go",
+      "status": "modified",
+      "additions": 118,
+      "deletions": 2,
+      "patchHeaderCheck": {
+        "spdxDetected": null,
+        "copyrightLines": [],
+        "needsManualHeaderCheck": true
+      }
+    },
+    {
+      "filename": "test/integration/scheduler/preemption/preemption_test.go",
+      "status": "modified",
+      "additions": 90,
+      "deletions": 68,
+      "patchHeaderCheck": {
+        "spdxDetected": null,
+        "copyrightLines": [],
+        "needsManualHeaderCheck": true
+      }
+    }
+  ],
+  "distributionRoute": "bundle-with-notices",
+  "humanDecisionBy": "@roshanmadhushanka",
+  "humanDecisionAt": "2026-12-01T06:04:01Z",
+  "status": "cleared"
+}

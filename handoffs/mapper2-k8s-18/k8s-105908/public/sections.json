@@ -1,0 +1,519 @@
+{
+  "caseId": "k8s-105908",
+  "sourceLines": 1100,
+  "words": 6769,
+  "substantiveSections": 37,
+  "topLevelSections": 10,
+  "sections": [
+    {
+      "title": "(preamble)",
+      "level": 1,
+      "topLevelHeading": "(preamble)",
+      "headingPath": "(preamble)",
+      "startLine": 1,
+      "endLine": 55,
+      "bodyLines": 53,
+      "words": 168
+    },
+    {
+      "title": "Summary",
+      "level": 2,
+      "topLevelHeading": "Summary",
+      "headingPath": "Summary",
+      "startLine": 56,
+      "endLine": 73,
+      "bodyLines": 13,
+      "words": 145
+    },
+    {
+      "title": "Motivation",
+      "level": 2,
+      "topLevelHeading": "Motivation",
+      "headingPath": "Motivation",
+      "startLine": 74,
+      "endLine": 96,
+      "bodyLines": 18,
+      "words": 175
+    },
+    {
+      "title": "Goals",
+      "level": 3,
+      "topLevelHeading": "Motivation",
+      "headingPath": "Motivation > Goals",
+      "startLine": 97,
+      "endLine": 102,
+      "bodyLines": 3,
+      "words": 37
+    },
+    {
+      "title": "Requirements",
+      "level": 4,
+      "topLevelHeading": "Motivation",
+      "headingPath": "Motivation > Goals > Requirements",
+      "startLine": 103,
+      "endLine": 123,
+      "bodyLines": 16,
+      "words": 148
+    },
+    {
+      "title": "Non-Goals",
+      "level": 3,
+      "topLevelHeading": "Motivation",
+      "headingPath": "Motivation > Non-Goals",
+      "startLine": 124,
+      "endLine": 131,
+      "bodyLines": 5,
+      "words": 52
+    },
+    {
+      "title": "Proposal",
+      "level": 2,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal",
+      "startLine": 132,
+      "endLine": 137,
+      "bodyLines": 3,
+      "words": 36
+    },
+    {
+      "title": "API",
+      "level": 3,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > API",
+      "startLine": 138,
+      "endLine": 181,
+      "bodyLines": 34,
+      "words": 288
+    },
+    {
+      "title": "Validation",
+      "level": 3,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > Validation",
+      "startLine": 182,
+      "endLine": 195,
+      "bodyLines": 9,
+      "words": 82
+    },
+    {
+      "title": "Versioning",
+      "level": 3,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > Versioning",
+      "startLine": 196,
+      "endLine": 228,
+      "bodyLines": 27,
+      "words": 333
+    },
+    {
+      "title": "PodTemplate Resources",
+      "level": 3,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > PodTemplate Resources",
+      "startLine": 229,
+      "endLine": 256,
+      "bodyLines": 21,
+      "words": 183
+    },
+    {
+      "title": "Namespace policy update warnings",
+      "level": 3,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > Namespace policy update warnings",
+      "startLine": 257,
+      "endLine": 291,
+      "bodyLines": 25,
+      "words": 240
+    },
+    {
+      "title": "Admission Configuration",
+      "level": 3,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > Admission Configuration",
+      "startLine": 292,
+      "endLine": 317,
+      "bodyLines": 21,
+      "words": 98
+    },
+    {
+      "title": "Defaulting",
+      "level": 4,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > Admission Configuration > Defaulting",
+      "startLine": 318,
+      "endLine": 328,
+      "bodyLines": 7,
+      "words": 77
+    },
+    {
+      "title": "Exemptions",
+      "level": 4,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > Admission Configuration > Exemptions",
+      "startLine": 329,
+      "endLine": 349,
+      "bodyLines": 15,
+      "words": 166
+    },
+    {
+      "title": "Risks and Mitigations",
+      "level": 3,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > Risks and Mitigations",
+      "startLine": 350,
+      "endLine": 394,
+      "bodyLines": 27,
+      "words": 327
+    },
+    {
+      "title": "Design Details",
+      "level": 2,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details",
+      "startLine": 395,
+      "endLine": 396,
+      "bodyLines": 0,
+      "words": 0
+    },
+    {
+      "title": "Updates",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Updates",
+      "startLine": 397,
+      "endLine": 418,
+      "bodyLines": 15,
+      "words": 130
+    },
+    {
+      "title": "Ephemeral Containers",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Updates > Ephemeral Containers",
+      "startLine": 419,
+      "endLine": 425,
+      "bodyLines": 4,
+      "words": 48
+    },
+    {
+      "title": "Other Pod Subresources",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Updates > Other Pod Subresources",
+      "startLine": 426,
+      "endLine": 440,
+      "bodyLines": 11,
+      "words": 56
+    },
+    {
+      "title": "Pod Security Standards",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Pod Security Standards",
+      "startLine": 441,
+      "endLine": 538,
+      "bodyLines": 81,
+      "words": 469
+    },
+    {
+      "title": "Windows Support",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Windows Support",
+      "startLine": 539,
+      "endLine": 549,
+      "bodyLines": 6,
+      "words": 60
+    },
+    {
+      "title": "Flexible Extension Support",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Flexible Extension Support",
+      "startLine": 550,
+      "endLine": 560,
+      "bodyLines": 7,
+      "words": 75
+    },
+    {
+      "title": "Test Plan",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Test Plan",
+      "startLine": 561,
+      "endLine": 598,
+      "bodyLines": 28,
+      "words": 235
+    },
+    {
+      "title": "Monitoring",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Monitoring",
+      "startLine": 599,
+      "endLine": 662,
+      "bodyLines": 48,
+      "words": 452
+    },
+    {
+      "title": "Audit Annotations",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Audit Annotations",
+      "startLine": 663,
+      "endLine": 682,
+      "bodyLines": 15,
+      "words": 144
+    },
+    {
+      "title": "PodSecurityPolicy Migration",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > PodSecurityPolicy Migration",
+      "startLine": 683,
+      "endLine": 711,
+      "bodyLines": 21,
+      "words": 207
+    },
+    {
+      "title": "Graduation Criteria",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Graduation Criteria",
+      "startLine": 712,
+      "endLine": 717,
+      "bodyLines": 3,
+      "words": 23
+    },
+    {
+      "title": "Alpha",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Graduation Criteria > Alpha",
+      "startLine": 718,
+      "endLine": 725,
+      "bodyLines": 4,
+      "words": 41
+    },
+    {
+      "title": "Beta",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Graduation Criteria > Beta",
+      "startLine": 726,
+      "endLine": 742,
+      "bodyLines": 13,
+      "words": 124
+    },
+    {
+      "title": "GA",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Graduation Criteria > GA",
+      "startLine": 743,
+      "endLine": 754,
+      "bodyLines": 6,
+      "words": 34
+    },
+    {
+      "title": "Upgrade / Downgrade Strategy",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Upgrade / Downgrade Strategy",
+      "startLine": 755,
+      "endLine": 758,
+      "bodyLines": 1,
+      "words": 6
+    },
+    {
+      "title": "Version Skew Strategy",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Version Skew Strategy",
+      "startLine": 759,
+      "endLine": 762,
+      "bodyLines": 1,
+      "words": 6
+    },
+    {
+      "title": "Production Readiness Review Questionnaire",
+      "level": 2,
+      "topLevelHeading": "Production Readiness Review Questionnaire",
+      "headingPath": "Production Readiness Review Questionnaire",
+      "startLine": 763,
+      "endLine": 788,
+      "bodyLines": 0,
+      "words": 0
+    },
+    {
+      "title": "Feature Enablement and Rollback",
+      "level": 3,
+      "topLevelHeading": "Production Readiness Review Questionnaire",
+      "headingPath": "Production Readiness Review Questionnaire > Feature Enablement and Rollback",
+      "startLine": 789,
+      "endLine": 834,
+      "bodyLines": 38,
+      "words": 373
+    },
+    {
+      "title": "Rollout, Upgrade and Rollback Planning",
+      "level": 3,
+      "topLevelHeading": "Production Readiness Review Questionnaire",
+      "headingPath": "Production Readiness Review Questionnaire > Rollout, Upgrade and Rollback Planning",
+      "startLine": 835,
+      "endLine": 862,
+      "bodyLines": 16,
+      "words": 183
+    },
+    {
+      "title": "Monitoring Requirements",
+      "level": 3,
+      "topLevelHeading": "Production Readiness Review Questionnaire",
+      "headingPath": "Production Readiness Review Questionnaire > Monitoring Requirements",
+      "startLine": 863,
+      "endLine": 899,
+      "bodyLines": 28,
+      "words": 261
+    },
+    {
+      "title": "Dependencies",
+      "level": 3,
+      "topLevelHeading": "Production Readiness Review Questionnaire",
+      "headingPath": "Production Readiness Review Questionnaire > Dependencies",
+      "startLine": 900,
+      "endLine": 907,
+      "bodyLines": 4,
+      "words": 39
+    },
+    {
+      "title": "Scalability",
+      "level": 3,
+      "topLevelHeading": "Production Readiness Review Questionnaire",
+      "headingPath": "Production Readiness Review Questionnaire > Scalability",
+      "startLine": 908,
+      "endLine": 947,
+      "bodyLines": 31,
+      "words": 321
+    },
+    {
+      "title": "Troubleshooting",
+      "level": 3,
+      "topLevelHeading": "Production Readiness Review Questionnaire",
+      "headingPath": "Production Readiness Review Questionnaire > Troubleshooting",
+      "startLine": 948,
+      "endLine": 980,
+      "bodyLines": 23,
+      "words": 191
+    },
+    {
+      "title": "Optional Future Extensions",
+      "level": 2,
+      "topLevelHeading": "Optional Future Extensions",
+      "headingPath": "Optional Future Extensions",
+      "startLine": 981,
+      "endLine": 988,
+      "bodyLines": 4,
+      "words": 49
+    },
+    {
+      "title": "Automated PSP migration tooling",
+      "level": 3,
+      "topLevelHeading": "Optional Future Extensions",
+      "headingPath": "Optional Future Extensions > Automated PSP migration tooling",
+      "startLine": 989,
+      "endLine": 1002,
+      "bodyLines": 10,
+      "words": 106
+    },
+    {
+      "title": "Rollout of baseline-by-default for unlabeled namespaces",
+      "level": 3,
+      "topLevelHeading": "Optional Future Extensions",
+      "headingPath": "Optional Future Extensions > Rollout of baseline-by-default for unlabeled namespaces",
+      "startLine": 1003,
+      "endLine": 1018,
+      "bodyLines": 11,
+      "words": 112
+    },
+    {
+      "title": "Custom Warning Messages",
+      "level": 3,
+      "topLevelHeading": "Optional Future Extensions",
+      "headingPath": "Optional Future Extensions > Custom Warning Messages",
+      "startLine": 1019,
+      "endLine": 1025,
+      "bodyLines": 4,
+      "words": 52
+    },
+    {
+      "title": "Windows restricted profile support",
+      "level": 3,
+      "topLevelHeading": "Optional Future Extensions",
+      "headingPath": "Optional Future Extensions > Windows restricted profile support",
+      "startLine": 1026,
+      "endLine": 1047,
+      "bodyLines": 16,
+      "words": 209
+    },
+    {
+      "title": "Offline Policy Checking",
+      "level": 3,
+      "topLevelHeading": "Optional Future Extensions",
+      "headingPath": "Optional Future Extensions > Offline Policy Checking",
+      "startLine": 1048,
+      "endLine": 1053,
+      "bodyLines": 3,
+      "words": 43
+    },
+    {
+      "title": "Conformance",
+      "level": 3,
+      "topLevelHeading": "Optional Future Extensions",
+      "headingPath": "Optional Future Extensions > Conformance",
+      "startLine": 1054,
+      "endLine": 1063,
+      "bodyLines": 6,
+      "words": 75
+    },
+    {
+      "title": "Implementation History",
+      "level": 2,
+      "topLevelHeading": "Implementation History",
+      "headingPath": "Implementation History",
+      "startLine": 1064,
+      "endLine": 1080,
+      "bodyLines": 4,
+      "words": 18
+    },
+    {
+      "title": "Drawbacks",
+      "level": 2,
+      "topLevelHeading": "Drawbacks",
+      "headingPath": "Drawbacks",
+      "startLine": 1081,
+      "endLine": 1084,
+      "bodyLines": 1,
+      "words": 4
+    },
+    {
+      "title": "Alternatives",
+      "level": 2,
+      "topLevelHeading": "Alternatives",
+      "headingPath": "Alternatives",
+      "startLine": 1085,
+      "endLine": 1093,
+      "bodyLines": 5,
+      "words": 29
+    },
+    {
+      "title": "Infrastructure Needed (Optional)",
+      "level": 2,
+      "topLevelHeading": "Infrastructure Needed (Optional)",
+      "headingPath": "Infrastructure Needed (Optional)",
+      "startLine": 1094,
+      "endLine": 1100,
+      "bodyLines": 4,
+      "words": 39
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "caseId": "kc-50266",
+  "familyId": "docs/guides/ui-customization/themes.adoc",
+  "repository": "keycloak/keycloak",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 50266,
+    "url": "https://github.com/keycloak/keycloak/pull/50266",
+    "title": "contain classpath theme getTemplate path resolution",
+    "author": "naruto-lgtm",
+    "createdAt": "2026-06-23T17:14:29Z",
+    "mergedAt": "2026-09-22T18:08:28Z",
+    "baseCommit": "feb9516146be4a52462cdcbb396ef35d519c805a",
+    "resultCommit": "7a375c7ae8ae6525f4c59ad89c71cd48661389db",
+    "kind": "squash",
+    "changedFiles": 5,
+    "coreLines": 113
+  },
+  "document": {
+    "repository": "keycloak/keycloak",
+    "path": "docs/guides/ui-customization/themes.adoc",
+    "kind": "adoc",
+    "pinnedCommit": "feb9516146be4a52462cdcbb396ef35d519c805a",
+    "pinnedBefore": "squash.parent",
+    "url": "https://github.com/keycloak/keycloak/blob/feb9516146be4a52462cdcbb396ef35d519c805a/docs/guides/ui-customization/themes.adoc",
+    "sha256": "89284e74a9db7389d181fa909178f043912508f486348ee8d91a49b63b16e114",
+    "words": 2973,
+    "substantiveSections": 19,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "github-review",
+    "independentReviewers": [
+      "michalvavrik",
+      "shawkins"
+    ],
+    "latestApprovalAt": "2026-09-22T18:07:48.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE.txt",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": "@roshanmadhushanka",
+    "status": "cleared"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "maven:3.9.9-eclipse-temurin-21",
+    "testCommand": "rm -rf /tmp/src && mkdir -p /tmp/src && tar -xzf /tars/keycloak_keycloak_7a375c7ae8ae.tar.gz --strip-components=1 -C /tmp/src && cd /tmp/src && mvn -o -B -Dmaven.repo.local=/m2 -DskipITs -Dcheckstyle.skip=true -Denforcer.skip=true -Dspotbugs.skip=true -Djacoco.skip=true -T 1C -pl 'services' -am install -DskipTests && mvn -o -B -Dmaven.repo.local=/m2 -DskipITs -Dcheckstyle.skip=true -Denforcer.skip=true -Dspotbugs.skip=true -Djacoco.skip=true -pl 'services' -DfailIfNoTests=true -Dtest='ClasspathThemeTemplateTest,ResourceLoaderTest' test-compile surefire:test",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "caseId": "k8s-130595",
+  "familyId": "KEP-3926",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 130595,
+    "url": "https://github.com/kubernetes/kubernetes/pull/130595",
+    "title": "KEP-3926: skip admission validation for unsafe delete",
+    "author": "tkashem",
+    "createdAt": "2025-03-05T18:52:15Z",
+    "mergedAt": "2025-03-17T16:35:49Z",
+    "baseCommit": "fb98a599a6811ee0b673883a0f471ec7b9e28083",
+    "resultCommit": "61529d54f22802523e28fd7b6b5d4483d381bfad",
+    "headCommit": "ef3cb5c5afa0c9bedf52bd6c271af05430183f97",
+    "kind": "merge",
+    "changedFiles": 2,
+    "coreLines": 10
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-auth/3926-handling-undecryptable-resources/README.md",
+    "kind": "md",
+    "pinnedCommit": "c545d3f9c99b3316c9c275c295fc123c5ea4f8f2",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/c545d3f9c99b3316c9c275c295fc123c5ea4f8f2/keps/sig-auth/3926-handling-undecryptable-resources/README.md",
+    "sha256": "c3fc68cc4134c67b351219cd2fbad15237d19e83bd04a49216996b178534b7f3",
+    "words": 2189,
+    "substantiveSections": 14,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "prow-commands",
+    "independentReviewers": [
+      "stlaz",
+      "sttts"
+    ],
+    "latestApprovalAt": "2025-03-17T14:41:38.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": null,
+    "status": "pending"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.24-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v 'k8s.io/apiserver/pkg/registry/generic/registry'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

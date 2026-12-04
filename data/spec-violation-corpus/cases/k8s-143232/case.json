@@ -1,0 +1,70 @@
+{
+  "caseId": "k8s-143232",
+  "familyId": "KEP-6268",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 143232,
+    "url": "https://github.com/kubernetes/kubernetes/pull/143232",
+    "title": "Support non-recursive lazy snapshot",
+    "author": "serathius",
+    "createdAt": "2026-10-20T16:29:57Z",
+    "mergedAt": "2026-10-21T12:23:11Z",
+    "baseCommit": "b87196a8eba06724a53a291474b627dfe04ffbe7",
+    "resultCommit": "3828164eddc3a2aae0d500dbd5448d77a21693cf",
+    "headCommit": "4b99fa523924d3615e766c144c16493c5e1bdf48",
+    "kind": "merge",
+    "changedFiles": 3,
+    "coreLines": 56
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-api-machinery/6268-watch-cache-stall-resume/README.md",
+    "kind": "md",
+    "pinnedCommit": "5b503a75369bdfdd494a2c2c72107a41bf6dd1a8",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/5b503a75369bdfdd494a2c2c72107a41bf6dd1a8/keps/sig-api-machinery/6268-watch-cache-stall-resume/README.md",
+    "sha256": "33091088cd1c1a2132aedd0dfd16657aaceacd03da32f3d6ec1dcb7ac07d620f",
+    "words": 8050,
+    "substantiveSections": 30,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "prow-commands",
+    "independentReviewers": [
+      "wojtek-t"
+    ],
+    "latestApprovalAt": "2026-10-21T09:59:29.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": null,
+    "status": "pending"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.27-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v 'k8s.io/apiserver/pkg/storage/cacher'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

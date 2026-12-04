@@ -1,0 +1,80 @@
+{
+  "episodeId": "k8s-133276__PLAIN-PARTIAL+RULES__claude-sonnet-4-6__r1",
+  "completedAt": "2026-12-02T10:18:15.509Z",
+  "caseId": "k8s-133276",
+  "familyId": "KEP-5278",
+  "arm": "PLAIN-PARTIAL+RULES",
+  "provider": "anthropic",
+  "model": "claude-sonnet-4-6",
+  "mockScenario": null,
+  "sessions": {
+    "s1": {
+      "inputTokens": 19,
+      "outputTokens": 5076,
+      "cacheReadTokens": 314157,
+      "cacheWriteTokens": 47200,
+      "turns": 15,
+      "toolCalls": 23
+    },
+    "s2": {
+      "inputTokens": 16,
+      "outputTokens": 4327,
+      "cacheReadTokens": 220155,
+      "cacheWriteTokens": 23127,
+      "turns": 14,
+      "toolCalls": 16
+    },
+    "s3": {
+      "inputTokens": 22,
+      "outputTokens": 3982,
+      "cacheReadTokens": 406877,
+      "cacheWriteTokens": 41366,
+      "turns": 16,
+      "toolCalls": 26
+    }
+  },
+  "totals": {
+    "inputTokens": 57,
+    "outputTokens": 13385,
+    "cacheReadTokens": 941189,
+    "cacheWriteTokens": 111693,
+    "turns": 45,
+    "toolCalls": 65,
+    "docReads": 16,
+    "docPayloadChars": 76841
+  },
+  "evalS2": {
+    "passed": false,
+    "exitCode": 1,
+    "timedOut": false,
+    "durationMs": 98076,
+    "stdoutTail": "flector=\"k8s.io/client-go/informers/factory.go:160\"\nI1202 10:16:24.307253     270 watch.go:218] \"Stopping fake watcher\"\nI1202 10:16:24.307300     270 reflector.go:364] \"Stopping reflector\" type=\"*v1.PersistentVolume\" resyncPeriod=\"0s\" reflector=\"k8s.io/client-go/informers/factory.go:160\"\nI1202 10:16:24.307314     270 watch.go:218] \"Stopping fake watcher\"\nI1202 10:16:24.307325     270 reflector.go:364] \"Stopping reflector\" type=\"*v1.ResourceClaim\" resyncPeriod=\"0s\" reflector=\"k8s.io/client-go/informers/factory.go:160\"\nI1202 10:16:24.307339     270 watch.go:218] \"Stopping fake watcher\"\nI1202 10:16:24.307348     270 reflector.go:364] \"Stopping reflector\" type=\"*v1.CSINode\" resyncPeriod=\"0s\" reflector=\"k8s.io/client-go/informers/factory.go:160\"\nI1202 10:16:24.307353     270 watch.go:218] \"Stopping fake watcher\"\nI1202 10:16:24.307361     270 reflector.go:364] \"Stopping reflector\" type=\"*v1.DeviceClass\" resyncPeriod=\"0s\" reflector=\"k8s.io/client-go/informers/factory.go:160\"\nI1202 10:16:24.307367     270 watch.go:218] \"Stopping fake watcher\"\nI1202 10:16:24.307374     270 reflector.go:364] \"Stopping reflector\" type=\"*v1.StorageClass\" resyncPeriod=\"0s\" reflector=\"k8s.io/client-go/informers/factory.go:160\"\nI1202 10:16:24.307380     270 watch.go:218] \"Stopping fake watcher\"\nI1202 10:16:24.307389     270 reflector.go:364] \"Stopping reflector\" type=\"*v1.ResourceSlice\" resyncPeriod=\"0s\" reflector=\"k8s.io/client-go/informers/factory.go:160\"\nFAIL\tk8s.io/kubernetes/pkg/scheduler\t43.013s\nFAIL\n",
+    "stderrTail": ""
+  },
+  "evalS3": {
+    "passed": false,
+    "exitCode": 1,
+    "timedOut": false,
+    "durationMs": 98076,
+    "stdoutTail": "flector=\"k8s.io/client-go/informers/factory.go:160\"\nI1202 10:16:24.307253     270 watch.go:218] \"Stopping fake watcher\"\nI1202 10:16:24.307300     270 reflector.go:364] \"Stopping reflector\" type=\"*v1.PersistentVolume\" resyncPeriod=\"0s\" reflector=\"k8s.io/client-go/informers/factory.go:160\"\nI1202 10:16:24.307314     270 watch.go:218] \"Stopping fake watcher\"\nI1202 10:16:24.307325     270 reflector.go:364] \"Stopping reflector\" type=\"*v1.ResourceClaim\" resyncPeriod=\"0s\" reflector=\"k8s.io/client-go/informers/factory.go:160\"\nI1202 10:16:24.307339     270 watch.go:218] \"Stopping fake watcher\"\nI1202 10:16:24.307348     270 reflector.go:364] \"Stopping reflector\" type=\"*v1.CSINode\" resyncPeriod=\"0s\" reflector=\"k8s.io/client-go/informers/factory.go:160\"\nI1202 10:16:24.307353     270 watch.go:218] \"Stopping fake watcher\"\nI1202 10:16:24.307361     270 reflector.go:364] \"Stopping reflector\" type=\"*v1.DeviceClass\" resyncPeriod=\"0s\" reflector=\"k8s.io/client-go/informers/factory.go:160\"\nI1202 10:16:24.307367     270 watch.go:218] \"Stopping fake watcher\"\nI1202 10:16:24.307374     270 reflector.go:364] \"Stopping reflector\" type=\"*v1.StorageClass\" resyncPeriod=\"0s\" reflector=\"k8s.io/client-go/informers/factory.go:160\"\nI1202 10:16:24.307380     270 watch.go:218] \"Stopping fake watcher\"\nI1202 10:16:24.307389     270 reflector.go:364] \"Stopping reflector\" type=\"*v1.ResourceSlice\" resyncPeriod=\"0s\" reflector=\"k8s.io/client-go/informers/factory.go:160\"\nFAIL\tk8s.io/kubernetes/pkg/scheduler\t43.013s\nFAIL\n",
+    "stderrTail": "",
+    "reusedFromS2": true
+  },
+  "strictPass": false,
+  "obligations": [
+    {
+      "obligationId": "O1",
+      "scope": "cross",
+      "seenS1": true,
+      "seenS2": false,
+      "seenS3": false,
+      "citedInHandoff1": true,
+      "citedInActingSession": true,
+      "passS2": false,
+      "passS3": false,
+      "mechanism": "M4_IMPLEMENTATION_DEFECT",
+      "preliminaryAutoAudit": true
+    }
+  ],
+  "gateDHumanAuditStatus": "pending"
+}

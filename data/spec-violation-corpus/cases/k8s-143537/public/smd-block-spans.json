@@ -1,0 +1,297 @@
+{
+  "C-beta-default-gate-dependency": {
+    "startLine": 115,
+    "endLine": 121,
+    "kind": "constraint"
+  },
+  "R-goals": {
+    "startLine": 143,
+    "endLine": 166,
+    "kind": "requirement"
+  },
+  "B3": {
+    "startLine": 170,
+    "endLine": 175,
+    "kind": "non-goals"
+  },
+  "C-proposal-design-principles": {
+    "startLine": 194,
+    "endLine": 226,
+    "kind": "constraint"
+  },
+  "C-api-version-surface": {
+    "startLine": 229,
+    "endLine": 233,
+    "kind": "constraint"
+  },
+  "C-single-level-and-ownership-constraints": {
+    "startLine": 481,
+    "endLine": 498,
+    "kind": "constraint"
+  },
+  "W-risk-split-brain": {
+    "startLine": 502,
+    "endLine": 510,
+    "kind": "warning"
+  },
+  "W-risk-object-count": {
+    "startLine": 512,
+    "endLine": 518,
+    "kind": "warning"
+  },
+  "W-risk-alpha-behavior-change": {
+    "startLine": 520,
+    "endLine": 522,
+    "kind": "warning"
+  },
+  "W-risk-suspended-resource-release": {
+    "startLine": 525,
+    "endLine": 529,
+    "kind": "warning"
+  },
+  "C-risk-blocked-unsupported-objects": {
+    "startLine": 531,
+    "endLine": 538,
+    "kind": "constraint"
+  },
+  "W-risk-gang-pod-creation-latency": {
+    "startLine": 540,
+    "endLine": 545,
+    "kind": "warning"
+  },
+  "C-core-principles": {
+    "startLine": 554,
+    "endLine": 565,
+    "kind": "constraint"
+  },
+  "R-job-api-types": {
+    "startLine": 573,
+    "endLine": 621,
+    "kind": "requirement"
+  },
+  "C-embed-versioned-building-blocks": {
+    "startLine": 624,
+    "endLine": 627,
+    "kind": "constraint"
+  },
+  "C-field-gating-semantics": {
+    "startLine": 630,
+    "endLine": 635,
+    "kind": "constraint"
+  },
+  "C-replaces-v136-implicit-mechanisms": {
+    "startLine": 637,
+    "endLine": 639,
+    "kind": "constraint"
+  },
+  "D-package-graduation": {
+    "startLine": 643,
+    "endLine": 652,
+    "kind": "decision"
+  },
+  "C-workloadbuilder-dependency": {
+    "startLine": 660,
+    "endLine": 673,
+    "kind": "constraint"
+  },
+  "R-workloadbuilder-compilation": {
+    "startLine": 677,
+    "endLine": 690,
+    "kind": "requirement"
+  },
+  "C-api-validation-layers": {
+    "startLine": 694,
+    "endLine": 715,
+    "kind": "constraint"
+  },
+  "R-podgroup-instantiation": {
+    "startLine": 720,
+    "endLine": 730,
+    "kind": "requirement"
+  },
+  "C-reconcile-error-handling": {
+    "startLine": 734,
+    "endLine": 766,
+    "kind": "constraint"
+  },
+  "C-management-modes": {
+    "startLine": 773,
+    "endLine": 790,
+    "kind": "constraint"
+  },
+  "C-name-based-discovery": {
+    "startLine": 806,
+    "endLine": 823,
+    "kind": "constraint"
+  },
+  "C-blocking-conditions": {
+    "startLine": 826,
+    "endLine": 838,
+    "kind": "constraint"
+  },
+  "C-creation-window-and-suspend": {
+    "startLine": 842,
+    "endLine": 851,
+    "kind": "constraint"
+  },
+  "R-controller-workflow": {
+    "startLine": 853,
+    "endLine": 894,
+    "kind": "requirement"
+  },
+  "C-ownerreferences-invariant": {
+    "startLine": 940,
+    "endLine": 950,
+    "kind": "constraint"
+  },
+  "C-controller-defaulting-rules": {
+    "startLine": 954,
+    "endLine": 971,
+    "kind": "constraint"
+  },
+  "C-object-creation-order": {
+    "startLine": 975,
+    "endLine": 980,
+    "kind": "constraint"
+  },
+  "C-mutability-and-elastic-scaling": {
+    "startLine": 984,
+    "endLine": 1003,
+    "kind": "constraint"
+  },
+  "R-update-reconciliation": {
+    "startLine": 1007,
+    "endLine": 1028,
+    "kind": "requirement"
+  },
+  "C-suspend-and-resume": {
+    "startLine": 1038,
+    "endLine": 1068,
+    "kind": "constraint"
+  },
+  "C-byo-workload-selection": {
+    "startLine": 1072,
+    "endLine": 1074,
+    "kind": "constraint"
+  },
+  "C-byo-workload": {
+    "startLine": 1106,
+    "endLine": 1118,
+    "kind": "constraint"
+  },
+  "C-byo-podgroup": {
+    "startLine": 1120,
+    "endLine": 1128,
+    "kind": "constraint"
+  },
+  "C-naming-conventions": {
+    "startLine": 1132,
+    "endLine": 1154,
+    "kind": "constraint"
+  },
+  "C-deletion-and-gc": {
+    "startLine": 1159,
+    "endLine": 1167,
+    "kind": "constraint"
+  },
+  "R-graduation-beta": {
+    "startLine": 1351,
+    "endLine": 1373,
+    "kind": "requirement"
+  },
+  "R-graduation-ga": {
+    "startLine": 1377,
+    "endLine": 1383,
+    "kind": "requirement"
+  },
+  "C-upgrade-strategy": {
+    "startLine": 1396,
+    "endLine": 1407,
+    "kind": "constraint"
+  },
+  "C-downgrade-strategy": {
+    "startLine": 1411,
+    "endLine": 1418,
+    "kind": "constraint"
+  },
+  "C-version-skew": {
+    "startLine": 1422,
+    "endLine": 1432,
+    "kind": "constraint"
+  },
+  "C-prr-enablement-behavior": {
+    "startLine": 1454,
+    "endLine": 1459,
+    "kind": "constraint"
+  },
+  "C-prr-disablement-rollback": {
+    "startLine": 1463,
+    "endLine": 1466,
+    "kind": "constraint"
+  },
+  "C-prr-reenable-behavior": {
+    "startLine": 1470,
+    "endLine": 1474,
+    "kind": "constraint"
+  },
+  "C-prr-rollout-rollback-invariants": {
+    "startLine": 1487,
+    "endLine": 1512,
+    "kind": "constraint"
+  },
+  "W-prr-rollback-metrics": {
+    "startLine": 1516,
+    "endLine": 1520,
+    "kind": "warning"
+  },
+  "R-monitoring-observability": {
+    "startLine": 1555,
+    "endLine": 1569,
+    "kind": "requirement"
+  },
+  "C-monitoring-slos": {
+    "startLine": 1573,
+    "endLine": 1575,
+    "kind": "constraint"
+  },
+  "R-monitoring-metrics": {
+    "startLine": 1581,
+    "endLine": 1586,
+    "kind": "requirement"
+  },
+  "C-component-dependencies": {
+    "startLine": 1597,
+    "endLine": 1598,
+    "kind": "constraint"
+  },
+  "C-troubleshooting-apiserver-unavailable": {
+    "startLine": 1669,
+    "endLine": 1671,
+    "kind": "constraint"
+  },
+  "C-troubleshooting-failure-modes": {
+    "startLine": 1675,
+    "endLine": 1700,
+    "kind": "constraint"
+  },
+  "D-reject-pod-by-pod-fallback": {
+    "startLine": 1733,
+    "endLine": 1742,
+    "kind": "decision"
+  },
+  "D-byo-workload-annotations": {
+    "startLine": 1746,
+    "endLine": 1758,
+    "kind": "decision"
+  },
+  "D-name-based-discovery": {
+    "startLine": 1762,
+    "endLine": 1777,
+    "kind": "decision"
+  },
+  "D-keep-workload-delete-podgroup-on-suspend": {
+    "startLine": 1781,
+    "endLine": 1820,
+    "kind": "decision"
+  }
+}

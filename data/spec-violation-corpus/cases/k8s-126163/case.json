@@ -1,0 +1,70 @@
+{
+  "caseId": "k8s-126163",
+  "familyId": "KEP-4265",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "historical-pre-2025",
+  "pr": {
+    "number": 126163,
+    "url": "https://github.com/kubernetes/kubernetes/pull/126163",
+    "title": "PSA: allow procMount type Unmasked in baseline",
+    "author": "haircommander",
+    "createdAt": "2024-07-17T13:51:00Z",
+    "mergedAt": "2024-07-23T19:21:21Z",
+    "baseCommit": "fc03f3e74c3d891e62b347c518b3197b62e9532c",
+    "resultCommit": "c01bc31fa2fb59c127c4c10215548033cd2e7a99",
+    "headCommit": "7e750a62a18488c01b6c1c60a33f46ae307aefe9",
+    "kind": "merge",
+    "changedFiles": 4,
+    "coreLines": 11
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-node/4265-proc-mount/README.md",
+    "kind": "md",
+    "pinnedCommit": "e8ce9a20bda29785aa82803ee00d8c84139bfc67",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/e8ce9a20bda29785aa82803ee00d8c84139bfc67/keps/sig-node/4265-proc-mount/README.md",
+    "sha256": "a6da32b87a33f16bb45cbe52400628bc63a643a591d2bd6d866a9bf55fb57445",
+    "words": 2319,
+    "substantiveSections": 13,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "prow-commands",
+    "independentReviewers": [
+      "liggitt"
+    ],
+    "latestApprovalAt": "2024-07-23T16:09:03.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": null,
+    "status": "pending"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.23-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v 'k8s.io/pod-security-admission/policy'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

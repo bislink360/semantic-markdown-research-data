@@ -1,0 +1,78 @@
+{
+  "caseId": "kc-49604",
+  "familyId": "docs/guides/securing-apps/saml-galleon-layers.adoc",
+  "repository": "keycloak/keycloak",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 49604,
+    "url": "https://github.com/keycloak/keycloak/pull/49604",
+    "title": "Propagate SAML session ID change setting in DeploymentBuilder",
+    "author": "SchubertS96",
+    "createdAt": "2026-06-02T14:32:29Z",
+    "mergedAt": "2026-11-13T10:53:00Z",
+    "baseCommit": "181aa034fee0266cabd172e1a6e8bd660f5ab200",
+    "resultCommit": "c7060c73dd2efd872b91f7c30725b78f5ad992ab",
+    "kind": "squash",
+    "changedFiles": 3,
+    "coreLines": 78
+  },
+  "document": {
+    "repository": "keycloak/keycloak",
+    "path": "docs/guides/securing-apps/saml-galleon-layers.adoc",
+    "kind": "adoc",
+    "pinnedCommit": "181aa034fee0266cabd172e1a6e8bd660f5ab200",
+    "pinnedBefore": "squash.parent",
+    "url": "https://github.com/keycloak/keycloak/blob/181aa034fee0266cabd172e1a6e8bd660f5ab200/docs/guides/securing-apps/saml-galleon-layers.adoc",
+    "sha256": "ceb843a7cb70c33c0434138445da92d640b654cb7dbd1a50f8e7d6b76c84e659",
+    "words": 1664,
+    "substantiveSections": 8,
+    "includesResolved": true,
+    "includedPaths": [
+      "docs/guides/securing-apps/partials/saml/installation.adoc",
+      "docs/guides/securing-apps/partials/saml/idp-registration.adoc",
+      "docs/guides/securing-apps/partials/saml/logout.adoc",
+      "docs/guides/securing-apps/partials/saml/assertion-api.adoc",
+      "docs/guides/securing-apps/partials/saml/error_handling.adoc",
+      "docs/guides/securing-apps/partials/saml/debugging.adoc",
+      "docs/guides/securing-apps/partials/saml/multi-tenancy.adoc",
+      "docs/guides/securing-apps/partials/saml/saml-errors.adoc"
+    ]
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "github-review",
+    "independentReviewers": [
+      "lhanusov",
+      "mposolda"
+    ],
+    "latestApprovalAt": "2026-11-13T10:52:17.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE.txt",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": "@roshanmadhushanka",
+    "status": "cleared"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "maven:3.9.9-eclipse-temurin-21",
+    "testCommand": "rm -rf /tmp/src && mkdir -p /tmp/src && tar -xzf /tars/keycloak_keycloak_c7060c73dd2e.tar.gz --strip-components=1 -C /tmp/src && cd /tmp/src && mvn -o -B -Dmaven.repo.local=/m2 -DskipITs -Dcheckstyle.skip=true -Denforcer.skip=true -Dspotbugs.skip=true -Djacoco.skip=true -T 1C -pl 'adapters/saml/core' -am install -DskipTests && mvn -o -B -Dmaven.repo.local=/m2 -DskipITs -Dcheckstyle.skip=true -Denforcer.skip=true -Dspotbugs.skip=true -Djacoco.skip=true -pl 'adapters/saml/core' -DfailIfNoTests=true -Dtest='DeploymentBuilderTest' test-compile surefire:test",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

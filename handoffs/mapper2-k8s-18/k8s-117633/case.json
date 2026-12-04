@@ -1,0 +1,71 @@
+{
+  "caseId": "k8s-117633",
+  "familyId": "KEP-2307",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "historical-pre-2025",
+  "pr": {
+    "number": 117633,
+    "url": "https://github.com/kubernetes/kubernetes/pull/117633",
+    "title": "remove tracking annotation from validation and webhooks",
+    "author": "kannon92",
+    "createdAt": "2023-04-26T17:09:33Z",
+    "mergedAt": "2023-05-04T17:34:43Z",
+    "baseCommit": "afeb78fd8fb6d2815f21c14060b97100174aee0e",
+    "resultCommit": "7add692580fa499b516e944a1389ef07f44a2e35",
+    "headCommit": "6a4cf352b8bf82c1f3ca736e08bd21870fffc86b",
+    "kind": "merge",
+    "changedFiles": 4,
+    "coreLines": 44
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-apps/2307-job-tracking-without-lingering-pods/README.md",
+    "kind": "md",
+    "pinnedCommit": "07272ad507da82d66c00302a12d2a0d3d1f9933d",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/07272ad507da82d66c00302a12d2a0d3d1f9933d/keps/sig-apps/2307-job-tracking-without-lingering-pods/README.md",
+    "sha256": "adead30dce906840625f5f8b12af23ebe0fa3adda632e7b36e32e6773ebf997f",
+    "words": 3927,
+    "substantiveSections": 25,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "github-review",
+    "independentReviewers": [
+      "alculquicondor",
+      "liggitt"
+    ],
+    "latestApprovalAt": "2023-05-04T16:33:31.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": "@roshanmadhushanka",
+    "status": "cleared"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.20-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './pkg/apis/batch/validation' './pkg/registry/batch/job'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "blinded-for-mapper2",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

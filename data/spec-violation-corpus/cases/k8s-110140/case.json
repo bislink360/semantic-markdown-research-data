@@ -1,0 +1,71 @@
+{
+  "caseId": "k8s-110140",
+  "familyId": "KEP-1981",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "historical-pre-2025",
+  "pr": {
+    "number": 110140,
+    "url": "https://github.com/kubernetes/kubernetes/pull/110140",
+    "title": "Fixing issue in generatePodSandboxWindowsConfig for hostProcess containers",
+    "author": "marosset",
+    "createdAt": "2022-05-19T23:53:30Z",
+    "mergedAt": "2022-06-28T03:21:57Z",
+    "baseCommit": "9f82d81e55cafdedab619ea25cabf5d42736dacf",
+    "resultCommit": "10bea49c12d3eac87860ca3afe3d69a5b245ae33",
+    "headCommit": "0c6088861b9d3b59d0cb0ddb4e7c508107a05663",
+    "kind": "merge",
+    "changedFiles": 3,
+    "coreLines": 39
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-windows/1981-windows-privileged-container-support/README.md",
+    "kind": "md",
+    "pinnedCommit": "6a4aadc1a4aa6cbf931fdb91f52f6ff72f436a1d",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/6a4aadc1a4aa6cbf931fdb91f52f6ff72f436a1d/keps/sig-windows/1981-windows-privileged-container-support/README.md",
+    "sha256": "9fa5970c91add468f005269f37c82216414fcca99a00139b5e77a86400386fe0",
+    "words": 5616,
+    "substantiveSections": 29,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "github-review",
+    "independentReviewers": [
+      "mrunalp",
+      "jsturtevant"
+    ],
+    "latestApprovalAt": "2022-06-27T22:55:58.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": null,
+    "status": "pending"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.25-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './pkg/kubelet/container' './pkg/kubelet/kuberuntime'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

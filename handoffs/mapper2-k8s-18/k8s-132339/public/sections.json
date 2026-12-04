@@ -1,0 +1,309 @@
+{
+  "caseId": "k8s-132339",
+  "sourceLines": 428,
+  "words": 1606,
+  "substantiveSections": 10,
+  "topLevelSections": 9,
+  "sections": [
+    {
+      "title": "(preamble)",
+      "level": 1,
+      "topLevelHeading": "(preamble)",
+      "headingPath": "(preamble)",
+      "startLine": 1,
+      "endLine": 94,
+      "bodyLines": 32,
+      "words": 100
+    },
+    {
+      "title": "Release Signoff Checklist",
+      "level": 2,
+      "topLevelHeading": "Release Signoff Checklist",
+      "headingPath": "Release Signoff Checklist",
+      "startLine": 95,
+      "endLine": 119,
+      "bodyLines": 19,
+      "words": 200
+    },
+    {
+      "title": "Summary",
+      "level": 2,
+      "topLevelHeading": "Summary",
+      "headingPath": "Summary",
+      "startLine": 120,
+      "endLine": 124,
+      "bodyLines": 2,
+      "words": 27
+    },
+    {
+      "title": "Motivation",
+      "level": 2,
+      "topLevelHeading": "Motivation",
+      "headingPath": "Motivation",
+      "startLine": 125,
+      "endLine": 133,
+      "bodyLines": 5,
+      "words": 70
+    },
+    {
+      "title": "Goals",
+      "level": 3,
+      "topLevelHeading": "Motivation",
+      "headingPath": "Motivation > Goals",
+      "startLine": 134,
+      "endLine": 137,
+      "bodyLines": 1,
+      "words": 10
+    },
+    {
+      "title": "Non-Goals",
+      "level": 3,
+      "topLevelHeading": "Motivation",
+      "headingPath": "Motivation > Non-Goals",
+      "startLine": 138,
+      "endLine": 142,
+      "bodyLines": 2,
+      "words": 14
+    },
+    {
+      "title": "Proposal",
+      "level": 2,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal",
+      "startLine": 143,
+      "endLine": 147,
+      "bodyLines": 2,
+      "words": 27
+    },
+    {
+      "title": "Risks and Mitigations",
+      "level": 3,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > Risks and Mitigations",
+      "startLine": 148,
+      "endLine": 155,
+      "bodyLines": 5,
+      "words": 103
+    },
+    {
+      "title": "Design Details",
+      "level": 2,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details",
+      "startLine": 156,
+      "endLine": 175,
+      "bodyLines": 11,
+      "words": 165
+    },
+    {
+      "title": "Test Plan",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Test Plan",
+      "startLine": 176,
+      "endLine": 182,
+      "bodyLines": 3,
+      "words": 31
+    },
+    {
+      "title": "Prerequisite testing updates",
+      "level": 5,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Test Plan > Prerequisite testing updates",
+      "startLine": 183,
+      "endLine": 185,
+      "bodyLines": 0,
+      "words": 0
+    },
+    {
+      "title": "Unit tests",
+      "level": 5,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Test Plan > Unit tests",
+      "startLine": 186,
+      "endLine": 192,
+      "bodyLines": 3,
+      "words": 21
+    },
+    {
+      "title": "Integration tests",
+      "level": 5,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Test Plan > Integration tests",
+      "startLine": 193,
+      "endLine": 220,
+      "bodyLines": 3,
+      "words": 60
+    },
+    {
+      "title": "e2e tests",
+      "level": 5,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Test Plan > e2e tests",
+      "startLine": 221,
+      "endLine": 239,
+      "bodyLines": 1,
+      "words": 18
+    },
+    {
+      "title": "Graduation Criteria",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Graduation Criteria",
+      "startLine": 240,
+      "endLine": 241,
+      "bodyLines": 0,
+      "words": 0
+    },
+    {
+      "title": "Alpha",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Graduation Criteria > Alpha",
+      "startLine": 242,
+      "endLine": 246,
+      "bodyLines": 2,
+      "words": 14
+    },
+    {
+      "title": "Beta",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Graduation Criteria > Beta",
+      "startLine": 247,
+      "endLine": 250,
+      "bodyLines": 1,
+      "words": 8
+    },
+    {
+      "title": "GA",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Graduation Criteria > GA",
+      "startLine": 251,
+      "endLine": 255,
+      "bodyLines": 2,
+      "words": 12
+    },
+    {
+      "title": "Upgrade / Downgrade Strategy",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Upgrade / Downgrade Strategy",
+      "startLine": 256,
+      "endLine": 269,
+      "bodyLines": 0,
+      "words": 0
+    },
+    {
+      "title": "Version Skew Strategy",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Version Skew Strategy",
+      "startLine": 270,
+      "endLine": 273,
+      "bodyLines": 1,
+      "words": 10
+    },
+    {
+      "title": "Production Readiness Review Questionnaire",
+      "level": 2,
+      "topLevelHeading": "Production Readiness Review Questionnaire",
+      "headingPath": "Production Readiness Review Questionnaire",
+      "startLine": 274,
+      "endLine": 275,
+      "bodyLines": 0,
+      "words": 0
+    },
+    {
+      "title": "Feature Enablement and Rollback",
+      "level": 3,
+      "topLevelHeading": "Production Readiness Review Questionnaire",
+      "headingPath": "Production Readiness Review Questionnaire > Feature Enablement and Rollback",
+      "startLine": 276,
+      "endLine": 300,
+      "bodyLines": 13,
+      "words": 116
+    },
+    {
+      "title": "Rollout, Upgrade and Rollback Planning",
+      "level": 3,
+      "topLevelHeading": "Production Readiness Review Questionnaire",
+      "headingPath": "Production Readiness Review Questionnaire > Rollout, Upgrade and Rollback Planning",
+      "startLine": 301,
+      "endLine": 337,
+      "bodyLines": 20,
+      "words": 228
+    },
+    {
+      "title": "Monitoring Requirements",
+      "level": 3,
+      "topLevelHeading": "Production Readiness Review Questionnaire",
+      "headingPath": "Production Readiness Review Questionnaire > Monitoring Requirements",
+      "startLine": 338,
+      "endLine": 359,
+      "bodyLines": 10,
+      "words": 111
+    },
+    {
+      "title": "Dependencies",
+      "level": 3,
+      "topLevelHeading": "Production Readiness Review Questionnaire",
+      "headingPath": "Production Readiness Review Questionnaire > Dependencies",
+      "startLine": 360,
+      "endLine": 365,
+      "bodyLines": 2,
+      "words": 21
+    },
+    {
+      "title": "Scalability",
+      "level": 3,
+      "topLevelHeading": "Production Readiness Review Questionnaire",
+      "headingPath": "Production Readiness Review Questionnaire > Scalability",
+      "startLine": 366,
+      "endLine": 397,
+      "bodyLines": 15,
+      "words": 149
+    },
+    {
+      "title": "Troubleshooting",
+      "level": 3,
+      "topLevelHeading": "Production Readiness Review Questionnaire",
+      "headingPath": "Production Readiness Review Questionnaire > Troubleshooting",
+      "startLine": 398,
+      "endLine": 411,
+      "bodyLines": 6,
+      "words": 50
+    },
+    {
+      "title": "Implementation History",
+      "level": 2,
+      "topLevelHeading": "Implementation History",
+      "headingPath": "Implementation History",
+      "startLine": 412,
+      "endLine": 420,
+      "bodyLines": 6,
+      "words": 26
+    },
+    {
+      "title": "Drawbacks",
+      "level": 2,
+      "topLevelHeading": "Drawbacks",
+      "headingPath": "Drawbacks",
+      "startLine": 421,
+      "endLine": 424,
+      "bodyLines": 1,
+      "words": 14
+    },
+    {
+      "title": "Alternatives",
+      "level": 2,
+      "topLevelHeading": "Alternatives",
+      "headingPath": "Alternatives",
+      "startLine": 425,
+      "endLine": 428,
+      "bodyLines": 1,
+      "words": 1
+    }
+  ]
+}

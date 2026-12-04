@@ -1,0 +1,70 @@
+{
+  "caseId": "k8s-123385",
+  "familyId": "KEP-4369",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "historical-pre-2025",
+  "pr": {
+    "number": 123385,
+    "url": "https://github.com/kubernetes/kubernetes/pull/123385",
+    "title": "Allow almost all printable ASCII characters in environment variables",
+    "author": "HirazawaUi",
+    "createdAt": "2024-02-19T14:24:10Z",
+    "mergedAt": "2024-03-06T01:31:06Z",
+    "baseCommit": "dc3f5ec6ccb9855dfa99f4c1078625df5fdfab6a",
+    "resultCommit": "87f9b3891e7566aa085645aac4e5e3b4379b4efd",
+    "headCommit": "01689d0906e06da823bcdc6f5e24e57bef75d11c",
+    "kind": "merge",
+    "changedFiles": 13,
+    "coreLines": 167
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-node/4369-allow-special-characters-environment-variable/README.md",
+    "kind": "md",
+    "pinnedCommit": "f539d1c63728bd498814d82e318708c495800e03",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/f539d1c63728bd498814d82e318708c495800e03/keps/sig-node/4369-allow-special-characters-environment-variable/README.md",
+    "sha256": "8c86a6418b7f3b067af883308860af13f65457587f9c2b05d0991621e9bb8d25",
+    "words": 1731,
+    "substantiveSections": 12,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "prow-commands",
+    "independentReviewers": [
+      "thockin"
+    ],
+    "latestApprovalAt": "2024-03-05T20:06:54.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": null,
+    "status": "pending"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.22-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './pkg/apis/core/validation' './pkg/kubelet' 'k8s.io/apimachinery/pkg/util/validation'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

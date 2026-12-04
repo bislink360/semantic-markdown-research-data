@@ -1,0 +1,52 @@
+{
+  "caseId": "k8s-132927",
+  "familyId": "KEP-5055",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "image": "golang:1.25-bookworm",
+  "networkMode": "none",
+  "transplantedTests": [
+    "pkg/registry/resource/resourceclaim/strategy_test.go",
+    "pkg/registry/resource/resourceclaimtemplate/strategy_test.go"
+  ],
+  "cmd": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './pkg/registry/resource/resourceclaim' './pkg/registry/resource/resourceclaimtemplate'",
+  "status": "passed",
+  "baseFailsAll": true,
+  "resultPassesAll": true,
+  "baseRuns": [
+    {
+      "repeat": 1,
+      "exitCode": 1,
+      "timedOut": false,
+      "durationMs": 99226,
+      "stdoutTail": "-in-prioritized-list (0.00s)\n    --- PASS: TestStrategyUpdate/keep-fields-device-taints-in-prioritized-list (0.00s)\n    --- PASS: TestStrategyUpdate/keep-existing-fields-device-taints-in-prioritized-list (0.00s)\n    --- PASS: TestStrategyUpdate/no-changes-okay (0.00s)\n    --- PASS: TestStrategyUpdate/drop-fields-admin-access (0.00s)\n    --- PASS: TestStrategyUpdate/keep-existing-fields-admin-access (0.00s)\n    --- PASS: TestStrategyUpdate/keep-fields-device-taints (0.00s)\n    --- PASS: TestStrategyUpdate/keep-existing-fields-device-taints (0.00s)\n    --- PASS: TestStrategyUpdate/admin-access-admin-namespace (0.00s)\n    --- PASS: TestStrategyUpdate/admin-access-non-admin-namespace (0.00s)\n    --- PASS: TestStrategyUpdate/keep-fields-prioritized-list (0.00s)\n    --- PASS: TestStrategyUpdate/keep-existing-fields-prioritized-list (0.00s)\n    --- PASS: TestStrategyUpdate/name-change-not-allowed (0.00s)\n    --- PASS: TestStrategyUpdate/keep-fields-admin-access (0.00s)\n    --- PASS: TestStrategyUpdate/drop-fields-prioritized-list (0.00s)\n    --- PASS: TestStrategyUpdate/keep-existing-fields-prioritized-list-disabled-feature (0.00s)\n    --- PASS: TestStrategyUpdate/drop-fields-device-taints (0.00s)\n    --- PASS: TestStrategyUpdate/keep-existing-fields-device-taints-in-prioritized-list-disabled-feature (0.00s)\n    --- PASS: TestStrategyUpdate/keep-existing-fields-device-taints-disabled-feature (0.00s)\nFAIL\nFAIL\tk8s.io/kubernetes/pkg/registry/resource/resourceclaimtemplate\t0.059s\nFAIL\n",
+      "stderrTail": ""
+    },
+    {
+      "repeat": 2,
+      "exitCode": 1,
+      "timedOut": false,
+      "durationMs": 39648,
+      "stdoutTail": "-in-prioritized-list (0.00s)\n    --- PASS: TestStrategyUpdate/keep-existing-fields-prioritized-list (0.00s)\n    --- PASS: TestStrategyUpdate/keep-existing-fields-prioritized-list-disabled-feature (0.00s)\n    --- PASS: TestStrategyUpdate/keep-existing-fields-device-taints-disabled-feature (0.00s)\n    --- PASS: TestStrategyUpdate/keep-fields-device-taints-in-prioritized-list (0.00s)\n    --- PASS: TestStrategyUpdate/keep-existing-fields-device-taints-in-prioritized-list (0.00s)\n    --- PASS: TestStrategyUpdate/keep-fields-admin-access (0.00s)\n    --- PASS: TestStrategyUpdate/keep-existing-fields-admin-access (0.00s)\n    --- PASS: TestStrategyUpdate/admin-access-non-admin-namespace (0.00s)\n    --- PASS: TestStrategyUpdate/keep-existing-fields-device-taints (0.00s)\n    --- PASS: TestStrategyUpdate/keep-existing-fields-device-taints-in-prioritized-list-disabled-feature (0.00s)\n    --- PASS: TestStrategyUpdate/admin-access-admin-namespace (0.00s)\n    --- PASS: TestStrategyUpdate/drop-fields-device-taints (0.00s)\n    --- PASS: TestStrategyUpdate/no-changes-okay (0.00s)\n    --- PASS: TestStrategyUpdate/name-change-not-allowed (0.00s)\n    --- PASS: TestStrategyUpdate/drop-fields-admin-access (0.00s)\n    --- PASS: TestStrategyUpdate/drop-fields-prioritized-list (0.00s)\n    --- PASS: TestStrategyUpdate/keep-fields-prioritized-list (0.00s)\n    --- PASS: TestStrategyUpdate/keep-fields-device-taints (0.00s)\nFAIL\nFAIL\tk8s.io/kubernetes/pkg/registry/resource/resourceclaimtemplate\t0.059s\nFAIL\n",
+      "stderrTail": ""
+    }
+  ],
+  "resultRuns": [
+    {
+      "repeat": 1,
+      "exitCode": 0,
+      "timedOut": false,
+      "durationMs": 51055,
+      "stdoutTail": "-device-taints-in-prioritized-list (0.00s)\n    --- PASS: TestStrategyUpdate/keep-existing-fields-device-taints-in-prioritized-list-disabled-feature (0.00s)\n    --- PASS: TestStrategyUpdate/no-changes-okay (0.00s)\n    --- PASS: TestStrategyUpdate/keep-fields-prioritized-list (0.00s)\n    --- PASS: TestStrategyUpdate/drop-fields-device-taints (0.00s)\n    --- PASS: TestStrategyUpdate/keep-fields-device-taints (0.00s)\n    --- PASS: TestStrategyUpdate/keep-existing-fields-device-taints (0.00s)\n    --- PASS: TestStrategyUpdate/drop-fields-admin-access (0.00s)\n    --- PASS: TestStrategyUpdate/keep-fields-admin-access (0.00s)\n    --- PASS: TestStrategyUpdate/keep-existing-fields-admin-access (0.00s)\n    --- PASS: TestStrategyUpdate/admin-access-admin-namespace (0.00s)\n    --- PASS: TestStrategyUpdate/admin-access-non-admin-namespace (0.00s)\n    --- PASS: TestStrategyUpdate/drop-fields-prioritized-list (0.00s)\n    --- PASS: TestStrategyUpdate/drop-fields-device-taints-in-prioritized-list (0.00s)\n    --- PASS: TestStrategyUpdate/keep-existing-fields-prioritized-list (0.00s)\n    --- PASS: TestStrategyUpdate/keep-existing-fields-device-taints-disabled-feature (0.00s)\n    --- PASS: TestStrategyUpdate/keep-fields-device-taints-in-prioritized-list (0.00s)\n    --- PASS: TestStrategyUpdate/name-change-not-allowed (0.00s)\n    --- PASS: TestStrategyUpdate/keep-existing-fields-prioritized-list-disabled-feature (0.00s)\nPASS\nok  \tk8s.io/kubernetes/pkg/registry/resource/resourceclaimtemplate\t0.062s\n",
+      "stderrTail": ""
+    },
+    {
+      "repeat": 2,
+      "exitCode": 0,
+      "timedOut": false,
+      "durationMs": 38828,
+      "stdoutTail": "aints (0.00s)\n    --- PASS: TestStrategyUpdate/keep-fields-device-taints-in-prioritized-list (0.00s)\n    --- PASS: TestStrategyUpdate/name-change-not-allowed (0.00s)\n    --- PASS: TestStrategyUpdate/keep-existing-fields-prioritized-list (0.00s)\n    --- PASS: TestStrategyUpdate/keep-existing-fields-device-taints (0.00s)\n    --- PASS: TestStrategyUpdate/keep-existing-fields-device-taints-disabled-feature (0.00s)\n    --- PASS: TestStrategyUpdate/keep-existing-fields-device-taints-in-prioritized-list-disabled-feature (0.00s)\n    --- PASS: TestStrategyUpdate/keep-fields-admin-access (0.00s)\n    --- PASS: TestStrategyUpdate/keep-existing-fields-admin-access (0.00s)\n    --- PASS: TestStrategyUpdate/admin-access-admin-namespace (0.00s)\n    --- PASS: TestStrategyUpdate/drop-fields-prioritized-list (0.00s)\n    --- PASS: TestStrategyUpdate/keep-fields-prioritized-list (0.00s)\n    --- PASS: TestStrategyUpdate/keep-existing-fields-prioritized-list-disabled-feature (0.00s)\n    --- PASS: TestStrategyUpdate/drop-fields-device-taints-in-prioritized-list (0.00s)\n    --- PASS: TestStrategyUpdate/drop-fields-admin-access (0.00s)\n    --- PASS: TestStrategyUpdate/keep-existing-fields-device-taints-in-prioritized-list (0.00s)\n    --- PASS: TestStrategyUpdate/no-changes-okay (0.00s)\n    --- PASS: TestStrategyUpdate/admin-access-non-admin-namespace (0.00s)\n    --- PASS: TestStrategyUpdate/drop-fields-device-taints (0.00s)\nPASS\nok  \tk8s.io/kubernetes/pkg/registry/resource/resourceclaimtemplate\t0.058s\n",
+      "stderrTail": ""
+    }
+  ]
+}

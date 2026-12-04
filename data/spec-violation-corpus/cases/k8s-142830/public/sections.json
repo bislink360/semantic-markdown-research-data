@@ -1,0 +1,799 @@
+{
+  "caseId": "k8s-142830",
+  "sourceLines": 2716,
+  "words": 17511,
+  "substantiveSections": 62,
+  "topLevelSections": 10,
+  "sections": [
+    {
+      "title": "(preamble)",
+      "level": 1,
+      "topLevelHeading": "(preamble)",
+      "headingPath": "(preamble)",
+      "startLine": 1,
+      "endLine": 93,
+      "bodyLines": 81,
+      "words": 319
+    },
+    {
+      "title": "Release Signoff Checklist",
+      "level": 2,
+      "topLevelHeading": "Release Signoff Checklist",
+      "headingPath": "Release Signoff Checklist",
+      "startLine": 94,
+      "endLine": 135,
+      "bodyLines": 19,
+      "words": 204
+    },
+    {
+      "title": "Summary",
+      "level": 2,
+      "topLevelHeading": "Summary",
+      "headingPath": "Summary",
+      "startLine": 136,
+      "endLine": 149,
+      "bodyLines": 10,
+      "words": 98
+    },
+    {
+      "title": "Motivation",
+      "level": 2,
+      "topLevelHeading": "Motivation",
+      "headingPath": "Motivation",
+      "startLine": 150,
+      "endLine": 195,
+      "bodyLines": 38,
+      "words": 381
+    },
+    {
+      "title": "Goals",
+      "level": 3,
+      "topLevelHeading": "Motivation",
+      "headingPath": "Motivation > Goals",
+      "startLine": 196,
+      "endLine": 206,
+      "bodyLines": 8,
+      "words": 49
+    },
+    {
+      "title": "Non-Goals",
+      "level": 3,
+      "topLevelHeading": "Motivation",
+      "headingPath": "Motivation > Non-Goals",
+      "startLine": 207,
+      "endLine": 227,
+      "bodyLines": 18,
+      "words": 170
+    },
+    {
+      "title": "Proposal",
+      "level": 2,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal",
+      "startLine": 228,
+      "endLine": 247,
+      "bodyLines": 14,
+      "words": 135
+    },
+    {
+      "title": "Backward compatibility",
+      "level": 3,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > Backward compatibility",
+      "startLine": 248,
+      "endLine": 257,
+      "bodyLines": 6,
+      "words": 69
+    },
+    {
+      "title": "User Stories",
+      "level": 3,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > User Stories",
+      "startLine": 258,
+      "endLine": 259,
+      "bodyLines": 0,
+      "words": 0
+    },
+    {
+      "title": "AI training on TPUs",
+      "level": 4,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > User Stories > AI training on TPUs",
+      "startLine": 260,
+      "endLine": 267,
+      "bodyLines": 5,
+      "words": 60
+    },
+    {
+      "title": "Disaggregated serving under LeaderWorkerSet",
+      "level": 4,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > User Stories > Disaggregated serving under LeaderWorkerSet",
+      "startLine": 268,
+      "endLine": 277,
+      "bodyLines": 7,
+      "words": 71
+    },
+    {
+      "title": "Replicated training jobs under JobSet",
+      "level": 4,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > User Stories > Replicated training jobs under JobSet",
+      "startLine": 278,
+      "endLine": 287,
+      "bodyLines": 7,
+      "words": 77
+    },
+    {
+      "title": "Notes/Constraints/Caveats (Optional)",
+      "level": 3,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > Notes/Constraints/Caveats (Optional)",
+      "startLine": 288,
+      "endLine": 306,
+      "bodyLines": 14,
+      "words": 163
+    },
+    {
+      "title": "Risks and Mitigations",
+      "level": 3,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > Risks and Mitigations",
+      "startLine": 307,
+      "endLine": 308,
+      "bodyLines": 0,
+      "words": 0
+    },
+    {
+      "title": "Suboptimal Placement Decisions due to NP-Hardness of Multi-level Scheduling",
+      "level": 4,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > Risks and Mitigations > Suboptimal Placement Decisions due to NP-Hardness of Multi-level Scheduling",
+      "startLine": 309,
+      "endLine": 320,
+      "bodyLines": 8,
+      "words": 76
+    },
+    {
+      "title": "Consistency and Validity Across Decoupled Hierarchy Objects",
+      "level": 4,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > Risks and Mitigations > Consistency and Validity Across Decoupled Hierarchy Objects",
+      "startLine": 321,
+      "endLine": 334,
+      "bodyLines": 10,
+      "words": 111
+    },
+    {
+      "title": "API Coverage and Extensibility Gaps",
+      "level": 4,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > Risks and Mitigations > API Coverage and Extensibility Gaps",
+      "startLine": 335,
+      "endLine": 348,
+      "bodyLines": 8,
+      "words": 84
+    },
+    {
+      "title": "Design Details",
+      "level": 2,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details",
+      "startLine": 349,
+      "endLine": 350,
+      "bodyLines": 0,
+      "words": 0
+    },
+    {
+      "title": "API overview",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > API overview",
+      "startLine": 351,
+      "endLine": 435,
+      "bodyLines": 67,
+      "words": 353
+    },
+    {
+      "title": "Changes to the `Workload` API",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Changes to the `Workload` API",
+      "startLine": 436,
+      "endLine": 527,
+      "bodyLines": 81,
+      "words": 396
+    },
+    {
+      "title": "Changes to the `PodGroup` API",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Changes to the `PodGroup` API",
+      "startLine": 528,
+      "endLine": 569,
+      "bodyLines": 34,
+      "words": 178
+    },
+    {
+      "title": "`WorkloadReference`",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Changes to the `PodGroup` API > `WorkloadReference`",
+      "startLine": 570,
+      "endLine": 604,
+      "bodyLines": 30,
+      "words": 163
+    },
+    {
+      "title": "Standalone `PodGroup` objects",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Changes to the `PodGroup` API > Standalone `PodGroup` objects",
+      "startLine": 605,
+      "endLine": 614,
+      "bodyLines": 6,
+      "words": 62
+    },
+    {
+      "title": "`CompositePodGroup` API",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > `CompositePodGroup` API",
+      "startLine": 615,
+      "endLine": 651,
+      "bodyLines": 29,
+      "words": 131
+    },
+    {
+      "title": "Spec",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > `CompositePodGroup` API > Spec",
+      "startLine": 652,
+      "endLine": 740,
+      "bodyLines": 79,
+      "words": 452
+    },
+    {
+      "title": "Workload reference",
+      "level": 5,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > `CompositePodGroup` API > Spec > Workload reference",
+      "startLine": 741,
+      "endLine": 751,
+      "bodyLines": 7,
+      "words": 66
+    },
+    {
+      "title": "Scheduling policy",
+      "level": 5,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > `CompositePodGroup` API > Spec > Scheduling policy",
+      "startLine": 752,
+      "endLine": 804,
+      "bodyLines": 45,
+      "words": 250
+    },
+    {
+      "title": "Scheduling constraints",
+      "level": 5,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > `CompositePodGroup` API > Spec > Scheduling constraints",
+      "startLine": 805,
+      "endLine": 834,
+      "bodyLines": 24,
+      "words": 149
+    },
+    {
+      "title": "Disruption mode, priority class name and priority",
+      "level": 5,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > `CompositePodGroup` API > Spec > Disruption mode, priority class name and priority",
+      "startLine": 835,
+      "endLine": 915,
+      "bodyLines": 65,
+      "words": 477
+    },
+    {
+      "title": "Status",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > `CompositePodGroup` API > Status",
+      "startLine": 916,
+      "endLine": 954,
+      "bodyLines": 35,
+      "words": 244
+    },
+    {
+      "title": "API consumption model",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > API consumption model",
+      "startLine": 955,
+      "endLine": 973,
+      "bodyLines": 14,
+      "words": 128
+    },
+    {
+      "title": "Object ownership and garbage collection",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > API consumption model > Object ownership and garbage collection",
+      "startLine": 974,
+      "endLine": 988,
+      "bodyLines": 10,
+      "words": 85
+    },
+    {
+      "title": "API validation",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > API validation",
+      "startLine": 989,
+      "endLine": 995,
+      "bodyLines": 4,
+      "words": 49
+    },
+    {
+      "title": "`Workload`",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > API validation > `Workload`",
+      "startLine": 996,
+      "endLine": 1011,
+      "bodyLines": 11,
+      "words": 128
+    },
+    {
+      "title": "Group hierarchy",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > API validation > Group hierarchy",
+      "startLine": 1012,
+      "endLine": 1039,
+      "bodyLines": 22,
+      "words": 218
+    },
+    {
+      "title": "Runtime validation",
+      "level": 5,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > API validation > Group hierarchy > Runtime validation",
+      "startLine": 1040,
+      "endLine": 1091,
+      "bodyLines": 45,
+      "words": 453
+    },
+    {
+      "title": "Changes in kube-scheduler",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Changes in kube-scheduler",
+      "startLine": 1092,
+      "endLine": 1093,
+      "bodyLines": 0,
+      "words": 0
+    },
+    {
+      "title": "Multi-level gang scheduling",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Changes in kube-scheduler > Multi-level gang scheduling",
+      "startLine": 1094,
+      "endLine": 1098,
+      "bodyLines": 2,
+      "words": 14
+    },
+    {
+      "title": "Prerequisites",
+      "level": 5,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Changes in kube-scheduler > Multi-level gang scheduling > Prerequisites",
+      "startLine": 1099,
+      "endLine": 1186,
+      "bodyLines": 80,
+      "words": 720
+    },
+    {
+      "title": "GangScheduling Plugin Changes",
+      "level": 5,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Changes in kube-scheduler > Multi-level gang scheduling > GangScheduling Plugin Changes",
+      "startLine": 1187,
+      "endLine": 1261,
+      "bodyLines": 64,
+      "words": 618
+    },
+    {
+      "title": "Recursive Scheduling Cycle Execution",
+      "level": 5,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Changes in kube-scheduler > Multi-level gang scheduling > Recursive Scheduling Cycle Execution",
+      "startLine": 1262,
+      "endLine": 1338,
+      "bodyLines": 69,
+      "words": 638
+    },
+    {
+      "title": "Scheduling sequence for PodGroups",
+      "level": 5,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Changes in kube-scheduler > Multi-level gang scheduling > Scheduling sequence for PodGroups",
+      "startLine": 1339,
+      "endLine": 1509,
+      "bodyLines": 149,
+      "words": 1515
+    },
+    {
+      "title": "Suboptimal scheduling decisions",
+      "level": 5,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Changes in kube-scheduler > Multi-level gang scheduling > Suboptimal scheduling decisions",
+      "startLine": 1510,
+      "endLine": 1591,
+      "bodyLines": 71,
+      "words": 632
+    },
+    {
+      "title": "Integration with workload-aware preemption",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Changes in kube-scheduler > Integration with workload-aware preemption",
+      "startLine": 1592,
+      "endLine": 1612,
+      "bodyLines": 17,
+      "words": 155
+    },
+    {
+      "title": "Multi-level topology-aware scheduling",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Changes in kube-scheduler > Multi-level topology-aware scheduling",
+      "startLine": 1613,
+      "endLine": 1622,
+      "bodyLines": 6,
+      "words": 65
+    },
+    {
+      "title": "CompositePodGroup Scheduling Algorithm",
+      "level": 5,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Changes in kube-scheduler > Multi-level topology-aware scheduling > CompositePodGroup Scheduling Algorithm",
+      "startLine": 1623,
+      "endLine": 1787,
+      "bodyLines": 153,
+      "words": 1256
+    },
+    {
+      "title": "Preemption in topology-aware scheduling",
+      "level": 5,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Changes in kube-scheduler > Multi-level topology-aware scheduling > Preemption in topology-aware scheduling",
+      "startLine": 1788,
+      "endLine": 1815,
+      "bodyLines": 22,
+      "words": 230
+    },
+    {
+      "title": "Test Plan",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Test Plan",
+      "startLine": 1816,
+      "endLine": 1821,
+      "bodyLines": 3,
+      "words": 31
+    },
+    {
+      "title": "Prerequisite testing updates",
+      "level": 5,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Test Plan > Prerequisite testing updates",
+      "startLine": 1822,
+      "endLine": 1825,
+      "bodyLines": 1,
+      "words": 1
+    },
+    {
+      "title": "Unit tests",
+      "level": 5,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Test Plan > Unit tests",
+      "startLine": 1826,
+      "endLine": 1840,
+      "bodyLines": 12,
+      "words": 60
+    },
+    {
+      "title": "Integration tests",
+      "level": 5,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Test Plan > Integration tests",
+      "startLine": 1841,
+      "endLine": 1889,
+      "bodyLines": 41,
+      "words": 353
+    },
+    {
+      "title": "e2e tests",
+      "level": 5,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Test Plan > e2e tests",
+      "startLine": 1890,
+      "endLine": 1897,
+      "bodyLines": 4,
+      "words": 38
+    },
+    {
+      "title": "Graduation Criteria",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Graduation Criteria",
+      "startLine": 1898,
+      "endLine": 1899,
+      "bodyLines": 0,
+      "words": 0
+    },
+    {
+      "title": "Alpha",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Graduation Criteria > Alpha",
+      "startLine": 1900,
+      "endLine": 1910,
+      "bodyLines": 8,
+      "words": 53
+    },
+    {
+      "title": "Beta",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Graduation Criteria > Beta",
+      "startLine": 1911,
+      "endLine": 1939,
+      "bodyLines": 26,
+      "words": 212
+    },
+    {
+      "title": "GA",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Graduation Criteria > GA",
+      "startLine": 1940,
+      "endLine": 1945,
+      "bodyLines": 3,
+      "words": 23
+    },
+    {
+      "title": "Upgrade / Downgrade Strategy",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Upgrade / Downgrade Strategy",
+      "startLine": 1946,
+      "endLine": 1971,
+      "bodyLines": 19,
+      "words": 151
+    },
+    {
+      "title": "Version Skew Strategy",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Version Skew Strategy",
+      "startLine": 1972,
+      "endLine": 2019,
+      "bodyLines": 42,
+      "words": 438
+    },
+    {
+      "title": "Production Readiness Review Questionnaire",
+      "level": 2,
+      "topLevelHeading": "Production Readiness Review Questionnaire",
+      "headingPath": "Production Readiness Review Questionnaire",
+      "startLine": 2020,
+      "endLine": 2021,
+      "bodyLines": 0,
+      "words": 0
+    },
+    {
+      "title": "Feature Enablement and Rollback",
+      "level": 3,
+      "topLevelHeading": "Production Readiness Review Questionnaire",
+      "headingPath": "Production Readiness Review Questionnaire > Feature Enablement and Rollback",
+      "startLine": 2022,
+      "endLine": 2092,
+      "bodyLines": 51,
+      "words": 488
+    },
+    {
+      "title": "Rollout, Upgrade and Rollback Planning",
+      "level": 3,
+      "topLevelHeading": "Production Readiness Review Questionnaire",
+      "headingPath": "Production Readiness Review Questionnaire > Rollout, Upgrade and Rollback Planning",
+      "startLine": 2093,
+      "endLine": 2182,
+      "bodyLines": 68,
+      "words": 732
+    },
+    {
+      "title": "Monitoring Requirements",
+      "level": 3,
+      "topLevelHeading": "Production Readiness Review Questionnaire",
+      "headingPath": "Production Readiness Review Questionnaire > Monitoring Requirements",
+      "startLine": 2183,
+      "endLine": 2263,
+      "bodyLines": 55,
+      "words": 406
+    },
+    {
+      "title": "Dependencies",
+      "level": 3,
+      "topLevelHeading": "Production Readiness Review Questionnaire",
+      "headingPath": "Production Readiness Review Questionnaire > Dependencies",
+      "startLine": 2264,
+      "endLine": 2274,
+      "bodyLines": 3,
+      "words": 28
+    },
+    {
+      "title": "Scalability",
+      "level": 3,
+      "topLevelHeading": "Production Readiness Review Questionnaire",
+      "headingPath": "Production Readiness Review Questionnaire > Scalability",
+      "startLine": 2275,
+      "endLine": 2354,
+      "bodyLines": 46,
+      "words": 394
+    },
+    {
+      "title": "Troubleshooting",
+      "level": 3,
+      "topLevelHeading": "Production Readiness Review Questionnaire",
+      "headingPath": "Production Readiness Review Questionnaire > Troubleshooting",
+      "startLine": 2355,
+      "endLine": 2447,
+      "bodyLines": 61,
+      "words": 513
+    },
+    {
+      "title": "Implementation History",
+      "level": 2,
+      "topLevelHeading": "Implementation History",
+      "headingPath": "Implementation History",
+      "startLine": 2448,
+      "endLine": 2464,
+      "bodyLines": 3,
+      "words": 25
+    },
+    {
+      "title": "Drawbacks",
+      "level": 2,
+      "topLevelHeading": "Drawbacks",
+      "headingPath": "Drawbacks",
+      "startLine": 2465,
+      "endLine": 2470,
+      "bodyLines": 0,
+      "words": 0
+    },
+    {
+      "title": "Alternatives",
+      "level": 2,
+      "topLevelHeading": "Alternatives",
+      "headingPath": "Alternatives",
+      "startLine": 2471,
+      "endLine": 2472,
+      "bodyLines": 0,
+      "words": 0
+    },
+    {
+      "title": "API shape",
+      "level": 3,
+      "topLevelHeading": "Alternatives",
+      "headingPath": "Alternatives > API shape",
+      "startLine": 2473,
+      "endLine": 2484,
+      "bodyLines": 8,
+      "words": 89
+    },
+    {
+      "title": "`PodGroup` as a recursive API type",
+      "level": 4,
+      "topLevelHeading": "Alternatives",
+      "headingPath": "Alternatives > API shape > `PodGroup` as a recursive API type",
+      "startLine": 2485,
+      "endLine": 2506,
+      "bodyLines": 16,
+      "words": 172
+    },
+    {
+      "title": "New API type per hierarchy level",
+      "level": 4,
+      "topLevelHeading": "Alternatives",
+      "headingPath": "Alternatives > API shape > New API type per hierarchy level",
+      "startLine": 2507,
+      "endLine": 2519,
+      "bodyLines": 8,
+      "words": 79
+    },
+    {
+      "title": "`PodSubGroup` and `PodSet`",
+      "level": 4,
+      "topLevelHeading": "Alternatives",
+      "headingPath": "Alternatives > API shape > `PodSubGroup` and `PodSet`",
+      "startLine": 2520,
+      "endLine": 2531,
+      "bodyLines": 8,
+      "words": 76
+    },
+    {
+      "title": "Naming of the new API",
+      "level": 3,
+      "topLevelHeading": "Alternatives",
+      "headingPath": "Alternatives > Naming of the new API",
+      "startLine": 2532,
+      "endLine": 2559,
+      "bodyLines": 20,
+      "words": 183
+    },
+    {
+      "title": "Validation of `CompositePodGroup`",
+      "level": 3,
+      "topLevelHeading": "Alternatives",
+      "headingPath": "Alternatives > Validation of `CompositePodGroup`",
+      "startLine": 2560,
+      "endLine": 2577,
+      "bodyLines": 13,
+      "words": 123
+    },
+    {
+      "title": "Mitigations for resource stealing",
+      "level": 3,
+      "topLevelHeading": "Alternatives",
+      "headingPath": "Alternatives > Mitigations for resource stealing",
+      "startLine": 2578,
+      "endLine": 2583,
+      "bodyLines": 3,
+      "words": 33
+    },
+    {
+      "title": "Double-pass evaluation within a single scheduling cycle",
+      "level": 4,
+      "topLevelHeading": "Alternatives",
+      "headingPath": "Alternatives > Mitigations for resource stealing > Double-pass evaluation within a single scheduling cycle",
+      "startLine": 2584,
+      "endLine": 2613,
+      "bodyLines": 24,
+      "words": 244
+    },
+    {
+      "title": "Decoupled passes across distinct scheduling cycles",
+      "level": 4,
+      "topLevelHeading": "Alternatives",
+      "headingPath": "Alternatives > Mitigations for resource stealing > Decoupled passes across distinct scheduling cycles",
+      "startLine": 2614,
+      "endLine": 2638,
+      "bodyLines": 21,
+      "words": 207
+    },
+    {
+      "title": "Backtracking in the scheduling algorithm",
+      "level": 3,
+      "topLevelHeading": "Alternatives",
+      "headingPath": "Alternatives > Backtracking in the scheduling algorithm",
+      "startLine": 2639,
+      "endLine": 2688,
+      "bodyLines": 42,
+      "words": 403
+    },
+    {
+      "title": "Infrastructure Needed (Optional)",
+      "level": 2,
+      "topLevelHeading": "Infrastructure Needed (Optional)",
+      "headingPath": "Infrastructure Needed (Optional)",
+      "startLine": 2689,
+      "endLine": 2716,
+      "bodyLines": 13,
+      "words": 64
+    }
+  ]
+}

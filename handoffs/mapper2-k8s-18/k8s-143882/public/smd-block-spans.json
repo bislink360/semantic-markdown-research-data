@@ -1,0 +1,382 @@
+{
+  "D-decorator-ordering": {
+    "startLine": 87,
+    "endLine": 90,
+    "kind": "decision"
+  },
+  "C-unconditional-decompression": {
+    "startLine": 92,
+    "endLine": 97,
+    "kind": "constraint"
+  },
+  "C-opt-in-off-by-default": {
+    "startLine": 99,
+    "endLine": 99,
+    "kind": "constraint"
+  },
+  "B4": {
+    "startLine": 194,
+    "endLine": 205,
+    "kind": "non-goals"
+  },
+  "C-inert-absent-flag": {
+    "startLine": 209,
+    "endLine": 211,
+    "kind": "constraint"
+  },
+  "R-config-schema-and-matching": {
+    "startLine": 214,
+    "endLine": 234,
+    "kind": "requirement"
+  },
+  "C-min-compat-version-gate": {
+    "startLine": 244,
+    "endLine": 248,
+    "kind": "constraint"
+  },
+  "C-secrets-explicit-only": {
+    "startLine": 250,
+    "endLine": 252,
+    "kind": "constraint"
+  },
+  "D-no-hot-reload-alpha": {
+    "startLine": 254,
+    "endLine": 257,
+    "kind": "decision"
+  },
+  "C-minsize-validation": {
+    "startLine": 259,
+    "endLine": 264,
+    "kind": "constraint"
+  },
+  "R-rewrite-policy-beta": {
+    "startLine": 266,
+    "endLine": 270,
+    "kind": "requirement"
+  },
+  "C-policy-gates-write-only": {
+    "startLine": 272,
+    "endLine": 274,
+    "kind": "constraint"
+  },
+  "D-alpha-compile-time-constants": {
+    "startLine": 276,
+    "endLine": 278,
+    "kind": "decision"
+  },
+  "C-compression-inside-encryption": {
+    "startLine": 305,
+    "endLine": 306,
+    "kind": "constraint"
+  },
+  "D-no-outer-compression-prefix": {
+    "startLine": 309,
+    "endLine": 326,
+    "kind": "decision"
+  },
+  "C-zero-byte-discriminator": {
+    "startLine": 328,
+    "endLine": 333,
+    "kind": "constraint"
+  },
+  "W-write-amplification-burst": {
+    "startLine": 339,
+    "endLine": 345,
+    "kind": "warning"
+  },
+  "C-permanent-read-commitment": {
+    "startLine": 347,
+    "endLine": 349,
+    "kind": "constraint"
+  },
+  "C-no-shared-dictionary": {
+    "startLine": 353,
+    "endLine": 364,
+    "kind": "constraint"
+  },
+  "C-side-channel-mitigations": {
+    "startLine": 374,
+    "endLine": 379,
+    "kind": "constraint"
+  },
+  "C-decompression-bomb-bounds": {
+    "startLine": 381,
+    "endLine": 385,
+    "kind": "constraint"
+  },
+  "W-downgrade-outage-risk": {
+    "startLine": 387,
+    "endLine": 395,
+    "kind": "warning"
+  },
+  "C-skew-not-corruption": {
+    "startLine": 397,
+    "endLine": 402,
+    "kind": "constraint"
+  },
+  "R-apf-expansion-factor": {
+    "startLine": 414,
+    "endLine": 419,
+    "kind": "requirement"
+  },
+  "W-raw-etcd-tooling-opaque": {
+    "startLine": 421,
+    "endLine": 425,
+    "kind": "warning"
+  },
+  "C-frame-byte-format": {
+    "startLine": 433,
+    "endLine": 450,
+    "kind": "constraint"
+  },
+  "R-frame-encryption-placement": {
+    "startLine": 452,
+    "endLine": 463,
+    "kind": "requirement"
+  },
+  "R-deflate-declared-length": {
+    "startLine": 465,
+    "endLine": 467,
+    "kind": "requirement"
+  },
+  "D-algorithm-id-as-version": {
+    "startLine": 469,
+    "endLine": 474,
+    "kind": "decision"
+  },
+  "C-verify-crc-before-parse": {
+    "startLine": 476,
+    "endLine": 479,
+    "kind": "constraint"
+  },
+  "C-permanent-9byte-prefix": {
+    "startLine": 481,
+    "endLine": 490,
+    "kind": "constraint"
+  },
+  "C-size-floor-and-ceiling": {
+    "startLine": 498,
+    "endLine": 503,
+    "kind": "constraint"
+  },
+  "C-decorator-transform-order": {
+    "startLine": 508,
+    "endLine": 527,
+    "kind": "constraint"
+  },
+  "C-write-framing-conditions": {
+    "startLine": 531,
+    "endLine": 534,
+    "kind": "constraint"
+  },
+  "C-write-algorithm-selection": {
+    "startLine": 536,
+    "endLine": 538,
+    "kind": "constraint"
+  },
+  "C-zero-escape-precedence": {
+    "startLine": 548,
+    "endLine": 552,
+    "kind": "constraint"
+  },
+  "R-incompressible-verbatim-frame": {
+    "startLine": 555,
+    "endLine": 558,
+    "kind": "requirement"
+  },
+  "C-staleness-matches-write-rule": {
+    "startLine": 562,
+    "endLine": 567,
+    "kind": "constraint"
+  },
+  "D-length-policy-staleness": {
+    "startLine": 586,
+    "endLine": 590,
+    "kind": "decision"
+  },
+  "R-threshold-change-migration": {
+    "startLine": 592,
+    "endLine": 595,
+    "kind": "requirement"
+  },
+  "C-read-path-unconditional": {
+    "startLine": 599,
+    "endLine": 603,
+    "kind": "constraint"
+  },
+  "C-no-byte-identity-staleness": {
+    "startLine": 605,
+    "endLine": 611,
+    "kind": "constraint"
+  },
+  "C-decompression-allocation-and-concurrency-bounds": {
+    "startLine": 615,
+    "endLine": 619,
+    "kind": "constraint"
+  },
+  "R-inflation-concurrency-cap": {
+    "startLine": 621,
+    "endLine": 627,
+    "kind": "requirement"
+  },
+  "C-format-independent-of-provider": {
+    "startLine": 658,
+    "endLine": 662,
+    "kind": "constraint"
+  },
+  "C-apf-wrapper-factor-passthrough": {
+    "startLine": 685,
+    "endLine": 688,
+    "kind": "constraint"
+  },
+  "W-apf-alpha-gap": {
+    "startLine": 690,
+    "endLine": 693,
+    "kind": "warning"
+  },
+  "C-three-class-error-classification": {
+    "startLine": 697,
+    "endLine": 703,
+    "kind": "constraint"
+  },
+  "C-list-aborts-on-first-error": {
+    "startLine": 706,
+    "endLine": 707,
+    "kind": "constraint"
+  },
+  "D-no-goaway-on-skew": {
+    "startLine": 709,
+    "endLine": 715,
+    "kind": "decision"
+  },
+  "C-future-algorithm-compat-version": {
+    "startLine": 717,
+    "endLine": 719,
+    "kind": "constraint"
+  },
+  "R-alpha-metrics": {
+    "startLine": 723,
+    "endLine": 738,
+    "kind": "requirement"
+  },
+  "C-error-metric-oracle-prevention": {
+    "startLine": 740,
+    "endLine": 752,
+    "kind": "constraint"
+  },
+  "C-no-ratio-or-bytecount-metric": {
+    "startLine": 760,
+    "endLine": 766,
+    "kind": "constraint"
+  },
+  "C-read-path-only-three-errors": {
+    "startLine": 779,
+    "endLine": 784,
+    "kind": "constraint"
+  },
+  "R-alpha-unit-tests": {
+    "startLine": 786,
+    "endLine": 830,
+    "kind": "requirement"
+  },
+  "R-beta-apf-tests": {
+    "startLine": 832,
+    "endLine": 839,
+    "kind": "requirement"
+  },
+  "R-alpha-integration-tests": {
+    "startLine": 853,
+    "endLine": 886,
+    "kind": "requirement"
+  },
+  "R-beta-integration-tests": {
+    "startLine": 888,
+    "endLine": 896,
+    "kind": "requirement"
+  },
+  "R-beta-scale-tests": {
+    "startLine": 917,
+    "endLine": 933,
+    "kind": "requirement"
+  },
+  "C-startup-min-compat-enforcement": {
+    "startLine": 943,
+    "endLine": 952,
+    "kind": "constraint"
+  },
+  "C-read-side-never-deprecated": {
+    "startLine": 1021,
+    "endLine": 1033,
+    "kind": "constraint"
+  },
+  "C-upgrade-no-op-and-compat-gate": {
+    "startLine": 1040,
+    "endLine": 1049,
+    "kind": "constraint"
+  },
+  "C-disable-safe-and-eager-predowngrade": {
+    "startLine": 1062,
+    "endLine": 1069,
+    "kind": "constraint"
+  },
+  "C-mandatory-predowngrade-procedure": {
+    "startLine": 1076,
+    "endLine": 1092,
+    "kind": "constraint"
+  },
+  "C-no-frame-before-all-peers-read": {
+    "startLine": 1107,
+    "endLine": 1113,
+    "kind": "constraint"
+  },
+  "C-identical-config-across-apiservers": {
+    "startLine": 1115,
+    "endLine": 1133,
+    "kind": "constraint"
+  },
+  "R-crd-and-aggregated-apiserver-coverage": {
+    "startLine": 1141,
+    "endLine": 1143,
+    "kind": "requirement"
+  },
+  "C-prr-rollback-asymmetry": {
+    "startLine": 1204,
+    "endLine": 1211,
+    "kind": "constraint"
+  },
+  "R-prr-reenable-idempotency": {
+    "startLine": 1215,
+    "endLine": 1219,
+    "kind": "requirement"
+  },
+  "C-rollout-before-migration-order": {
+    "startLine": 1238,
+    "endLine": 1251,
+    "kind": "constraint"
+  },
+  "C-startup-fail-closed-validation": {
+    "startLine": 1253,
+    "endLine": 1258,
+    "kind": "constraint"
+  },
+  "C-blue-green-version-skew": {
+    "startLine": 1260,
+    "endLine": 1263,
+    "kind": "constraint"
+  },
+  "C-rollback-signal-actions": {
+    "startLine": 1272,
+    "endLine": 1284,
+    "kind": "constraint"
+  },
+  "C-prr-no-ratio-or-remaining-frame-metric": {
+    "startLine": 1341,
+    "endLine": 1346,
+    "kind": "constraint"
+  },
+  "C-troubleshooting-failure-modes": {
+    "startLine": 1418,
+    "endLine": 1445,
+    "kind": "constraint"
+  }
+}

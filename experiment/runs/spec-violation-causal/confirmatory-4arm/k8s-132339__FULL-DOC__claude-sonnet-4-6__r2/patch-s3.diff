@@ -1,0 +1,163 @@
+diff --git a/pkg/apis/core/validation/validation.go b/pkg/apis/core/validation/validation.go
+index 701a1058..5a2c0bc9 100644
+--- a/pkg/apis/core/validation/validation.go
++++ b/pkg/apis/core/validation/validation.go
+@@ -5926,7 +5926,27 @@ var supportedServiceIPFamilyPolicy = sets.New(
+ // ValidateService tests if required fields/annotations of a Service are valid.
+ func ValidateService(service, oldService *core.Service) field.ErrorList {
+ 	metaPath := field.NewPath("metadata")
+-	allErrs := ValidateObjectMeta(&service.ObjectMeta, true, ValidateServiceName, metaPath)
++
++	var nameValidator ValidateNameFunc
++	if utilfeature.DefaultFeatureGate.Enabled(features.RelaxedServiceNameValidation) {
++		if oldService == nil {
++			// Feature enabled: use relaxed DNS label validation for creates.
++			nameValidator = apimachineryvalidation.NameIsDNSLabel
++		} else {
++			// For updates, name is immutable so skip name re-validation entirely.
++			nameValidator = func(name string, prefix bool) []string { return nil }
++		}
++	} else {
++		if oldService == nil {
++			// Feature disabled: strict DNS-1035 for creates.
++			nameValidator = apimachineryvalidation.NameIsDNS1035Label
++		} else {
++			// For updates, name is immutable so skip name re-validation entirely.
++			nameValidator = func(name string, prefix bool) []string { return nil }
++		}
++	}
++
++	allErrs := ValidateObjectMeta(&service.ObjectMeta, true, nameValidator, metaPath)
+ 
+ 	topologyHintsVal, topologyHintsSet := service.Annotations[core.DeprecatedAnnotationTopologyAwareHints]
+ 	topologyModeVal, topologyModeSet := service.Annotations[core.AnnotationTopologyMode]
+diff --git a/pkg/apis/networking/validation/validation.go b/pkg/apis/networking/validation/validation.go
+index 1843462d..9057814f 100644
+--- a/pkg/apis/networking/validation/validation.go
++++ b/pkg/apis/networking/validation/validation.go
+@@ -27,9 +27,11 @@ import (
+ 	"k8s.io/apimachinery/pkg/util/sets"
+ 	"k8s.io/apimachinery/pkg/util/validation"
+ 	"k8s.io/apimachinery/pkg/util/validation/field"
++	utilfeature "k8s.io/apiserver/pkg/util/feature"
+ 	api "k8s.io/kubernetes/pkg/apis/core"
+ 	apivalidation "k8s.io/kubernetes/pkg/apis/core/validation"
+ 	"k8s.io/kubernetes/pkg/apis/networking"
++	"k8s.io/kubernetes/pkg/features"
+ 	netutils "k8s.io/utils/net"
+ 	"k8s.io/utils/ptr"
+ )
+@@ -283,6 +285,9 @@ type IngressValidationOptions struct {
+ 
+ 	// AllowInvalidWildcardHostRule indicates whether invalid rule values are allowed in rules with wildcard hostnames
+ 	AllowInvalidWildcardHostRule bool
++
++	// AllowRelaxedServiceNameValidation indicates whether service backend names are validated with the relaxed DNS label rules
++	AllowRelaxedServiceNameValidation bool
+ }
+ 
+ // ValidateIngress validates Ingresses on create and update.
+@@ -296,8 +301,9 @@ func validateIngress(ingress *networking.Ingress, opts IngressValidationOptions)
+ func ValidateIngressCreate(ingress *networking.Ingress) field.ErrorList {
+ 	allErrs := field.ErrorList{}
+ 	opts := IngressValidationOptions{
+-		AllowInvalidSecretName:       false,
+-		AllowInvalidWildcardHostRule: false,
++		AllowInvalidSecretName:            false,
++		AllowInvalidWildcardHostRule:       false,
++		AllowRelaxedServiceNameValidation:  utilfeature.DefaultFeatureGate.Enabled(features.RelaxedServiceNameValidation),
+ 	}
+ 	allErrs = append(allErrs, validateIngress(ingress, opts)...)
+ 	annotationVal, annotationIsSet := ingress.Annotations[annotationIngressClass]
+@@ -312,8 +318,9 @@ func ValidateIngressCreate(ingress *networking.Ingress) field.ErrorList {
+ func ValidateIngressUpdate(ingress, oldIngress *networking.Ingress) field.ErrorList {
+ 	allErrs := apivalidation.ValidateObjectMetaUpdate(&ingress.ObjectMeta, &oldIngress.ObjectMeta, field.NewPath("metadata"))
+ 	opts := IngressValidationOptions{
+-		AllowInvalidSecretName:       allowInvalidSecretName(oldIngress),
+-		AllowInvalidWildcardHostRule: allowInvalidWildcardHostRule(oldIngress),
++		AllowInvalidSecretName:            allowInvalidSecretName(oldIngress),
++		AllowInvalidWildcardHostRule:       allowInvalidWildcardHostRule(oldIngress),
++		AllowRelaxedServiceNameValidation:  allowRelaxedServiceNameValidation(ingress, oldIngress),
+ 	}
+ 
+ 	allErrs = append(allErrs, validateIngress(ingress, opts)...)
+@@ -513,7 +520,13 @@ func validateIngressBackend(backend *networking.IngressBackend, fldPath *field.P
+ 		if len(backend.Service.Name) == 0 {
+ 			allErrs = append(allErrs, field.Required(fldPath.Child("service", "name"), ""))
+ 		} else {
+-			for _, msg := range apivalidation.ValidateServiceName(backend.Service.Name, false) {
++			var msgs []string
++			if opts.AllowRelaxedServiceNameValidation {
++				msgs = apimachineryvalidation.NameIsDNSLabel(backend.Service.Name, false)
++			} else {
++				msgs = apivalidation.ValidateServiceName(backend.Service.Name, false)
++			}
++			for _, msg := range msgs {
+ 				allErrs = append(allErrs, field.Invalid(fldPath.Child("service", "name"), backend.Service.Name, msg))
+ 			}
+ 		}
+@@ -685,6 +698,36 @@ func allowInvalidWildcardHostRule(oldIngress *networking.Ingress) bool {
+ 	return false
+ }
+ 
++// allowRelaxedServiceNameValidation returns true if service backend names in
++// the Ingress spec should be validated with the relaxed NameIsDNSLabel rules.
++func allowRelaxedServiceNameValidation(ingress, oldIngress *networking.Ingress) bool {
++	if utilfeature.DefaultFeatureGate.Enabled(features.RelaxedServiceNameValidation) {
++		return true
++	}
++	// Gate disabled: allow relaxed validation if the old Ingress already contains
++	// backend service names that would fail strict DNS-1035 validation, to preserve
++	// downgrade safety for objects created while the gate was enabled.
++	if oldIngress != nil {
++		if oldIngress.Spec.DefaultBackend != nil &&
++			oldIngress.Spec.DefaultBackend.Service != nil &&
++			len(apivalidation.ValidateServiceName(oldIngress.Spec.DefaultBackend.Service.Name, false)) > 0 {
++			return true
++		}
++		for _, rule := range oldIngress.Spec.Rules {
++			if rule.HTTP == nil {
++				continue
++			}
++			for _, path := range rule.HTTP.Paths {
++				if path.Backend.Service != nil &&
++					len(apivalidation.ValidateServiceName(path.Backend.Service.Name, false)) > 0 {
++					return true
++				}
++			}
++		}
++	}
++	return false
++}
++
+ // ValidateIPAddressName validates that the name is the decimal representation of an IP address.
+ // IPAddress does not support generating names, prefix is not considered.
+ func ValidateIPAddressName(name string, prefix bool) []string {
+diff --git a/pkg/features/kube_features.go b/pkg/features/kube_features.go
+index 9acaa620..b74de539 100644
+--- a/pkg/features/kube_features.go
++++ b/pkg/features/kube_features.go
+@@ -706,6 +706,12 @@ const (
+ 	// Allow almost all printable ASCII characters in environment variables
+ 	RelaxedEnvironmentVariableValidation featuregate.Feature = "RelaxedEnvironmentVariableValidation"
+ 
++	// owner: @adrianmoisey
++	// kep: https://kep.k8s.io/5311
++	//
++	// Relaxed validation for Service names, allowing names to start with a digit.
++	RelaxedServiceNameValidation featuregate.Feature = "RelaxedServiceNameValidation"
++
+ 	// owner: @zhangweikop
+ 	//
+ 	// Enable kubelet tls server to update certificate if the specified certificate files are changed.
+@@ -1487,6 +1493,10 @@ var defaultVersionedKubernetesFeatureGates = map[featuregate.Feature]featuregate
+ 		{Version: version.MustParse("1.34"), Default: true, PreRelease: featuregate.GA, LockToDefault: true}, // remove in 1.37
+ 	},
+ 
++	RelaxedServiceNameValidation: {
++		{Version: version.MustParse("1.34"), Default: false, PreRelease: featuregate.Alpha},
++	},
++
+ 	ReloadKubeletServerCertificateFile: {
+ 		{Version: version.MustParse("1.31"), Default: true, PreRelease: featuregate.Beta},
+ 	},

@@ -1,0 +1,70 @@
+{
+  "caseId": "k8s-128377",
+  "familyId": "KEP-1287",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "historical-pre-2025",
+  "pr": {
+    "number": 128377,
+    "url": "https://github.com/kubernetes/kubernetes/pull/128377",
+    "title": "[FG:InPlacePodVerticalScaling] Implement AllocatedResources status changes for Beta",
+    "author": "tallclair",
+    "createdAt": "2024-10-28T07:53:32Z",
+    "mergedAt": "2024-11-05T23:21:50Z",
+    "baseCommit": "6cb5ea56cb96f6a4ddec677d3d94faf07179368d",
+    "resultCommit": "f81a68f4888c9da87f856d17516fb810518a67c0",
+    "headCommit": "dc45ae38c61c9980545ad16b80bf32d7b46d5cda",
+    "kind": "merge",
+    "changedFiles": 23,
+    "coreLines": 429
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-node/1287-in-place-update-pod-resources/README.md",
+    "kind": "md",
+    "pinnedCommit": "d4a4f409b1ec98d1af598669720dec15dd3f941d",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/d4a4f409b1ec98d1af598669720dec15dd3f941d/keps/sig-node/1287-in-place-update-pod-resources/README.md",
+    "sha256": "10c81bf92d6e29e26f239e771d0a660c04843e24e19ed60094999a6b9c72d309",
+    "words": 9524,
+    "substantiveSections": 52,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "prow-commands",
+    "independentReviewers": [
+      "yujuhong"
+    ],
+    "latestApprovalAt": "2024-11-05T17:34:38.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": "@roshanmadhushanka",
+    "status": "cleared"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.23-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './pkg/api/pod' './pkg/quota/v1/evaluator/core' './pkg/scheduler/framework'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "blinded-for-mapper2",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

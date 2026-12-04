@@ -1,0 +1,80 @@
+{
+  "caseId": "k8s-143537",
+  "repository": "kubernetes/kubernetes",
+  "repoDefaultSpdx": "Apache-2.0",
+  "licensePath": "LICENSE",
+  "noticePath": null,
+  "documentRights": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-apps/5547-integrate-workload-with-job/README.md",
+    "pinnedCommit": "a904b50283fe82d0d4f46988d0fd9d1a35a86c25",
+    "url": "https://github.com/kubernetes/enhancements/blob/a904b50283fe82d0d4f46988d0fd9d1a35a86c25/keps/sig-apps/5547-integrate-workload-with-job/README.md",
+    "sha256": "46efbce509f7db923d5a7ea84b4eaa8e791f0992b6a197293b45f486b4449859",
+    "includedPaths": [],
+    "spdxDetected": null,
+    "copyrightLines": [],
+    "needsManualHeaderCheck": true
+  },
+  "touchedFilesCount": 5,
+  "touchedFiles": [
+    {
+      "filename": "pkg/controller/job/job_controller.go",
+      "status": "modified",
+      "additions": 32,
+      "deletions": 3,
+      "patchHeaderCheck": {
+        "spdxDetected": null,
+        "copyrightLines": [],
+        "needsManualHeaderCheck": true
+      }
+    },
+    {
+      "filename": "pkg/controller/job/job_controller_test.go",
+      "status": "modified",
+      "additions": 245,
+      "deletions": 16,
+      "patchHeaderCheck": {
+        "spdxDetected": null,
+        "copyrightLines": [],
+        "needsManualHeaderCheck": true
+      }
+    },
+    {
+      "filename": "pkg/controller/job/job_scheduling_manager.go",
+      "status": "modified",
+      "additions": 154,
+      "deletions": 54,
+      "patchHeaderCheck": {
+        "spdxDetected": null,
+        "copyrightLines": [],
+        "needsManualHeaderCheck": true
+      }
+    },
+    {
+      "filename": "pkg/controller/job/job_scheduling_manager_test.go",
+      "status": "modified",
+      "additions": 273,
+      "deletions": 36,
+      "patchHeaderCheck": {
+        "spdxDetected": null,
+        "copyrightLines": [],
+        "needsManualHeaderCheck": true
+      }
+    },
+    {
+      "filename": "test/integration/job/job_test.go",
+      "status": "modified",
+      "additions": 226,
+      "deletions": 67,
+      "patchHeaderCheck": {
+        "spdxDetected": null,
+        "copyrightLines": [],
+        "needsManualHeaderCheck": true
+      }
+    }
+  ],
+  "distributionRoute": "bundle-with-notices",
+  "humanDecisionBy": "@roshanmadhushanka",
+  "humanDecisionAt": "2026-12-01T17:01:19.471Z",
+  "status": "cleared"
+}

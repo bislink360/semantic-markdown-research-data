@@ -1,0 +1,70 @@
+{
+  "caseId": "k8s-135104",
+  "familyId": "KEP-5440",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 135104,
+    "url": "https://github.com/kubernetes/kubernetes/pull/135104",
+    "title": "Allow mutable job scheduling directives on suspended Jobs",
+    "author": "mimowo",
+    "createdAt": "2025-11-04T16:36:58Z",
+    "mergedAt": "2025-11-06T05:57:12Z",
+    "baseCommit": "189b0052a5f5d6348532fc16271f501b54fe254a",
+    "resultCommit": "ca03752ee77755be3c681a0414fc50e72527edb5",
+    "headCommit": "5a7c90fb7679071d3d4d6708ae56048795791aaa",
+    "kind": "merge",
+    "changedFiles": 6,
+    "coreLines": 24
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-apps/5440-mutable-job-pod-resource-updates/README.md",
+    "kind": "md",
+    "pinnedCommit": "8fcb6ff7e9c9e1a867d355f3d4e5a459894f34ac",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/8fcb6ff7e9c9e1a867d355f3d4e5a459894f34ac/keps/sig-apps/5440-mutable-job-pod-resource-updates/README.md",
+    "sha256": "e945f53daf20227014c3463539099cbd79dfb034ae6d8531402edd06c21c0cda",
+    "words": 2907,
+    "substantiveSections": 21,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "github-review",
+    "independentReviewers": [
+      "soltysh"
+    ],
+    "latestApprovalAt": "2025-11-05T20:08:30.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": null,
+    "status": "pending"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.25-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './pkg/registry/batch/job'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

@@ -1,0 +1,938 @@
+    1 | <!--
+    2 | **Note:** When your KEP is complete, all of these comment blocks should be removed.
+    3 | 
+    4 | To get started with this template:
+    5 | 
+    6 | - [ ] **Pick a hosting SIG.**
+    7 |   Make sure that the problem space is something the SIG is interested in taking
+    8 |   up. KEPs should not be checked in without a sponsoring SIG.
+    9 | - [ ] **Create an issue in kubernetes/enhancements**
+   10 |   When filing an enhancement tracking issue, please make sure to complete all
+   11 |   fields in that template. One of the fields asks for a link to the KEP. You
+   12 |   can leave that blank until this KEP is filed, and then go back to the
+   13 |   enhancement and add the link.
+   14 | - [ ] **Make a copy of this template directory.**
+   15 |   Copy this template into the owning SIG's directory and name it
+   16 |   `NNNN-short-descriptive-title`, where `NNNN` is the issue number (with no
+   17 |   leading-zero padding) assigned to your enhancement above.
+   18 | - [ ] **Fill out as much of the kep.yaml file as you can.**
+   19 |   At minimum, you should fill in the "Title", "Authors", "Owning-sig",
+   20 |   "Status", and date-related fields.
+   21 | - [ ] **Fill out this file as best you can.**
+   22 |   At minimum, you should fill in the "Summary" and "Motivation" sections.
+   23 |   These should be easy if you've preflighted the idea of the KEP with the
+   24 |   appropriate SIG(s).
+   25 | - [ ] **Create a PR for this KEP.**
+   26 |   Assign it to people in the SIG who are sponsoring this process.
+   27 | - [ ] **Merge early and iterate.**
+   28 |   Avoid getting hung up on specific details and instead aim to get the goals of
+   29 |   the KEP clarified and merged quickly. The best way to do this is to just
+   30 |   start with the high-level sections and fill out details incrementally in
+   31 |   subsequent PRs.
+   32 | 
+   33 | Just because a KEP is merged does not mean it is complete or approved. Any KEP
+   34 | marked as `provisional` is a working document and subject to change. You can
+   35 | denote sections that are under active debate as follows:
+   36 | 
+   37 | ```
+   38 | <<[UNRESOLVED optional short context or usernames ]>>
+   39 | Stuff that is being argued.
+   40 | <<[/UNRESOLVED]>>
+   41 | ```
+   42 | 
+   43 | When editing KEPS, aim for tightly-scoped, single-topic PRs to keep discussions
+   44 | focused. If you disagree with what is already in a document, open a new PR
+   45 | with suggested changes.
+   46 | 
+   47 | One KEP corresponds to one "feature" or "enhancement" for its whole lifecycle.
+   48 | You do not need a new KEP to move from beta to GA, for example. If
+   49 | new details emerge that belong in the KEP, edit the KEP. Once a feature has become
+   50 | "implemented", major changes should get new KEPs.
+   51 | 
+   52 | The canonical place for the latest set of instructions (and the likely source
+   53 | of this file) is [here](/keps/NNNN-kep-template/README.md).
+   54 | 
+   55 | **Note:** Any PRs to move a KEP to `implementable`, or significant changes once
+   56 | it is marked `implementable`, must be approved by each of the KEP approvers.
+   57 | If none of those approvers are still appropriate, then changes to that list
+   58 | should be approved by the remaining approvers and/or the owning SIG (or
+   59 | SIG Architecture for cross-cutting KEPs).
+   60 | -->
+   61 | # [KEP-5055](https://github.com/kubernetes/enhancements/issues/5055): DRA: device taints and tolerations
+   62 | 
+   63 | <!-- toc -->
+   64 | - [Release Signoff Checklist](#release-signoff-checklist)
+   65 | - [Summary](#summary)
+   66 | - [Motivation](#motivation)
+   67 |   - [Goals](#goals)
+   68 |   - [Non-Goals](#non-goals)
+   69 | - [Proposal](#proposal)
+   70 |   - [User Stories](#user-stories)
+   71 |     - [Degraded Devices](#degraded-devices)
+   72 |     - [External Health Monitoring](#external-health-monitoring)
+   73 |   - [Risks and Mitigations](#risks-and-mitigations)
+   74 | - [Design Details](#design-details)
+   75 |   - [API](#api)
+   76 |   - [Test Plan](#test-plan)
+   77 |       - [Prerequisite testing updates](#prerequisite-testing-updates)
+   78 |       - [Unit tests](#unit-tests)
+   79 |       - [Integration tests](#integration-tests)
+   80 |       - [e2e tests](#e2e-tests)
+   81 |   - [Graduation Criteria](#graduation-criteria)
+   82 |     - [Alpha](#alpha)
+   83 |     - [Beta](#beta)
+   84 |     - [GA](#ga)
+   85 |   - [Upgrade / Downgrade Strategy](#upgrade--downgrade-strategy)
+   86 |   - [Version Skew Strategy](#version-skew-strategy)
+   87 | - [Production Readiness Review Questionnaire](#production-readiness-review-questionnaire)
+   88 |   - [Feature Enablement and Rollback](#feature-enablement-and-rollback)
+   89 |   - [Rollout, Upgrade and Rollback Planning](#rollout-upgrade-and-rollback-planning)
+   90 |   - [Monitoring Requirements](#monitoring-requirements)
+   91 |   - [Dependencies](#dependencies)
+   92 |   - [Scalability](#scalability)
+   93 |   - [Troubleshooting](#troubleshooting)
+   94 | - [Implementation History](#implementation-history)
+   95 | - [Drawbacks](#drawbacks)
+   96 | - [Alternatives](#alternatives)
+   97 |   - [Extending node taint controller](#extending-node-taint-controller)
+   98 |   - [Tolerating taints in pods](#tolerating-taints-in-pods)
+   99 |   - [Storing result of patching in ResourceSlice](#storing-result-of-patching-in-resourceslice)
+  100 | <!-- /toc -->
+  101 | 
+  102 | ## Release Signoff Checklist
+  103 | 
+  104 | <!--
+  105 | **ACTION REQUIRED:** In order to merge code into a release, there must be an
+  106 | issue in [kubernetes/enhancements] referencing this KEP and targeting a release
+  107 | milestone **before the [Enhancement Freeze](https://git.k8s.io/sig-release/releases)
+  108 | of the targeted release**.
+  109 | 
+  110 | For enhancements that make changes to code or processes/procedures in core
+  111 | Kubernetes—i.e., [kubernetes/kubernetes], we require the following Release
+  112 | Signoff checklist to be completed.
+  113 | 
+  114 | Check these off as they are completed for the Release Team to track. These
+  115 | checklist items _must_ be updated for the enhancement to be released.
+  116 | -->
+  117 | 
+  118 | Items marked with (R) are required *prior to targeting to a milestone / release*.
+  119 | 
+  120 | - [x] (R) Enhancement issue in release milestone, which links to KEP dir in [kubernetes/enhancements] (not the initial KEP PR)
+  121 | - [x] (R) KEP approvers have approved the KEP status as `implementable`
+  122 | - [x] (R) Design details are appropriately documented
+  123 | - [x] (R) Test plan is in place, giving consideration to SIG Architecture and SIG Testing input (including test refactors)
+  124 |   - [ ] e2e Tests for all Beta API Operations (endpoints)
+  125 |   - [ ] (R) Ensure GA e2e tests meet requirements for [Conformance Tests](https://github.com/kubernetes/community/blob/master/contributors/devel/sig-architecture/conformance-tests.md) 
+  126 |   - [ ] (R) Minimum Two Week Window for GA e2e tests to prove flake free
+  127 | - [x] (R) Graduation criteria is in place
+  128 |   - [ ] (R) [all GA Endpoints](https://github.com/kubernetes/community/pull/1806) must be hit by [Conformance Tests](https://github.com/kubernetes/community/blob/master/contributors/devel/sig-architecture/conformance-tests.md) 
+  129 | - [x] (R) Production readiness review completed
+  130 | - [x] (R) Production readiness review approved
+  131 | - [x] "Implementation History" section is up-to-date for milestone
+  132 | - [ ] User-facing documentation has been created in [kubernetes/website], for publication to [kubernetes.io]
+  133 | - [ ] Supporting documentation—e.g., additional design documents, links to mailing list discussions/SIG meetings, relevant PRs/issues, release notes
+  134 | 
+  135 | <!--
+  136 | **Note:** This checklist is iterative and should be reviewed and updated every time this enhancement is being considered for a milestone.
+  137 | -->
+  138 | 
+  139 | [kubernetes.io]: https://kubernetes.io/
+  140 | [kubernetes/enhancements]: https://git.k8s.io/enhancements
+  141 | [kubernetes/kubernetes]: https://git.k8s.io/kubernetes
+  142 | [kubernetes/website]: https://git.k8s.io/website
+  143 | 
+  144 | ## Summary
+  145 | 
+  146 | With Dynamic Resource Allocation (DRA), DRA drivers publish information about
+  147 | the devices that they manage in ResourceSlices. This information is used by the
+  148 | scheduler when selecting devices for user requests in ResourceClaims.
+  149 | 
+  150 | With this KEP, DRA drivers can mark devices as tainted such that they won't be
+  151 | used for scheduling new pods. In addition, pods already running with access to
+  152 | a tainted device can be stopped automatically. Cluster administrators can do
+  153 | the same by creating a DeviceTaintRule which applies a taint to all devices
+  154 | matching certain selection criteria, like all devices of a certain driver.
+  155 | 
+  156 | Users can decide to ignore specific taints by adding tolerations to their
+  157 | ResourceClaim.
+  158 | 
+  159 | ## Motivation
+  160 | 
+  161 | ### Goals
+  162 | 
+  163 | - Enable taking devices offline for maintenance while still allowing test pods
+  164 |   to request and use those devices. Being able to do this one device at a time
+  165 |   minimizes service level disruption.
+  166 | 
+  167 | - Enable users to decide whether they want to keep running a workload in a degraded
+  168 |   mode while a device is unhealthy or prefer to get pods rescheduled.
+  169 | 
+  170 | ### Non-Goals
+  171 | 
+  172 | - Not part of the plan for alpha: developing a kubectl command for managing device taints.
+  173 |   This may be reconsidered.
+  174 | 
+  175 | ## Proposal
+  176 | 
+  177 | ### User Stories
+  178 | 
+  179 | #### Degraded Devices
+  180 | 
+  181 | A driver itself can detect problems which may or may not be tolerable for
+  182 | workloads, like degraded performance due to overheating. Removing such devices
+  183 | from the ResourceSlice would unconditionally prevent using them for new
+  184 | pods. Instead, publishing with a taint informs users about this degradation and
+  185 | leaves them the choice whether the device is still usable enough to run pods.
+  186 | It also automates stopping pods which don't tolerate such a degradation.
+  187 | 
+  188 | #### External Health Monitoring
+  189 | 
+  190 | As cluster admin, I am deploying a vendor-provided DRA driver together with a
+  191 | separate monitoring component for hardware aspects that are not available or
+  192 | not supported by that DRA driver. When that component detects problems, it can
+  193 | check its policy configuration and decide to take devices offline by creating
+  194 | a DeviceTaintRule with a taint for affected devices.
+  195 | 
+  196 | ### Risks and Mitigations
+  197 | 
+  198 | A device can be identified by its names (`<driver name>/<pool name>/<device
+  199 | name>`) and/or by its attributes (for example, a unique ID). It was a conscious
+  200 | decision for core DRA to not require that the name is tied to one particular
+  201 | hardware instance to support hot-swapping. Admins might favor using the names
+  202 | whereas health monitoring might prefer to be specific and use a vendor-defined
+  203 | unique ID. Both are supported, which creates additional complexity.
+  204 | 
+  205 | Without a kubectl extension similar to `kubectl taint nodes`, the user
+  206 | experience for admins will be a bit challenging. They need to decide how to
+  207 | identify the device (by name or with a CEL expression), manually create a
+  208 | DeviceTaintRule with a unique name, then remember to remove that
+  209 | DeviceTaintRule again. For beta, support in `kubectl` for common
+  210 | operations may be needed.
+  211 | 
+  212 | Users might be tempted to tolerate taints to get their pods running. They do
+  213 | that at their own risk. Depending on the taint, the application then may not
+  214 | get the performance it needs (degraded hardware) or may fail at runtime
+  215 | (hardware gets turned off). Admission controllers or validating admission
+  216 | policies could be deployed to limit which tolerations may be used, but as
+  217 | taints are not defined by Kubernetes itself, none of that is part of Kubernetes
+  218 | itself.
+  219 | 
+  220 | ## Design Details
+  221 | 
+  222 | The feature is following the approach and APIs taken for node taints and
+  223 | applies them to devices. A new controller watches tainted devices and deletes
+  224 | pods using them unless they tolerate the device taint, similar to the
+  225 | [taint-eviction-controller](https://github.com/kubernetes/kubernetes/blob/32130691a4cb8a1034b999341c40e48d197f5465/pkg/controller/tainteviction/taint_eviction.go#L81-L83). A pod which is running or has finalizers will not get removed
+  226 | immediately. Instead, the `DeletionTimestamp` gets set. That's okay for
+  227 | the purpose of this KEP:
+  228 | - The kubelet will stop any running containers and mark the pod as completed.
+  229 | - The ResourceClaim controller will remove such a completed pod from the claim's
+  230 |   `ReservedFor` and deallocate the claim once it has no consumers.
+  231 | 
+  232 | Taints are cumulative:
+  233 | - Taints defined by an admin in a DeviceTaintRule get added to the
+  234 |   set of taints defined by the DRA driver in a ResourceSlice.
+  235 | - All taints that are not tolerated apply their effect.
+  236 | 
+  237 | It is valid to have the same taint key with different effects, both within a
+  238 | ResourceSlice and when one is in a ResourceSlice and the other in a
+  239 | DeviceTaintRule:
+  240 | - Key: "A", Effect: NoSchedule
+  241 | - Key: "A", Effect: NoExecute
+  242 | 
+  243 | What this means is that "A" implies both NoSchedule and NoExecute. The first
+  244 | one could be dropped, but it's merely redundant, not in conflict with the
+  245 | second one. It would be possible to prevent redundant entries during validation
+  246 | of a ResourceSlice like it [is done for node taints](https://github.com/kubernetes/kubernetes/blob/2a3ca42c917a698e9fd3e07c55f369a9accbe2c2/pkg/apis/core/validation/validation.go#L6450-L6456),
+  247 | but not when they are in different objects (ResourceSlice and DeviceTaintRule), so instead the
+  248 | consumers need to handle this for device taints at runtime by checking that all
+  249 | of them are tolerated without assuming uniqueness by key and effect (meaning
+  250 | NoExecute toleration does not imply NoSchedule toleration).
+  251 | 
+  252 | To ensure consistency among all pods sharing a ResourceClaim, the toleration
+  253 | for taints gets added to the request in a ResourceClaim, not the pod. This also
+  254 | avoids conflicts like one pod tolerating a taint for scheduling and some other
+  255 | pod not tolerating that.
+  256 | 
+  257 | Device and node taints are applied independently. A node taint applies to all
+  258 | pods on a node, whereas a device taint affects claim allocation and only those
+  259 | pods using the claim.
+  260 | 
+  261 | ### API
+  262 | 
+  263 | The ResourceSlice content gets extended:
+  264 | 
+  265 | ```Go
+  266 | type Device struct {
+  267 |     ...
+  268 | 
+  269 |     // If specified, these are the driver-defined taints.
+  270 |     //
+  271 |     // The maximum number of taints is 4.
+  272 |     //
+  273 |     // This is an alpha field and requires enabling the DRADeviceTaints
+  274 |     // feature gate.
+  275 |     //
+  276 |     // +optional
+  277 |     // +listType=atomic
+  278 |     // +featureGate=DRADeviceTaints
+  279 |     Taints []DeviceTaint
+  280 | }
+  281 | 
+  282 | // DeviceTaintsMaxLength is the maximum number of taints per device.
+  283 | const DeviceTaintsMaxLength = 4
+  284 | 
+  285 | // The device this taint is attached to has the "effect" on
+  286 | // any claim which does not tolerate the taint and, through the claim,
+  287 | // to pods using the claim.
+  288 | type DeviceTaint struct {
+  289 |     // The taint key to be applied to a device.
+  290 |     // Must be a label name.
+  291 |     //
+  292 |     // +required
+  293 |     Key string
+  294 | 
+  295 |     // The taint value corresponding to the taint key.
+  296 |     // Must be a label value.
+  297 |     //
+  298 |     // +optional
+  299 |     Value string
+  300 | 
+  301 |     // The effect of the taint on claims that do not tolerate the taint
+  302 |     // and through such claims on the pods using them.
+  303 |     // Valid effects are NoSchedule and NoExecute. PreferNoSchedule as used for
+  304 |     // nodes is not valid here.
+  305 |     //
+  306 |     // +required
+  307 |     Effect DeviceTaintEffect
+  308 | 
+  309 |     // ^^^^
+  310 |     //
+  311 |     // Implementing PreferNoSchedule would depend on a scoring solution for DRA.
+  312 |     // It might get added as part of that.
+  313 | 
+  314 |     // TimeAdded represents the time at which the taint was added.
+  315 |     // Added automatically during create or update if not set.
+  316 |     //
+  317 |     // +optional
+  318 |     TimeAdded *metav1.Time
+  319 | 
+  320 |     // ^^^
+  321 |     //
+  322 |     // This field was defined as "It is only written for NoExecute taints." for node taints.
+  323 |     // But in practice, Kubernetes never did anything with it (no validation, no defaulting,
+  324 |     // ignored during pod eviction in pkg/controller/tainteviction).
+  325 | }
+  326 | 
+  327 | // +enum
+  328 | type DeviceTaintEffect string
+  329 | 
+  330 | const (
+  331 |     // Do not allow new pods to schedule which use a tainted device unless they tolerate the taint,
+  332 |     // but allow all pods submitted to Kubelet without going through the scheduler
+  333 |     // to start, and allow all already-running pods to continue running.
+  334 |     DeviceTaintEffectNoSchedule DeviceTaintEffect = "NoSchedule"
+  335 | 
+  336 |     // Evict any already-running pods that do not tolerate the device taint.
+  337 |     DeviceTaintEffectNoExecute DeviceTaintEffect = "NoExecute"
+  338 | )
+  339 | ```
+  340 | 
+  341 | Taint has the exact same fields as a v1.Taint, but the description is a bit
+  342 | different. In particular, PreferNoSchedule is not valid.
+  343 | 
+  344 | Tolerations get added to a DeviceRequest:
+  345 | 
+  346 | ```Go
+  347 | type DeviceRequest struct {
+  348 |     ...
+  349 | 
+  350 |     // If specified, the request's tolerations.
+  351 |     //
+  352 |     // Tolerations for NoSchedule are required to allocate a
+  353 |     // device which has a taint with that effect. The same applies
+  354 |     // to NoExecute.
+  355 |     //
+  356 |     // In addition, should any of the allocated devices get tainted
+  357 |     // with NoExecute after allocation and that effect is not tolerated,
+  358 |     // then all pods consuming the ResourceClaim get deleted to evict
+  359 |     // them. The scheduler will not let new pods reserve the claim while
+  360 |     // it has these tainted devices. Once all pods are evicted, the
+  361 |     // claim will get deallocated.
+  362 |     //
+  363 |     // The maximum number of tolerations is 16.
+  364 |     //
+  365 |     // This is an alpha field and requires enabling the DRADeviceTaints
+  366 |     // feature gate.
+  367 |     //
+  368 |     // +optional
+  369 |     // +listType=atomic
+  370 |     // +featureGate=DRADeviceTaints
+  371 |     Tolerations []DeviceToleration
+  372 | }
+  373 | 
+  374 | // DeviceTolerationsMaxLength is the maximum number of tolerations in a DeviceRequest.
+  375 | const DeviceTolerationsMaxLength = 16
+  376 | 
+  377 | // The ResourceClaim this DeviceToleration is attached to tolerates any taint that matches
+  378 | // the triple <key,value,effect> using the matching operator <operator>.
+  379 | type DeviceToleration struct {
+  380 |     // Key is the taint key that the toleration applies to. Empty means match all taint keys.
+  381 |     // If the key is empty, operator must be Exists; this combination means to match all values and all keys.
+  382 |     // Must be a label name.
+  383 |     //
+  384 |     // +optional
+  385 |     Key string
+  386 | 
+  387 |     // Operator represents a key's relationship to the value.
+  388 |     // Valid operators are Exists and Equal. Defaults to Equal.
+  389 |     // Exists is equivalent to wildcard for value, so that a ResourceClaim can
+  390 |     // tolerate all taints of a particular category.
+  391 |     //
+  392 |     // +optional
+  393 |     // +default="Equal"
+  394 |     Operator DeviceTolerationOperator
+  395 | 
+  396 |     // Value is the taint value the toleration matches to.
+  397 |     // If the operator is Exists, the value must be empty, otherwise just a regular string.
+  398 |     // Must be a label value.
+  399 |     //
+  400 |     // +optional
+  401 |     Value string
+  402 | 
+  403 |     // Effect indicates the taint effect to match. Empty means match all taint effects.
+  404 |     // When specified, allowed values are NoSchedule and NoExecute.
+  405 |     //
+  406 |     // +optional
+  407 |     Effect DeviceTaintEffect
+  408 | 
+  409 |     // TolerationSeconds represents the period of time the toleration (which must be
+  410 |     // of effect NoExecute, otherwise this field is ignored) tolerates the taint. By default,
+  411 |     // it is not set, which means tolerate the taint forever (do not evict). Zero and
+  412 |     // negative values will be treated as 0 (evict immediately) by the system.
+  413 |     // If larger than zero, the time when the pod needs to be evicted is calculated as <time when
+  414 |     // taint was adedd> + <toleration seconds>.
+  415 |     //
+  416 |     // +optional
+  417 |     TolerationSeconds *int64
+  418 | }
+  419 | 
+  420 | // A toleration operator is the set of operators that can be used in a toleration.
+  421 | //
+  422 | // +enum
+  423 | type DeviceTolerationOperator string
+  424 | 
+  425 | const (
+  426 |     DeviceTolerationOpExists DeviceTolerationOperator = "Exists"
+  427 |     DeviceTolerationOpEqual  DeviceTolerationOperator = "Equal"
+  428 | )
+  429 | ```
+  430 | 
+  431 | As with Taint, these structs get duplicated to document DRA specific
+  432 | behavior and to ensure that future extensions do not get inherited
+  433 | accidentally.
+  434 | 
+  435 | The implementation of the taint logic gets copied from node taints:
+  436 | [resourceclaim.ToleratesTaint](https://github.com/kubernetes/kubernetes/blob/85734ac6b38e29a9a390520e7a5b6de1fbf5ff6b/staging/src/k8s.io/dynamic-resource-allocation/resourceclaim/devicetoleration.go#L23-L53)
+  437 | corresponds to
+  438 | [v1.Toleration.ToleratesTaint](https://github.com/kubernetes/kubernetes/blob/85734ac6b38e29a9a390520e7a5b6de1fbf5ff6b/staging/src/k8s.io/api/core/v1/toleration.go#L29-L57).
+  439 | 
+  440 | To enable setting of taints without reconfiguring DRA drivers, the
+  441 | cluster-scoped DeviceTaintRule gets added. The scheduler must merge these
+  442 | additional taints with the ones provided by
+  443 | the DRA drivers on-the-fly while it gathers information about available
+  444 | devices. This could be done each time a scheduling cycle starts, but it
+  445 | would be repetitive work. Instead, a
+  446 | [ResourceSlice tracker](https://github.com/kubernetes/kubernetes/blob/85734ac6b38e29a9a390520e7a5b6de1fbf5ff6b/staging/src/k8s.io/dynamic-resource-allocation/resourceslice/tracker/tracker.go#L56-L59)
+  447 | reacts to informer events for ResourceSlice and DeviceTaintRule and
+  448 | maintains a set of updated ResourceSlices which also contain the taints
+  449 | set via a DeviceTaintRule. The tracker provides the API of an informer
+  450 | and thus can be used as a drop-in replacement for a ResourceSlice
+  451 | informer.
+  452 | 
+  453 | ```Go
+  454 | // DeviceTaintRule adds one taint to all devices which match the selector.
+  455 | // This has the same effect as if the taint was specified directly
+  456 | // in the ResourceSlice by the DRA driver.
+  457 | type DeviceTaintRule struct {
+  458 |     metav1.TypeMeta
+  459 |     // Standard object metadata
+  460 |     // +optional
+  461 |     metav1.ObjectMeta
+  462 | 
+  463 |     // Spec specifies the selector and one taint.
+  464 |     //
+  465 |     // Changing the spec automatically increments the metadata.generation number.
+  466 |     Spec DeviceTaintRuleSpec
+  467 | 
+  468 |     // ^^^
+  469 |     // A spec gets added because adding a status seems likely.
+  470 |     // Such a status could provide feedback on applying the
+  471 |     // eviction and/or statistics (number of matching devices,
+  472 |     // affected allocated claims, pods remaining to be evicted,
+  473 |     // etc.).
+  474 | }
+  475 | 
+  476 | // DeviceTaintRuleSpec specifies the selector and one taint.
+  477 | type DeviceTaintRuleSpec struct {
+  478 |     // DeviceSelector defines which device(s) the taint is applied to.
+  479 |     // All selector criteria must be satified for a device to
+  480 |     // match. The empty selector matches all devices. Without
+  481 |     // a selector, no devices are matches.
+  482 |     //
+  483 |     // +optional
+  484 |     DeviceSelector *DeviceTaintSelector
+  485 | 
+  486 |     // The taint that gets applied to matching devices.
+  487 |     //
+  488 |     // +required
+  489 |     Taint DeviceTaint
+  490 | }
+  491 | 
+  492 | // DeviceTaintSelector defines which device(s) a DeviceTaintRule applies to.
+  493 | // The empty selector matches all devices. Without a selector, no devices
+  494 | // are matched.
+  495 | type DeviceTaintSelector struct {
+  496 |     // If DeviceClassName is set, the selectors defined there must be
+  497 |     // satisfied by a device to be selected. This field corresponds
+  498 |     // to class.metadata.name.
+  499 |     //
+  500 |     // +optional
+  501 |     DeviceClassName *string
+  502 | 
+  503 |     // If driver is set, only devices from that driver are selected.
+  504 |     // This fields corresponds to slice.spec.driver.
+  505 |     //
+  506 |     // +optional
+  507 |     Driver *string
+  508 | 
+  509 |     // If pool is set, only devices in that pool are selected.
+  510 |     //
+  511 |     // Also setting the driver name may be useful to avoid
+  512 |     // ambiguity when different drivers use the same pool name,
+  513 |     // but this is not required because selecting pools from
+  514 |     // different drivers may also be useful, for example when
+  515 |     // drivers with node-local devices use the node name as
+  516 |     // their pool name.
+  517 |     //
+  518 |     // +optional
+  519 |     Pool *string
+  520 | 
+  521 |     // If device is set, only devices with that name are selected.
+  522 |     // This field corresponds to slice.spec.devices[].name.
+  523 |     //
+  524 |     // Setting also driver and pool may be required to avoid ambiguity,
+  525 |     // but is not required.
+  526 |     //
+  527 |     // +optional
+  528 |     Device *string
+  529 | 
+  530 |     // Selectors contains the same selection criteria as a ResourceClaim.
+  531 |     // Currently, CEL expressions are supported. All of these selectors
+  532 |     // must be satisfied.
+  533 |     //
+  534 |     // +optional
+  535 |     // +listType=atomic
+  536 |     Selectors []DeviceSelector
+  537 | }
+  538 | ```
+  539 | 
+  540 | ### Test Plan
+  541 | 
+  542 | [X] I/we understand the owners of the involved components may require updates to
+  543 | existing tests to make this code solid enough prior to committing the changes necessary
+  544 | to implement this enhancement.
+  545 | 
+  546 | ##### Prerequisite testing updates
+  547 | 
+  548 | None.
+  549 | 
+  550 | ##### Unit tests
+  551 | 
+  552 | <!--
+  553 | Generated with:
+  554 | 
+  555 | go test -cover ./pkg/apis/resource/validation  ./staging/src/k8s.io/dynamic-resource-allocation/structured ./pkg/controller/devicetainteviction | sed -e 's/.*\(k8s.io[a-z/-]*\).*coverage: \(.*\) of statements/- `\1`: \2/' | sort
+  556 | 
+  557 | -->
+  558 | 
+  559 | v1.32.0:
+  560 | 
+  561 | - `k8s.io/dynamic-resource-allocation/structured`: 91.3%
+  562 | - `k8s.io/kubernetes/pkg/apis/resource/validation`: 98.6%
+  563 | - `k8s.io/kubernetes/pkg/controller/tainteviction`: 81.8%
+  564 | 
+  565 | v1.33.0:
+  566 | 
+  567 | - `k8s.io/dynamic-resource-allocation/structured`: 91.3%
+  568 | - `k8s.io/kubernetes/pkg/apis/resource/validation`: 97.8%
+  569 | - `k8s.io/kubernetes/pkg/controller/devicetainteviction`: 89.9%
+  570 | 
+  571 | 
+  572 | ##### Integration tests
+  573 | 
+  574 | <!--
+  575 | This question should be filled when targeting a release.
+  576 | For Alpha, describe what tests will be added to ensure proper quality of the enhancement.
+  577 | 
+  578 | For Beta and GA, add links to added tests together with links to k8s-triage for those tests:
+  579 | https://storage.googleapis.com/k8s-triage/index.html
+  580 | -->
+  581 | 
+  582 | Integration tests for the new eviction manager will be useful to ensure that
+  583 | permissions are correct.
+  584 | 
+  585 | ##### e2e tests
+  586 | 
+  587 | <!--
+  588 | This question should be filled when targeting a release.
+  589 | For Alpha, describe what tests will be added to ensure proper quality of the enhancement.
+  590 | 
+  591 | For Beta and GA, add links to added tests together with links to k8s-triage for those tests:
+  592 | https://storage.googleapis.com/k8s-triage/index.html
+  593 | 
+  594 | We expect no non-infra related flakes in the last month as a GA graduation criteria.
+  595 | -->
+  596 | 
+  597 | Useful E2E tests are checking that the scheduler really honors taints during
+  598 | scheduling. Adding a taint in a ResourceSlice must evict a running pod. Same
+  599 | for adding a taint through a DeviceTaintRule.
+  600 | 
+  601 | ### Graduation Criteria
+  602 | 
+  603 | #### Alpha
+  604 | 
+  605 | - Feature implemented behind a feature flag
+  606 | - Initial e2e tests completed and enabled
+  607 | 
+  608 | #### Beta
+  609 | 
+  610 | - Gather feedback from developers and surveys
+  611 | - Additional tests are in Testgrid and linked in KEP
+  612 | 
+  613 | #### GA
+  614 | 
+  615 | - 3 examples of real-world usage
+  616 | - Allowing time for feedback
+  617 | - [Conformance tests]
+  618 | 
+  619 | [conformance tests]: https://git.k8s.io/community/contributors/devel/sig-architecture/conformance-tests.md
+  620 | 
+  621 | ### Upgrade / Downgrade Strategy
+  622 | 
+  623 | Tainting gets disabled when downgrading to a release without support for it or
+  624 | when disabling the feature. The effect is as if the taints weren't set.
+  625 | 
+  626 | ### Version Skew Strategy
+  627 | 
+  628 | During version skew where the apiserver supports the feature and the scheduler
+  629 | doesn't, taints can be set without encountering errors or
+  630 | warnings, but they won't have any effect.
+  631 | 
+  632 | ## Production Readiness Review Questionnaire
+  633 | 
+  634 | ### Feature Enablement and Rollback
+  635 | 
+  636 | It is possible to disable the feature through the feature gate while leaving
+  637 | the API group enabled. This enables cleanup through the API.
+  638 | 
+  639 | Re-enabling is supported because DeviceTaintRules remain in etcd even if
+  640 | they are inaccessible and existing taints and tolerations are preserved during
+  641 | updates.
+  642 | 
+  643 | ###### How can this feature be enabled / disabled in a live cluster?
+  644 | 
+  645 | - [X] Feature gate (also fill in values in `kep.yaml`)
+  646 |   - Feature gate name: DRADeviceTaints
+  647 |   - Components depending on the feature gate:
+  648 |     - kube-apiserver
+  649 |     - kube-scheduler
+  650 |     - kube-controller-manager
+  651 | - [X] Other
+  652 |   - Describe the mechanism: resource.k8s.io/v1alpha3 API group
+  653 |   - Will enabling / disabling the feature require downtime of the control
+  654 |     plane? Yes, in the apiserver.
+  655 |   - Will enabling / disabling the feature require downtime or reprovisioning
+  656 |     of a node? No.
+  657 | 
+  658 | ###### Does enabling the feature change any default behavior?
+  659 | 
+  660 | No.
+  661 | 
+  662 | ###### Can the feature be disabled once it has been enabled (i.e. can we roll back the enablement)?
+  663 | 
+  664 | Yes. The behavior of scheduling changes when it was in use.
+  665 | Running applications are not affected.
+  666 | 
+  667 | ###### What happens if we reenable the feature if it was previously rolled back?
+  668 | 
+  669 | It takes effect again for scheduling and may evict pods.
+  670 | 
+  671 | ###### Are there any tests for feature enablement/disablement?
+  672 | 
+  673 | This will be covered through unit tests for the apiserver and scheduler.
+  674 | 
+  675 | ### Rollout, Upgrade and Rollback Planning
+  676 | 
+  677 | <!--
+  678 | This section must be completed when targeting beta to a release.
+  679 | -->
+  680 | 
+  681 | ###### How can a rollout or rollback fail? Can it impact already running workloads?
+  682 | 
+  683 | <!--
+  684 | Try to be as paranoid as possible - e.g., what if some components will restart
+  685 | mid-rollout?
+  686 | 
+  687 | Be sure to consider highly-available clusters, where, for example,
+  688 | feature flags will be enabled on some API servers and not others during the
+  689 | rollout. Similarly, consider large clusters and how enablement/disablement
+  690 | will rollout across nodes.
+  691 | -->
+  692 | 
+  693 | ###### What specific metrics should inform a rollback?
+  694 | 
+  695 | <!--
+  696 | What signals should users be paying attention to when the feature is young
+  697 | that might indicate a serious problem?
+  698 | -->
+  699 | 
+  700 | ###### Were upgrade and rollback tested? Was the upgrade->downgrade->upgrade path tested?
+  701 | 
+  702 | <!--
+  703 | Describe manual testing that was done and the outcomes.
+  704 | Longer term, we may want to require automated upgrade/rollback tests, but we
+  705 | are missing a bunch of machinery and tooling and can't do that now.
+  706 | -->
+  707 | 
+  708 | ###### Is the rollout accompanied by any deprecations and/or removals of features, APIs, fields of API types, flags, etc.?
+  709 | 
+  710 | <!--
+  711 | Even if applying deprecation policies, they may still surprise some users.
+  712 | -->
+  713 | 
+  714 | ### Monitoring Requirements
+  715 | 
+  716 | <!--
+  717 | This section must be completed when targeting beta to a release.
+  718 | 
+  719 | For GA, this section is required: approvers should be able to confirm the
+  720 | previous answers based on experience in the field.
+  721 | -->
+  722 | 
+  723 | ###### How can an operator determine if the feature is in use by workloads?
+  724 | 
+  725 | <!--
+  726 | Ideally, this should be a metric. Operations against the Kubernetes API (e.g.,
+  727 | checking if there are objects with field X set) may be a last resort. Avoid
+  728 | logs or events for this purpose.
+  729 | -->
+  730 | 
+  731 | ###### How can someone using this feature know that it is working for their instance?
+  732 | 
+  733 | <!--
+  734 | For instance, if this is a pod-related feature, it should be possible to determine if the feature is functioning properly
+  735 | for each individual pod.
+  736 | Pick one more of these and delete the rest.
+  737 | Please describe all items visible to end users below with sufficient detail so that they can verify correct enablement
+  738 | and operation of this feature.
+  739 | Recall that end users cannot usually observe component logs or access metrics.
+  740 | -->
+  741 | 
+  742 | - [ ] Events
+  743 |   - Event Reason: 
+  744 | - [ ] API .status
+  745 |   - Condition name: 
+  746 |   - Other field: 
+  747 | - [ ] Other (treat as last resort)
+  748 |   - Details:
+  749 | 
+  750 | ###### What are the reasonable SLOs (Service Level Objectives) for the enhancement?
+  751 | 
+  752 | <!--
+  753 | This is your opportunity to define what "normal" quality of service looks like
+  754 | for a feature.
+  755 | 
+  756 | It's impossible to provide comprehensive guidance, but at the very
+  757 | high level (needs more precise definitions) those may be things like:
+  758 |   - per-day percentage of API calls finishing with 5XX errors <= 1%
+  759 |   - 99% percentile over day of absolute value from (job creation time minus expected
+  760 |     job creation time) for cron job <= 10%
+  761 |   - 99.9% of /health requests per day finish with 200 code
+  762 | 
+  763 | These goals will help you determine what you need to measure (SLIs) in the next
+  764 | question.
+  765 | -->
+  766 | 
+  767 | ###### What are the SLIs (Service Level Indicators) an operator can use to determine the health of the service?
+  768 | 
+  769 | <!--
+  770 | Pick one more of these and delete the rest.
+  771 | -->
+  772 | 
+  773 | - [ ] Metrics
+  774 |   - Metric name:
+  775 |   - [Optional] Aggregation method:
+  776 |   - Components exposing the metric:
+  777 | - [ ] Other (treat as last resort)
+  778 |   - Details:
+  779 | 
+  780 | ###### Are there any missing metrics that would be useful to have to improve observability of this feature?
+  781 | 
+  782 | <!--
+  783 | Describe the metrics themselves and the reasons why they weren't added (e.g., cost,
+  784 | implementation difficulties, etc.).
+  785 | -->
+  786 | 
+  787 | ### Dependencies
+  788 | 
+  789 | <!--
+  790 | This section must be completed when targeting beta to a release.
+  791 | -->
+  792 | 
+  793 | ###### Does this feature depend on any specific services running in the cluster?
+  794 | 
+  795 | <!--
+  796 | Think about both cluster-level services (e.g. metrics-server) as well
+  797 | as node-level agents (e.g. specific version of CRI). Focus on external or
+  798 | optional services that are needed. For example, if this feature depends on
+  799 | a cloud provider API, or upon an external software-defined storage or network
+  800 | control plane.
+  801 | 
+  802 | For each of these, fill in the following—thinking about running existing user workloads
+  803 | and creating new ones, as well as about cluster-level services (e.g. DNS):
+  804 |   - [Dependency name]
+  805 |     - Usage description:
+  806 |       - Impact of its outage on the feature:
+  807 |       - Impact of its degraded performance or high-error rates on the feature:
+  808 | -->
+  809 | 
+  810 | ### Scalability
+  811 | 
+  812 | Applying taints to devices scales with `number of DeviceTaintRules` *
+  813 | `number of devices` when CEL selectors need to be evaluated. Without them,
+  814 | filtering scales with `number of DeviceTaintRules` * `number of
+  815 | ResourceSlices` but then may still need to compare device names and of course
+  816 | modify selected devices.
+  817 | 
+  818 | Handling eviction scales with the number of claims and pods using those claims.
+  819 | 
+  820 | ###### Will enabling / using this feature result in any new API calls?
+  821 | 
+  822 | A fixed, small number of clients (primarily the scheduler and controller
+  823 | manager) need to start watching DeviceTaintRules.
+  824 | 
+  825 | Pods are already watched in the controller manager. Evicting them adds one call
+  826 | per pod.
+  827 | 
+  828 | ###### Will enabling / using this feature result in introducing new API types?
+  829 | 
+  830 | DeviceTaintRules must be created explicitly by admins or controller
+  831 | operated by admins. Kubernetes itself does not create them.
+  832 | 
+  833 | The number of DeviceTaintRules is expected to be orders of
+  834 | magnitude smaller than the number of ResourceSlices.
+  835 | 
+  836 | ###### Will enabling / using this feature result in any new calls to the cloud provider?
+  837 | 
+  838 | No.
+  839 | 
+  840 | ###### Will enabling / using this feature result in increasing size or count of the existing API objects?
+  841 | 
+  842 | Enabling it doesn't. Using tolerations increases the size of ResourceClaims and
+  843 | ResourceClaimTemplates.
+  844 | 
+  845 | ###### Will enabling / using this feature result in increasing time taken by any operations covered by existing SLIs/SLOs?
+  846 | 
+  847 | Pod scheduling may become a bit slower because of the additional checks, but
+  848 | only when pods use claims. There are no SLI/SLOs for pods using claims.
+  849 | 
+  850 | ###### Will enabling / using this feature result in non-negligible increase of resource usage (CPU, RAM, disk, IO, ...) in any components?
+  851 | 
+  852 | For scheduling, tracking taints should be comparable to the overhead for
+  853 | patching attributes.
+  854 | 
+  855 | For eviction, additional data structures will be needed to track taints and
+  856 | tolerations. This should not be too large.
+  857 | 
+  858 | ###### Can enabling / using this feature result in resource exhaustion of some node resources (PIDs, sockets, inodes, etc.)?
+  859 | 
+  860 | No, because the feature is not used on nodes.
+  861 | 
+  862 | ### Troubleshooting
+  863 | 
+  864 | <!--
+  865 | This section must be completed when targeting beta to a release.
+  866 | 
+  867 | For GA, this section is required: approvers should be able to confirm the
+  868 | previous answers based on experience in the field.
+  869 | 
+  870 | The Troubleshooting section currently serves the `Playbook` role. We may consider
+  871 | splitting it into a dedicated `Playbook` document (potentially with some monitoring
+  872 | details). For now, we leave it here.
+  873 | -->
+  874 | 
+  875 | ###### How does this feature react if the API server and/or etcd is unavailable?
+  876 | 
+  877 | ###### What are other known failure modes?
+  878 | 
+  879 | <!--
+  880 | For each of them, fill in the following information by copying the below template:
+  881 |   - [Failure mode brief description]
+  882 |     - Detection: How can it be detected via metrics? Stated another way:
+  883 |       how can an operator troubleshoot without logging into a master or worker node?
+  884 |     - Mitigations: What can be done to stop the bleeding, especially for already
+  885 |       running user workloads?
+  886 |     - Diagnostics: What are the useful log messages and their required logging
+  887 |       levels that could help debug the issue?
+  888 |       Not required until feature graduated to beta.
+  889 |     - Testing: Are there any tests for failure mode? If not, describe why.
+  890 | -->
+  891 | 
+  892 | ###### What steps should be taken if SLOs are not being met to determine the problem?
+  893 | 
+  894 | ## Implementation History
+  895 | 
+  896 | - 1.33: first KEP revision and implementation
+  897 | 
+  898 | ## Drawbacks
+  899 | 
+  900 | Distributing information across different objects of different types makes it
+  901 | harder for users to get a complete view.
+  902 | 
+  903 | ## Alternatives
+  904 | 
+  905 | ### Extending node taint controller
+  906 | 
+  907 | The existing taint-eviction-controller could be extended to cover device
+  908 | taints. However, cloning it lowers the risk of breaking existing stable functionality.
+  909 | 
+  910 | ### Tolerating taints in pods
+  911 | 
+  912 | Tolerations for device taints could also be added to individual pods. This
+  913 | seems less useful because if pods share the same claim, they are typically part
+  914 | of one larger application with identical tolerations. Experimenting with a new
+  915 | API in the beta ResourceClaim type is a bit easier than it would be in the GA
+  916 | Pod type.
+  917 | 
+  918 | ### Storing result of patching in ResourceSlice
+  919 | 
+  920 | A controller could read DeviceTaintRules and apply them to
+  921 | ResourceSlices. Then consumers like the scheduler and users would only need to
+  922 | look at ResourceSlices. This has several drawbacks.
+  923 | 
+  924 | We would need to duplicate the taints in the slice status. If we didn't and
+  925 | directly modified the spec, this controller and the CSI driver as the
+  926 | owner of the slice spec would fight against each other. Also, after removing a
+  927 | patch the original state must be available somewhere, otherwise the controller
+  928 | cannot restore it.
+  929 | 
+  930 | Duplicating the taints might make a slice too large. The limits were chosen
+  931 | so that we have some space left for a status, but not enough for a status that
+  932 | is potentially as large as the spec.
+  933 | 
+  934 | Creating a single DeviceTaintRule could force the controller to update a
+  935 | potentially large number of ResourceSlices. When using rate limiting, updating
+  936 | them all will take longer than client-side patching. When not using rate
+  937 | limiting, this could overwhelm the apiserver.
+  938 | 

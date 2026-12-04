@@ -1,0 +1,142 @@
+{
+  "R-goal-service-dns-label": {
+    "startLine": 136,
+    "endLine": 136,
+    "kind": "requirement"
+  },
+  "C-non-goals": {
+    "startLine": 140,
+    "endLine": 141,
+    "kind": "constraint"
+  },
+  "D-service-name-dns-label": {
+    "startLine": 145,
+    "endLine": 146,
+    "kind": "decision"
+  },
+  "W-dns-compatibility": {
+    "startLine": 150,
+    "endLine": 152,
+    "kind": "warning"
+  },
+  "C-ingress-service-ref-validation": {
+    "startLine": 153,
+    "endLine": 153,
+    "kind": "constraint"
+  },
+  "W-downstream-validation": {
+    "startLine": 154,
+    "endLine": 154,
+    "kind": "warning"
+  },
+  "C-feature-gate-default": {
+    "startLine": 158,
+    "endLine": 158,
+    "kind": "constraint"
+  },
+  "C-service-name-dns-label": {
+    "startLine": 160,
+    "endLine": 160,
+    "kind": "constraint"
+  },
+  "C-downgrade-safe-create-vs-update": {
+    "startLine": 162,
+    "endLine": 162,
+    "kind": "constraint"
+  },
+  "C-validation-gate-disabled": {
+    "startLine": 164,
+    "endLine": 169,
+    "kind": "constraint"
+  },
+  "C-validation-gate-enabled": {
+    "startLine": 171,
+    "endLine": 174,
+    "kind": "constraint"
+  },
+  "R-unit-tests": {
+    "startLine": 188,
+    "endLine": 191,
+    "kind": "requirement"
+  },
+  "R-integration-tests": {
+    "startLine": 217,
+    "endLine": 219,
+    "kind": "requirement"
+  },
+  "R-e2e-dns-test": {
+    "startLine": 238,
+    "endLine": 238,
+    "kind": "requirement"
+  },
+  "R-graduation-alpha": {
+    "startLine": 244,
+    "endLine": 245,
+    "kind": "requirement"
+  },
+  "R-graduation-beta": {
+    "startLine": 249,
+    "endLine": 249,
+    "kind": "requirement"
+  },
+  "R-graduation-ga": {
+    "startLine": 253,
+    "endLine": 254,
+    "kind": "requirement"
+  },
+  "C-prr-feature-gate-component": {
+    "startLine": 280,
+    "endLine": 282,
+    "kind": "constraint"
+  },
+  "C-prr-validation-only-behavior": {
+    "startLine": 287,
+    "endLine": 287,
+    "kind": "constraint"
+  },
+  "C-prr-rollback-disable": {
+    "startLine": 291,
+    "endLine": 291,
+    "kind": "constraint"
+  },
+  "C-prr-reenable": {
+    "startLine": 295,
+    "endLine": 295,
+    "kind": "constraint"
+  },
+  "C-prr-disable-test": {
+    "startLine": 299,
+    "endLine": 299,
+    "kind": "constraint"
+  },
+  "C-prr-rollout-existing-services": {
+    "startLine": 305,
+    "endLine": 306,
+    "kind": "constraint"
+  },
+  "C-prr-rollback-behavior": {
+    "startLine": 309,
+    "endLine": 317,
+    "kind": "constraint"
+  },
+  "W-prr-rollback-symptoms": {
+    "startLine": 321,
+    "endLine": 324,
+    "kind": "warning"
+  },
+  "C-prr-no-service-dependencies": {
+    "startLine": 364,
+    "endLine": 364,
+    "kind": "constraint"
+  },
+  "C-prr-max-length-unchanged": {
+    "startLine": 384,
+    "endLine": 384,
+    "kind": "constraint"
+  },
+  "W-drawbacks-third-party": {
+    "startLine": 423,
+    "endLine": 423,
+    "kind": "warning"
+  }
+}

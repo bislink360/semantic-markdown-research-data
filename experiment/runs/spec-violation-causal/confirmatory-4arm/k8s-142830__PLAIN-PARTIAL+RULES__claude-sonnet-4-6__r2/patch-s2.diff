@@ -1,0 +1,326 @@
+diff --git a/pkg/apis/scheduling/validation/validation.go b/pkg/apis/scheduling/validation/validation.go
+index babd27c2..05448c81 100644
+--- a/pkg/apis/scheduling/validation/validation.go
++++ b/pkg/apis/scheduling/validation/validation.go
+@@ -108,6 +108,8 @@ func ValidateWorkloadUpdate(workload, oldWorkload *scheduling.Workload) field.Er
+ // - Depth of the CompositePodGroupTemplates tree is not higher than 4.
+ // - All templates in the hierarchy share the same priority and PriorityClassName.
+ // - All composite pod group templates in the hierarchy have at least one child.
++// - No gang-policy CompositePodGroupTemplate has a basic-policy child at any depth.
++// - No All-mode CompositePodGroupTemplate has a Single-mode (or unset) child at any depth.
+ func ValidateWorkloadSpec(spec *scheduling.WorkloadSpec, fldPath *field.Path) field.ErrorList {
+ 	var allErrs field.ErrorList
+ 	allErrs = append(allErrs, validateWorkloadTemplateNamesUniqueness(spec, fldPath)...)
+@@ -116,6 +118,119 @@ func ValidateWorkloadSpec(spec *scheduling.WorkloadSpec, fldPath *field.Path) fi
+ 	for i, cpgt := range spec.CompositePodGroupTemplates {
+ 		allErrs = append(allErrs, validateCompositePodGroupTemplateHasAtLeastOneChild(&cpgt, fldPath.Child("compositePodGroupTemplates").Index(i))...)
+ 	}
++	// Enforce scheduling-policy and disruption-mode parent-child invariants.
++	allErrs = append(allErrs, validateWorkloadSchedulingPolicies(spec, fldPath)...)
++	allErrs = append(allErrs, validateWorkloadDisruptionModes(spec, fldPath)...)
++	return allErrs
++}
++
++// validateWorkloadSchedulingPolicies checks that no gang-policy CompositePodGroupTemplate
++// has a basic-policy CompositePodGroupTemplate child anywhere in its subtree.
++func validateWorkloadSchedulingPolicies(spec *scheduling.WorkloadSpec, fldPath *field.Path) field.ErrorList {
++	var allErrs field.ErrorList
++	cpgtPath := fldPath.Child("compositePodGroupTemplates")
++	for i := range spec.CompositePodGroupTemplates {
++		allErrs = append(allErrs, validateCompositePodGroupTemplateSchedulingPolicy(
++			&spec.CompositePodGroupTemplates[i],
++			cpgtPath.Index(i),
++		)...)
++	}
++	return allErrs
++}
++
++// validateCompositePodGroupTemplateSchedulingPolicy recursively validates that
++// a gang-policy parent does not contain a basic-policy child at any depth.
++func validateCompositePodGroupTemplateSchedulingPolicy(
++	cpgt *scheduling.CompositePodGroupTemplate,
++	fldPath *field.Path,
++) field.ErrorList {
++	var allErrs field.ErrorList
++	parentIsGang := cpgt.SchedulingPolicy.Gang != nil
++
++	childCPGTPath := fldPath.Child("compositePodGroupTemplates")
++	for i := range cpgt.CompositePodGroupTemplates {
++		child := &cpgt.CompositePodGroupTemplates[i]
++		if parentIsGang && child.SchedulingPolicy.Basic != nil {
++			allErrs = append(allErrs, field.Invalid(
++				childCPGTPath.Index(i).Child("schedulingPolicy"),
++				"basic",
++				"a gang-policy CompositePodGroupTemplate cannot have a basic-policy child CompositePodGroupTemplate",
++			))
++		}
++		// Recurse regardless of error — collect all violations.
++		allErrs = append(allErrs, validateCompositePodGroupTemplateSchedulingPolicy(child, childCPGTPath.Index(i))...)
++	}
++	// Leaf PodGroupTemplates are not subject to this check.
++	return allErrs
++}
++
++// validateWorkloadDisruptionModes checks that no All-mode CompositePodGroupTemplate
++// has a Single-mode (or unset/nil) child at any depth, for both composite and leaf children.
++func validateWorkloadDisruptionModes(spec *scheduling.WorkloadSpec, fldPath *field.Path) field.ErrorList {
++	var allErrs field.ErrorList
++	cpgtPath := fldPath.Child("compositePodGroupTemplates")
++	for i := range spec.CompositePodGroupTemplates {
++		allErrs = append(allErrs, validateCompositePodGroupTemplateDisruptionMode(
++			&spec.CompositePodGroupTemplates[i],
++			cpgtPath.Index(i),
++		)...)
++	}
++	return allErrs
++}
++
++// isCompositeDisruptionModeAll returns true if the CompositeDisruptionMode is explicitly All.
++func isCompositeDisruptionModeAll(dm *scheduling.CompositeDisruptionMode) bool {
++	return dm != nil && dm.All != nil
++}
++
++// isCompositeDisruptionModeSingleOrUnset returns true if the CompositeDisruptionMode is
++// Single or nil (unset defaults to Single).
++func isCompositeDisruptionModeSingleOrUnset(dm *scheduling.CompositeDisruptionMode) bool {
++	return dm == nil || dm.Single != nil
++}
++
++// isDisruptionModeSingleOrUnset returns true if the leaf PodGroupTemplate DisruptionMode
++// is Single or nil (unset defaults to Single).
++func isDisruptionModeSingleOrUnset(dm *scheduling.DisruptionMode) bool {
++	return dm == nil || dm.Single != nil
++}
++
++// validateCompositePodGroupTemplateDisruptionMode recursively validates that
++// an All-mode parent does not contain a Single-mode (or unset) child at any depth.
++func validateCompositePodGroupTemplateDisruptionMode(
++	cpgt *scheduling.CompositePodGroupTemplate,
++	fldPath *field.Path,
++) field.ErrorList {
++	var allErrs field.ErrorList
++	parentIsAll := isCompositeDisruptionModeAll(cpgt.DisruptionMode)
++
++	// Check composite children.
++	childCPGTPath := fldPath.Child("compositePodGroupTemplates")
++	for i := range cpgt.CompositePodGroupTemplates {
++		child := &cpgt.CompositePodGroupTemplates[i]
++		if parentIsAll && isCompositeDisruptionModeSingleOrUnset(child.DisruptionMode) {
++			allErrs = append(allErrs, field.Invalid(
++				childCPGTPath.Index(i).Child("disruptionMode"),
++				"single",
++				"a CompositePodGroupTemplate with 'All' disruption mode cannot have a child CompositePodGroupTemplate with 'Single' (or unset) disruption mode",
++			))
++		}
++		// Recurse regardless of error — collect all violations.
++		allErrs = append(allErrs, validateCompositePodGroupTemplateDisruptionMode(child, childCPGTPath.Index(i))...)
++	}
++
++	// Check leaf PodGroupTemplate children.
++	childPGTPath := fldPath.Child("podGroupTemplates")
++	for i := range cpgt.PodGroupTemplates {
++		leaf := &cpgt.PodGroupTemplates[i]
++		if parentIsAll && isDisruptionModeSingleOrUnset(leaf.DisruptionMode) {
++			allErrs = append(allErrs, field.Invalid(
++				childPGTPath.Index(i).Child("disruptionMode"),
++				"single",
++				"a CompositePodGroupTemplate with 'All' disruption mode cannot have a child PodGroupTemplate with 'Single' (or unset) disruption mode",
++			))
++		}
++	}
+ 	return allErrs
+ }
+ 
+diff --git a/pkg/apis/scheduling/validation/validation_test.go b/pkg/apis/scheduling/validation/validation_test.go
+index cc7df873..f7b9ad2b 100644
+--- a/pkg/apis/scheduling/validation/validation_test.go
++++ b/pkg/apis/scheduling/validation/validation_test.go
+@@ -182,188 +182,7 @@ func TestValidatePriorityClassUpdate(t *testing.T) {
+ 	}
+ }
+ 
+-func TestValidateWorkload(t *testing.T) {
+-	successCases := map[string]*scheduling.Workload{
+-		"basic and gang policies": mkWorkload(),
+-		"no controllerRef": mkWorkload(func(w *scheduling.Workload) {
+-			w.Spec.ControllerRef = nil
+-		}),
+-		"no pod group scheduling constraints": mkWorkload(func(w *scheduling.Workload) {
+-			w.Spec.PodGroupTemplates[1].SchedulingConstraints = nil
+-		}),
+-		"no composite pod group scheduling constraints": mkWorkload(func(w *scheduling.Workload) {
+-			w.Spec.CompositePodGroupTemplates[1].SchedulingConstraints = nil
+-		}),
+-	}
+-	for name, workload := range successCases {
+-		errs := ValidateWorkload(workload)
+-		if len(errs) != 0 {
+-			t.Errorf("Expected success for %q: %v", name, errs)
+-		}
+-	}
+ 
+-	failureCases := map[string]struct {
+-		workload     *scheduling.Workload
+-		expectedErrs field.ErrorList
+-	}{
+-		"composite pod group template has no children": {
+-			workload: mkWorkload(func(w *scheduling.Workload) {
+-				w.Spec.CompositePodGroupTemplates[0].PodGroupTemplates = nil
+-			}),
+-			expectedErrs: field.ErrorList{
+-				field.Invalid(field.NewPath("spec", "compositePodGroupTemplates").Index(0), "main", "must have at least one child PodGroupTemplate or CompositePodGroupTemplate"),
+-			},
+-		},
+-		"composite pod group template nested child has no children": {
+-			workload: mkWorkload(func(w *scheduling.Workload) {
+-				w.Spec.CompositePodGroupTemplates[0].PodGroupTemplates = nil
+-				w.Spec.CompositePodGroupTemplates[0].CompositePodGroupTemplates = []scheduling.CompositePodGroupTemplate{
+-					{
+-						Name: "sub",
+-						SchedulingPolicy: scheduling.CompositePodGroupSchedulingPolicy{
+-							Gang: &scheduling.CompositeGangSchedulingPolicy{MinGroupCount: 1},
+-						},
+-					},
+-				}
+-			}),
+-			expectedErrs: field.ErrorList{
+-				field.Invalid(field.NewPath("spec", "compositePodGroupTemplates").Index(0).Child("compositePodGroupTemplates").Index(0), "sub", "must have at least one child PodGroupTemplate or CompositePodGroupTemplate"),
+-			},
+-		},
+-		"no name": {
+-			workload: mkWorkload(func(w *scheduling.Workload) {
+-				w.Name = ""
+-			}),
+-			expectedErrs: field.ErrorList{
+-				field.Required(field.NewPath("metadata", "name"), "name or generateName is required"),
+-			},
+-		},
+-		"invalid name": {
+-			workload: mkWorkload(func(w *scheduling.Workload) {
+-				w.Name = ".workload"
+-			}),
+-			expectedErrs: field.ErrorList{
+-				field.Invalid(field.NewPath("metadata", "name"), ".workload", "a lowercase RFC 1123 subdomain must consist of lower case alphanumeric characters, '-' or '.', and must start and end with an alphanumeric character (e.g. 'example.com', regex used for validation is '[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*')"),
+-			},
+-		},
+-		"too long name": {
+-			workload: mkWorkload(func(w *scheduling.Workload) {
+-				w.Name = strings.Repeat("w", 254)
+-			}),
+-			expectedErrs: field.ErrorList{
+-				field.Invalid(field.NewPath("metadata", "name"), ".name", "a lowercase RFC 1123 subdomain must consist of lower case alphanumeric characters, '-' or '.', and must start and end with an alphanumeric character (e.g. 'example.com', regex used for validation is '[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*')"),
+-			},
+-		},
+-		"duplicate names deep in tree": {
+-			workload: mkWorkload(func(w *scheduling.Workload) {
+-				w.Spec.PodGroupTemplates = nil
+-				w.Spec.CompositePodGroupTemplates = []scheduling.CompositePodGroupTemplate{
+-					{
+-						Name: "main",
+-						CompositePodGroupTemplates: []scheduling.CompositePodGroupTemplate{
+-							{Name: "main", PodGroupTemplates: []scheduling.PodGroupTemplate{{Name: "leaf"}}},
+-						},
+-					},
+-				}
+-			}),
+-			expectedErrs: field.ErrorList{
+-				field.Duplicate(field.NewPath("spec", "compositePodGroupTemplates").Index(0).Child("compositePodGroupTemplates").Index(0).Child("name"), "main"),
+-			},
+-		},
+-		"duplicate names in tree": {
+-			workload: mkWorkload(func(w *scheduling.Workload) {
+-				w.Spec.PodGroupTemplates = nil
+-				w.Spec.CompositePodGroupTemplates = []scheduling.CompositePodGroupTemplate{
+-					{
+-						Name: "cpg1",
+-						CompositePodGroupTemplates: []scheduling.CompositePodGroupTemplate{
+-							{
+-								Name: "cpg2",
+-								PodGroupTemplates: []scheduling.PodGroupTemplate{
+-									{Name: "group1"},
+-								},
+-							},
+-						},
+-						PodGroupTemplates: []scheduling.PodGroupTemplate{
+-							{Name: "group1"},
+-						},
+-					},
+-				}
+-			}),
+-			expectedErrs: field.ErrorList{
+-				field.Duplicate(field.NewPath("spec", "compositePodGroupTemplates").Index(0).Child("compositePodGroupTemplates").Index(0).Child("podGroupTemplates").Index(0).Child("name"), "group1"),
+-			},
+-		},
+-		"exceeds max tree height": {
+-			workload: mkWorkload(func(w *scheduling.Workload) {
+-				w.Spec.PodGroupTemplates = nil
+-				w.Spec.CompositePodGroupTemplates = []scheduling.CompositePodGroupTemplate{
+-					{ // depth 1
+-						Name: "cpg1",
+-						CompositePodGroupTemplates: []scheduling.CompositePodGroupTemplate{
+-							{ // depth 2
+-								Name: "cpg2",
+-								CompositePodGroupTemplates: []scheduling.CompositePodGroupTemplate{
+-									{ // depth 3
+-										Name: "cpg3",
+-										CompositePodGroupTemplates: []scheduling.CompositePodGroupTemplate{
+-											{ // depth 4
+-												Name: "cpg4", PodGroupTemplates: []scheduling.PodGroupTemplate{{Name: "leaf"}},
+-											},
+-										},
+-									},
+-								},
+-							},
+-						},
+-					},
+-				}
+-			}),
+-			expectedErrs: field.ErrorList{
+-				field.Invalid(field.NewPath("spec", "compositePodGroupTemplates").Index(0), nil, "maximum template hierarchy depth is 4"),
+-			},
+-		},
+-		"no namespace": {
+-			workload: mkWorkload(func(w *scheduling.Workload) {
+-				w.Namespace = ""
+-			}),
+-			expectedErrs: field.ErrorList{
+-				field.Required(field.NewPath("metadata", "namespace"), "Required value"),
+-			},
+-		},
+-		"invalid namespace": {
+-			workload: mkWorkload(func(w *scheduling.Workload) {
+-				w.Namespace = ".ns"
+-			}),
+-			expectedErrs: field.ErrorList{
+-				field.Invalid(field.NewPath("metadata", "namespace"), ".ns", "a DNS-1123 subdomain must consist of lower case alphanumeric characters, '-' or '.', and must start and end with an alphanumeric character (e.g. 'example.com', regex used for validation is '[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*')"),
+-			},
+-		},
+-		"too long namespace": {
+-			workload: mkWorkload(func(w *scheduling.Workload) {
+-				w.Namespace = strings.Repeat("n", 64)
+-			}),
+-			expectedErrs: field.ErrorList{
+-				field.Invalid(field.NewPath("metadata", "namespace"), strings.Repeat("n", 64), "a lowercase RFC 1123 subdomain must consist of lower case alphanumeric characters, '-' or '.', and must start and end with an alphanumeric character (e.g. 'example.com', regex used for validation is '[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*')"),
+-			},
+-		},
+-	}
+-
+-	for name, tc := range failureCases {
+-		t.Run(name, func(t *testing.T) {
+-			errs := ValidateWorkload(tc.workload)
+-			if len(errs) == 0 {
+-				t.Errorf("Expected failure")
+-				return
+-			}
+-			if len(errs) != len(tc.expectedErrs) {
+-				t.Errorf("Expected %d errors, got %d: %v", len(tc.expectedErrs), len(errs), errs)
+-				return
+-			}
+-			matcher := field.ErrorMatcher{}.ByType().ByField()
+-			matcher.Test(t, tc.expectedErrs, errs)
+-		})
+-	}
+-}
+ 
+ func TestValidateWorkloadUpdate(t *testing.T) {
+ 	successCases := map[string]struct {

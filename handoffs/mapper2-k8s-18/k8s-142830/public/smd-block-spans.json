@@ -1,0 +1,317 @@
+{
+  "B1": {
+    "startLine": 209,
+    "endLine": 226,
+    "kind": "non-goals"
+  },
+  "C-backward-compat": {
+    "startLine": 250,
+    "endLine": 256,
+    "kind": "constraint"
+  },
+  "C-hierarchy-limits": {
+    "startLine": 290,
+    "endLine": 305,
+    "kind": "constraint"
+  },
+  "W-suboptimal-placement": {
+    "startLine": 311,
+    "endLine": 319,
+    "kind": "warning"
+  },
+  "W-decoupled-consistency": {
+    "startLine": 323,
+    "endLine": 333,
+    "kind": "warning"
+  },
+  "W-api-coverage-gaps": {
+    "startLine": 337,
+    "endLine": 345,
+    "kind": "warning"
+  },
+  "C-tree-structure": {
+    "startLine": 353,
+    "endLine": 366,
+    "kind": "constraint"
+  },
+  "R-workload-cpg-templates": {
+    "startLine": 438,
+    "endLine": 467,
+    "kind": "requirement"
+  },
+  "R-cpg-template-schema": {
+    "startLine": 471,
+    "endLine": 525,
+    "kind": "requirement"
+  },
+  "R-podgroup-spec-changes": {
+    "startLine": 530,
+    "endLine": 566,
+    "kind": "requirement"
+  },
+  "R-workload-reference-schema": {
+    "startLine": 572,
+    "endLine": 600,
+    "kind": "requirement"
+  },
+  "C-standalone-podgroup-flat-only": {
+    "startLine": 607,
+    "endLine": 613,
+    "kind": "constraint"
+  },
+  "R-cpg-api-resource": {
+    "startLine": 617,
+    "endLine": 648,
+    "kind": "requirement"
+  },
+  "R-cpg-spec-schema": {
+    "startLine": 654,
+    "endLine": 736,
+    "kind": "requirement"
+  },
+  "C-cpg-workloadref-required": {
+    "startLine": 743,
+    "endLine": 750,
+    "kind": "constraint"
+  },
+  "R-cpg-scheduling-policy": {
+    "startLine": 754,
+    "endLine": 796,
+    "kind": "requirement"
+  },
+  "R-cpg-scheduling-constraints": {
+    "startLine": 807,
+    "endLine": 828,
+    "kind": "requirement"
+  },
+  "C-topology-top-down": {
+    "startLine": 830,
+    "endLine": 833,
+    "kind": "constraint"
+  },
+  "R-cpg-disruption-mode": {
+    "startLine": 837,
+    "endLine": 863,
+    "kind": "requirement"
+  },
+  "C-disruption-mode-nesting": {
+    "startLine": 873,
+    "endLine": 894,
+    "kind": "constraint"
+  },
+  "C-single-priority-tree": {
+    "startLine": 896,
+    "endLine": 914,
+    "kind": "constraint"
+  },
+  "R-cpg-status-conditions": {
+    "startLine": 918,
+    "endLine": 951,
+    "kind": "requirement"
+  },
+  "R-cpg-gc-finalizers": {
+    "startLine": 976,
+    "endLine": 987,
+    "kind": "requirement"
+  },
+  "C-workload-static-validation": {
+    "startLine": 998,
+    "endLine": 1010,
+    "kind": "constraint"
+  },
+  "C-runtime-hierarchy-invariants": {
+    "startLine": 1014,
+    "endLine": 1038,
+    "kind": "constraint"
+  },
+  "D-beta-runtime-validation": {
+    "startLine": 1042,
+    "endLine": 1080,
+    "kind": "decision"
+  },
+  "C-cycle-guard-in-queue": {
+    "startLine": 1082,
+    "endLine": 1090,
+    "kind": "constraint"
+  },
+  "R-polymorphic-podgroupinfo": {
+    "startLine": 1104,
+    "endLine": 1109,
+    "kind": "requirement"
+  },
+  "C-root-only-queue-invariant": {
+    "startLine": 1111,
+    "endLine": 1132,
+    "kind": "constraint"
+  },
+  "D-pod-level-preenqueue": {
+    "startLine": 1133,
+    "endLine": 1144,
+    "kind": "decision"
+  },
+  "R-placement-feasible-statuses": {
+    "startLine": 1146,
+    "endLine": 1185,
+    "kind": "requirement"
+  },
+  "R-gang-preenqueue": {
+    "startLine": 1189,
+    "endLine": 1199,
+    "kind": "requirement"
+  },
+  "R-gang-placement-feasible-logic": {
+    "startLine": 1201,
+    "endLine": 1246,
+    "kind": "requirement"
+  },
+  "R-gang-events-to-register": {
+    "startLine": 1249,
+    "endLine": 1260,
+    "kind": "requirement"
+  },
+  "R-recursive-scheduling-cycle": {
+    "startLine": 1263,
+    "endLine": 1296,
+    "kind": "requirement"
+  },
+  "D-no-backtracking-gang": {
+    "startLine": 1299,
+    "endLine": 1312,
+    "kind": "decision"
+  },
+  "C-revert-fn-lifo-accumulation": {
+    "startLine": 1316,
+    "endLine": 1337,
+    "kind": "constraint"
+  },
+  "R-child-group-ordering": {
+    "startLine": 1341,
+    "endLine": 1348,
+    "kind": "requirement"
+  },
+  "C-preemption-triggering-rules": {
+    "startLine": 1351,
+    "endLine": 1393,
+    "kind": "constraint"
+  },
+  "D-retain-alpha-preemption-triggering": {
+    "startLine": 1396,
+    "endLine": 1424,
+    "kind": "decision"
+  },
+  "R-presimulation-inadmissible-skip": {
+    "startLine": 1427,
+    "endLine": 1463,
+    "kind": "requirement"
+  },
+  "D-retain-greedy-evaluation": {
+    "startLine": 1467,
+    "endLine": 1492,
+    "kind": "decision"
+  },
+  "R-scheduled-hierarchy-new-pods": {
+    "startLine": 1495,
+    "endLine": 1508,
+    "kind": "requirement"
+  },
+  "W-suboptimal-heuristic-placement": {
+    "startLine": 1512,
+    "endLine": 1535,
+    "kind": "warning"
+  },
+  "R-hierarchical-status-propagation": {
+    "startLine": 1550,
+    "endLine": 1559,
+    "kind": "requirement"
+  },
+  "R-preemption-collective-victims": {
+    "startLine": 1594,
+    "endLine": 1610,
+    "kind": "requirement"
+  },
+  "R-multilevel-tas-algorithm": {
+    "startLine": 1625,
+    "endLine": 1667,
+    "kind": "requirement"
+  },
+  "D-no-backtracking-tas": {
+    "startLine": 1671,
+    "endLine": 1687,
+    "kind": "decision"
+  },
+  "D-tas-preemption-decoupled": {
+    "startLine": 1790,
+    "endLine": 1814,
+    "kind": "decision"
+  },
+  "R-beta-graduation-criteria": {
+    "startLine": 1913,
+    "endLine": 1938,
+    "kind": "requirement"
+  },
+  "C-upgrade-downgrade-sequence": {
+    "startLine": 1948,
+    "endLine": 1970,
+    "kind": "constraint"
+  },
+  "C-version-skew-and-bound-pods": {
+    "startLine": 1974,
+    "endLine": 2018,
+    "kind": "constraint"
+  },
+  "C-feature-gate-dependencies": {
+    "startLine": 2030,
+    "endLine": 2043,
+    "kind": "constraint"
+  },
+  "C-no-default-behavior-change": {
+    "startLine": 2047,
+    "endLine": 2050,
+    "kind": "constraint"
+  },
+  "C-feature-gate-rollback": {
+    "startLine": 2054,
+    "endLine": 2060,
+    "kind": "constraint"
+  },
+  "W-reenable-topology-violation": {
+    "startLine": 2064,
+    "endLine": 2083,
+    "kind": "warning"
+  },
+  "W-rollout-fallback-impact": {
+    "startLine": 2101,
+    "endLine": 2113,
+    "kind": "warning"
+  },
+  "R-rollback-metrics": {
+    "startLine": 2118,
+    "endLine": 2131,
+    "kind": "requirement"
+  },
+  "C-non-regression-slos": {
+    "startLine": 2213,
+    "endLine": 2226,
+    "kind": "constraint"
+  },
+  "R-cpg-metric-labels": {
+    "startLine": 2243,
+    "endLine": 2262,
+    "kind": "requirement"
+  },
+  "C-apiserver-unavailability-backoff": {
+    "startLine": 2370,
+    "endLine": 2373,
+    "kind": "constraint"
+  },
+  "W-troubleshooting-failure-modes": {
+    "startLine": 2390,
+    "endLine": 2444,
+    "kind": "warning"
+  },
+  "D-no-workload-exists-admission": {
+    "startLine": 2562,
+    "endLine": 2576,
+    "kind": "decision"
+  }
+}

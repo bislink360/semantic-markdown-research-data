@@ -1,0 +1,70 @@
+{
+  "caseId": "k8s-143364",
+  "familyId": "KEP-5972",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 143364,
+    "url": "https://github.com/kubernetes/kubernetes/pull/143364",
+    "title": "Add kube-apiserver --disable-pod-subresources flag",
+    "author": "tallclair",
+    "createdAt": "2026-10-24T03:58:24Z",
+    "mergedAt": "2026-11-12T16:31:56Z",
+    "baseCommit": "54e25c20fa011565ba9ef2fdf88dec144a9caa9d",
+    "resultCommit": "d8406b38755b388601b7c105028133a26f24df74",
+    "headCommit": "a6bf50cd6cbfeb58088b2cf539088876db63bd2e",
+    "kind": "merge",
+    "changedFiles": 10,
+    "coreLines": 114
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-node/5972-dynamic-containers/README.md",
+    "kind": "md",
+    "pinnedCommit": "ea3e81a0d41dd3df7dae584ea584c31de56cd3cb",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/ea3e81a0d41dd3df7dae584ea584c31de56cd3cb/keps/sig-node/5972-dynamic-containers/README.md",
+    "sha256": "130fd9e2eb79b444161b7d65be7dee2138d39b6ff31bb28d20c59624a62d69a3",
+    "words": 5545,
+    "substantiveSections": 34,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "prow-commands",
+    "independentReviewers": [
+      "deads2k"
+    ],
+    "latestApprovalAt": "2026-11-12T15:40:52.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": null,
+    "status": "pending"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.27-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './cmd/kube-apiserver/app/options' './pkg/registry/core/rest'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

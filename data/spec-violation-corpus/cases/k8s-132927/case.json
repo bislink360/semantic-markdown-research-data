@@ -1,0 +1,70 @@
+{
+  "caseId": "k8s-132927",
+  "familyId": "KEP-5055",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 132927,
+    "url": "https://github.com/kubernetes/kubernetes/pull/132927",
+    "title": "DRA API: implement ResourceClaim strategy for DRADeviceTaints",
+    "author": "pohly",
+    "createdAt": "2025-07-14T13:12:08Z",
+    "mergedAt": "2025-10-21T12:54:41Z",
+    "baseCommit": "7d353c524988a1321ce63bc2e9bea90728b65105",
+    "resultCommit": "3eeb838aba6d5b311dcfb82f79bd55adfbd45f99",
+    "headCommit": "da80b554a7bd4ca5aee1ccfd9f654a93429cacf6",
+    "kind": "merge",
+    "changedFiles": 5,
+    "coreLines": 440
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-scheduling/5055-dra-device-taints-and-tolerations/README.md",
+    "kind": "md",
+    "pinnedCommit": "63d4f6f2aa0e2eb0b83067b067c4949643b1b24c",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": true,
+    "url": "https://github.com/kubernetes/enhancements/blob/63d4f6f2aa0e2eb0b83067b067c4949643b1b24c/keps/sig-scheduling/5055-dra-device-taints-and-tolerations/README.md",
+    "sha256": "422e6cbfdf45c2c0698ee15c9275c5d9b04423c988c91112411bffda15fb46d6",
+    "words": 3820,
+    "substantiveSections": 14,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "prow-commands",
+    "independentReviewers": [
+      "liggitt"
+    ],
+    "latestApprovalAt": "2025-10-21T12:34:55.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "bundle-with-notices",
+    "humanDecisionBy": "@roshanmadhushanka",
+    "status": "cleared"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.25-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './pkg/registry/resource/resourceclaim' './pkg/registry/resource/resourceclaimtemplate'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

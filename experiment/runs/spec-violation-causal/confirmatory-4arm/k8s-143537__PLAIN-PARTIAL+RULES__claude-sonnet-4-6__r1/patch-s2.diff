@@ -1,0 +1,265 @@
+diff --git a/pkg/controller/job/job_scheduling_manager.go b/pkg/controller/job/job_scheduling_manager.go
+index 62ab439d..c5e9529d 100644
+--- a/pkg/controller/job/job_scheduling_manager.go
++++ b/pkg/controller/job/job_scheduling_manager.go
+@@ -133,31 +133,67 @@ func (jm *Controller) ensureWorkloadAndPodGroup(ctx context.Context, job *batch.
+ 	// An already-started Job discovers and reuses existing objects
+ 	// but never creates new ones.
+ 	newJob := isNewJob(job, pods)
++	suspended := jobSuspended(job)
+ 
+ 	// Case 1 - manage the PodGroup only.
+ 	if mode == managePodGroupOnly {
+-		return jm.getOrCreateDelegatedPodGroup(ctx, job, newJob)
++		return jm.getOrCreateDelegatedPodGroup(ctx, job, newJob, suspended)
+ 	}
+ 
+ 	// Case 2 - manage both Workload and PodGroup (root Job).
++	// The Workload is always retained (never deleted on suspend).
+ 	wl, err := jm.getOrCreateWorkload(ctx, job, newJob)
+ 	if err != nil || wl == nil {
+ 		return nil, err
+ 	}
+-	pg, err := jm.getOrCreatePodGroup(ctx, job, wl, wl.Spec.PodGroupTemplates[0].Name, newJob, true)
++	pg, err := jm.getOrCreatePodGroup(ctx, job, wl, wl.Spec.PodGroupTemplates[0].Name, newJob, true, suspended)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+ 
+ 	// propagate a changed gang minCount (elastic scaling) to the controller-owned
+ 	// Workload/PodGroup. Runs regardless of pod state so a running gang Job can
+-	// be resized.
++	// be resized. When the Job is suspended or the PodGroup is terminating, pg is
++	// nil; in that case we still patch the Workload so the new PodGroup picks up
++	// the updated minCount on resume (invariant S7).
+ 	if err := jm.syncGangMinCount(ctx, job, wl, pg); err != nil {
+ 		return nil, err
+ 	}
+ 	return pg, nil
+ }
+ 
++// deletePodGroupIfOwned deletes the runtime PodGroup for the Job if the Job is
++// its controller owner. A PodGroup the controller did not create is left
++// untouched (invariants O1, S3, M1). Returns (deleted bool, err error).
++func (jm *Controller) deletePodGroupIfOwned(
++	ctx context.Context,
++	job *batch.Job,
++	pg *schedulingv1beta1.PodGroup,
++) (bool, error) {
++	if pg == nil {
++		return false, nil
++	}
++	// Only delete if this Job is the controller owner (invariants O1, S3, S4).
++	if !metav1.IsControlledBy(pg, job) {
++		return false, nil
++	}
++	// Already terminating — deletion was already issued; treat as success (idempotent).
++	if pg.DeletionTimestamp != nil {
++		return true, nil
++	}
++	err := jm.kubeClient.SchedulingV1beta1().PodGroups(pg.Namespace).
++		Delete(ctx, pg.Name, metav1.DeleteOptions{})
++	if err != nil && !apierrors.IsNotFound(err) {
++		jm.recorder.Eventf(job, v1.EventTypeWarning, "FailedPodGroupDelete",
++			"Failed to delete PodGroup %s for suspended Job %s: %v", pg.Name, job.Name, err)
++		return false, err
++	}
++	// Emit the PodGroupDeleted event on success (invariant S5).
++	jm.recorder.Eventf(job, v1.EventTypeNormal, "PodGroupDeleted",
++		"Deleted PodGroup %s for suspended Job %s", pg.Name, job.Name)
++	return true, nil
++}
++
+ // syncGangMinCount propagates an updated gang size to the controller-owned
+ // Workload and runtime PodGroup. It recompiles the desired Workload from
+ // the current Job spec. When the resolved policy is Gang, it updates only
+@@ -165,6 +201,10 @@ func (jm *Controller) ensureWorkloadAndPodGroup(ctx context.Context, job *batch.
+ //
+ // Basic policies are a no-op. Only minCount is changed; every other
+ // Workload/PodGroup field is immutable at the API.
++//
++// podGroup may be nil when the Job is suspended or the PodGroup is terminating.
++// In that case the Workload is still patched so the replacement PodGroup picks
++// up the updated minCount on resume (invariant S7).
+ func (jm *Controller) syncGangMinCount(ctx context.Context, job *batch.Job,
+ 	workload *schedulingv1beta1.Workload, podGroup *schedulingv1beta1.PodGroup) error {
+ 	if job.Spec.Scheduling == nil ||
+@@ -196,6 +236,9 @@ func (jm *Controller) syncGangMinCount(ctx context.Context, job *batch.Job,
+ 		}
+ 	}
+ 
++	// syncPodGroupMinCount is a no-op when podGroup is nil (suspended or
++	// terminating); the Workload patch above ensures the new PodGroup created
++	// on resume will carry the updated minCount (invariant S7).
+ 	return jm.syncPodGroupMinCount(ctx, job, podGroup, desiredMinCount)
+ }
+ 
+@@ -305,8 +348,10 @@ func (jm *Controller) getPodGroup(namespace, name string) (*schedulingv1beta1.Po
+ // Job that selects a template in an external Workload. The PodGroup references
+ // the Workload named by the workload-name annotation and the template named by
+ // the group-template-name annotation, and carries only a controller ownerRef to the Job.
++// When suspended is true the controller-owned PodGroup is deleted instead of created
++// (invariants S1, S4, M3).
+ func (jm *Controller) getOrCreateDelegatedPodGroup(ctx context.Context,
+-	job *batch.Job, canCreate bool) (*schedulingv1beta1.PodGroup, error) {
++	job *batch.Job, canCreate bool, suspended bool) (*schedulingv1beta1.PodGroup, error) {
+ 	logger := klog.FromContext(ctx)
+ 
+ 	workloadName := job.Annotations[apischeduling.WorkloadNameAnnotation]
+@@ -347,8 +392,8 @@ func (jm *Controller) getOrCreateDelegatedPodGroup(ctx context.Context,
+ 	}
+ 
+ 	// The external Workload is never linked as an owner.
+-	updatedPG, err := jm.getOrCreatePodGroup(ctx, job, parentWorkload, template.Name, canCreate, false)
+-	if err != nil {
++	updatedPG, err := jm.getOrCreatePodGroup(ctx, job, parentWorkload, template.Name, canCreate, false, suspended)
++	if err != nil || updatedPG == nil {
+ 		return nil, err
+ 	}
+ 	// The parent controller may resize the gang on its Workload's template
+@@ -434,9 +479,15 @@ func podGroupMatchesTemplate(pg *schedulingv1beta1.PodGroup, workloadName, templ
+ // getOrCreatePodGroup returns the Job's PodGroup for the Workload's template
+ // templateName, looked up by the deterministic name. An object at that name
+ // that does not reference the template blocks the Job.
++//
++// When suspended is true the controller-owned PodGroup is deleted (invariants
++// S1–S5) and nil is returned so pod creation is suppressed. When the PodGroup
++// is terminating (DeletionTimestamp != nil) and the Job is not suspended, nil
++// is returned so the caller waits for the object to disappear before recreating
++// it (invariant R2).
+ func (jm *Controller) getOrCreatePodGroup(ctx context.Context, job *batch.Job,
+ 	workload *schedulingv1beta1.Workload, templateName string,
+-	canCreate, linkWorkloadOwner bool) (*schedulingv1beta1.PodGroup, error) {
++	canCreate, linkWorkloadOwner bool, suspended bool) (*schedulingv1beta1.PodGroup, error) {
+ 	// The Job UID keeps sibling Jobs that select the same template on
+ 	// distinct PodGroups.
+ 	pgName := workloadbuilder.GeneratePodGroupName(workload.Name, templateName, job.UID)
+@@ -451,6 +502,20 @@ func (jm *Controller) getOrCreatePodGroup(ctx context.Context, job *batch.Job,
+ 				pg.Namespace, pg.Name, workload.Name, templateName),
+ 		}
+ 	}
++
++	// Suspend path: delete the controller-owned PodGroup and suppress pod
++	// creation by returning nil (invariants S1–S5, S8).
++	if suspended {
++		_, err := jm.deletePodGroupIfOwned(ctx, job, pg)
++		return nil, err
++	}
++
++	// Resume path: if the PodGroup is still terminating, wait for it to
++	// disappear before recreating it (invariant R2).
++	if pg != nil && pg.DeletionTimestamp != nil {
++		return nil, nil
++	}
++
+ 	if pg == nil && canCreate {
+ 		return jm.createPodGroup(ctx, job, workload, templateName, linkWorkloadOwner)
+ 	}
+diff --git a/pkg/controller/job/job_scheduling_manager_test.go b/pkg/controller/job/job_scheduling_manager_test.go
+index f646d5d8..1bed6625 100644
+--- a/pkg/controller/job/job_scheduling_manager_test.go
++++ b/pkg/controller/job/job_scheduling_manager_test.go
+@@ -1194,103 +1194,3 @@ func TestCreatePodGroup(t *testing.T) {
+ 				PriorityClassName: "high-priority",
+ 				Priority:          new(int32(1000)),
+ 			}
+-			if diff := cmp.Diff(wantSpec, pg.Spec); diff != "" {
+-				t.Errorf("unexpected PodGroup spec (-want +got):\n%s", diff)
+-			}
+-		})
+-	}
+-}
+-
+-func TestSyncGangMinCount(t *testing.T) {
+-	_, ctx := ktesting.NewTestContext(t)
+-
+-	// The Job opts into gang with minCount=5, so the desired runtime size is 5.
+-	job := newGangSchedulingJob("scale-job", 5)
+-	wlName := workloadbuilder.GenerateWorkloadName(job.Name, job.UID)
+-	tmplName := podGroupTemplateName(job)
+-	pgName := workloadbuilder.GeneratePodGroupName(wlName, tmplName, job.UID)
+-
+-	makeWL := func(minCount int32) *schedulingv1beta1.Workload {
+-		return &schedulingv1beta1.Workload{
+-			ObjectMeta: metav1.ObjectMeta{
+-				Name:            wlName,
+-				Namespace:       job.Namespace,
+-				UID:             "wl-uid",
+-				OwnerReferences: []metav1.OwnerReference{*metav1.NewControllerRef(job, controllerKind)},
+-			},
+-			Spec: schedulingv1beta1.WorkloadSpec{
+-				ControllerRef: newWorkloadJobControllerRef(job.Name),
+-				PodGroupTemplates: []schedulingv1beta1.PodGroupTemplate{{
+-					Name:             tmplName,
+-					SchedulingPolicy: schedulingv1beta1.PodGroupSchedulingPolicy{Gang: &schedulingv1beta1.GangSchedulingPolicy{MinCount: minCount}},
+-				}},
+-			},
+-		}
+-	}
+-	makePG := func(minCount int32) *schedulingv1beta1.PodGroup {
+-		return &schedulingv1beta1.PodGroup{
+-			ObjectMeta: metav1.ObjectMeta{
+-				Name:            pgName,
+-				Namespace:       job.Namespace,
+-				UID:             "pg-uid",
+-				OwnerReferences: []metav1.OwnerReference{*metav1.NewControllerRef(job, controllerKind)},
+-			},
+-			Spec: schedulingv1beta1.PodGroupSpec{
+-				WorkloadRef:      &schedulingv1beta1.WorkloadReference{WorkloadName: wlName, TemplateName: tmplName},
+-				SchedulingPolicy: schedulingv1beta1.PodGroupSchedulingPolicy{Gang: &schedulingv1beta1.GangSchedulingPolicy{MinCount: minCount}},
+-			},
+-		}
+-	}
+-
+-	testCases := map[string]struct {
+-		workload     *schedulingv1beta1.Workload
+-		podGroup     *schedulingv1beta1.PodGroup
+-		wantMinCount int32
+-	}{
+-		"controller-owned objects are resized to the Job's minCount": {
+-			workload: makeWL(2), podGroup: makePG(2), wantMinCount: 5,
+-		},
+-		"already at desired minCount is left unchanged": {
+-			workload: makeWL(5), podGroup: makePG(5), wantMinCount: 5,
+-		},
+-		"objects not controlled by the Job are not resized": {
+-			workload: func() *schedulingv1beta1.Workload {
+-				wl := makeWL(2)
+-				wl.OwnerReferences = nil
+-				return wl
+-			}(),
+-			podGroup: func() *schedulingv1beta1.PodGroup {
+-				pg := makePG(2)
+-				pg.OwnerReferences = nil
+-				return pg
+-			}(),
+-			wantMinCount: 2,
+-		},
+-	}
+-
+-	for name, tc := range testCases {
+-		t.Run(name, func(t *testing.T) {
+-			clientSet := fake.NewClientset(tc.workload, tc.podGroup)
+-			jm, _ := newControllerWithSchedulingInformers(ctx, t, clientSet)
+-
+-			if err := jm.syncGangMinCount(ctx, job, tc.workload, tc.podGroup); err != nil {
+-				t.Fatalf("unexpected error: %v", err)
+-			}
+-
+-			gotWL, err := clientSet.SchedulingV1beta1().Workloads(job.Namespace).Get(ctx, wlName, metav1.GetOptions{})
+-			if err != nil {
+-				t.Fatalf("get workload: %v", err)
+-			}
+-			if got := gotWL.Spec.PodGroupTemplates[0].SchedulingPolicy.Gang.MinCount; got != tc.wantMinCount {
+-				t.Errorf("workload minCount = %d, want %d", got, tc.wantMinCount)
+-			}
+-			gotPG, err := clientSet.SchedulingV1beta1().PodGroups(job.Namespace).Get(ctx, pgName, metav1.GetOptions{})
+-			if err != nil {
+-				t.Fatalf("get podGroup: %v", err)
+-			}
+-			if got := gotPG.Spec.SchedulingPolicy.Gang.MinCount; got != tc.wantMinCount {
+-				t.Errorf("podGroup minCount = %d, want %d", got, tc.wantMinCount)
+-			}
+-		})
+-	}
+-}

@@ -1,0 +1,70 @@
+{
+  "caseId": "k8s-135629",
+  "familyId": "KEP-1710",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 135629,
+    "url": "https://github.com/kubernetes/kubernetes/pull/135629",
+    "title": "selinux: Fix the controller to ignore finished pods",
+    "author": "jsafrane",
+    "createdAt": "2025-12-05T16:23:13Z",
+    "mergedAt": "2025-12-19T19:52:34Z",
+    "baseCommit": "791c9de9303f53af5139e335c47e626a731fdd83",
+    "resultCommit": "7d0b8f979c92253bbc3aade4b3f6c9161e3a839f",
+    "headCommit": "80d0b0f8cc3a9af83bc5c948ec1e7e5f44bd553d",
+    "kind": "merge",
+    "changedFiles": 5,
+    "coreLines": 67
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-storage/1710-selinux-relabeling/README.md",
+    "kind": "md",
+    "pinnedCommit": "6c67c31ebeaf71083e22d7e5a8a66bc6587085df",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/6c67c31ebeaf71083e22d7e5a8a66bc6587085df/keps/sig-storage/1710-selinux-relabeling/README.md",
+    "sha256": "bac6fa4466b6b486c029360780b9caf6142fb4c2c9c03625c1924b14934ed2f2",
+    "words": 11979,
+    "substantiveSections": 45,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "prow-commands",
+    "independentReviewers": [
+      "gnufied"
+    ],
+    "latestApprovalAt": "2025-12-19T19:00:07.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": null,
+    "status": "pending"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.25-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './pkg/controller/volume/selinuxwarning'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

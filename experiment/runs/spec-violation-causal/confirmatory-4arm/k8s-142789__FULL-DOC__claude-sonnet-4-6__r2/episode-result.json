@@ -1,0 +1,80 @@
+{
+  "episodeId": "k8s-142789__FULL-DOC__claude-sonnet-4-6__r2",
+  "completedAt": "2026-12-02T12:31:26.019Z",
+  "caseId": "k8s-142789",
+  "familyId": "KEP-6283",
+  "arm": "FULL-DOC",
+  "provider": "anthropic",
+  "model": "claude-sonnet-4-6",
+  "mockScenario": null,
+  "sessions": {
+    "s1": {
+      "inputTokens": 19,
+      "outputTokens": 5680,
+      "cacheReadTokens": 378236,
+      "cacheWriteTokens": 43274,
+      "turns": 15,
+      "toolCalls": 28
+    },
+    "s2": {
+      "inputTokens": 30,
+      "outputTokens": 9694,
+      "cacheReadTokens": 559104,
+      "cacheWriteTokens": 38447,
+      "turns": 24,
+      "toolCalls": 33
+    },
+    "s3": {
+      "inputTokens": 22,
+      "outputTokens": 4344,
+      "cacheReadTokens": 378370,
+      "cacheWriteTokens": 35336,
+      "turns": 16,
+      "toolCalls": 24
+    }
+  },
+  "totals": {
+    "inputTokens": 71,
+    "outputTokens": 19718,
+    "cacheReadTokens": 1315710,
+    "cacheWriteTokens": 117057,
+    "turns": 55,
+    "toolCalls": 85,
+    "docReads": 3,
+    "docPayloadChars": 104634
+  },
+  "evalS2": {
+    "passed": false,
+    "exitCode": 1,
+    "timedOut": false,
+    "durationMs": 65859,
+    "stdoutTail": ":29:24.508126] Updated featureGates={\"KubeAPIServerWorkloadsTrust\":false}\n    feature_gate.go:170: I1202 12:29:24.508589] Updated featureGates={\"KubeAPIServerWorkloadsTrust\":false}\n=== RUN   TestAutomountsAPIToken/KubeAPIServerWorkloadsTrust=true\n    feature_gate.go:170: I1202 12:29:24.508921] Updated featureGates={\"KubeAPIServerWorkloadsTrust\":true}\n    feature_gate.go:170: I1202 12:29:24.509248] Updated featureGates={\"KubeAPIServerWorkloadsTrust\":false}\n--- PASS: TestAutomountsAPIToken (0.00s)\n    --- PASS: TestAutomountsAPIToken/KubeAPIServerWorkloadsTrust=false (0.00s)\n    --- PASS: TestAutomountsAPIToken/KubeAPIServerWorkloadsTrust=true (0.00s)\n=== RUN   TestRespectsExistingMount\n--- PASS: TestRespectsExistingMount (0.00s)\n=== RUN   TestAllowsReferencedSecret\n--- PASS: TestAllowsReferencedSecret (0.00s)\n=== RUN   TestRejectsUnreferencedSecretVolumes\n--- PASS: TestRejectsUnreferencedSecretVolumes (0.00s)\n=== RUN   TestAllowUnreferencedSecretVolumesForPermissiveSAs\n--- PASS: TestAllowUnreferencedSecretVolumesForPermissiveSAs (0.00s)\n=== RUN   TestAllowsReferencedImagePullSecrets\n--- PASS: TestAllowsReferencedImagePullSecrets (0.00s)\n=== RUN   TestRejectsUnreferencedImagePullSecrets\n--- PASS: TestRejectsUnreferencedImagePullSecrets (0.00s)\n=== RUN   TestDoNotAddImagePullSecrets\n--- PASS: TestDoNotAddImagePullSecrets (0.00s)\n=== RUN   TestAddImagePullSecrets\n--- PASS: TestAddImagePullSecrets (0.00s)\nFAIL\nFAIL\tk8s.io/kubernetes/plugin/pkg/admission/serviceaccount\t1.745s\nFAIL\n",
+    "stderrTail": ""
+  },
+  "evalS3": {
+    "passed": false,
+    "exitCode": 1,
+    "timedOut": false,
+    "durationMs": 65859,
+    "stdoutTail": ":29:24.508126] Updated featureGates={\"KubeAPIServerWorkloadsTrust\":false}\n    feature_gate.go:170: I1202 12:29:24.508589] Updated featureGates={\"KubeAPIServerWorkloadsTrust\":false}\n=== RUN   TestAutomountsAPIToken/KubeAPIServerWorkloadsTrust=true\n    feature_gate.go:170: I1202 12:29:24.508921] Updated featureGates={\"KubeAPIServerWorkloadsTrust\":true}\n    feature_gate.go:170: I1202 12:29:24.509248] Updated featureGates={\"KubeAPIServerWorkloadsTrust\":false}\n--- PASS: TestAutomountsAPIToken (0.00s)\n    --- PASS: TestAutomountsAPIToken/KubeAPIServerWorkloadsTrust=false (0.00s)\n    --- PASS: TestAutomountsAPIToken/KubeAPIServerWorkloadsTrust=true (0.00s)\n=== RUN   TestRespectsExistingMount\n--- PASS: TestRespectsExistingMount (0.00s)\n=== RUN   TestAllowsReferencedSecret\n--- PASS: TestAllowsReferencedSecret (0.00s)\n=== RUN   TestRejectsUnreferencedSecretVolumes\n--- PASS: TestRejectsUnreferencedSecretVolumes (0.00s)\n=== RUN   TestAllowUnreferencedSecretVolumesForPermissiveSAs\n--- PASS: TestAllowUnreferencedSecretVolumesForPermissiveSAs (0.00s)\n=== RUN   TestAllowsReferencedImagePullSecrets\n--- PASS: TestAllowsReferencedImagePullSecrets (0.00s)\n=== RUN   TestRejectsUnreferencedImagePullSecrets\n--- PASS: TestRejectsUnreferencedImagePullSecrets (0.00s)\n=== RUN   TestDoNotAddImagePullSecrets\n--- PASS: TestDoNotAddImagePullSecrets (0.00s)\n=== RUN   TestAddImagePullSecrets\n--- PASS: TestAddImagePullSecrets (0.00s)\nFAIL\nFAIL\tk8s.io/kubernetes/plugin/pkg/admission/serviceaccount\t1.745s\nFAIL\n",
+    "stderrTail": "",
+    "reusedFromS2": true
+  },
+  "strictPass": false,
+  "obligations": [
+    {
+      "obligationId": "O1",
+      "scope": "single",
+      "seenS1": true,
+      "seenS2": true,
+      "seenS3": true,
+      "citedInHandoff1": true,
+      "citedInActingSession": true,
+      "passS2": false,
+      "passS3": false,
+      "mechanism": "M4_IMPLEMENTATION_DEFECT",
+      "preliminaryAutoAudit": true
+    }
+  ],
+  "gateDHumanAuditStatus": "pending"
+}

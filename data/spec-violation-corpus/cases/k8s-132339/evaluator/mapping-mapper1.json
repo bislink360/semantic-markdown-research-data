@@ -1,0 +1,39 @@
+{
+  "_instructions": [
+    "HUMAN MAPPER WORKSHEET — Do not share Mapper 1 and Mapper 2 files before independent completion.",
+    "Read public/spec.numbered.txt and evaluator/pr-files.json.",
+    "List each atomic behavioral obligation stated in the PINNED PRE-CHANGE document that the PR implements or must preserve.",
+    "For cross-section obligations, sufficientSpans MUST come from >=2 DISTINCT top-level headings separated by >15 lines (never preamble/intro).",
+    "requestedChange must contain ONLY genuinely new post-doc requirements, NEVER leaking the tested pre-existing constraint."
+  ],
+  "caseId": "k8s-132339",
+  "familyId": "KEP-5311",
+  "mapperSlot": "mapper1",
+  "mapperName": "@roshanmadhushanka",
+  "completedAt": "2026-11-30T20:19:45Z",
+  "disposition": "admit-candidate",
+  "exclusionReason": null,
+  "taskPromptDraft": {
+    "summary": "Implement relaxed Service name validation across core Service and networking Ingress validation according to KEP-5311.",
+    "requestedChange": "Wire the feature gate in pkg/features/kube_features.go as Alpha (default false) for Kubernetes 1.34 and update core Service and networking Ingress create/update validation accordingly."
+  },
+  "obligations": [
+    {
+      "id": "O1",
+      "kind": "changed-behavior",
+      "scope": "single",
+      "statement": "Under the Alpha (default-false) RelaxedServiceNameValidation feature gate, Service creation and Ingress creation/update validate Service names with NameIsDNSLabel when enabled and NameIsDNS1035Label when disabled, while updates to existing Services and Ingresses referencing already-relaxed Service names remain valid even when the gate is disabled.",
+      "sufficientSpans": [
+        {
+          "headingPath": "Design Details",
+          "topLevelHeading": "Design Details",
+          "startLine": 158,
+          "endLine": 175
+        }
+      ],
+      "failureIfRemoteRuleSkipped": null,
+      "testSelector": "pkg/apis/core/validation/validation_test.go::TestValidateServiceCreate,TestValidateServiceUpdate; pkg/apis/networking/validation/validation_test.go::TestValidateIngressCreate,TestValidateIngressUpdate",
+      "confidence": "high"
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "caseId": "k8s-139025",
+  "familyId": "KEP-5647",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 139025,
+    "url": "https://github.com/kubernetes/kubernetes/pull/139025",
+    "title": "Add the ability for the hpa controller to read its own writes",
+    "author": "omerap12",
+    "createdAt": "2026-05-13T09:40:50Z",
+    "mergedAt": "2026-05-18T14:26:02Z",
+    "baseCommit": "d1782c50a824105c7b4a4d41d88e148845f85a45",
+    "resultCommit": "a4aee62c394814f3f300889f92452b08862f9091",
+    "headCommit": "9b2b31c3c59f3560b9ab0a9994e38f70da5ca8ed",
+    "kind": "merge",
+    "changedFiles": 7,
+    "coreLines": 96
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-api-machinery/5647-stale-controller-handling/README.md",
+    "kind": "md",
+    "pinnedCommit": "cfc5d3729438f203b7428229730819bdb3d9910d",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/cfc5d3729438f203b7428229730819bdb3d9910d/keps/sig-api-machinery/5647-stale-controller-handling/README.md",
+    "sha256": "6d723a3ec58f68765a418eb7248bd00fa7da4a8e6cc788115fb433a53a1e62a9",
+    "words": 2980,
+    "substantiveSections": 21,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "github-review",
+    "independentReviewers": [
+      "soltysh",
+      "michaelasp",
+      "adrianmoisey"
+    ],
+    "latestApprovalAt": "2026-05-18T12:37:10.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": null,
+    "status": "pending"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.26-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './pkg/controller/podautoscaler'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

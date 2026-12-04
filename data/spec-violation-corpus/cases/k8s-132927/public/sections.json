@@ -1,0 +1,379 @@
+{
+  "caseId": "k8s-132927",
+  "sourceLines": 938,
+  "words": 3820,
+  "substantiveSections": 14,
+  "topLevelSections": 9,
+  "sections": [
+    {
+      "title": "(preamble)",
+      "level": 1,
+      "topLevelHeading": "(preamble)",
+      "headingPath": "(preamble)",
+      "startLine": 1,
+      "endLine": 101,
+      "bodyLines": 39,
+      "words": 129
+    },
+    {
+      "title": "Release Signoff Checklist",
+      "level": 2,
+      "topLevelHeading": "Release Signoff Checklist",
+      "headingPath": "Release Signoff Checklist",
+      "startLine": 102,
+      "endLine": 143,
+      "bodyLines": 19,
+      "words": 198
+    },
+    {
+      "title": "Summary",
+      "level": 2,
+      "topLevelHeading": "Summary",
+      "headingPath": "Summary",
+      "startLine": 144,
+      "endLine": 158,
+      "bodyLines": 10,
+      "words": 108
+    },
+    {
+      "title": "Motivation",
+      "level": 2,
+      "topLevelHeading": "Motivation",
+      "headingPath": "Motivation",
+      "startLine": 159,
+      "endLine": 160,
+      "bodyLines": 0,
+      "words": 0
+    },
+    {
+      "title": "Goals",
+      "level": 3,
+      "topLevelHeading": "Motivation",
+      "headingPath": "Motivation > Goals",
+      "startLine": 161,
+      "endLine": 169,
+      "bodyLines": 5,
+      "words": 60
+    },
+    {
+      "title": "Non-Goals",
+      "level": 3,
+      "topLevelHeading": "Motivation",
+      "headingPath": "Motivation > Non-Goals",
+      "startLine": 170,
+      "endLine": 174,
+      "bodyLines": 2,
+      "words": 20
+    },
+    {
+      "title": "Proposal",
+      "level": 2,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal",
+      "startLine": 175,
+      "endLine": 176,
+      "bodyLines": 0,
+      "words": 0
+    },
+    {
+      "title": "User Stories",
+      "level": 3,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > User Stories",
+      "startLine": 177,
+      "endLine": 178,
+      "bodyLines": 0,
+      "words": 0
+    },
+    {
+      "title": "Degraded Devices",
+      "level": 4,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > User Stories > Degraded Devices",
+      "startLine": 179,
+      "endLine": 187,
+      "bodyLines": 6,
+      "words": 71
+    },
+    {
+      "title": "External Health Monitoring",
+      "level": 4,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > User Stories > External Health Monitoring",
+      "startLine": 188,
+      "endLine": 195,
+      "bodyLines": 5,
+      "words": 57
+    },
+    {
+      "title": "Risks and Mitigations",
+      "level": 3,
+      "topLevelHeading": "Proposal",
+      "headingPath": "Proposal > Risks and Mitigations",
+      "startLine": 196,
+      "endLine": 219,
+      "bodyLines": 19,
+      "words": 210
+    },
+    {
+      "title": "Design Details",
+      "level": 2,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details",
+      "startLine": 220,
+      "endLine": 260,
+      "bodyLines": 33,
+      "words": 346
+    },
+    {
+      "title": "API",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > API",
+      "startLine": 261,
+      "endLine": 539,
+      "bodyLines": 239,
+      "words": 1381
+    },
+    {
+      "title": "Test Plan",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Test Plan",
+      "startLine": 540,
+      "endLine": 545,
+      "bodyLines": 3,
+      "words": 31
+    },
+    {
+      "title": "Prerequisite testing updates",
+      "level": 5,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Test Plan > Prerequisite testing updates",
+      "startLine": 546,
+      "endLine": 549,
+      "bodyLines": 1,
+      "words": 1
+    },
+    {
+      "title": "Unit tests",
+      "level": 5,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Test Plan > Unit tests",
+      "startLine": 550,
+      "endLine": 571,
+      "bodyLines": 8,
+      "words": 20
+    },
+    {
+      "title": "Integration tests",
+      "level": 5,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Test Plan > Integration tests",
+      "startLine": 572,
+      "endLine": 584,
+      "bodyLines": 2,
+      "words": 16
+    },
+    {
+      "title": "e2e tests",
+      "level": 5,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Test Plan > e2e tests",
+      "startLine": 585,
+      "endLine": 600,
+      "bodyLines": 3,
+      "words": 32
+    },
+    {
+      "title": "Graduation Criteria",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Graduation Criteria",
+      "startLine": 601,
+      "endLine": 602,
+      "bodyLines": 0,
+      "words": 0
+    },
+    {
+      "title": "Alpha",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Graduation Criteria > Alpha",
+      "startLine": 603,
+      "endLine": 607,
+      "bodyLines": 2,
+      "words": 14
+    },
+    {
+      "title": "Beta",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Graduation Criteria > Beta",
+      "startLine": 608,
+      "endLine": 612,
+      "bodyLines": 2,
+      "words": 17
+    },
+    {
+      "title": "GA",
+      "level": 4,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Graduation Criteria > GA",
+      "startLine": 613,
+      "endLine": 620,
+      "bodyLines": 4,
+      "words": 17
+    },
+    {
+      "title": "Upgrade / Downgrade Strategy",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Upgrade / Downgrade Strategy",
+      "startLine": 621,
+      "endLine": 625,
+      "bodyLines": 2,
+      "words": 26
+    },
+    {
+      "title": "Version Skew Strategy",
+      "level": 3,
+      "topLevelHeading": "Design Details",
+      "headingPath": "Design Details > Version Skew Strategy",
+      "startLine": 626,
+      "endLine": 631,
+      "bodyLines": 3,
+      "words": 28
+    },
+    {
+      "title": "Production Readiness Review Questionnaire",
+      "level": 2,
+      "topLevelHeading": "Production Readiness Review Questionnaire",
+      "headingPath": "Production Readiness Review Questionnaire",
+      "startLine": 632,
+      "endLine": 633,
+      "bodyLines": 0,
+      "words": 0
+    },
+    {
+      "title": "Feature Enablement and Rollback",
+      "level": 3,
+      "topLevelHeading": "Production Readiness Review Questionnaire",
+      "headingPath": "Production Readiness Review Questionnaire > Feature Enablement and Rollback",
+      "startLine": 634,
+      "endLine": 674,
+      "bodyLines": 27,
+      "words": 216
+    },
+    {
+      "title": "Rollout, Upgrade and Rollback Planning",
+      "level": 3,
+      "topLevelHeading": "Production Readiness Review Questionnaire",
+      "headingPath": "Production Readiness Review Questionnaire > Rollout, Upgrade and Rollback Planning",
+      "startLine": 675,
+      "endLine": 713,
+      "bodyLines": 4,
+      "words": 52
+    },
+    {
+      "title": "Monitoring Requirements",
+      "level": 3,
+      "topLevelHeading": "Production Readiness Review Questionnaire",
+      "headingPath": "Production Readiness Review Questionnaire > Monitoring Requirements",
+      "startLine": 714,
+      "endLine": 786,
+      "bodyLines": 18,
+      "words": 132
+    },
+    {
+      "title": "Dependencies",
+      "level": 3,
+      "topLevelHeading": "Production Readiness Review Questionnaire",
+      "headingPath": "Production Readiness Review Questionnaire > Dependencies",
+      "startLine": 787,
+      "endLine": 809,
+      "bodyLines": 1,
+      "words": 13
+    },
+    {
+      "title": "Scalability",
+      "level": 3,
+      "topLevelHeading": "Production Readiness Review Questionnaire",
+      "headingPath": "Production Readiness Review Questionnaire > Scalability",
+      "startLine": 810,
+      "endLine": 861,
+      "bodyLines": 31,
+      "words": 327
+    },
+    {
+      "title": "Troubleshooting",
+      "level": 3,
+      "topLevelHeading": "Production Readiness Review Questionnaire",
+      "headingPath": "Production Readiness Review Questionnaire > Troubleshooting",
+      "startLine": 862,
+      "endLine": 893,
+      "bodyLines": 3,
+      "words": 37
+    },
+    {
+      "title": "Implementation History",
+      "level": 2,
+      "topLevelHeading": "Implementation History",
+      "headingPath": "Implementation History",
+      "startLine": 894,
+      "endLine": 897,
+      "bodyLines": 1,
+      "words": 7
+    },
+    {
+      "title": "Drawbacks",
+      "level": 2,
+      "topLevelHeading": "Drawbacks",
+      "headingPath": "Drawbacks",
+      "startLine": 898,
+      "endLine": 902,
+      "bodyLines": 2,
+      "words": 18
+    },
+    {
+      "title": "Alternatives",
+      "level": 2,
+      "topLevelHeading": "Alternatives",
+      "headingPath": "Alternatives",
+      "startLine": 903,
+      "endLine": 904,
+      "bodyLines": 0,
+      "words": 0
+    },
+    {
+      "title": "Extending node taint controller",
+      "level": 3,
+      "topLevelHeading": "Alternatives",
+      "headingPath": "Alternatives > Extending node taint controller",
+      "startLine": 905,
+      "endLine": 909,
+      "bodyLines": 2,
+      "words": 21
+    },
+    {
+      "title": "Tolerating taints in pods",
+      "level": 3,
+      "topLevelHeading": "Alternatives",
+      "headingPath": "Alternatives > Tolerating taints in pods",
+      "startLine": 910,
+      "endLine": 917,
+      "bodyLines": 5,
+      "words": 56
+    },
+    {
+      "title": "Storing result of patching in ResourceSlice",
+      "level": 3,
+      "topLevelHeading": "Alternatives",
+      "headingPath": "Alternatives > Storing result of patching in ResourceSlice",
+      "startLine": 918,
+      "endLine": 938,
+      "bodyLines": 15,
+      "words": 159
+    }
+  ]
+}

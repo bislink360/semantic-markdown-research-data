@@ -1,0 +1,40 @@
+{
+  "caseId": "k8s-142789",
+  "familyId": "KEP-6283",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "baseCommit": "b3b65799be11c6bd1103bc393b3c49a92f82f093",
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "kep": 6283,
+    "path": "keps/sig-auth/6283-leveraging-certificate-apis-in-platform/README.md",
+    "kind": "md",
+    "pinnedCommit": "8e965c20052eadffbb7b018fc07fe7b3cb1f1bc2",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/8e965c20052eadffbb7b018fc07fe7b3cb1f1bc2/keps/sig-auth/6283-leveraging-certificate-apis-in-platform/README.md",
+    "sha256": "1c12251834e266ab382d3824bab893e315146fb54aff0a769d8726de2dd60761",
+    "sourceLines": 812,
+    "words": 3025,
+    "substantiveSections": 21,
+    "topLevelSections": 10,
+    "largestSectionShare": 0.108,
+    "includesResolved": true,
+    "includedPaths": [],
+    "localFile": "public/spec.md"
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "prow-commands",
+    "independentReviewers": [
+      "deads2k"
+    ],
+    "prowLgtm": [
+      "deads2k"
+    ],
+    "prowApprove": [
+      "deads2k"
+    ],
+    "latestApprovalAt": "2026-11-05T14:46:14.000Z"
+  }
+}

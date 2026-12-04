@@ -1,0 +1,52 @@
+{
+  "caseId": "k8s-108400",
+  "familyId": "KEP-2644",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "historical-pre-2025",
+  "image": "golang:1.25-bookworm",
+  "networkMode": "none",
+  "transplantedTests": [
+    "pkg/controller/volume/persistentvolume/delete_test.go",
+    "pkg/controller/volume/persistentvolume/pv_controller_test.go"
+  ],
+  "cmd": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './pkg/controller/volume/persistentvolume'",
+  "status": "passed",
+  "baseFailsAll": true,
+  "resultPassesAll": true,
+  "baseRuns": [
+    {
+      "repeat": 1,
+      "exitCode": 1,
+      "timedOut": false,
+      "durationMs": 151443,
+      "stdoutTail": "FAIL\tk8s.io/kubernetes/pkg/controller/volume/persistentvolume [build failed]\nFAIL\n",
+      "stderrTail": "# k8s.io/kubernetes/pkg/controller/volume/persistentvolume [k8s.io/kubernetes/pkg/controller/volume/persistentvolume.test]\npkg/controller/volume/persistentvolume/delete_test.go:194:223: undefined: pvutil.PVDeletionInTreeProtectionFinalizer\npkg/controller/volume/persistentvolume/delete_test.go:195:226: undefined: pvutil.PVDeletionInTreeProtectionFinalizer\npkg/controller/volume/persistentvolume/pv_controller_test.go:305:187: undefined: pvutil.PVDeletionInTreeProtectionFinalizer\npkg/controller/volume/persistentvolume/pv_controller_test.go:738:58: undefined: pvutil.PVDeletionInTreeProtectionFinalizer\npkg/controller/volume/persistentvolume/pv_controller_test.go:746:41: undefined: pvutil.PVDeletionInTreeProtectionFinalizer\npkg/controller/volume/persistentvolume/pv_controller_test.go:757:41: undefined: pvutil.PVDeletionInTreeProtectionFinalizer\npkg/controller/volume/persistentvolume/pv_controller_test.go:768:58: undefined: pvutil.PVDeletionInTreeProtectionFinalizer\npkg/controller/volume/persistentvolume/pv_controller_test.go:777:79: undefined: pvutil.PVDeletionInTreeProtectionFinalizer\npkg/controller/volume/persistentvolume/pv_controller_test.go:788:41: undefined: pvutil.PVDeletionInTreeProtectionFinalizer\npkg/controller/volume/persistentvolume/pv_controller_test.go:798:58: undefined: pvutil.PVDeletionInTreeProtectionFinalizer\npkg/controller/volume/persistentvolume/pv_controller_test.go:798:58: too many errors\n"
+    },
+    {
+      "repeat": 2,
+      "exitCode": 1,
+      "timedOut": false,
+      "durationMs": 30130,
+      "stdoutTail": "FAIL\tk8s.io/kubernetes/pkg/controller/volume/persistentvolume [build failed]\nFAIL\n",
+      "stderrTail": "# k8s.io/kubernetes/pkg/controller/volume/persistentvolume [k8s.io/kubernetes/pkg/controller/volume/persistentvolume.test]\npkg/controller/volume/persistentvolume/delete_test.go:194:223: undefined: pvutil.PVDeletionInTreeProtectionFinalizer\npkg/controller/volume/persistentvolume/delete_test.go:195:226: undefined: pvutil.PVDeletionInTreeProtectionFinalizer\npkg/controller/volume/persistentvolume/pv_controller_test.go:305:187: undefined: pvutil.PVDeletionInTreeProtectionFinalizer\npkg/controller/volume/persistentvolume/pv_controller_test.go:738:58: undefined: pvutil.PVDeletionInTreeProtectionFinalizer\npkg/controller/volume/persistentvolume/pv_controller_test.go:746:41: undefined: pvutil.PVDeletionInTreeProtectionFinalizer\npkg/controller/volume/persistentvolume/pv_controller_test.go:757:41: undefined: pvutil.PVDeletionInTreeProtectionFinalizer\npkg/controller/volume/persistentvolume/pv_controller_test.go:768:58: undefined: pvutil.PVDeletionInTreeProtectionFinalizer\npkg/controller/volume/persistentvolume/pv_controller_test.go:777:79: undefined: pvutil.PVDeletionInTreeProtectionFinalizer\npkg/controller/volume/persistentvolume/pv_controller_test.go:788:41: undefined: pvutil.PVDeletionInTreeProtectionFinalizer\npkg/controller/volume/persistentvolume/pv_controller_test.go:798:58: undefined: pvutil.PVDeletionInTreeProtectionFinalizer\npkg/controller/volume/persistentvolume/pv_controller_test.go:798:58: too many errors\n"
+    }
+  ],
+  "resultRuns": [
+    {
+      "repeat": 1,
+      "exitCode": 0,
+      "timedOut": false,
+      "durationMs": 72322,
+      "stdoutTail": "ecycleSync/6-14_-_seemingly_used_by_running_pod\n--- PASS: TestRecycleSync (0.04s)\n    --- PASS: TestRecycleSync/6-1_-_successful_recycle (0.00s)\n    --- PASS: TestRecycleSync/6-2_-_successful_recycle_with_prebound_volume (0.00s)\n    --- PASS: TestRecycleSync/6-3_-_plugin_not_found (0.00s)\n    --- PASS: TestRecycleSync/6-4_-_newRecycler_returns_error (0.00s)\n    --- PASS: TestRecycleSync/6-5_-_recycle_returns_error (0.00s)\n    --- PASS: TestRecycleSync/6-6_-_volume_is_deleted_before_recycling (0.01s)\n    --- PASS: TestRecycleSync/6-7_-_volume_is_deleted_before_recycling (0.01s)\n    --- PASS: TestRecycleSync/6-8_-_prebound_volume_is_deleted_before_recycling (0.01s)\n    --- PASS: TestRecycleSync/6-9_-_prebound_volume_is_recycled_while_the_claim_exists (0.00s)\n    --- PASS: TestRecycleSync/6-10_-_unknown_reclaim_policy (0.00s)\n    --- PASS: TestRecycleSync/6-11_-_used_by_running_pod (0.00s)\n    --- PASS: TestRecycleSync/6-12_-_used_by_pending_pod (0.00s)\n    --- PASS: TestRecycleSync/6-13_-_used_by_completed_pod (0.00s)\n    --- PASS: TestRecycleSync/6-14_-_seemingly_used_by_running_pod (0.00s)\n=== RUN   TestRecycleMultiSync\n=== RUN   TestRecycleMultiSync/7-1_-_recycle_returns_error\n=== PAUSE TestRecycleMultiSync/7-1_-_recycle_returns_error\n=== CONT  TestRecycleMultiSync/7-1_-_recycle_returns_error\n--- PASS: TestRecycleMultiSync (0.00s)\n    --- PASS: TestRecycleMultiSync/7-1_-_recycle_returns_error (3.75s)\nPASS\nok  \tk8s.io/kubernetes/pkg/controller/volume/persistentvolume\t19.015s\n",
+      "stderrTail": ""
+    },
+    {
+      "repeat": 2,
+      "exitCode": 0,
+      "timedOut": false,
+      "durationMs": 57847,
+      "stdoutTail": "ecycleSync/6-14_-_seemingly_used_by_running_pod\n--- PASS: TestRecycleSync (0.04s)\n    --- PASS: TestRecycleSync/6-1_-_successful_recycle (0.00s)\n    --- PASS: TestRecycleSync/6-2_-_successful_recycle_with_prebound_volume (0.00s)\n    --- PASS: TestRecycleSync/6-3_-_plugin_not_found (0.00s)\n    --- PASS: TestRecycleSync/6-4_-_newRecycler_returns_error (0.00s)\n    --- PASS: TestRecycleSync/6-5_-_recycle_returns_error (0.00s)\n    --- PASS: TestRecycleSync/6-6_-_volume_is_deleted_before_recycling (0.01s)\n    --- PASS: TestRecycleSync/6-7_-_volume_is_deleted_before_recycling (0.01s)\n    --- PASS: TestRecycleSync/6-8_-_prebound_volume_is_deleted_before_recycling (0.01s)\n    --- PASS: TestRecycleSync/6-9_-_prebound_volume_is_recycled_while_the_claim_exists (0.00s)\n    --- PASS: TestRecycleSync/6-10_-_unknown_reclaim_policy (0.00s)\n    --- PASS: TestRecycleSync/6-11_-_used_by_running_pod (0.00s)\n    --- PASS: TestRecycleSync/6-12_-_used_by_pending_pod (0.00s)\n    --- PASS: TestRecycleSync/6-13_-_used_by_completed_pod (0.00s)\n    --- PASS: TestRecycleSync/6-14_-_seemingly_used_by_running_pod (0.00s)\n=== RUN   TestRecycleMultiSync\n=== RUN   TestRecycleMultiSync/7-1_-_recycle_returns_error\n=== PAUSE TestRecycleMultiSync/7-1_-_recycle_returns_error\n=== CONT  TestRecycleMultiSync/7-1_-_recycle_returns_error\n--- PASS: TestRecycleMultiSync (0.00s)\n    --- PASS: TestRecycleMultiSync/7-1_-_recycle_returns_error (3.75s)\nPASS\nok  \tk8s.io/kubernetes/pkg/controller/volume/persistentvolume\t19.037s\n",
+      "stderrTail": ""
+    }
+  ]
+}

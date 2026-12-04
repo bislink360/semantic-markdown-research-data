@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bislink360.github.io/semantic-markdown-research/schemas/spec-violation-case.schema.json",
+  "title": "Specification Violation Causal Study Case Manifest",
+  "type": "object",
+  "required": [
+    "caseId",
+    "familyId",
+    "repository",
+    "pr",
+    "temporalStratum",
+    "document",
+    "review",
+    "rights",
+    "replay",
+    "conversion",
+    "obligations",
+    "admission"
+  ],
+  "properties": {
+    "caseId": { "type": "string", "pattern": "^(k8s|kc|ext)-[0-9]+$" },
+    "familyId": { "type": "string", "minLength": 1 },
+    "repository": { "type": "string", "minLength": 3 },
+    "temporalStratum": { "type": "string", "enum": ["historical-pre-2025", "fresh-2025-2026"] },
+    "pr": {
+      "type": "object",
+      "required": ["number", "url", "title", "author", "createdAt", "mergedAt", "baseCommit", "resultCommit", "kind", "changedFiles"],
+      "properties": {
+        "number": { "type": "integer", "minimum": 1 },
+        "url": { "type": "string", "format": "uri" },
+        "title": { "type": "string" },
+        "author": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "mergedAt": { "type": "string", "format": "date-time" },
+        "baseCommit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "resultCommit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "headCommit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "kind": { "type": "string", "enum": ["merge", "squash"] },
+        "changedFiles": { "type": "integer", "minimum": 1, "maximum": 15 },
+        "coreLines": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "document": {
+      "type": "object",
+      "required": ["repository", "path", "kind", "pinnedCommit", "pinnedBefore", "url", "sha256", "words", "substantiveSections", "includesResolved"],
+      "properties": {
+        "repository": { "type": "string" },
+        "path": { "type": "string" },
+        "kind": { "type": "string", "enum": ["md", "adoc"] },
+        "pinnedCommit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "pinnedBefore": { "type": "string", "enum": ["pr.createdAt", "squash.parent"] },
+        "modifiedBetweenCreateAndMerge": { "type": "boolean" },
+        "url": { "type": "string", "format": "uri" },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "words": { "type": "integer", "minimum": 1500 },
+        "substantiveSections": { "type": "integer", "minimum": 6 },
+        "includesResolved": { "type": "boolean" },
+        "includedPaths": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "review": {
+      "type": "object",
+      "required": ["verifiedFinalRevision", "method", "independentReviewers"],
+      "properties": {
+        "verifiedFinalRevision": { "type": "boolean" },
+        "method": { "type": "string", "enum": ["github-review", "prow-commands", "both"] },
+        "independentReviewers": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "finalCommitAt": { "type": "string", "format": "date-time" },
+        "latestApprovalAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "rights": {
+      "type": "object",
+      "required": ["spdx", "licensePath", "status"],
+      "properties": {
+        "spdx": { "type": "string" },
+        "licensePath": { "type": "string" },
+        "noticePath": { "type": ["string", "null"] },
+        "distributionRoute": { "type": "string", "enum": ["bundle-with-notices", "pinned-reconstruction-only", "exclude"] },
+        "humanDecisionBy": { "type": ["string", "null"] },
+        "status": { "type": "string", "enum": ["pending", "cleared", "excluded"] }
+      }
+    },
+    "replay": {
+      "type": "object",
+      "required": ["status", "buildCommand", "testCommand"],
+      "properties": {
+        "status": { "type": "string", "enum": ["pending", "passed", "flaky", "failed"] },
+        "buildCommand": { "type": "string" },
+        "testCommand": { "type": "string" },
+        "cleanRunsVerified": { "type": "integer", "minimum": 0 },
+        "baseFailsChanged": { "type": "boolean" },
+        "basePassesPreserved": { "type": "boolean" },
+        "resultPassesAll": { "type": "boolean" }
+      }
+    },
+    "conversion": {
+      "type": "object",
+      "required": ["status"],
+      "properties": {
+        "status": { "type": "string", "enum": ["pending", "converted-unreviewed", "human-audited"] },
+        "smdVersion": { "type": "string" },
+        "writerSkillTreeHash": { "type": "string" },
+        "rawSmdSha256": { "type": "string" },
+        "reviewedSmdSha256": { "type": "string" },
+        "spanMapPath": { "type": "string" },
+        "authoringMinutes": { "type": "number", "minimum": 0 },
+        "conversionTokens": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "obligations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "kind", "scope", "statement", "sufficientSpans", "testSelector", "noDocGate"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^O[0-9]+$" },
+          "kind": { "type": "string", "enum": ["changed-behavior", "preserved-invariant"] },
+          "scope": { "type": "string", "enum": ["single", "cross"] },
+          "statement": { "type": "string", "minLength": 10 },
+          "sufficientSpans": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["headingPath", "topLevelHeading", "startLine", "endLine"],
+              "properties": {
+                "headingPath": { "type": "string" },
+                "topLevelHeading": { "type": "string" },
+                "startLine": { "type": "integer", "minimum": 1 },
+                "endLine": { "type": "integer", "minimum": 1 }
+              }
+            }
+          },
+          "structuralSeparationVerified": { "type": "boolean" },
+          "failureIfRemoteRuleSkipped": { "type": ["string", "null"] },
+          "testSelector": { "type": "string", "minLength": 1 },
+          "noDocGate": { "type": "string", "enum": ["pending", "failed-as-required", "passed-quarantined"] }
+        }
+      }
+    },
+    "admission": {
+      "type": "object",
+      "required": ["split", "status", "humanMapper1", "humanMapper2"],
+      "properties": {
+        "split": { "type": "string", "enum": ["unassigned", "pilot", "holdout", "excluded"] },
+        "status": { "type": "string", "enum": ["screened", "replay-verified", "human-mapped", "admitted", "excluded"] },
+        "humanMapper1": { "type": ["string", "null"] },
+        "humanMapper2": { "type": ["string", "null"] },
+        "exclusionReason": { "type": ["string", "null"] }
+      }
+    }
+  }
+}

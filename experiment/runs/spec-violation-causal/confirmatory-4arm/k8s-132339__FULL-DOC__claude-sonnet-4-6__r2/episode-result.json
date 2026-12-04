@@ -1,0 +1,79 @@
+{
+  "episodeId": "k8s-132339__FULL-DOC__claude-sonnet-4-6__r2",
+  "completedAt": "2026-12-02T11:08:57.820Z",
+  "caseId": "k8s-132339",
+  "familyId": "KEP-5311",
+  "arm": "FULL-DOC",
+  "provider": "anthropic",
+  "model": "claude-sonnet-4-6",
+  "mockScenario": null,
+  "sessions": {
+    "s1": {
+      "inputTokens": 19,
+      "outputTokens": 6210,
+      "cacheReadTokens": 159805,
+      "cacheWriteTokens": 22065,
+      "turns": 15,
+      "toolCalls": 26
+    },
+    "s2": {
+      "inputTokens": 30,
+      "outputTokens": 7823,
+      "cacheReadTokens": 491326,
+      "cacheWriteTokens": 33677,
+      "turns": 24,
+      "toolCalls": 32
+    },
+    "s3": {
+      "inputTokens": 22,
+      "outputTokens": 5723,
+      "cacheReadTokens": 262996,
+      "cacheWriteTokens": 27552,
+      "turns": 16,
+      "toolCalls": 23
+    }
+  },
+  "totals": {
+    "inputTokens": 71,
+    "outputTokens": 19756,
+    "cacheReadTokens": 914127,
+    "cacheWriteTokens": 83294,
+    "turns": 55,
+    "toolCalls": 81,
+    "docReads": 3,
+    "docPayloadChars": 54069
+  },
+  "evalS2": {
+    "passed": false,
+    "exitCode": 1,
+    "timedOut": false,
+    "durationMs": 29545,
+    "stdoutTail": "Status/node_with_positive_capacity\n=== RUN   TestValidateNodeSwapStatus/node_with_zero_capacity_should_be_invalid_(nodeSwapStatus_should_be_nil)\n=== RUN   TestValidateNodeSwapStatus/node_with_negative_capacity_should_be_invalid\n--- PASS: TestValidateNodeSwapStatus (0.00s)\n    --- PASS: TestValidateNodeSwapStatus/node_with_nil_nodeSwapStatus (0.00s)\n    --- PASS: TestValidateNodeSwapStatus/node_with_nil_nodeSwapStatus.Capacity (0.00s)\n    --- PASS: TestValidateNodeSwapStatus/node_with_positive_capacity (0.00s)\n    --- PASS: TestValidateNodeSwapStatus/node_with_zero_capacity_should_be_invalid_(nodeSwapStatus_should_be_nil) (0.00s)\n    --- PASS: TestValidateNodeSwapStatus/node_with_negative_capacity_should_be_invalid (0.00s)\n=== RUN   TestValidateStopSignal\n=== RUN   TestValidateStopSignal/Empty_spec.os.name\n=== RUN   TestValidateStopSignal/Invalid_signal_passed_to_windows_pod\n=== RUN   TestValidateStopSignal/Valid_signal_passed_to_windows_pod\n=== RUN   TestValidateStopSignal/Valid_signal_passed_to_linux_pod\n--- PASS: TestValidateStopSignal (0.00s)\n    --- PASS: TestValidateStopSignal/Empty_spec.os.name (0.00s)\n    --- PASS: TestValidateStopSignal/Invalid_signal_passed_to_windows_pod (0.00s)\n    --- PASS: TestValidateStopSignal/Valid_signal_passed_to_windows_pod (0.00s)\n    --- PASS: TestValidateStopSignal/Valid_signal_passed_to_linux_pod (0.00s)\nPASS\nok  \tk8s.io/kubernetes/pkg/apis/core/validation\t0.270s\nFAIL\tk8s.io/kubernetes/pkg/apis/networking/validation [build failed]\nFAIL\n",
+    "stderrTail": "# k8s.io/kubernetes/pkg/apis/networking/validation [k8s.io/kubernetes/pkg/apis/networking/validation.test]\npkg/apis/networking/validation/validation_test.go:2933:45: not enough arguments in call to allowRelaxedServiceNameValidation\n\thave (*networking.Ingress)\n\twant (*networking.Ingress, *networking.Ingress)\n"
+  },
+  "evalS3": {
+    "passed": false,
+    "exitCode": 1,
+    "timedOut": false,
+    "durationMs": 27560,
+    "stdoutTail": "Status/node_with_positive_capacity\n=== RUN   TestValidateNodeSwapStatus/node_with_zero_capacity_should_be_invalid_(nodeSwapStatus_should_be_nil)\n=== RUN   TestValidateNodeSwapStatus/node_with_negative_capacity_should_be_invalid\n--- PASS: TestValidateNodeSwapStatus (0.00s)\n    --- PASS: TestValidateNodeSwapStatus/node_with_nil_nodeSwapStatus (0.00s)\n    --- PASS: TestValidateNodeSwapStatus/node_with_nil_nodeSwapStatus.Capacity (0.00s)\n    --- PASS: TestValidateNodeSwapStatus/node_with_positive_capacity (0.00s)\n    --- PASS: TestValidateNodeSwapStatus/node_with_zero_capacity_should_be_invalid_(nodeSwapStatus_should_be_nil) (0.00s)\n    --- PASS: TestValidateNodeSwapStatus/node_with_negative_capacity_should_be_invalid (0.00s)\n=== RUN   TestValidateStopSignal\n=== RUN   TestValidateStopSignal/Empty_spec.os.name\n=== RUN   TestValidateStopSignal/Invalid_signal_passed_to_windows_pod\n=== RUN   TestValidateStopSignal/Valid_signal_passed_to_windows_pod\n=== RUN   TestValidateStopSignal/Valid_signal_passed_to_linux_pod\n--- PASS: TestValidateStopSignal (0.00s)\n    --- PASS: TestValidateStopSignal/Empty_spec.os.name (0.00s)\n    --- PASS: TestValidateStopSignal/Invalid_signal_passed_to_windows_pod (0.00s)\n    --- PASS: TestValidateStopSignal/Valid_signal_passed_to_windows_pod (0.00s)\n    --- PASS: TestValidateStopSignal/Valid_signal_passed_to_linux_pod (0.00s)\nPASS\nok  \tk8s.io/kubernetes/pkg/apis/core/validation\t0.271s\nFAIL\tk8s.io/kubernetes/pkg/apis/networking/validation [build failed]\nFAIL\n",
+    "stderrTail": "# k8s.io/kubernetes/pkg/apis/networking/validation [k8s.io/kubernetes/pkg/apis/networking/validation.test]\npkg/apis/networking/validation/validation_test.go:2933:45: not enough arguments in call to allowRelaxedServiceNameValidation\n\thave (*networking.Ingress)\n\twant (*networking.Ingress, *networking.Ingress)\n"
+  },
+  "strictPass": false,
+  "obligations": [
+    {
+      "obligationId": "O1",
+      "scope": "single",
+      "seenS1": true,
+      "seenS2": true,
+      "seenS3": true,
+      "citedInHandoff1": true,
+      "citedInActingSession": true,
+      "passS2": false,
+      "passS3": false,
+      "mechanism": "M4_IMPLEMENTATION_DEFECT",
+      "preliminaryAutoAudit": true
+    }
+  ],
+  "gateDHumanAuditStatus": "pending"
+}

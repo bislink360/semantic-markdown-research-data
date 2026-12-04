@@ -1,0 +1,79 @@
+{
+  "episodeId": "k8s-142789__SMD-CARRY__claude-sonnet-4-6__r2",
+  "completedAt": "2026-12-02T13:42:28.298Z",
+  "caseId": "k8s-142789",
+  "familyId": "KEP-6283",
+  "arm": "SMD-CARRY",
+  "provider": "anthropic",
+  "model": "claude-sonnet-4-6",
+  "mockScenario": null,
+  "sessions": {
+    "s1": {
+      "inputTokens": 19,
+      "outputTokens": 5992,
+      "cacheReadTokens": 244608,
+      "cacheWriteTokens": 32708,
+      "turns": 15,
+      "toolCalls": 28
+    },
+    "s2": {
+      "inputTokens": 30,
+      "outputTokens": 10172,
+      "cacheReadTokens": 378958,
+      "cacheWriteTokens": 30970,
+      "turns": 24,
+      "toolCalls": 34
+    },
+    "s3": {
+      "inputTokens": 15,
+      "outputTokens": 4194,
+      "cacheReadTokens": 261717,
+      "cacheWriteTokens": 33216,
+      "turns": 13,
+      "toolCalls": 22
+    }
+  },
+  "totals": {
+    "inputTokens": 64,
+    "outputTokens": 20358,
+    "cacheReadTokens": 885283,
+    "cacheWriteTokens": 96894,
+    "turns": 52,
+    "toolCalls": 84,
+    "docReads": 7,
+    "docPayloadChars": 59220
+  },
+  "evalS2": {
+    "passed": false,
+    "exitCode": 1,
+    "timedOut": false,
+    "durationMs": 41887,
+    "stdoutTail": "FAIL\tk8s.io/kubernetes/plugin/pkg/admission/serviceaccount [build failed]\nFAIL\n",
+    "stderrTail": "# k8s.io/kubernetes/plugin/pkg/admission/serviceaccount [k8s.io/kubernetes/plugin/pkg/admission/serviceaccount.test]\nplugin/pkg/admission/serviceaccount/admission_test.go:343:15: not enough arguments in call to TokenVolumeSource\n\thave ()\n\twant (bool)\n"
+  },
+  "evalS3": {
+    "passed": false,
+    "exitCode": 1,
+    "timedOut": false,
+    "durationMs": 41505,
+    "stdoutTail": "FAIL\tk8s.io/kubernetes/plugin/pkg/admission/serviceaccount [build failed]\nFAIL\n",
+    "stderrTail": "# k8s.io/kubernetes/plugin/pkg/admission/serviceaccount [k8s.io/kubernetes/plugin/pkg/admission/serviceaccount.test]\nplugin/pkg/admission/serviceaccount/admission_test.go:343:15: not enough arguments in call to TokenVolumeSource\n\thave ()\n\twant (bool)\n"
+  },
+  "strictPass": false,
+  "obligations": [
+    {
+      "obligationId": "O1",
+      "scope": "single",
+      "seenS1": true,
+      "seenS2": false,
+      "seenS3": true,
+      "citedInHandoff1": true,
+      "citedInActingSession": true,
+      "passS2": false,
+      "passS3": false,
+      "mechanism": "M4_IMPLEMENTATION_DEFECT",
+      "preliminaryAutoAudit": true
+    }
+  ],
+  "gateDHumanAuditStatus": "pending"
+}

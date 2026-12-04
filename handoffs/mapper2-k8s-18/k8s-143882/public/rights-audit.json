@@ -1,0 +1,82 @@
+{
+  "caseId": "k8s-143882",
+  "repository": "kubernetes/kubernetes",
+  "repoDefaultSpdx": "Apache-2.0",
+  "licensePath": "LICENSE",
+  "noticePath": null,
+  "documentRights": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-api-machinery/6264-storage-object-compression/README.md",
+    "pinnedCommit": "92eb8a18eb831a21b610dd86053ecab7a663ec46",
+    "url": "https://github.com/kubernetes/enhancements/blob/92eb8a18eb831a21b610dd86053ecab7a663ec46/keps/sig-api-machinery/6264-storage-object-compression/README.md",
+    "sha256": "f23e74baf77cfc175b0064777dd413506051422aec499ca40e8eb1c01cc5a561",
+    "includedPaths": [],
+    "spdxDetected": null,
+    "copyrightLines": [],
+    "needsManualHeaderCheck": true
+  },
+  "touchedFilesCount": 5,
+  "touchedFiles": [
+    {
+      "filename": "staging/src/k8s.io/apiserver/pkg/storage/etcd3/corrupt_obj_deleter.go",
+      "status": "modified",
+      "additions": 3,
+      "deletions": 3,
+      "patchHeaderCheck": {
+        "spdxDetected": null,
+        "copyrightLines": [],
+        "needsManualHeaderCheck": true
+      }
+    },
+    {
+      "filename": "staging/src/k8s.io/apiserver/pkg/storage/etcd3/corrupt_obj_deleter_test.go",
+      "status": "modified",
+      "additions": 86,
+      "deletions": 0,
+      "patchHeaderCheck": {
+        "spdxDetected": null,
+        "copyrightLines": [],
+        "needsManualHeaderCheck": true
+      }
+    },
+    {
+      "filename": "staging/src/k8s.io/apiserver/pkg/storage/etcd3/store.go",
+      "status": "modified",
+      "additions": 4,
+      "deletions": 1,
+      "patchHeaderCheck": {
+        "spdxDetected": null,
+        "copyrightLines": [],
+        "needsManualHeaderCheck": true
+      }
+    },
+    {
+      "filename": "staging/src/k8s.io/apiserver/pkg/storage/storagebackend/factory/etcd3.go",
+      "status": "modified",
+      "additions": 5,
+      "deletions": 0,
+      "patchHeaderCheck": {
+        "spdxDetected": null,
+        "copyrightLines": [],
+        "needsManualHeaderCheck": true
+      }
+    },
+    {
+      "filename": "staging/src/k8s.io/apiserver/pkg/storage/storagebackend/factory/etcd3_compression_test.go",
+      "status": "added",
+      "additions": 264,
+      "deletions": 0,
+      "patchHeaderCheck": {
+        "spdxDetected": "Apache-2.0 (text header)",
+        "copyrightLines": [
+          "+Copyright The Kubernetes Authors."
+        ],
+        "needsManualHeaderCheck": false
+      }
+    }
+  ],
+  "distributionRoute": "bundle-with-notices",
+  "humanDecisionBy": "@roshanmadhushanka",
+  "humanDecisionAt": "2026-12-01T15:22:04Z",
+  "status": "cleared"
+}

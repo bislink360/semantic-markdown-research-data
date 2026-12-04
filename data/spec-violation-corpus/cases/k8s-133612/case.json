@@ -1,0 +1,71 @@
+{
+  "caseId": "k8s-133612",
+  "familyId": "KEP-4192",
+  "repository": "kubernetes/kubernetes",
+  "temporalStratum": "fresh-2025-2026",
+  "pr": {
+    "number": 133612,
+    "url": "https://github.com/kubernetes/kubernetes/pull/133612",
+    "title": "feat: Add discovery check to SVM to ensure migration doesn't get stuck",
+    "author": "michaelasp",
+    "createdAt": "2025-08-19T22:27:26Z",
+    "mergedAt": "2025-09-12T01:32:07Z",
+    "baseCommit": "edcac86acb86f0b634431a05261b9cb13491376d",
+    "resultCommit": "44544abdc7a828a945f8020f0de4cbe932f4265b",
+    "headCommit": "1a0813598b78dad404d66c572e67eba44568e74f",
+    "kind": "merge",
+    "changedFiles": 2,
+    "coreLines": 72
+  },
+  "document": {
+    "repository": "kubernetes/enhancements",
+    "path": "keps/sig-api-machinery/4192-svm-in-tree/README.md",
+    "kind": "md",
+    "pinnedCommit": "20c9001ee24191c64add9d2ffcb6da3ed56fc9f4",
+    "pinnedBefore": "pr.createdAt",
+    "modifiedBetweenCreateAndMerge": false,
+    "url": "https://github.com/kubernetes/enhancements/blob/20c9001ee24191c64add9d2ffcb6da3ed56fc9f4/keps/sig-api-machinery/4192-svm-in-tree/README.md",
+    "sha256": "faff670c1cf0cfbafb0b8a96d268c0d51003e8022742599e1c85bee5f6c92481",
+    "words": 3033,
+    "substantiveSections": 16,
+    "includesResolved": true,
+    "includedPaths": []
+  },
+  "review": {
+    "verifiedFinalRevision": true,
+    "method": "github-review",
+    "independentReviewers": [
+      "janetkuo",
+      "jpbetz"
+    ],
+    "latestApprovalAt": "2025-09-12T00:40:13.000Z"
+  },
+  "rights": {
+    "spdx": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "noticePath": null,
+    "distributionRoute": "pinned-reconstruction-only",
+    "humanDecisionBy": null,
+    "status": "pending"
+  },
+  "replay": {
+    "status": "passed",
+    "buildCommand": "golang:1.24-bookworm",
+    "testCommand": "GOTOOLCHAIN=local GOCACHE=/gocache go test -mod=vendor -count=1 -v './pkg/controller/storageversionmigrator'",
+    "cleanRunsVerified": 2,
+    "baseFailsChanged": true,
+    "basePassesPreserved": false,
+    "resultPassesAll": true
+  },
+  "conversion": {
+    "status": "pending"
+  },
+  "obligations": [],
+  "admission": {
+    "split": "pilot",
+    "status": "replay-verified",
+    "humanMapper1": null,
+    "humanMapper2": null,
+    "exclusionReason": null
+  }
+}

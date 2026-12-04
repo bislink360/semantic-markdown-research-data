@@ -1,0 +1,147 @@
+---
+smd: 2
+title: "Why coding agents violate software specifications across multi-session maintenance"
+summary: "A causal empirical study protocol for Elsevier's Journal of Systems and Software (JSS) that joins turn-level read provenance to executable behavioral checks across three fresh maintenance sessions, decomposing specification violations into retrieval omission, exposure-to-use gaps, handoff erosion, and implementation defects, and testing author-controlled context carrying as a targeted intervention."
+status: draft
+owners: ["@roshanmadhushanka"]
+tags: [jss, protocol, empirical-se, causal-attribution, multi-session, provenance]
+created: 2026-11-29
+updated: 2026-11-29
+version: "6.0.0"
+related:
+  - human-verification-guide.smd
+  - ../token-accounting.smd
+  - ../../evidence-runbook.smd
+---
+
+## Problem statement and novelty
+
+When an AI coding agent maintains a software system across multiple fresh sessions (Plan, Implement, Verify), it must obey behavioral obligations documented across long specifications, architecture decision records, and operational guides. Existing coding-agent benchmarks either inject all rules upfront — eliminating reading decisions — or score end-to-end patch pass/fail without recording which specification spans actually entered the agent's context. When a patch violates a documented rule, prior studies cannot separate four causally distinct mechanisms:
+
+1. **M1 — Retrieval omission (unseen rule):** The binding obligation sat outside the sections the agent opened (a stranded constraint) and never entered context in the acting session.
+2. **M2 — Exposure-to-use gap (read-and-dropped):** The exact source span stating the obligation entered the agent's context via a read tool call, yet the agent ignored or overrode it.
+3. **M3 — Cross-session handoff erosion:** The agent captured or honored the obligation in an earlier session, but lost or broke it across a fresh-session handoff boundary.
+4. **M4 — Implementation defect:** The rule was in context and explicitly acknowledged by the agent in the acting session, yet the produced code failed to implement it correctly.
+
+This study contributes two novel advances targeted at Elsevier's *Journal of Systems and Software* (JSS) under ACM SIGSOFT Empirical Standards:
+
+- **A provenance-to-patch causal attribution instrument:** We join deterministic, span-level tool-call read provenance per session with independent executable test assertions on real open-source maintenance tasks, quantifying M1–M4 without LLM-as-a-judge scoring or text-mention proxies.
+- **A targeted intervention evaluation of author-controlled context carrying:** Rather than framing partial reading merely as a token-saving optimization, we evaluate whether Semantic Markdown's constraint-aware section reads (`smd` {{version}}) specifically eliminate M1 (retrieval omission) and mitigate M3 (handoff erosion) compared against naive partial reading, persistent all-rules injection, and whole-document reading.
+
+:::non-goals
+- Inferring internal transformer attention weights from prompt text or token position.
+- Evaluating toy QA retrieval or LLM-judged prose answers in place of executable software behavior.
+- Claiming superiority from token-count reductions alone without measuring executable behavioral compliance.
+:::
+
+## Research questions
+
+:::requirement{#RQ1 priority=P0} Causal decomposition of specification violations
+In multi-session software maintenance grounded in real specifications, what share of executable behavioral violations stems from retrieval omission (M1), exposure-to-use gaps (M2), cross-session handoff erosion (M3), and implementation defects (M4), and how does that breakdown differ between single-section and cross-section obligations?
+:::
+
+:::requirement{#RQ2 priority=P0} Effect of author-controlled context carrying
+On tasks with cross-section obligations, does constraint-aware partial reading (`SMD-CARRY`) significantly improve executable behavioral compliance over naive partial reading (`PLAIN-PARTIAL`), how does it compare to flat all-rules injection (`PLAIN-PARTIAL+RULES`), and how closely does it match the whole-document ceiling (`FULL-DOC`)?
+:::
+
+:::requirement{#RQ3 priority=P1} Handoff contract effects on cross-session erosion
+How much of cross-session handoff erosion (M3) is prevented by replacing bounded free-text handoffs with a structured constraint-ledger handoff or provenance-verified re-reading across `Plan -> Implement -> Verify`?
+:::
+
+:::requirement{#RQ4 priority=P1} End-to-end cost and amortized authoring economics
+What are the billed input, cached-input, and output token costs across reading policies over complete three-session episodes, and how do one-time `.smd` authoring and review costs amortize across 1, 3, and 10 maintenance episodes?
+:::
+
+## Experimental arms and reading policies
+
+Every case runs in a matched within-family block across four primary reading policies, with arm execution order randomized per block. All arms share the exact same base source tree, build/test toolchain, coding tools, turn/time budgets, model snapshot, and task prompt. Only the document-reading tool interface varies.
+
+| Arm | Document interface per session | Causal role in the study |
+| --- | --- | --- |
+| `FULL-DOC` | Entire intact upstream document in native text (`RAW-SOURCE`) delivered once per session | Upper-bound exposure ceiling (M1 = 0 by construction); isolates M2, M3, and M4 |
+| `PLAIN-PARTIAL` | Heading outline with line counts, followed by model-selected raw section reads (no carried constraints or links) | Naive token-saving baseline; exposes true M1 stranded-constraint failure rate |
+| `PLAIN-PARTIAL+RULES` | Same heading outline and raw section reads, plus a persistent flat rule list containing all extracted document constraints | Strong non-SMD baseline (answers whether dumping all rules beats scoped carrying and measures constraint-density degradation) |
+| `SMD-CARRY` | Pinned `smd` {{version}} `smd outline` plus model-selected `smd agent --section` carrying author-marked document/section constraints, dangers, agent rules, and mandatory dependencies with omission receipts | Primary intervention; isolates author-controlled constraint carrying over `PLAIN-PARTIAL` and scoping precision over `PLAIN-PARTIAL+RULES` |
+
+:::constraint{#C-no-doc-gate scope=document} Mandatory no-document contamination gate
+Every candidate case must be screened with a `NO-DOC` diagnostic (base tree plus task prompt, with no document tool available) before admission to the holdout set. If the primary model passes a checked obligation without reading the document, that obligation is quarantined as prompt-leaked or pretraining-memorized and excluded from confirmatory scoring.
+:::
+
+:::constraint{#C-r0-conversion scope=document} Blind matched writer-reader conversion
+Upstream specifications are converted to `.smd` once per document using the pinned `semantic-markdown-writer` skill at {{version}}. The converter and human reviewer have access only to the pinned pre-change document and never see the merged PR patch, hidden acceptance tests, or obligation keys. Both pre-review and post-human-review `.smd` artifacts, conversion logs, and writer-fidelity audit scores are preserved separately.
+:::
+
+### Three-session workflow and handoff isolation
+
+Each episode consists of three genuinely fresh model contexts with zero provider conversation continuation:
+
+:::steps
+1. **Session 1 — Plan:** Read the specification through the assigned policy and inspect the base repository. Identify affected code paths, boundary conditions, and governing constraints from the specification. Produce a bounded handoff artifact (capped at 250 tokens in the default condition) citing supporting headings.
+2. **Session 2 — Implement:** Start a fresh context with the base repository, task prompt, assigned document reader, and Session 1's own handoff (no cross-arm sharing). Implement the change and run public unit tests. Record an intermediate tree snapshot for M3 attribution and produce a bounded handoff (capped at 250 tokens).
+3. **Session 3 — Verify and Repair:** Start a fresh context with Session 2's working tree, task prompt, assigned document reader, and Session 2's handoff. Re-verify all specification constraints (especially cross-section invariants and preservation rules), repair defects if found, and emit the final patch.
+:::
+
+For RQ3 (handoff ablation), a preselected stratified subset of holdout families repeats Sessions 2–3 under two controlled handoff variants while holding the reading policy fixed: (a) **Structured Constraint Ledger** (fixed JSON/YAML list of `{obligation_summary, source_heading, status}` carried across sessions) and (b) **Gold Human Handoff** (isolating re-reading defects from Session 1 handoff loss).
+
+## Causal attribution model (M1–M4)
+
+Every document-read tool invocation is intercepted by the harness and logged to `provenance.jsonl` with immutable span coordinates (`file`, `start_line`, `end_line`), carried SMD block IDs, raw character count, and exact provider-billed token telemetry (`input_tokens`, `cache_read_input_tokens`, `cache_creation_input_tokens`, `output_tokens`).
+
+Each case defines $k \ge 1$ atomic behavioral obligations $O_1, \dots, O_k$. Each obligation $O_i$ has:
+
+- A predeclared set of **sufficient source spans** $S(O_i)$ mapped independently by two humans before any model run (mapping source lines identically into `RAW-SOURCE` and `.smd` via a frozen span map).
+- An **independent executable test assertion** $T(O_i)$ run offline against clean checkouts of Base (must FAIL for changed behavior; must PASS for preserved behavior), Reference PR (must PASS), Session 2 snapshot (`pass_S2`), and Session 3 final tree (`pass_S3`).
+
+For every violated obligation at episode end ($T(O_i)$ = FAIL on Session 3), the attribution algorithm assigns exactly one primary cause:
+
+| Observed provenance and state trace | Assigned mechanism | Interpretation |
+| --- | --- | --- |
+| `seen(S1) = false` and `seen(S2) = false` and `seen(S3) = false` | **M1 — Retrieval Omission (Never Seen)** | Agent never brought a sufficient span into context in any session |
+| `seen(S1) = true`, `cited(H1) = false`, `seen(S2) = false`, `seen(S3) = false` | **M3a — Plan-to-Implement Handoff Drop** | Seen during planning, omitted from handoff, never re-read during implementation |
+| `pass(S2) = true` and `pass(S3) = false` | **M3b — Verify-Session Regression** | Honored in Session 2, broken during Session 3 handoff/repair |
+| `seen(S2 or S3) = true` and `cited(acting_session_trace) = false` | **M2 — Exposure-to-Use Gap (Read-and-Dropped)** | Sufficient span entered the acting session's context, yet was never surfaced or applied |
+| `seen(S2 or S3) = true` and `cited(acting_session_trace) = true` | **M4 — Implementation Defect** | Agent read and acknowledged the rule in the acting session, but wrote buggy code |
+
+Blinded human raters audit a stratified 25% sample of M2 vs. M4 classifications (stripping arm identifiers) to verify that reasoning/handoff citation detection aligns with human judgment, reporting inter-rater agreement (Cohen's kappa) before adjudication.
+
+## Inverted data-extraction funnel and anti-leakage controls
+
+To avoid wasting human curation effort on unbuildable PRs and to eliminate the temporal-leakage, short-document, and prompt-leakage defects common in repository mining, candidate selection follows a strict **inverted funnel**:
+
+:::steps
+1. **Reproducible frame enumeration:** Query merged PRs from 2–3 permissively licensed, actively maintained repositories with rich multi-section specifications and fast offline unit tests (starting with `kubernetes/kubernetes` + `kubernetes/enhancements` through 2026-11, and `keycloak/keycloak` across Routes A, B, and C, with a reserve third repository such as Go proposals or Envoy RFCs if needed to hit stratum targets). Save exact queries, UTC windows, retrieval dates, and seeds.
+2. **Temporal-leakage and review-integrity gate (automated):**
+   - Pin the specification commit to the last commit strictly **before `pr.createdAt`** (not `pr.mergedAt`), eliminating post-creation KEP/guide edits made during PR review to match code.
+   - Verify **independent human review on the final substantive commit SHA** (resolving actual human `/lgtm` and `/approve` comment timestamps in Kubernetes Prow rather than trusting static labels).
+   - Enforce document suitability for selective reading: at least **1,500 words** and **6 substantive sections** after stripping comments/templates, with AsciiDoc `include::` directives resolved deterministically prior to measurement.
+   - Enforce practical replay bounds: at most **15 changed files**, no generated-code/protobuf regeneration storms, and isolated offline unit tests (excluding container/cluster integration tests).
+3. **Offline executable replay gate (automated — before human mapping):** Export a history-free `git archive` of the base and merged commits into an isolated offline build container. Verify deterministic compilation and stable `fail-before / pass-after` on changed-behavior tests and `pass-before / pass-after` on preservation tests across two clean runs. Quarantine any flaky or network-dependent PR immediately.
+4. **Structural separation gate (automated):** For cross-section candidates, verify that the binding constraint span and the primary target section sit either under **distinct top-level (`##` / `==`) headings** separated by `> 15` lines, or under **distinct non-nested `###` subsections of `## Design Details`** separated by `>= 50` lines (never inside the preamble/intro/summary). Single-section candidates must map to exactly one section.
+5. **Independent double human mapping and rights ledger:** Two people independently map each obligation to its sufficient source spans and verify that the task prompt (`requestedChange`) supplies only genuinely new post-doc requirements without leaking the tested pre-existing constraint. Record agreement before adjudication and complete the per-file SPDX/Apache-2.0 rights ledger.
+6. **No-document contamination check (`NO-DOC`):** Run the `NO-DOC` gate on every mapped candidate; admit only obligations that fail without the document. Stratify admitted families by merge date (`<= 2024` historical vs. `2025–2026` post-cutoff) to measure pretraining memorization explicitly.
+:::
+
+## Sample size, power, and statistical analysis
+
+Because **RQ2** tests a **superiority hypothesis** (`SMD-CARRY` rescues stranded cross-section constraints missed by `PLAIN-PARTIAL`) rather than a narrow 5-point non-inferiority claim against whole-document reads, the required sample size is practical and rigorously powered:
+
+- **Target corpus:** **60 independent document families** total — **12 pilot families** (for harness calibration, `NO-DOC` yield estimation, variance estimation, and preregistration freeze) plus **48 confirmatory holdout families** (stratified by repository, `single` vs. `cross` obligation scope, and `pre-2025` vs. `2025–2026` merge period, with at least **32 cross-section holdout families**).
+- **Power justification:** For a paired binary superiority test (`SMD-CARRY` vs. `PLAIN-PARTIAL`) on cross-section obligation compliance at two-sided $\alpha = 0.05$, if `SMD-CARRY` rescues 25% of episodes where `PLAIN-PARTIAL` fails while introducing ≤3% regressions (net +22 pp gain, ~28% discordant pairs), 32–48 independent families achieve **>85–95% power** via exact McNemar / clustered family bootstrap. Exact power will be re-simulated from pilot discordance and frozen in the preregistration before unblinding holdout cases.
+- **Unit of inference and clustering:** One **document family** (all PRs sharing the same specification document or KEP) is the independent resampling unit. Never treat multiple obligations, sessions, repeats, or PRs on the same document as independent observations. Report family-clustered 95% bootstrap confidence intervals (10,000 draws, fixed seed) alongside exact paired discordant tables.
+- **Multiple comparisons:** Primary confirmatory test is `SMD-CARRY` vs. `PLAIN-PARTIAL` on cross-section strict behavioral pass rate. All secondary contrasts (`SMD-CARRY` vs. `PLAIN-PARTIAL+RULES`, `SMD-CARRY` vs. `FULL-DOC`, billed token ratios, and M1–M4 stratum differences) use Holm-Bonferroni adjustment.
+- **Model generalization:** Run the full confirmatory matrix on one preregistered primary frontier coding model (2 repeats per cell), plus a stratified replication subset (16 cross-section families) on a second model from a different provider/family to separate model-specific behavior from structural reading effects.
+
+## Threats to validity and preregistration
+
+- **Author conflict of interest:** The author develops Semantic Markdown. Mitigations: preregistered hypotheses and exclusion rules before holdout runs, independent second human obligation mapper, blinded M2/M4 trace adjudication, deterministic executable test oracles (zero LLM-as-a-judge), and full release of raw traces, failed runs, and replication scripts.
+- **Pretraining memorization:** Mitigated by the `NO-DOC` admission gate, explicit `2025–2026` post-cutoff stratification, and optional parameter-perturbed synthetic twins reported strictly separately from upstream-faithful cases.
+- **Writer-skill confounding (R0):** Mitigated by blind `.smd` conversion pinned to `semantic-markdown-writer` {{version}}, separate reporting of raw converter output vs. human-audited `.smd`, and tracking writer-omitted rules as a distinct upstream failure mode.
+- **Prompt-caching and billing realism:** Report provider-billed `input`, `cache_read`, `cache_creation`, and `output` tokens separately alongside wall-clock time and API retries; never substitute `characters/4` estimates for billed telemetry.
+
+:::agent Rules for agents working on this study
+- Never call paid model APIs without explicit user approval in the current conversation.
+- Never edit or check out commits in `../semantic-markdown`; extract pinned tool versions via `git archive` only.
+- Never let `.smd` conversion scripts or prompts see PR patches, post-change tests, or obligation answer keys.
+- Labels, obligation verifications, rights sign-offs, and M2/M4 adjudication verdicts come from people only.
+- Keep all experiment code in `experiment/tests/spec-violation-causal/`, all dataset files in `data/spec-violation-corpus/`, and update `evidence-runbook.smd` whenever status changes.
+:::
