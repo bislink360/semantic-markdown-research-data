@@ -1,0 +1,30 @@
+{
+  "title": "Causal Specification-Violation Benchmark and Multi-Session Provenance Replication Package for Kubernetes KEPs",
+  "upload_type": "dataset",
+  "description": "<p>Replication package for the paper \"Why Coding Agents Violate Software Specifications Across Multi-Session Maintenance: Causal Attribution of Omission, Exposure-Use Gaps, and Handoff Erosion\", submitted to the Journal of Systems and Software.</p><p>It contains the three-session evaluation harness with span-level read provenance logging, the M1&ndash;M4 violation classifier and the statistical analysis script; a benchmark of Kubernetes maintenance cases built from merged pull requests paired with Kubernetes Enhancement Proposals (10 cases in full, with the pinned specification and its Semantic Markdown conversion, and reconstruction manifests for 90 further candidates); the raw logs of the 56 confirmatory episodes and the 20 completed NO-DOC screening episodes on claude-sonnet-4-6 (transcripts, provenance logs, handoffs, patches and test outcomes); the analysis output; the Gate D audit records; the blinded packet prepared for a second obligation mapper; the study protocol; and the PGFPlots sources of the paper's figures.</p><p>All reported numbers can be recomputed offline, without calling a model. See README.md.</p>",
+  "creators": [
+    {
+      "name": "Pituwala Kankanamge Don, Roshan Madushanka Alwis",
+      "affiliation": "Independent Researcher"
+    }
+  ],
+  "access_right": "open",
+  "license": "Apache-2.0",
+  "keywords": [
+    "AI coding agents",
+    "software specifications",
+    "causal attribution",
+    "multi-session maintenance",
+    "provenance",
+    "empirical software engineering",
+    "Kubernetes",
+    "replication package"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/bislink360/semantic-markdown",
+      "relation": "references",
+      "scheme": "url"
+    }
+  ]
+}
