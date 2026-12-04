@@ -31,6 +31,7 @@ The first command runs the harness's offline test suite (8 tests). The second re
 | `data/spec-violation-corpus/mine/`, `schema/` | The mining and screening scripts and the case manifest schema |
 | `handoffs/mapper2-k8s-18/` | The 18-case packet prepared for a second, independent obligation mapper, with the first mapper's decisions removed |
 | `docs/studies/spec-violation-causal-study.smd` | The study protocol |
+| `figures/` | PGFPlots sources of the paper's four figures. The plotted values are entered in these files and match `results-summary.json` and the tables in the paper |
 
 Each episode folder holds `episode-result.json` (token usage and test outcomes), `provenance.jsonl` (every document read, with the source line spans returned), the three session transcripts, the two handoffs, the patches after Session 2 and Session 3, and the Session 3 final report.
 
