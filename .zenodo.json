@@ -1,7 +1,7 @@
 {
-  "title": "Causal Specification-Violation Benchmark and Multi-Session Provenance Replication Package for Kubernetes KEPs",
+  "title": "Semantic Markdown Research Replication Package: Adaptive Knowledge Graph Verification (v8.0.0) and Multi-Session Specification Benchmarks",
   "upload_type": "dataset",
-  "description": "<p>Replication package for the paper \"Why Coding Agents Violate Software Specifications Across Multi-Session Maintenance: Causal Attribution of Omission, Exposure-Use Gaps, and Handoff Erosion\", submitted to the Journal of Systems and Software.</p><p>It contains the three-session evaluation harness with span-level read provenance logging, the M1&ndash;M4 violation classifier and the statistical analysis script; a benchmark of Kubernetes maintenance cases built from merged pull requests paired with Kubernetes Enhancement Proposals (10 cases in full, with the pinned specification and its Semantic Markdown conversion, and reconstruction manifests for 90 further candidates); the raw logs of the 56 confirmatory episodes and the 20 completed NO-DOC screening episodes on claude-sonnet-4-6 (transcripts, provenance logs, handoffs, patches and test outcomes); the analysis output; the Gate D audit records; the blinded packet prepared for a second obligation mapper; the study protocol; and the PGFPlots sources of the paper's figures.</p><p>All reported numbers can be recomputed offline, without calling a model. See README.md.</p>",
+  "description": "<p>Public replication archive for Semantic Markdown (<code>.smd</code>) software verification and empirical specification-compliance benchmarks (Apache-2.0 License). All verification suites and analyses execute deterministically offline with zero paid model or external API calls.</p><p><strong>1. Adaptive Semantic Markdown Graph Layer (v8.0.0, commit <code>cecb01f</code>) &mdash; Software Verification &amp; Scaling Suites (<code>B1</code>&ndash;<code>B5</code>):</strong> Contains the standalone pinned <code>v8.0.0</code> CLI/MCP artifact (<code>smd.cjs</code>), the deterministic offline benchmark harness (<code>experiment/tests/adaptive-semantic-graph/</code>), immutable measurement outputs (<code>experiment/runs/adaptive-semantic-graph/</code>), study protocol, and TikZ/PGFPlots figure sources covering: (<code>B1</code>) pre-index audience isolation across 7 SQLite/CLI/MCP interfaces and cross-file document-contract projection; (<code>B2</code>) child-isolated own-line <code>SHA-256</code> hashing, 100% incremental topology parity, and learned-weight migration across anchor renames and atomic shadow-table swaps; (<code>B3</code>) multi-session outcome feedback and 3-session <code>ignore_streak</code> ranking convergence with zero evergreen drift; (<code>B4</code>) SQLite WAL indexing and cycle-safe recursive CTE scaling from 100 to 10,000 sections (741,610 edges); and (<code>B5</code>) real open-source repository benchmarks (Semantic Markdown <code>v8.0.0</code> documentation tree and upstream Apache-2.0 Kubernetes Enhancement Proposals) alongside a head-to-head comparison against section-chunked <code>SQLite FTS5 BM25</code>.</p><p><strong>2. Multi-Session Specification-Violation Causal Benchmark (v6.0.0, Kubernetes KEPs):</strong> Preserves the complete v1.0.1 three-session provenance harness, M1&ndash;M4 violation classifier, 10 rights-cleared Kubernetes KEP maintenance cases (plus reconstruction manifests for 90 additional candidates), raw episode logs, Gate D blinded audit records, and statistical analysis scripts.</p>",
   "creators": [
     {
       "name": "Pituwala Kankanamge Don, Roshan Madushanka Alwis",
@@ -11,16 +11,23 @@
   "access_right": "open",
   "license": "Apache-2.0",
   "keywords": [
+    "Semantic Markdown",
     "AI coding agents",
+    "knowledge graph",
     "software specifications",
-    "causal attribution",
-    "multi-session maintenance",
-    "provenance",
+    "audience isolation",
+    "SQLite WAL",
+    "Model Context Protocol",
     "empirical software engineering",
     "Kubernetes",
     "replication package"
   ],
   "related_identifiers": [
+    {
+      "identifier": "https://github.com/bislink360/semantic-markdown/releases/tag/v8.0.0",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
     {
       "identifier": "https://github.com/bislink360/semantic-markdown",
       "relation": "references",

@@ -1,0 +1,95 @@
+\documentclass[border=4pt]{standalone}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+\definecolor{oiBlue}{HTML}{0072B2}
+\definecolor{oiGreen}{HTML}{009E73}
+\definecolor{oiOrange}{HTML}{E69F00}
+\definecolor{oiVermilion}{HTML}{D55E00}
+\definecolor{oiGray}{HTML}{666666}
+
+\begin{document}
+\begin{tikzpicture}
+
+% Panel (a): Stigmergic NDCG@4 convergence across 10 sessions (Suite B3)
+\begin{axis}[
+  name=plotA,
+  width=7.4cm,
+  height=5.2cm,
+  title={\textbf{(a)} Multi-Session Ranking Convergence (\texttt{B3})},
+  title style={font=\footnotesize},
+  xlabel={Maintenance Session ($t$)},
+  ylabel={Mean $\mathrm{NDCG}@4$},
+  xmin=0, xmax=10,
+  ymin=-0.04, ymax=1.08,
+  xtick={0,2,4,6,8,10},
+  ytick={0,0.25,0.5,0.75,1.0},
+  ymajorgrids=true,
+  xmajorgrids=true,
+  grid style={dashed,gray!35},
+  tick label style={font=\scriptsize},
+  label style={font=\footnotesize},
+  legend style={at={(0.97,0.06)},anchor=south east,font=\scriptsize,fill=white,fill opacity=0.9,draw=black!30}
+]
+\addplot[color=oiGreen, very thick, mark=*, mark size=1.6pt] coordinates {
+  (0,0.0000) (1,0.6729) (2,0.6934) (3,0.8820) (4,1.0000) (5,1.0000)
+  (6,1.0000) (7,1.0000) (8,1.0000) (9,1.0000) (10,1.0000)
+};
+\addplot[color=oiBlue, very thick, dashed, mark=square*, mark size=1.5pt] coordinates {
+  (0,0.0000) (1,0.0000) (2,0.0000) (3,0.5109) (4,0.5109) (5,0.5109)
+  (6,0.5109) (7,0.5109) (8,0.5109) (9,0.5109) (10,0.5109)
+};
+\addplot[color=oiVermilion, thick, dotted, mark=triangle*, mark size=1.7pt] coordinates {
+  (0,0.0000) (1,0.0000) (2,0.0000) (3,0.0000) (4,0.0000) (5,0.0000)
+  (6,0.0000) (7,0.0000) (8,0.0000) (9,0.0000) (10,0.0000)
+};
+\legend{Validation-gated, Implicit streak only, Static base weights}
+\end{axis}
+
+% Panel (b): SQLite WAL CTE Query & Sync Scaling 100..10,000 sections (Suite B4)
+\begin{axis}[
+  name=plotB,
+  at={(plotA.east)},
+  anchor=west,
+  xshift=1.45cm,
+  width=7.4cm,
+  height=5.2cm,
+  xmode=log,
+  ymode=log,
+  title={\textbf{(b)} SQLite WAL Scaling up to 741.6k Edges (\texttt{B4})},
+  title style={font=\footnotesize},
+  xlabel={Indexed Specification Sections ($N$)},
+  ylabel={Latency (ms, log scale)},
+  xmin=80, xmax=12500,
+  ymin=0.12, ymax=2800000,
+  xtick={100,1000,5000,10000},
+  xticklabels={100,1k,5k,10k},
+  ytick={0.1,1,10,100,1000,10000,100000,1000000},
+  ymajorgrids=true,
+  xmajorgrids=true,
+  grid style={dashed,gray!35},
+  tick label style={font=\scriptsize},
+  label style={font=\footnotesize},
+  legend style={at={(0.03,0.97)},anchor=north west,font=\tiny,fill=white,fill opacity=0.92,draw=black!30,inner sep=1.8pt}
+]
+\addplot[color=oiVermilion, thick, dotted, mark=diamond*, mark size=1.8pt] coordinates {
+  (100,159.42) (1000,1038.70) (5000,19523.60) (10000,78806.37)
+};
+\addplot[color=oiOrange!90!black, very thick, dashed, mark=triangle*, mark size=1.7pt] coordinates {
+  (100,137.01) (1000,424.80) (5000,1653.17) (10000,3048.50)
+};
+\addplot[color=oiBlue, very thick, mark=square*, mark size=1.5pt] coordinates {
+  (100,1.083) (1000,1.981) (5000,12.645) (10000,37.443)
+};
+\addplot[color=oiGreen, very thick, mark=*, mark size=1.6pt] coordinates {
+  (100,0.240) (1000,0.316) (5000,0.781) (10000,0.822)
+};
+\legend{Full bootstrap, 1-file incremental sync, 2-hop CTE $p_{50}$, 1-hop CTE $p_{50}$}
+\end{axis}
+
+\end{tikzpicture}
+\end{document}

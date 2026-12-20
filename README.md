@@ -1,14 +1,37 @@
-# Replication package: causal attribution of specification violations by coding agents
+# Semantic Markdown Research Replication Package
 
-This repository holds the data, harness code and raw run logs for the paper:
+This repository holds the public, self-contained replication harnesses, pinned open-source artifacts, and immutable run logs for two Semantic Markdown (`.smd`) studies:
 
-> Why Coding Agents Violate Software Specifications Across Multi-Session Maintenance: Causal Attribution of Omission, Exposure-Use Gaps, and Handoff Erosion. Submitted to the *Journal of Systems and Software*.
+1. **Adaptive Semantic Markdown Graph Layer (`v8.0.0`, commit `cecb01f`) — Software Verification & Scaling Benchmarks (`B1`–`B5`):** Deterministic offline verification of pre-index audience blanking, cross-file contract projection, incremental `WriteCoordinator` topology parity, bounded session outcome feedback, SQLite WAL recursive CTE scaling (`100` to `10,000` sections / `741,610` edges), real open-source documentation indexing, and head-to-head comparison against section-chunked `SQLite FTS5 BM25`.
+2. **Multi-Session Specification-Violation Causal Benchmark (`v6.0.0`, Kubernetes KEPs):** Three-session provenance harness, `M1`–`M4` causal failure attribution classifier, screened Kubernetes Enhancement Proposal (KEP) cases, and raw confirmatory episode logs (preserved from release `v1.0.1`).
 
-Everything the paper reports can be recomputed from the files here without calling a model.
+Everything reported across both studies can be verified offline without external packages, background database servers, or model API keys.
 
-## Check the reported numbers
+---
 
-You need Node.js 20 or later. No packages have to be installed and no API key is used.
+## 1. Quick Offline Verification: Adaptive Semantic Markdown Graph (`v8.0.0`, Suites `B1`–`B5`)
+
+Requires **Node.js 22.5 or later** (uses built-in `node:sqlite` and `node:test`; zero `npm install` steps).
+
+```bash
+node --test experiment/tests/adaptive-semantic-graph/self-test.mjs
+```
+
+This runs all 6 offline verification tests against the bundled `v8.0.0` (`cecb01f`) single-file CLI/MCP artifact (`experiment/tests/adaptive-semantic-graph/vendor/v8.0.0/smd.cjs`, SHA-256 `c4cdcaaeb128cd0cec601626c4a6563f10f32d91b645c36577cd53c844365104`):
+
+- **Suite `B1` (`runSuiteB1AudienceContract`):** Verifies `0/12` (`0.0%`) restricted human-only canary leaks across 7 SQLite, CLI, and MCP interfaces, blocks outbound links inside human-only blocks, and verifies `8/8` (`100.0%`) cross-file document-scoped safeguard retention under `--context` (plus budget-omission receipts).
+- **Suite `B2` (`runSuiteB2IncrementalParity`):** Verifies parent `H2` hash isolation under nested `H3` edits, `100.0%` node (`15/15`) and edge (`33/33`) parity against a clean full crawl, and `100.0%` (`4/4`) learned-weight migration across anchor renames and atomic `--force` shadow-table swaps.
+- **Suite `B3` (`runSuiteB3StigmergicConvergence`):** Verifies multi-session `Recall@2` and `NDCG@4` convergence (`0.00 -> 1.00` by session 4 under validation-gated feedback; `0.5109` under implicit 3-session `ignore_streak` decay alone) with `0.0000` weight drift on an unqueried evergreen control cluster.
+- **Suite `B4` (`runSuiteB4CteScaling`):** Measures SQLite WAL bootstrap, single-file incremental sync (`25.9x` speedup at `10,000` sections), and 1-hop/2-hop cycle-safe recursive CTE latency (`100` to `10,000` sections, `741,610` edges).
+- **Suite `B5` (`runSuiteB5RealCorporaAndBm25Baseline`):** Evaluates real open-source repositories (`32`-file Semantic Markdown `v8.0.0` documentation tree and upstream Apache-2.0 Kubernetes KEPs) and compares `smd graph query --context` directly against section-chunked `SQLite FTS5 BM25` (`0.0%` vs. `58.3%` canary leaks; `100.0%` vs. `0.0%` cross-file safeguard carry; 2-hop disjoint-vocabulary dependency discovery).
+
+Recorded full-scale benchmark outputs:
+- `experiment/runs/adaptive-semantic-graph/scp-osp-v8.0.0-cecb01f/results-summary.json` (`B1`–`B4`, up to `10,000` sections)
+- `experiment/runs/adaptive-semantic-graph/scp-osp-b5-real-bm25-v2-v8.0.0-cecb01f/results-summary.json` (`B5`, real corpora & `SQLite FTS5 BM25` baseline; full 97-KEP reconstruction pointers are in `data/spec-violation-corpus/cases/*/case.json`)
+
+---
+
+## 2. Quick Offline Verification: Multi-Session Causal Attribution (`v6.0.0`)
 
 ```bash
 node --test experiment/tests/spec-violation-causal/self-test.mjs
@@ -17,53 +40,38 @@ node experiment/tests/spec-violation-causal/analyze-episodes.mjs \
   --out verify-analysis --seed 20261129
 ```
 
-The first command runs the harness's offline test suite (8 tests). The second recomputes the pass rates, mechanism counts, paired contrasts, bootstrap intervals and the LaTeX tables from the 56 confirmatory episodes. Its `results-summary.json` should match `experiment/runs/spec-violation-causal/confirmatory-4arm-analysis/results-summary.json` apart from the `generatedAt` timestamp.
+The first command runs the causal harness's offline test suite (8 tests). The second recomputes pass rates, `M1`–`M4` mechanism counts, paired contrasts, bootstrap intervals, and LaTeX tables from the 56 recorded episodes (`results-summary.json` matches `experiment/runs/spec-violation-causal/confirmatory-4arm-analysis/results-summary.json` apart from `generatedAt`).
 
-## What is here
+---
+
+## Repository Layout
 
 | Path | Contents |
 | --- | --- |
-| `experiment/tests/spec-violation-causal/` | The three-session evaluation harness, the document readers for each arm with provenance logging, the M1–M4 classifier, the statistical analysis, the Docker replay gate and the offline test suite |
-| `experiment/runs/spec-violation-causal/confirmatory-4arm/` | The 56 confirmatory episodes: 7 families × 4 reading policies × 2 repeats on `claude-sonnet-4-6` |
-| `experiment/runs/spec-violation-causal/confirmatory-4arm-analysis/` | Analysis output (`results-summary.json`, `tables.tex`) and the Gate D audit: the 11 blinded review packets, the blinded audit sheet, the unblinded report and the key that maps each packet to its episode (`gate-d-key-PRIVATE.json`, kept private until the audit was finished) |
-| `experiment/runs/spec-violation-causal/pilot-nodoc/`, `pilot-nodoc-batch2/` | The `NO-DOC` contamination screen: 20 completed episodes over 10 families |
-| `data/spec-violation-corpus/cases/` | One folder per candidate case (100 cases) |
-| `data/spec-violation-corpus/mine/`, `schema/` | The mining and screening scripts and the case manifest schema |
-| `handoffs/mapper2-k8s-18/` | The 18-case packet prepared for a second, independent obligation mapper, with the first mapper's decisions removed |
-| `docs/studies/spec-violation-causal-study.smd` | The study protocol |
-| `figures/` | PGFPlots sources of the paper's four figures. The plotted values are entered in these files and match `results-summary.json` and the tables in the paper |
+| `experiment/tests/adaptive-semantic-graph/` | `v8.0.0` graph verification & scaling harness (`B1`–`B5`), `SQLite FTS5 BM25` baseline, offline `self-test.mjs`, and pinned `vendor/v8.0.0/` snapshot |
+| `experiment/runs/adaptive-semantic-graph/` | Immutable JSON manifests and `results-summary.json` outputs for `B1`–`B5` |
+| `docs/studies/adaptive-semantic-graph-software-study.smd` | Protocol for the `v8.0.0` software verification and scaling study |
+| `figures/scp-osp/` | Standalone TikZ and PGFPlots LaTeX sources (`Figure_1.tex`, `Figure_2.tex`) for the `v8.0.0` software paper |
+| `experiment/tests/spec-violation-causal/` | Three-session provenance harness, `M1`–`M4` violation classifier, and statistical analyzer |
+| `experiment/runs/spec-violation-causal/` | Recorded `NO-DOC` screen (20 episodes), 4-arm runs (56 episodes), and blinded Gate D audit records |
+| `data/spec-violation-corpus/` | 10 rights-cleared Kubernetes KEP cases in full (`public/spec.md`, `public/spec.smd`) plus `case.json` reconstruction manifests for 90 additional candidates |
+| `handoffs/mapper2-k8s-18/` | Blinded 18-case packet prepared for independent obligation mapping |
+| `docs/studies/spec-violation-causal-study.smd` | Protocol for the `M1`–`M4` causal attribution study |
+| `figures/` | PGFPlots sources for the causal study figures |
 
-Each episode folder holds `episode-result.json` (token usage and test outcomes), `provenance.jsonl` (every document read, with the source line spans returned), the three session transcripts, the two handoffs, the patches after Session 2 and Session 3, and the Session 3 final report.
+*(Note on full 97-KEP reconstruction for `B5`: per Apache-2.0 redistribution rules in `THIRD-PARTY-NOTICES.txt`, 10 Gate-B cleared KEP specifications include full `public/spec.md` text directly in this archive, which `self-test.mjs` indexes automatically offline; the remaining candidate manifests in `data/spec-violation-corpus/cases/*/case.json` record exact upstream `kubernetes/enhancements` commit SHAs and paths to materialize all 97 KEPs.)*
 
-## Cases
-
-Ten cases are complete. They carry the pinned specification (`public/spec.md`), its Semantic Markdown conversion (`public/spec.smd`), the derived rules and span files, the obligation mapping and the replay record:
-
-`k8s-105908`, `k8s-108400`, `k8s-132339`, `k8s-132927`, `k8s-133276`, `k8s-142789`, `k8s-142830`, `k8s-142837`, `k8s-143537`, `k8s-143882`
-
-Nine of these passed the `NO-DOC` screen. `k8s-132927` was solvable without the specification and was excluded from scoring; it is kept so that the screen can be checked.
-
-The other 90 cases are candidates that were excluded or never mapped. For these only `case.json` and the first mapper's record are included. `case.json` gives the repository, the pull request, the pinned commit SHAs and the path of the specification, which is enough to rebuild the case from the public upstream repositories. The upstream text itself is not redistributed for these cases.
-
-## Notes on the run folders
-
-- `pilot-nodoc/` contains two folders for `k8s-108400` that hold only a `provenance.jsonl`. Those two runs stopped on a local infrastructure error (`spawnSync git ENOBUFS`) before any model call. The case was rerun in `pilot-nodoc-batch2/`, and those two reruns are the ones counted. That gives 14 completed episodes in the first batch and 6 in the second.
-- The hidden tests are the upstream unit test files named in each case's `evaluator/pr-files.json` and `evaluator/stage2-replay.json`. The harness takes them from a checkout of `kubernetes/kubernetes` at the pinned merged commit.
-- Running new episodes needs Docker, a checkout of `kubernetes/kubernetes`, the Semantic Markdown CLI at v6.0.0 (<https://github.com/bislink360/semantic-markdown>) and a model API key. `experiment/tests/spec-violation-causal/README.md` describes the setup. Some paths in that file and in `data/spec-violation-corpus/README.md` refer to files of the private working repository that are not part of this package (for example the raw screening output under `screen/`).
-- `data/spec-violation-corpus/README.md` describes the corpus as it stood after automated screening on 2026-11-29. The final state is the one described in this file and in the paper.
-- The second mapper's results were not available when the paper was submitted. `handoffs/mapper2-k8s-18/` is the packet as exported; the `mapping-mapper2.json` files in it are blank forms.
+---
 
 ## Licenses
 
-The harness code, scripts, case manifests, mappings and run logs are released under the Apache License 2.0 (see `LICENSE`).
-
-The specification files under `data/spec-violation-corpus/cases/*/public/` and `handoffs/mapper2-k8s-18/*/public/`, and the Kubernetes source and test excerpts that appear in the case files, transcripts and patches, come from `kubernetes/enhancements` and `kubernetes/kubernetes`. They are copyright The Kubernetes Authors and are licensed under the Apache License 2.0. See `THIRD-PARTY-NOTICES.txt`.
+All harness code, protocols, scripts, manifests, and run logs are released under the **Apache License 2.0** (`LICENSE`). Upstream Kubernetes Enhancement Proposal specifications under `data/spec-violation-corpus/` are copyright The Kubernetes Authors under the Apache License 2.0 (`THIRD-PARTY-NOTICES.txt`).
 
 ## Citing
 
-Each release is archived on Zenodo. Cite the version you used:
+Each release is archived on Zenodo:
 
-- Version 1.0.1: <https://doi.org/10.5281/zenodo.24818476>
-- All versions (always resolves to the latest): <https://doi.org/10.5281/zenodo.24818475>
+- Concept DOI (always resolves to the latest release): <https://doi.org/10.5281/zenodo.24818475>
+- Version 1.0.1 (2026-12-04): <https://doi.org/10.5281/zenodo.24818476>
 
-`CITATION.cff` has the same details in machine-readable form.
+Machine-readable citation metadata is provided in `CITATION.cff`.

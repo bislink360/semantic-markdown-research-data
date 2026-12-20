@@ -1,19 +1,19 @@
 cff-version: 1.2.0
 message: "If you use this replication package, please cite it as below."
 type: dataset
-title: "Causal Specification-Violation Benchmark and Multi-Session Provenance Replication Package for Kubernetes KEPs"
-version: "1.0.1"
-date-released: 2026-12-04
+title: "Semantic Markdown Research Replication Package: Adaptive Knowledge Graph Verification (v8.0.0) and Multi-Session Specification Benchmarks"
+version: "1.1.0"
+date-released: 2026-12-19
 authors:
   - family-names: "Pituwala Kankanamge Don"
     given-names: "Roshan Madushanka Alwis"
-doi: 10.5281/zenodo.24818476
+doi: 10.5281/zenodo.24818475
 identifiers:
+  - type: doi
+    value: 10.5281/zenodo.24818475
+    description: "All versions on Zenodo (resolves to latest release)"
   - type: doi
     value: 10.5281/zenodo.24818476
     description: "Version 1.0.1 on Zenodo"
-  - type: doi
-    value: 10.5281/zenodo.24818475
-    description: "All versions on Zenodo"
 repository-code: "https://github.com/bislink360/semantic-markdown-research-data"
 license: Apache-2.0
