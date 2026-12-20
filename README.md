@@ -72,6 +72,7 @@ All harness code, protocols, scripts, manifests, and run logs are released under
 Each release is archived on Zenodo:
 
 - Concept DOI (always resolves to the latest release): <https://doi.org/10.5281/zenodo.24818475>
+- Version 1.1.0 (2026-12-20): <https://doi.org/10.5281/zenodo.25438176>
 - Version 1.0.1 (2026-12-04): <https://doi.org/10.5281/zenodo.24818476>
 
 Machine-readable citation metadata is provided in `CITATION.cff`.

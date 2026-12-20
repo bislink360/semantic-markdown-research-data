@@ -3,12 +3,15 @@ message: "If you use this replication package, please cite it as below."
 type: dataset
 title: "Semantic Markdown Research Replication Package: Adaptive Knowledge Graph Verification (v8.0.0) and Multi-Session Specification Benchmarks"
 version: "1.1.0"
-date-released: 2026-12-19
+date-released: 2026-12-20
 authors:
   - family-names: "Pituwala Kankanamge Don"
     given-names: "Roshan Madushanka Alwis"
-doi: 10.5281/zenodo.24818475
+doi: 10.5281/zenodo.25438176
 identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25438176
+    description: "Version 1.1.0 on Zenodo"
   - type: doi
     value: 10.5281/zenodo.24818475
     description: "All versions on Zenodo (resolves to latest release)"
