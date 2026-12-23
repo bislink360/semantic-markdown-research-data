@@ -1,4 +1,5 @@
 \documentclass[border=4pt]{standalone}
+\usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \usepackage{amsmath}
 \usepackage{xcolor}
@@ -24,15 +25,15 @@
 
 % Top row (left -> right): Dual-use docs -> Audience Gate -> AST/Vectors -> SQLite WAL
 \node[stage, minimum width=2.85cm] (docs) {Multi-File Specs\\(\texttt{.smd} / \texttt{.md})};
-\node[guard, right=0.55cm of docs, minimum width=3.2cm] (gate) {Line-Preserving\\Audience Gate (\texttt{agentText})\\[-1pt]{\scriptsize strips \texttt{\{agent=skip\}} \& \texttt{:::human}}};
-\node[stage, right=0.55cm of gate, minimum width=3.35cm] (extract) {\texttt{H0}--\texttt{H6} Own-Line \texttt{SHA-256}\\+ 128-D Feature Hash\\[-1pt]{\scriptsize corpus-independent vectors}};
-\node[store, right=0.55cm of extract, minimum width=3.35cm] (sqlite) {Embedded SQLite WAL\\(\texttt{.semantic-md/graph.db})\\[-1pt]{\scriptsize \texttt{files}, \texttt{nodes}, \texttt{edges}, audit}};
+\node[guard, right=0.55cm of docs, minimum width=3.2cm] (gate) {Non-Interference\\Audience Gate (\texttt{agentText})\\[-1pt]{\scriptsize blanks \texttt{\{agent=skip\}} \& \texttt{:::human}}};
+\node[stage, right=0.55cm of gate, minimum width=3.35cm] (extract) {\texttt{H0}--\texttt{H6} Own-Line \texttt{SHA-256}\\+ Typed Governance Edges\\[-1pt]{\scriptsize \texttt{APPLIES\_TO}, \texttt{DEPENDS\_ON}, 128-D}};
+\node[store, right=0.55cm of extract, minimum width=3.35cm] (sqlite) {Embedded SQLite WAL\\(\texttt{.semantic-md/graph.db})\\[-1pt]{\scriptsize 6 tables (\texttt{graph\_meta}, \texttt{edges}, \dots)}};
 
-% Bottom row (left & right -> center/interfaces): Sync directly under docs; CTE under sqlite -> Projection -> Interfaces
-\node[stage, below=0.82cm of docs, minimum width=2.85cm] (sync) {ACID \texttt{WriteCoordinator}\\{\scriptsize Rename hash migration}\\[-1pt]{\scriptsize \& shadow \texttt{--force} swap}};
+% Bottom row (left & right -> center/interfaces): Sync directly under docs; Best-First under sqlite -> Projection -> Interfaces
+\node[stage, below=0.82cm of docs, minimum width=2.85cm] (sync) {ACID \texttt{WriteCoordinator}\\{\scriptsize Edit-aware weight shrinkage}\\[-1pt]{\scriptsize \& shadow \texttt{--force} swap}};
 \node[iface, below=0.82cm of gate, minimum width=3.2cm] (ui) {Client Interfaces\\{\scriptsize CLI $\cdot$ MCP JSON-RPC}\\[-1pt]{\scriptsize SVG \texttt{Preview|Graph} tab}};
-\node[guard, below=0.82cm of extract, minimum width=3.35cm] (proj) {Contract Projection\\(\texttt{agentView --context})\\[-1pt]{\scriptsize carries \texttt{:::constraint}, \texttt{:::danger}}};
-\node[stage, below=0.82cm of sqlite, minimum width=3.35cm] (cte) {Cycle-Safe Recursive CTE\\{\scriptsize Multi-hop decay $\gamma=0.85$}\\[-1pt]{\scriptsize \texttt{visited\_path} loop guard}};
+\node[guard, below=0.82cm of extract, minimum width=3.35cm] (proj) {Rule-First Projection\\(\texttt{agentView --context})\\[-1pt]{\scriptsize reserves rules before bodies}};
+\node[stage, below=0.82cm of sqlite, minimum width=3.35cm] (cte) {Best-First Traversal\\{\scriptsize + \texttt{APPLIES\_TO} Rule Carry}\\[-1pt]{\scriptsize Top-24 cap; decay-immune rules}};
 
 % Forward ingestion arrows (top row)
 \draw[arr] (docs) -- (gate);
@@ -52,7 +53,7 @@
 % Adaptive feedback loop routing cleanly underneath bottom row and outside right margin to SQLite WAL
 \draw[fb] (ui.south) -- ++(0,-0.44) -| ([xshift=0.38cm]cte.east) |- (sqlite.east);
 \node[font=\sffamily\scriptsize, text=oiGreen!60!black, anchor=north] at ($(ui.south)!0.55!(cte.south) + (0,-0.47cm)$)
-  {Bounded outcome reinforcement ($w \in [0.05, 1.0]$) \& 3-session candidate \texttt{ignore\_streak} decay};
+  {Provenance-gated feedback, replayable \texttt{revert}, \& exposure-driven \texttt{ignore\_streak} decay};
 
 \end{tikzpicture}
 \end{document}

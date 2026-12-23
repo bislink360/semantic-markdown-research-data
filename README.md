@@ -2,14 +2,14 @@
 
 This repository holds the public, self-contained replication harnesses, pinned open-source artifacts, and immutable run logs for two Semantic Markdown (`.smd`) studies:
 
-1. **Adaptive Semantic Markdown Graph Layer (`v8.0.0`, commit `cecb01f`) — Software Verification & Scaling Benchmarks (`B1`–`B5`):** Deterministic offline verification of pre-index audience blanking, cross-file contract projection, incremental `WriteCoordinator` topology parity, bounded session outcome feedback, SQLite WAL recursive CTE scaling (`100` to `10,000` sections / `741,610` edges), real open-source documentation indexing, and head-to-head comparison against section-chunked `SQLite FTS5 BM25`.
+1. **Semantic Markdown Graph Layer (`v9.0.0`, commit `58301864`) — Property, Trade-Off, Robustness & Real-Corpus Evaluation (`P1`–`P5`):** Offline evaluation of pre-index audience non-interference, cross-file `APPLIES_TO` rule carry, two-pass rule-first token budgeting, incremental-versus-clean Top-$M$ parity, edit-aware cosine weight shrinkage, best-first SQLite WAL traversal scaling (`100` to `10,000` sections and `97` Kubernetes Enhancement Proposals), feedback noise degradation (`0%`–`40%` flipped signals), `cap-at-base` agent-signal gating and session `revert`, 180-day exposure versus wall-clock decay, and fair pre-blanked + preamble-prepended `SQLite FTS5 BM25` comparison on real authored documentation links.
 2. **Multi-Session Specification-Violation Causal Benchmark (`v6.0.0`, Kubernetes KEPs):** Three-session provenance harness, `M1`–`M4` causal failure attribution classifier, screened Kubernetes Enhancement Proposal (KEP) cases, and raw confirmatory episode logs (preserved from release `v1.0.1`).
 
-Everything reported across both studies can be verified offline without external packages, background database servers, or model API keys.
+Everything reported across both studies can be verified offline without external npm packages, background database servers, or model API keys.
 
 ---
 
-## 1. Quick Offline Verification: Adaptive Semantic Markdown Graph (`v8.0.0`, Suites `B1`–`B5`)
+## 1. Quick Offline Verification: Semantic Markdown Graph (`v9.0.0`, Suites `P1`–`P5`)
 
 Requires **Node.js 22.5 or later** (uses built-in `node:sqlite` and `node:test`; zero `npm install` steps).
 
@@ -17,17 +17,16 @@ Requires **Node.js 22.5 or later** (uses built-in `node:sqlite` and `node:test`;
 node --test experiment/tests/adaptive-semantic-graph/self-test.mjs
 ```
 
-This runs all 6 offline verification tests against the bundled `v8.0.0` (`cecb01f`) single-file CLI/MCP artifact (`experiment/tests/adaptive-semantic-graph/vendor/v8.0.0/smd.cjs`, SHA-256 `c4cdcaaeb128cd0cec601626c4a6563f10f32d91b645c36577cd53c844365104`):
+This runs all 5 offline verification suites against the bundled `v9.0.0` (`58301864`) single-file CLI/MCP artifact (`experiment/tests/adaptive-semantic-graph/vendor/v9.0.0/smd.cjs`, SHA-256 `7545f8d957c50b06dca0410b933de88b2d9381c959b435dec348ad707fc86e80`):
 
-- **Suite `B1` (`runSuiteB1AudienceContract`):** Verifies `0/12` (`0.0%`) restricted human-only canary leaks across 7 SQLite, CLI, and MCP interfaces, blocks outbound links inside human-only blocks, and verifies `8/8` (`100.0%`) cross-file document-scoped safeguard retention under `--context` (plus budget-omission receipts).
-- **Suite `B2` (`runSuiteB2IncrementalParity`):** Verifies parent `H2` hash isolation under nested `H3` edits, `100.0%` node (`15/15`) and edge (`33/33`) parity against a clean full crawl, and `100.0%` (`4/4`) learned-weight migration across anchor renames and atomic `--force` shadow-table swaps.
-- **Suite `B3` (`runSuiteB3StigmergicConvergence`):** Verifies multi-session `Recall@2` and `NDCG@4` convergence (`0.00 -> 1.00` by session 4 under validation-gated feedback; `0.5109` under implicit 3-session `ignore_streak` decay alone) with `0.0000` weight drift on an unqueried evergreen control cluster.
-- **Suite `B4` (`runSuiteB4CteScaling`):** Measures SQLite WAL bootstrap, single-file incremental sync (`25.9x` speedup at `10,000` sections), and 1-hop/2-hop cycle-safe recursive CTE latency (`100` to `10,000` sections, `741,610` edges).
-- **Suite `B5` (`runSuiteB5RealCorporaAndBm25Baseline`):** Evaluates real open-source repositories (`32`-file Semantic Markdown `v8.0.0` documentation tree and upstream Apache-2.0 Kubernetes KEPs) and compares `smd graph query --context` directly against section-chunked `SQLite FTS5 BM25` (`0.0%` vs. `58.3%` canary leaks; `100.0%` vs. `0.0%` cross-file safeguard carry; 2-hop disjoint-vocabulary dependency discovery).
+- **Suite `P1` (`runSuiteP1NonInterferenceAndRuleCarry`):** Verifies `0/5` files re-indexed and byte-identical SQLite/CLI/MCP digests on same-line `:::human` and `{agent=skip}` mutations (`+3` line-span shift only with identical node hashes and edges on multi-line human edits), decay-immune cross-file `APPLIES_TO` rule carry at `topK = 1`, and two-pass rule-first cross-file budgeting at `200` tokens.
+- **Suite `P2` (`runSuiteP2ParityAndHubTradeoff`):** Verifies `100%` node, bounded Top-$M$ edge, and incremental-versus-`--force` learned-column parity with edit-aware cosine weight shrinkage, best-first 2-hop traversal latency scaling (`13.63 ms` 2-hop `p95` at `10,000` sections; `15.77 ms` 2-hop `p95` and `100.57 MB` DB on `97` Kubernetes KEPs), and Top-$M$ (`M` in `{8, 24, 64, 10000}`) hub-density trade-offs.
+- **Suite `P3` (`runSuiteP3FeedbackRobustnessAndProvenance`):** Evaluates 12-cluster × 5-seed SQLite feedback noise degradation (`0%`–`40%` flipped signals), true implicit-only `ignore_streak` decay, default `cap-at-base` protection against unverified `--source agent` inflation, and deterministic `smd graph replay` and `smd graph revert`.
+- **Suite `P4` (`runSuiteP4ExposureVsTimeDecayAndSensitivity`):** Compares 60-session (`180`-day) SQLite exposure-driven decay against exponential wall-clock decay ($t_{1/2} \in \{14, 30, 60\}$ days) and checks `smd.config.json` `graph_meta` sensitivity and mismatch guards.
+- **Suite `P5` (`runSuiteP5FairBm25RealRetrieval`):** Compares `smd graph` (`v9.0.0`) against a fair pre-blanked + preamble-prepended `SQLite FTS5 BM25` baseline across `76` held-out real cross-file link queries and `24` transitive 2-hop chains in the 34-file `v9.0.0` documentation corpus.
 
-Recorded full-scale benchmark outputs:
-- `experiment/runs/adaptive-semantic-graph/scp-osp-v8.0.0-cecb01f/results-summary.json` (`B1`–`B4`, up to `10,000` sections)
-- `experiment/runs/adaptive-semantic-graph/scp-osp-b5-real-bm25-v2-v8.0.0-cecb01f/results-summary.json` (`B5`, real corpora & `SQLite FTS5 BM25` baseline; full 97-KEP reconstruction pointers are in `data/spec-violation-corpus/cases/*/case.json`)
+Recorded full-scale benchmark output:
+- `experiment/runs/adaptive-semantic-graph/scp-osp-v9.0.0-5830186-r2/results-summary.json` (plus historical `v8.0.0` runs in sibling directories)
 
 ---
 
@@ -40,18 +39,16 @@ node experiment/tests/spec-violation-causal/analyze-episodes.mjs \
   --out verify-analysis --seed 20261129
 ```
 
-The first command runs the causal harness's offline test suite (8 tests). The second recomputes pass rates, `M1`–`M4` mechanism counts, paired contrasts, bootstrap intervals, and LaTeX tables from the 56 recorded episodes (`results-summary.json` matches `experiment/runs/spec-violation-causal/confirmatory-4arm-analysis/results-summary.json` apart from `generatedAt`).
-
 ---
 
 ## Repository Layout
 
 | Path | Contents |
 | --- | --- |
-| `experiment/tests/adaptive-semantic-graph/` | `v8.0.0` graph verification & scaling harness (`B1`–`B5`), `SQLite FTS5 BM25` baseline, offline `self-test.mjs`, and pinned `vendor/v8.0.0/` snapshot |
-| `experiment/runs/adaptive-semantic-graph/` | Immutable JSON manifests and `results-summary.json` outputs for `B1`–`B5` |
-| `docs/studies/adaptive-semantic-graph-software-study.smd` | Protocol for the `v8.0.0` software verification and scaling study |
-| `figures/scp-osp/` | Standalone TikZ and PGFPlots LaTeX sources (`Figure_1.tex`, `Figure_2.tex`) for the `v8.0.0` software paper |
+| `experiment/tests/adaptive-semantic-graph/` | `v9.0.0` graph property, trade-off & fair-BM25 harness (`P1`–`P5`), offline `self-test.mjs`, and pinned `vendor/v9.0.0/` snapshot |
+| `experiment/runs/adaptive-semantic-graph/` | Immutable `manifest.json` and `results-summary.json` outputs for `v9.0.0` (`scp-osp-v9.0.0-5830186-r2`) and historical `v8.0.0` baselines |
+| `docs/studies/adaptive-semantic-graph-software-study.smd` | Protocol for the `v9.0.0` software property and scaling study |
+| `figures/scp-osp/` | Standalone TikZ and PGFPlots LaTeX sources (`Figure_1.tex`, `Figure_2.tex`) for the `v9.0.0` software paper |
 | `experiment/tests/spec-violation-causal/` | Three-session provenance harness, `M1`–`M4` violation classifier, and statistical analyzer |
 | `experiment/runs/spec-violation-causal/` | Recorded `NO-DOC` screen (20 episodes), 4-arm runs (56 episodes), and blinded Gate D audit records |
 | `data/spec-violation-corpus/` | 10 rights-cleared Kubernetes KEP cases in full (`public/spec.md`, `public/spec.smd`) plus `case.json` reconstruction manifests for 90 additional candidates |
@@ -59,7 +56,7 @@ The first command runs the causal harness's offline test suite (8 tests). The se
 | `docs/studies/spec-violation-causal-study.smd` | Protocol for the `M1`–`M4` causal attribution study |
 | `figures/` | PGFPlots sources for the causal study figures |
 
-*(Note on full 97-KEP reconstruction for `B5`: per Apache-2.0 redistribution rules in `THIRD-PARTY-NOTICES.txt`, 10 Gate-B cleared KEP specifications include full `public/spec.md` text directly in this archive, which `self-test.mjs` indexes automatically offline; the remaining candidate manifests in `data/spec-violation-corpus/cases/*/case.json` record exact upstream `kubernetes/enhancements` commit SHAs and paths to materialize all 97 KEPs.)*
+*(Note on full 97-KEP reconstruction for `P2`: per Apache-2.0 redistribution rules in `THIRD-PARTY-NOTICES.txt`, 10 Gate-B cleared KEP specifications include full `public/spec.md` text directly in this archive, which `self-test.mjs` indexes automatically offline; the remaining candidate manifests in `data/spec-violation-corpus/cases/*/case.json` record exact upstream `kubernetes/enhancements` commit SHAs and paths to materialize all 97 KEPs.)*
 
 ---
 

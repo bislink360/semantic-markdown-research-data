@@ -1,4 +1,5 @@
 \documentclass[border=4pt]{standalone}
+\usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \usepackage{amsmath}
 \usepackage{xcolor}
@@ -10,85 +11,81 @@
 \definecolor{oiGreen}{HTML}{009E73}
 \definecolor{oiOrange}{HTML}{E69F00}
 \definecolor{oiVermilion}{HTML}{D55E00}
+\definecolor{oiPurple}{HTML}{CC79A7}
 \definecolor{oiGray}{HTML}{666666}
 
 \begin{document}
 \begin{tikzpicture}
 
-% Panel (a): Stigmergic NDCG@4 convergence across 10 sessions (Suite B3)
+% Panel (a): Feedback robustness under signal noise (0%..40% flipped signals, P3, 12 clusters x 5 seeds)
 \begin{axis}[
   name=plotA,
   width=7.4cm,
-  height=5.2cm,
-  title={\textbf{(a)} Multi-Session Ranking Convergence (\texttt{B3})},
+  height=5.3cm,
+  title={\textbf{(a)} Validation Feedback Under Noise (\texttt{P3})},
   title style={font=\footnotesize},
-  xlabel={Maintenance Session ($t$)},
-  ylabel={Mean $\mathrm{NDCG}@4$},
-  xmin=0, xmax=10,
-  ymin=-0.04, ymax=1.08,
-  xtick={0,2,4,6,8,10},
+  xlabel={Flipped Feedback Signal Rate (\%)},
+  ylabel={Session-10 Ranking Score},
+  xmin=0, xmax=40,
+  ymin=0, ymax=1.08,
+  xtick={0,10,20,30,40},
   ytick={0,0.25,0.5,0.75,1.0},
   ymajorgrids=true,
   xmajorgrids=true,
   grid style={dashed,gray!35},
   tick label style={font=\scriptsize},
   label style={font=\footnotesize},
-  legend style={at={(0.97,0.06)},anchor=south east,font=\scriptsize,fill=white,fill opacity=0.9,draw=black!30}
+  legend style={at={(0.97,0.97)},anchor=north east,font=\scriptsize,fill=white,fill opacity=0.92,draw=black!30}
 ]
-\addplot[color=oiGreen, very thick, mark=*, mark size=1.6pt] coordinates {
-  (0,0.0000) (1,0.6729) (2,0.6934) (3,0.8820) (4,1.0000) (5,1.0000)
-  (6,1.0000) (7,1.0000) (8,1.0000) (9,1.0000) (10,1.0000)
+\addplot[color=oiGreen, very thick, mark=*, mark size=1.8pt] coordinates {
+  (0,1.0000) (10,0.9037) (20,0.8489) (30,0.5140) (40,0.2566)
 };
-\addplot[color=oiBlue, very thick, dashed, mark=square*, mark size=1.5pt] coordinates {
-  (0,0.0000) (1,0.0000) (2,0.0000) (3,0.5109) (4,0.5109) (5,0.5109)
-  (6,0.5109) (7,0.5109) (8,0.5109) (9,0.5109) (10,0.5109)
+\addplot[color=oiBlue, very thick, dashed, mark=square*, mark size=1.6pt] coordinates {
+  (0,1.0000) (10,0.8417) (20,0.7583) (30,0.4167) (40,0.2250)
 };
-\addplot[color=oiVermilion, thick, dotted, mark=triangle*, mark size=1.7pt] coordinates {
-  (0,0.0000) (1,0.0000) (2,0.0000) (3,0.0000) (4,0.0000) (5,0.0000)
-  (6,0.0000) (7,0.0000) (8,0.0000) (9,0.0000) (10,0.0000)
-};
-\legend{Validation-gated, Implicit streak only, Static base weights}
+\legend{Mean $\mathrm{NDCG}@4$, Mean $\mathrm{Recall}@2$}
 \end{axis}
 
-% Panel (b): SQLite WAL CTE Query & Sync Scaling 100..10,000 sections (Suite B4)
+% Panel (b): Exposure-driven ignore_streak vs. wall-clock exponential decay (P4, 60 SQLite sessions / 180 days)
 \begin{axis}[
   name=plotB,
   at={(plotA.east)},
   anchor=west,
   xshift=1.45cm,
   width=7.4cm,
-  height=5.2cm,
-  xmode=log,
-  ymode=log,
-  title={\textbf{(b)} SQLite WAL Scaling up to 741.6k Edges (\texttt{B4})},
+  height=5.3cm,
+  title={\textbf{(b)} Exposure vs.\ Wall-Clock Decay (\texttt{P4})},
   title style={font=\footnotesize},
-  xlabel={Indexed Specification Sections ($N$)},
-  ylabel={Latency (ms, log scale)},
-  xmin=80, xmax=12500,
-  ymin=0.12, ymax=2800000,
-  xtick={100,1000,5000,10000},
-  xticklabels={100,1k,5k,10k},
-  ytick={0.1,1,10,100,1000,10000,100000,1000000},
+  xlabel={Elapsed Days (1 Maintenance Session / 3 Days)},
+  ylabel={Edge Weight ($w_t$)},
+  xmin=0, xmax=180,
+  ymin=0, ymax=0.98,
+  xtick={0,30,60,90,120,150,180},
+  ytick={0,0.25,0.5,0.75,0.85},
   ymajorgrids=true,
   xmajorgrids=true,
   grid style={dashed,gray!35},
   tick label style={font=\scriptsize},
   label style={font=\footnotesize},
-  legend style={at={(0.03,0.97)},anchor=north west,font=\tiny,fill=white,fill opacity=0.92,draw=black!30,inner sep=1.8pt}
+  legend style={at={(0.97,0.97)},anchor=north east,font=\tiny,fill=white,fill opacity=0.92,draw=black!30,inner sep=1.6pt}
 ]
-\addplot[color=oiVermilion, thick, dotted, mark=diamond*, mark size=1.8pt] coordinates {
-  (100,159.42) (1000,1038.70) (5000,19523.60) (10000,78806.37)
+\addplot[color=oiGreen, very thick, mark=*, mark size=1.5pt] coordinates {
+  (0,0.8500) (15,0.8500) (30,0.8500) (60,0.8500) (90,0.8500) (180,0.8500)
 };
-\addplot[color=oiOrange!90!black, very thick, dashed, mark=triangle*, mark size=1.7pt] coordinates {
-  (100,137.01) (1000,424.80) (5000,1653.17) (10000,3048.50)
+\addplot[color=oiPurple, thick, mark=o, mark size=1.5pt] coordinates {
+  (0,0.8500) (15,0.8415) (30,0.8248) (60,0.8003) (90,0.7688) (180,0.6953)
 };
-\addplot[color=oiBlue, very thick, mark=square*, mark size=1.5pt] coordinates {
-  (100,1.083) (1000,1.981) (5000,12.645) (10000,37.443)
+\addplot[color=oiBlue, very thick, dashed, mark=square*, mark size=1.4pt] coordinates {
+  (0,0.8500) (15,0.7227) (30,0.6157) (60,0.4500) (90,0.3328) (180,0.1500)
 };
-\addplot[color=oiGreen, very thick, mark=*, mark size=1.6pt] coordinates {
-  (100,0.240) (1000,0.316) (5000,0.781) (10000,0.822)
+\addplot[color=oiOrange!90!black, very thick, dashdotted, mark=triangle*, mark size=1.5pt] coordinates {
+  (0,0.8500) (15,0.6157) (30,0.4500) (60,0.2500) (90,0.1500) (180,0.0625)
 };
-\legend{Full bootstrap, 1-file incremental sync, 2-hop CTE $p_{50}$, 1-hop CTE $p_{50}$}
+\addplot[color=oiVermilion, thick, dotted, mark=diamond*, mark size=1.6pt] coordinates {
+  (0,0.8500) (15,0.4307) (30,0.2311) (60,0.0910) (90,0.0593) (180,0.0501)
+};
+\addplot[color=oiGray, dashed, thick, domain=0:180] {0.25};
+\legend{Evergreen (\texttt{ignore\_streak}), Ignored distractor (\texttt{ignore\_streak}), Evergreen ($t_{1/2}=60$\,d), Evergreen ($t_{1/2}=30$\,d), Evergreen ($t_{1/2}=14$\,d), Cutoff ($0.25$)}
 \end{axis}
 
 \end{tikzpicture}

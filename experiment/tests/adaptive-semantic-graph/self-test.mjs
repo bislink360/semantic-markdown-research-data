@@ -1,86 +1,110 @@
-// Offline self-test suite for the Adaptive Semantic Markdown Graph Layer software verification harness.
-// Makes zero paid model or external network calls.
+// Offline property and regression self-test suite for the Adaptive Semantic Markdown Graph Layer (v9.0.0).
+// Makes zero paid model or external network calls, and contains zero strawman baseline assertions.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   computeIrMetrics,
   resolvePinnedSmdCli,
-  runSuiteB1AudienceContract,
-  runSuiteB2IncrementalParity,
-  runSuiteB3StigmergicConvergence,
-  runSuiteB4CteScaling,
-  runSuiteB5RealCorporaAndBm25Baseline,
+  runSuiteP1NonInterferenceAndRuleCarry,
+  runSuiteP2ParityAndHubTradeoff,
+  runSuiteP3FeedbackRobustnessAndProvenance,
+  runSuiteP4ExposureVsTimeDecayAndSensitivity,
+  runSuiteP5FairBm25RealRetrieval,
 } from './benchmarks.mjs';
 
 const pinned = resolvePinnedSmdCli();
 
-test('archive-pinned Semantic Markdown CLI resolves v8.0.0 without modifying ../semantic-markdown', () => {
-  assert.match(pinned.versionString, /^smd 8\./);
+test('archive-pinned Semantic Markdown CLI resolves v9.0.0 without modifying ../semantic-markdown', () => {
+  assert.match(pinned.versionString, /^smd 9\.0\.0/);
   assert.equal(pinned.cliSha256.length, 64);
 });
 
-test('B1: transitive audience isolation blocks 12/12 canaries and --context carries 8/8 cross-file safeguards', async () => {
-  const b1 = await runSuiteB1AudienceContract(pinned.smdCli);
-  assert.equal(b1.canaryLeaksDetected, 0);
-  assert.equal(b1.canaryLeakageRatePct, 0);
-  assert.equal(b1.hiddenOutboundReferenceBlocked, true);
-  assert.equal(b1.safeguardsCarriedWithContext, 8);
-  assert.equal(b1.safeguardCarryRateContextPct, 100);
-  assert.equal(b1.safeguardsCarriedChunkOnly, 0);
-  assert.equal(b1.budgetOmissionReceiptVerified, true);
+test('P1: audience blanking satisfies same-line non-interference and carries cross-file applies-to rules first under budget', async () => {
+  const p1 = await runSuiteP1NonInterferenceAndRuleCarry(pinned.smdCli);
+  assert.equal(p1.nonInterferenceSameLine.filesIndexed, 0);
+  assert.equal(p1.nonInterferenceSameLine.filesSkipped, 5);
+  assert.equal(p1.nonInterferenceSameLine.sqliteDigestIdentical, true);
+  assert.equal(p1.nonInterferenceSameLine.cliJsonIdentical, true);
+  assert.equal(p1.nonInterferenceSameLine.mcpReadIdentical, true);
+  assert.equal(p1.nonInterferenceSameLine.mcpGraphIdentical, true);
+  assert.equal(p1.nonInterferenceSameLine.hiddenOutboundLinkExcluded, true);
+  assert.equal(p1.nonInterferenceSameLine.hiddenRuleInsideHumanExcluded, true);
+
+  assert.equal(p1.nonInterferenceMultiLineDelta.fileHashChangedFromLineCountOnly, true);
+  assert.equal(p1.nonInterferenceMultiLineDelta.nodesContentAndEdgesIdentical, true);
+  assert.equal(p1.nonInterferenceMultiLineDelta.verifyStartLineShift, 3);
+
+  assert.equal(p1.typedAppliesToCarry.appliesToEdgeRecorded, true);
+  assert.equal(p1.typedAppliesToCarry.appliesToBaseWeight, 0.85);
+  assert.equal(p1.typedAppliesToCarry.carriedAtTopK1WithoutBidirectional, true);
+  assert.equal(p1.typedAppliesToCarry.hasCrossFileRuleRecord, true);
+  assert.equal(p1.typedAppliesToCarry.immuneToFiveRejectedSignals, true);
+  assert.equal(p1.typedAppliesToCarry.isolatedFromUnrelatedOwnFileSection, true);
+
+  assert.equal(p1.ruleFirstCrossFileBudgetAt200Tokens.preservesCrossFileAppliesToRule, true);
+  assert.equal(p1.ruleFirstCrossFileBudgetAt200Tokens.preservesLaterFileDangerRule, true);
+  assert.equal(p1.ruleFirstCrossFileBudgetAt200Tokens.emitsBodyOmissionReceipt, true);
 });
 
-test('B2: incremental sync achieves 100% node/edge topology parity and preserves learned weights across child edits, anchor renames, and atomic force swaps', async () => {
-  const b2 = await runSuiteB2IncrementalParity(pinned.smdCli);
-  assert.equal(b2.parentHashIsolatedFromChildEdit, true);
-  assert.equal(b2.anchorRenamePreservedWeight, true);
-  assert.equal(b2.nodeTopologyParityPct, 100);
-  assert.equal(b2.edgeTopologyParityPct, 100);
-  assert.equal(b2.atomicForceMode, 'atomic-force');
-  assert.equal(b2.atomicForcePreservedWeightRatePct, 100);
+test('P2: incremental sync matches clean crawl on bounded Top-M graphs and matches --force on edit-aware learned weights', async () => {
+  const p2 = await runSuiteP2ParityAndHubTradeoff(pinned.smdCli, {
+    synthScales: [100, 400],
+    queryCount: 15,
+    maxKeps: 10,
+    runTopMSweep: false,
+  });
+
+  assert.equal(p2.parityInvariant.parentHashIsolatedFromChildEdit, true);
+  assert.equal(p2.parityInvariant.incrementalVsCleanNodesIdentical, true);
+  assert.equal(p2.parityInvariant.incrementalVsCleanBoundedEdgesIdentical, true);
+  assert.equal(p2.parityInvariant.incrementalVsForceLearnedStateIdentical, true);
+  assert.equal(p2.parityInvariant.editAwareShrinkage.minorRetainedMoreThanRewrite, true);
+  assert.equal(p2.parityInvariant.anchorRenamePreservedWeight, true);
+
+  for (const row of p2.scalingAndCorpora) {
+    assert.equal(row.schemaTablesCount, 6);
+    assert.ok(row.hops2.p95Ms < 25, `${row.corpus} 2-hop p95 ${row.hops2.p95Ms} ms >= 25 ms`);
+  }
 });
 
-test('B3: validation-gated and implicit ignore-streak feedback improve Recall@2/NDCG@4 while evergreen control drift stays 0', async () => {
+test('P3: validation-gated feedback degrades gracefully under noise, default cap-at-base stops agent inflation, and revert restores state', async () => {
   const m = computeIrMetrics(['a', 'b', 'c', 'd'], ['a', 'c'], 4);
   assert.equal(m.recallAtK, 1);
-  assert.ok(m.ndcgAtK > 0.9 && m.ndcgAtK <= 1);
 
-  const b3 = await runSuiteB3StigmergicConvergence(pinned.smdCli);
-  const s0 = b3.policies.static.trajectory[0];
-  const g10 = b3.policies.validationGated.trajectory[10];
-  const i10 = b3.policies.implicitStreak.trajectory[10];
-
-  assert.equal(b3.policies.validationGated.evergreenWeightDrift, 0);
-  assert.equal(b3.policies.implicitStreak.evergreenWeightDrift, 0);
-  assert.ok(g10.meanRecallAt2 > s0.meanRecallAt2, 'validation-gated Recall@2 exceeds static baseline');
-  assert.ok(g10.meanNdcgAt4 > s0.meanNdcgAt4, 'validation-gated NDCG@4 exceeds static baseline');
-  assert.ok(i10.meanDistractorWeight < s0.meanDistractorWeight, 'implicit ignore_streak decays uncited distractors');
-});
-
-test('B4: SQLite WAL Recursive CTE 2-hop p95 stays well below 25 ms at 100 and 400 sections', async () => {
-  const b4 = await runSuiteB4CteScaling(pinned.smdCli, {
-    scales: [100, 400],
-    queriesPerScale: 20,
+  const p3 = await runSuiteP3FeedbackRobustnessAndProvenance(pinned.smdCli, {
+    numSeeds: 1,
+    sessions: 6,
+    noiseRates: [0.0, 0.2, 0.4],
   });
-  assert.equal(b4.scales.length, 2);
-  for (const row of b4.scales) {
-    assert.equal(row.actualNodes, row.targetSections);
-    assert.ok(row.cteTraversal.hops_2.p95Ms < 25, `2-hop p95 ${row.cteTraversal.hops_2.p95Ms} ms >= 25 ms`);
-  }
+
+  assert.ok(
+    p3.policiesAtSession10.trueImplicitOnly.meanDistractorWeight <
+      p3.policiesAtSession10.static.meanDistractorWeight,
+  );
+  assert.ok(p3.policiesAtSession10.ungatedAgentFull.meanDistractorWeight > 0.85);
+  assert.equal(p3.policiesAtSession10.defaultAgentCapAtBase.meanDistractorWeight, 0.85);
+  assert.ok(p3.noiseSweep[0].meanRecallAt2 > 0.95);
+  assert.ok(p3.noiseSweep[0].meanGoverningWeight > 0.70);
+  assert.ok(p3.noiseSweep[0].meanNdcgAt4 > p3.noiseSweep[2].meanNdcgAt4);
+
+  assert.equal(p3.provenanceReplayRevert.agentCappedAtBaseAfter10Calls, true);
+  assert.equal(p3.provenanceReplayRevert.replayDeterministicMatch, true);
+  assert.equal(p3.provenanceReplayRevert.exactRevertRestore, true);
 });
 
-test('B5: real specification corpora index cleanly and smd graph outperforms SQLite FTS5 BM25 on audience isolation, safeguard carry, and 2-hop traversal', async () => {
-  const b5 = await runSuiteB5RealCorporaAndBm25Baseline(pinned.smdCli, { queryCount: 15, maxKeps: 12 });
-  assert.ok(b5.realCorpora.r1SemanticMarkdownDocsV8.filesIndexed >= 30);
-  assert.ok(b5.realCorpora.r1SemanticMarkdownDocsV8.totalNodes > 200);
-  if (b5.realCorpora.r2KubernetesEnhancements) {
-    assert.ok(b5.realCorpora.r2KubernetesEnhancements.filesIndexed >= 10);
-    assert.ok(b5.realCorpora.r2KubernetesEnhancements.incrementalSpeedupFactor > 1.2);
+test('P4 & P5: exposure decay preserves evergreen specs, smd.config.json parameters persist in graph_meta, and fair BM25 evaluation runs cleanly on v9.0.0 docs', async () => {
+  const p4 = await runSuiteP4ExposureVsTimeDecayAndSensitivity(pinned.smdCli);
+  const day180 = p4.exposureVsWallClockTimeline.find((r) => r.day === 180);
+  assert.equal(day180.exposureDecaySqlMeasured.evergreenWeight, 0.85);
+  assert.ok(day180.exposureDecaySqlMeasured.activeIgnoredDistractorWeight < 0.85);
+  for (const s of p4.parameterSensitivity) {
+    assert.equal(s.storedInGraphMeta, true);
+    assert.equal(s.configMismatchGuardBlocksWithoutForce, true);
   }
-  assert.equal(b5.baselineVsSmdGraph.smdGraphContext.canaryLeaks, 0);
-  assert.ok(b5.baselineVsSmdGraph.sqliteFts5Bm25Chunks.canaryLeaks > 0);
-  assert.equal(b5.baselineVsSmdGraph.smdGraphContext.safeguardCarryRatePct, 100);
-  assert.equal(b5.baselineVsSmdGraph.sqliteFts5Bm25Chunks.safeguardCarryRatePct, 0);
-  assert.equal(b5.baselineVsSmdGraph.smdGraphContext.twoHopDisjointVocabularyTargetFound, true);
-  assert.equal(b5.baselineVsSmdGraph.sqliteFts5Bm25Chunks.twoHopDisjointVocabularyTargetFound, false);
+
+  const p5 = await runSuiteP5FairBm25RealRetrieval(pinned.smdCli, { maxQueries: 15 });
+  assert.ok(p5.totalNodes >= 500);
+  assert.ok(p5.heldOutOneHopCrossFileLinkRecovery.queriesEvaluated >= 10);
+  assert.ok(p5.heldOutOneHopCrossFileLinkRecovery.fairBlankedPreambleBm25.meanRecallAt10 > 0);
+  assert.ok(p5.twoHopTransitiveCrossFileRecovery.smdGraphTwoHopMeanRecallAt10 > 0);
 });

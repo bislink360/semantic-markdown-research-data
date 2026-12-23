@@ -1,0 +1,20 @@
+{
+  "runId": "scp-osp-v9.0.0-5830186-r2",
+  "generatedAt": "2026-12-23T05:49:26.771Z",
+  "durationSec": 761.3796,
+  "apiSpendUsd": 0,
+  "environment": {
+    "nodeVersion": "v24.13.0",
+    "platform": "win32",
+    "arch": "x64",
+    "cpuModel": "AMD Ryzen AI 9 HX PRO 370 w/ Radeon 890M        ",
+    "logicalCores": 24,
+    "totalMemoryGb": 55.6452
+  },
+  "product": {
+    "gitRef": "v9.0.0",
+    "commitSha": "583018649fead3ddb8d25d729da97fac01962178",
+    "versionString": "smd 9.0.0 (Semantic Markdown spec v2)",
+    "cliSha256": "7545f8d957c50b06dca0410b933de88b2d9381c959b435dec348ad707fc86e80"
+  }
+}

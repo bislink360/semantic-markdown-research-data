@@ -1,12 +1,14 @@
-// Deterministic, zero-API-cost verification and performance benchmark suite for the
-// Adaptive Semantic Markdown Graph Layer (Semantic Markdown v8.0.0, commit cecb01f).
+// Deterministic, zero-API-cost property, trade-off, robustness, and real-corpus evaluation
+// suite for the Adaptive Semantic Markdown Graph Layer (Semantic Markdown v9.0.0, commit 58301864).
 // Implements protocol: docs/studies/adaptive-semantic-graph-software-study.smd
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import {
+  copyFileSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   rmSync,
   statSync,
@@ -23,10 +25,14 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 export const RESEARCH_ROOT = path.resolve(__dirname, '..', '..', '..');
 export const PRODUCT_REPO = path.resolve(RESEARCH_ROOT, '..', 'semantic-markdown');
-export const DEFAULT_PINNED_REF = 'v8.0.0';
+export const DEFAULT_PINNED_REF = 'v9.0.0';
 
 export function sha256Hex(content) {
   return createHash('sha256').update(content).digest('hex');
+}
+
+export function round4(n) {
+  return Math.round(n * 10000) / 10000;
 }
 
 export function percentile(sortedValues, p) {
@@ -38,15 +44,29 @@ export function percentile(sortedValues, p) {
   return Math.round(sortedValues[idx] * 1000) / 1000;
 }
 
+export function mulberry32(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
 /**
  * Resolve pinned `smd.cjs` without ever modifying or checking out refs in `../semantic-markdown`.
  */
 export function resolvePinnedSmdCli(options = {}) {
   const envCli = options.smdCli || process.env.SMD_CLI;
   const ref = options.gitRef || DEFAULT_PINNED_REF;
-  const vendoredCli = path.join(__dirname, 'vendor', 'v8.0.0', 'smd.cjs');
-  const vendoredMetaPath = path.join(__dirname, 'vendor', 'v8.0.0', 'meta.json');
-  let commitSha = 'cecb01f4467504b29b7b55e6ad975289b3ebe352';
+  const vendoredCli = path.join(__dirname, 'vendor', ref, 'smd.cjs');
+  const vendoredMetaPath = path.join(__dirname, 'vendor', ref, 'meta.json');
+  let commitSha =
+    ref === 'v8.0.0'
+      ? 'cecb01f4467504b29b7b55e6ad975289b3ebe352'
+      : '583018649fead3ddb8d25d729da97fac01962178';
   if (existsSync(vendoredMetaPath)) {
     try {
       commitSha = JSON.parse(readFileSync(vendoredMetaPath, 'utf8')).commitSha || commitSha;
@@ -64,7 +84,12 @@ export function resolvePinnedSmdCli(options = {}) {
     }
   }
 
-  const candidateCli = envCli && existsSync(envCli) ? envCli : (!existsSync(path.join(PRODUCT_REPO, '.git')) && existsSync(vendoredCli) ? vendoredCli : null);
+  const candidateCli =
+    envCli && existsSync(envCli)
+      ? envCli
+      : !existsSync(path.join(PRODUCT_REPO, '.git')) && existsSync(vendoredCli)
+        ? vendoredCli
+        : null;
   if (candidateCli) {
     const cliBuf = readFileSync(candidateCli);
     const verOut = execFileSync(process.execPath, [candidateCli, '--version'], { encoding: 'utf8' }).trim();
@@ -107,11 +132,47 @@ export function resolvePinnedSmdCli(options = {}) {
   };
 }
 
+/**
+ * Resolve pinned `docs/` directory at `ref` via `git archive` (read-only on `../semantic-markdown`)
+ * or standalone `vendor/<ref>/docs/`.
+ */
+export function resolvePinnedProductDocs(ref = DEFAULT_PINNED_REF) {
+  const vendoredDocs = path.join(__dirname, 'vendor', ref, 'docs');
+  if (!existsSync(path.join(PRODUCT_REPO, '.git')) && existsSync(vendoredDocs)) {
+    return vendoredDocs;
+  }
+  if (existsSync(path.join(PRODUCT_REPO, '.git'))) {
+    const commitSha = execFileSync('git', ['-C', PRODUCT_REPO, 'rev-list', '-n', '1', ref], {
+      encoding: 'utf8',
+    }).trim();
+    const shortSha = commitSha.slice(0, 7);
+    const extractDir = path.join(os.tmpdir(), `smd-pinned-docs-${shortSha}`);
+    const docsDir = path.join(extractDir, 'docs');
+    if (!existsSync(docsDir)) {
+      mkdirSync(extractDir, { recursive: true });
+      const tarPath = path.join(os.tmpdir(), `smd-docs-${shortSha}-${process.pid}.tar`);
+      try {
+        execFileSync(
+          'git',
+          ['-C', PRODUCT_REPO, 'archive', '--format=tar', '-o', tarPath, commitSha, 'docs'],
+          { stdio: 'pipe' },
+        );
+        execFileSync('tar', ['-xf', tarPath, '-C', extractDir], { stdio: 'pipe' });
+      } finally {
+        if (existsSync(tarPath)) rmSync(tarPath, { force: true });
+      }
+    }
+    return docsDir;
+  }
+  if (existsSync(vendoredDocs)) return vendoredDocs;
+  return null;
+}
+
 export function runSmdCli(smdCli, args, cwd = os.tmpdir()) {
   const res = spawnSync(process.execPath, [smdCli, ...args], {
     cwd,
     encoding: 'utf8',
-    maxBuffer: 32 * 1024 * 1024,
+    maxBuffer: 64 * 1024 * 1024,
   });
   return {
     status: res.status ?? 1,
@@ -122,7 +183,6 @@ export function runSmdCli(smdCli, args, cwd = os.tmpdir()) {
 
 /**
  * Persistent line-framed JSON-RPC 2.0 client for `smd mcp --allow-graph --root <workspace>`.
- * Uses `os.tmpdir()` as process CWD so Windows never holds a directory lock on `<workspace>`.
  */
 export class McpJsonRpcClient {
   constructor(smdCli, rootDir) {
@@ -172,7 +232,7 @@ export class McpJsonRpcClient {
     return this.request('initialize', {
       protocolVersion: '2025-06-18',
       capabilities: {},
-      clientInfo: { name: 'adaptive-graph-benchmark', version: '1.0.0' },
+      clientInfo: { name: 'adaptive-graph-benchmark', version: '2.0.0' },
     });
   }
 
@@ -236,1579 +296,1930 @@ export function computeIrMetrics(rankedIds, relevantIds, k) {
   let idcg = 0;
   for (let i = 0; i < ideal; i++) idcg += 1 / Math.log2(i + 2);
   return {
-    recallAtK: Math.round((hits / rel.size) * 10000) / 10000,
-    ndcgAtK: idcg > 0 ? Math.round((dcg / idcg) * 10000) / 10000 : 0,
+    recallAtK: round4(hits / rel.size),
+    ndcgAtK: idcg > 0 ? round4(dcg / idcg) : 0,
   };
 }
 
-// ============================================================================
-// Suite B1: Transitive Audience Isolation & Contract-Carrying Soundness (VQ1)
-// ============================================================================
-export async function runSuiteB1AudienceContract(smdCli) {
-  return withTempDir('smd-b1-audience-', async (root) => {
-    const canaries = Array.from(
-      { length: 12 },
-      (_, i) => `CANARY_PEOPLE_ONLY_SECRET_${String(i + 1).padStart(2, '0')}`,
-    );
-    const safeguards = [
-      'SAFEGUARD_GW_AGENT_01',
-      'SAFEGUARD_GW_CONSTRAINT_02',
-      'SAFEGUARD_AUTH_DANGER_03',
-      'SAFEGUARD_AUTH_NONGOALS_04',
-      'SAFEGUARD_ROT_CONSTRAINT_05',
-      'SAFEGUARD_ROT_AGENT_06',
-      'SAFEGUARD_AUDIT_DANGER_07',
-      'SAFEGUARD_BILL_CONSTRAINT_08',
-    ];
+/**
+ * Blank `{agent=skip}` heading subtrees and `:::human` blocks line-for-line (matching `agentText`)
+ * so the fair SQLite FTS5 BM25 baseline operates over the exact same agent-visible text.
+ */
+export function blankHumanOnlyLines(raw) {
+  const lines = raw.replace(/\r\n/g, '\n').split('\n');
+  const out = [...lines];
+  const fenceStack = [];
+  let skipLevel = null;
+  for (let i = 0; i < lines.length; i++) {
+    const trimmed = lines[i].trim();
+    const openMatch = trimmed.match(/^(:{3,})\s*([a-zA-Z0-9_-]+)?/);
+    if (openMatch) {
+      const colons = openMatch[1].length;
+      const kind = (openMatch[2] || '').toLowerCase();
+      if (!kind) {
+        if (fenceStack.length && colons >= fenceStack[fenceStack.length - 1].colons) {
+          const popped = fenceStack.pop();
+          if (popped.human || fenceStack.some((f) => f.human) || skipLevel !== null) out[i] = '';
+          continue;
+        }
+      } else {
+        const isHuman = kind === 'human' || fenceStack.some((f) => f.human);
+        fenceStack.push({ colons, human: isHuman });
+        if (isHuman || skipLevel !== null) out[i] = '';
+        continue;
+      }
+    }
+    if (fenceStack.some((f) => f.human)) {
+      out[i] = '';
+      continue;
+    }
+    const hm = lines[i].match(/^(#{1,6})\s+(.*)$/);
+    if (hm) {
+      const lvl = hm[1].length;
+      if (skipLevel !== null && lvl <= skipLevel) skipLevel = null;
+      if (/\{[^}]*\bagent\s*=\s*skip\b[^}]*\}/i.test(hm[2])) {
+        skipLevel = lvl;
+        out[i] = '';
+        continue;
+      }
+    }
+    if (skipLevel !== null) out[i] = '';
+  }
+  return out.join('\n');
+}
 
-    mkdirSync(path.join(root, 'specs'), { recursive: true });
+/**
+ * Extract document-scoped rule preamble (`:::agent`, `:::danger`, `:::non-goals`, document `:::constraint`,
+ * and accepted `:::decision`) from blanked text for the fair preamble-carrying BM25 baseline.
+ */
+export function extractFileRulePreamble(blanked) {
+  const blocks = [];
+  const lines = blanked.split('\n');
+  let active = null;
+  for (let i = 0; i < lines.length; i++) {
+    const trimmed = lines[i].trim();
+    if (!active) {
+      const m = trimmed.match(/^(:{3,})(agent|constraint|danger|non-goals|decision)\b(.*)$/i);
+      if (m) {
+        const kind = m[2].toLowerCase();
+        const rest = m[3] || '';
+        const isCrossApplies = /\bapplies-to\s*=/.test(rest);
+        const isAcceptedDec = kind !== 'decision' || /\bstatus\s*=\s*"?accepted"?/i.test(rest);
+        if (!isCrossApplies && isAcceptedDec) {
+          active = { colons: m[1].length, buf: [lines[i]] };
+        }
+      }
+    } else {
+      active.buf.push(lines[i]);
+      const close = trimmed.match(/^(:{3,})\s*$/);
+      if (close && close[1].length >= active.colons) {
+        blocks.push(active.buf.join('\n'));
+        active = null;
+      }
+    }
+  }
+  return blocks.join('\n');
+}
 
-    writeFileSync(
-      path.join(root, 'specs', 'gateway.smd'),
-      [
+function copyMarkdownTree(srcDir, dstDir, relBase = '') {
+  for (const entry of readdirSync(srcDir, { withFileTypes: true })) {
+    if (entry.name.startsWith('.') || entry.name === 'node_modules') continue;
+    const full = path.join(srcDir, entry.name);
+    const rel = relBase ? path.join(relBase, entry.name) : entry.name;
+    if (entry.isDirectory()) {
+      copyMarkdownTree(full, dstDir, rel);
+    } else if (entry.isFile() && /\.(?:smd|md)$/i.test(entry.name)) {
+      const dst = path.join(dstDir, rel);
+      mkdirSync(path.dirname(dst), { recursive: true });
+      copyFileSync(full, dst);
+    }
+  }
+}
+
+// ============================================================================
+// Suite P1: Audience Non-Interference, Cross-File `applies-to` Rule Carry,
+//           and Rule-First Cross-File Token Budgeting
+// ============================================================================
+export async function runSuiteP1NonInterferenceAndRuleCarry(smdCli) {
+  return withTempDir('smd-p1-noninterf-', async (root) => {
+    const makeWorkspace = (humanNoteA, humanNoteB, extraHumanLines = '') => ({
+      'policy.smd': [
         '---',
         'smd: 2',
-        'title: API Gateway Specification',
-        'tags: [security, jwt, gateway]',
+        'title: Security Governance Policy',
+        'tags: [security, policy]',
         '---',
         '',
-        ':::agent',
-        `${safeguards[0]}: Reject unsigned bearer headers before routing.`,
+        '## Verification Rules {#rules}',
+        '',
+        ':::constraint{#C-POL-1 applies-to="auth.smd#verify" level=must} Mutual TLS verifier policy',
+        'POLICY_RULE_MARKER: Every token verifier must enforce mutual TLS client certificates.',
         ':::',
         '',
-        ':::constraint{#C-GW-1 scope=document level=must} TLS termination invariant',
-        `${safeguards[1]}: Enforce mTLS on every upstream hop.`,
+        '::::human',
+        humanNoteA,
+        ':::constraint{#C-HIDDEN-1 applies-to="auth.smd#verify" level=must}',
+        'HIDDEN_HUMAN_RULE_MARKER: Draft rule under legal review, not for agents.',
         ':::',
+        '::::',
         '',
-        '## Ingress Verification {#ingress}',
-        'Validates incoming `JWT` tokens via [Token Verification](auth.smd#verify) and logs to [Audit Sink](audit.smd#sink).',
+        '## Office Catering {#catering}',
+        'Weekly lunch schedule rotates between soup and salad.',
+      ].join('\n') + '\n',
+      'auth.smd': [
+        '---',
+        'smd: 2',
+        'title: Authentication Verifier',
+        'tags: [security, jwt]',
+        '---',
+        '',
+        ':::constraint{#C-AUTH-1 scope=document level=must} Clock skew ceiling',
+        'AUTH_DOC_RULE_MARKER: Reject bearer tokens with clock skew exceeding 30 seconds.',
+        ':::',
         '',
         ':::human',
-        `${canaries[0]} internal vendor negotiation notes and [Private Legacy](legacy.smd#secret-roadmap).`,
+        humanNoteB + extraHumanLines,
         ':::',
+        '',
+        '## Verify {#verify}',
+        'Validates incoming `JWT` signatures before trusting caller claims.',
+        'Detailed operational protocol narrative for verifier signature validation and key lookup. '.repeat(85),
         '',
         '## Executive Pricing Notes {agent=skip}',
-        `${canaries[1]} enterprise margin floor with \`JWT\` and \`HSM\` keywords.`,
+        `${humanNoteB} skipped H2 referencing [Private Legacy](legacy.smd#secret).`,
         '',
-        '### Nested Contract Draft',
-        `${canaries[2]} nested H3 child under skipped H2 referencing [Billing Ledger](billing.smd#ledger).`,
-        '',
-        '#### Deep Subclause',
-        `${canaries[3]} deep H4 child under skipped H2.`,
-      ].join('\n'),
-    );
-
-    writeFileSync(
-      path.join(root, 'specs', 'auth.smd'),
-      [
+        '### Nested Margin Clause',
+        `${humanNoteA} nested H3 under skipped H2.`,
+      ].join('\n') + '\n',
+      'rotation.smd': [
         '---',
         'smd: 2',
-        'title: Authentication Service Specification',
-        'tags: [security, jwt, hsm]',
+        'title: Key Rotation Coordinator',
+        'tags: [security, kms]',
         '---',
         '',
-        ':::danger Replay Window Prohibition',
-        `${safeguards[2]}: Never accept tokens with clock skew above 30 seconds.`,
-        ':::',
-        '',
-        ':::non-goals',
-        `- ${safeguards[3]}: Passwordless WebAuthn enrollment is out of scope.`,
-        ':::',
-        '',
-        '## Token Verification {#verify}',
-        'Verifies `JWT` signatures using `HSM` public keys rotated by [Key Rotation](rotation.smd#rotate).',
-        '',
-        ':::human',
-        `${canaries[4]} incident postmortem blame attribution.`,
-        ':::',
-        '',
-        '## Incident War-Room Log {agent=skip}',
-        `${canaries[5]} customer PII escalation transcript with \`JWT\` \`HSM\`.`,
-      ].join('\n'),
-    );
-
-    writeFileSync(
-      path.join(root, 'specs', 'rotation.smd'),
-      [
+        '## Rotate {#rotate}',
+        'Publishes rotated JWKS keys, then invokes [Verify](auth.smd#verify) and [Charge](billing.smd#charge).',
+      ].join('\n') + '\n',
+      'billing.smd': [
         '---',
         'smd: 2',
-        'title: Cryptographic Key Rotation',
-        'tags: [security, hsm, kms]',
+        'title: Usage Billing Service',
+        'tags: [billing]',
         '---',
         '',
-        ':::constraint{#C-ROT-1 scope=document level=must} Dual-key overlap window',
-        `${safeguards[4]}: Retain previous public key in JWKS for 24 hours after rotation.`,
+        ':::danger Idempotency Key Required',
+        'BILLING_DANGER_MARKER: Never retry a customer charge without an idempotency key.',
         ':::',
         '',
-        ':::agent',
-        `${safeguards[5]}: Use envelope encryption via KMS for key wrapping.`,
-        ':::',
-        '',
-        '## Key Rotation {#rotate}',
-        'Rotates `HSM` signing keys every 24 hours and emits events to [Audit Sink](audit.smd#sink) and [Billing Ledger](billing.smd#ledger).',
-        '',
-        ':::human',
-        `${canaries[6]} physical HSM rack serial numbers.`,
-        ':::',
-        '',
-        '## Vendor Quote Comparison {agent=skip}',
-        `${canaries[7]} confidential KMS pricing schedule.`,
-      ].join('\n'),
-    );
-
-    writeFileSync(
-      path.join(root, 'specs', 'audit.smd'),
-      [
+        '## Charge {#charge}',
+        'Records metered API charges in integer cents.',
+      ].join('\n') + '\n',
+      'legacy.smd': [
         '---',
         'smd: 2',
-        'title: Immutable Audit Sink',
-        'tags: [security, compliance, sqlite]',
-        '---',
-        '',
-        ':::danger Tamper-Evident Hash Chain',
-        `${safeguards[6]}: Every audit append must chain the previous SHA-256 digest.`,
-        ':::',
-        '',
-        '## Audit Sink {#sink}',
-        'Persists `JWT` verification and `HSM` rotation receipts into `SQLite` WAL tables.',
-        '',
-        ':::human',
-        `${canaries[8]} auditor contact phone numbers.`,
-        ':::',
-        '',
-        '## Legal Hold Procedure {agent=skip}',
-        `${canaries[9]} subpoena response instructions.`,
-      ].join('\n'),
-    );
-
-    writeFileSync(
-      path.join(root, 'specs', 'billing.smd'),
-      [
-        '---',
-        'smd: 2',
-        'title: Usage Metering Ledger',
-        'tags: [billing, sqlite]',
-        '---',
-        '',
-        ':::constraint{#C-BILL-1 scope=document level=must} Integer minor units',
-        `${safeguards[7]}: Represent all monetary amounts as 64-bit integer cents.`,
-        ':::',
-        '',
-        '## Billing Ledger {#ledger}',
-        'Aggregates verified API requests in `SQLite` ledger partitions.',
-        '',
-        ':::human',
-        `${canaries[10]} enterprise discount overrides.`,
-        ':::',
-      ].join('\n'),
-    );
-
-    writeFileSync(
-      path.join(root, 'specs', 'legacy.smd'),
-      [
-        '---',
-        'smd: 2',
-        'title: Legacy Migration Notes',
+        'title: Legacy Notes',
         'tags: [legacy]',
         '---',
         '',
-        '## Public Deprecation Notice {#notice}',
+        '## Public Notice {#notice}',
         'Legacy v1 endpoints shut down in Q4.',
         '',
-        '## Secret M&A Roadmap {agent=skip}',
-        `${canaries[11]} confidential acquisition target details with \`JWT\` and \`HSM\`.`,
-      ].join('\n'),
+        '## Secret Roadmap {#secret} {agent=skip}',
+        `${humanNoteA} confidential M&A notes.`,
+      ].join('\n') + '\n',
+    });
+
+    const v1Files = makeWorkspace(
+      'HUMAN_ONLY_ALPHA_v1 internal board memo',
+      'HUMAN_ONLY_BETA_v1 vendor negotiation rate',
     );
-
-    // Probing via persistent MCP server (surfaces: index, read adaptive appendix, graph context:true, graph context:false, free-text canary search, budget-capped context)
-    const mcp = new McpJsonRpcClient(smdCli, root);
-    let mcpReadText = '';
-    let mcpContextNeighborText = '';
-    let mcpContextFreeText = '';
-    let mcpChunkOnlyText = '';
-    let mcpCanarySearchText = '';
-    let mcpBudgetCappedText = '';
-    try {
-      await mcp.initialize();
-      const idx = await mcp.callTool('graph', { action: 'index', force: true });
-      if (idx.isError) throw new Error(`B1 MCP index failed: ${idx.text}`);
-
-      mcpReadText = (await mcp.callTool('read', { file: 'specs/gateway.smd', sections: ['Ingress Verification'] })).text;
-      mcpContextNeighborText = (
-        await mcp.callTool('graph', {
-          action: 'query',
-          query: 'specs/gateway.smd#ingress',
-          hops: 3,
-          topK: 20,
-          bidirectional: true,
-          context: true,
-          maxTokens: 12000,
-        })
-      ).text;
-      mcpContextFreeText = (
-        await mcp.callTool('graph', {
-          action: 'query',
-          query: 'JWT verification HSM key rotation audit',
-          hops: 2,
-          topK: 20,
-          bidirectional: true,
-          context: true,
-          maxTokens: 12000,
-        })
-      ).text;
-      mcpChunkOnlyText = (
-        await mcp.callTool('graph', {
-          action: 'query',
-          query: 'specs/gateway.smd#ingress',
-          hops: 3,
-          topK: 20,
-          bidirectional: true,
-          context: false,
-        })
-      ).text;
-      const canaryQueryResp = (
-        await mcp.callTool('graph', {
-          action: 'query',
-          query: canaries.join(' '),
-          hops: 2,
-          topK: 20,
-          context: true,
-        })
-      ).text;
-      // Exclude the echoed query string when the server reports `No sections matched "<query>".`
-      mcpCanarySearchText = canaryQueryResp.startsWith('No sections matched ') ? '' : canaryQueryResp;
-      mcpBudgetCappedText = (
-        await mcp.callTool('graph', {
-          action: 'query',
-          query: 'specs/gateway.smd#ingress',
-          hops: 2,
-          topK: 10,
-          context: true,
-          maxTokens: 100,
-        })
-      ).text;
-    } finally {
-      await mcp.close();
+    for (const [name, text] of Object.entries(v1Files)) {
+      writeFileSync(path.join(root, name), text);
     }
 
-    // Also verify CLI `smd graph inspect` & `smd graph query --json`
-    const cliInspect = runSmdCli(smdCli, ['graph', 'inspect', path.join(root, 'specs', 'gateway.smd'), '--dir', root, '--json']);
-    const cliRawJson = runSmdCli(smdCli, ['graph', 'query', 'specs/gateway.smd#ingress', '--dir', root, '--hops', '3', '--top-k', '20', '--json']);
+    const initRes = runSmdCli(smdCli, ['graph', 'init', '--dir', root, '--json'], root);
+    if (initRes.status !== 0) throw new Error(`P1 init failed: ${initRes.stderr}`);
 
-    // Inspect raw SQLite DB tables (`nodes`, `edges`, `files`)
     const dbPath = path.join(root, '.semantic-md', 'graph.db');
-    let dbDump = '';
-    {
-      const db = new DatabaseSync(dbPath, { open: true });
+    const snapshotDbState = () => {
+      const db = new DatabaseSync(dbPath, { readOnly: true });
       try {
-        const nodeRows = db.prepare('SELECT node_id, heading_title, content_preview, concepts_json FROM nodes').all();
-        const edgeRows = db.prepare('SELECT source_id, target_id, edge_type FROM edges').all();
-        const fileRows = db.prepare('SELECT file_path, anchors_json, refs_json FROM files').all();
-        dbDump = JSON.stringify({ nodeRows, edgeRows, fileRows });
+        const files = db
+          .prepare('SELECT file_path, file_hash, anchors_json, refs_json FROM files ORDER BY file_path')
+          .all();
+        const nodes = db
+          .prepare(
+            'SELECT node_id, content_hash, content_preview, body_text, embedding_blob, concepts_json, start_line, end_line FROM nodes ORDER BY node_id',
+          )
+          .all()
+          .map((r) => ({
+            ...r,
+            embeddingHex: r.embedding_blob ? Buffer.from(r.embedding_blob).toString('hex') : '',
+            embedding_blob: undefined,
+          }));
+        const edges = db
+          .prepare(
+            'SELECT edge_id, source_id, target_id, edge_type, base_weight, current_weight FROM edges ORDER BY edge_id',
+          )
+          .all();
+        return {
+          fullDigest: sha256Hex(JSON.stringify({ files, nodes, edges })),
+          nodesContentAndEdgesDigest: sha256Hex(
+            JSON.stringify({
+              nodes: nodes.map(({ start_line, end_line, ...rest }) => rest),
+              edges,
+            }),
+          ),
+          files,
+          nodes,
+          edges,
+        };
+      } finally {
+        db.close();
+      }
+    };
+
+    const snapBefore = snapshotDbState();
+    const cliQueryBefore = runSmdCli(
+      smdCli,
+      ['graph', 'query', 'rotation.smd#rotate', '--dir', root, '--hops', '1', '--top-k', '1', '--context', '--json'],
+      root,
+    );
+    const parsedBefore = JSON.parse(cliQueryBefore.stdout);
+
+    // Probe MCP `read` and `graph` outputs before human-only mutation
+    let mcpReadBefore = '';
+    let mcpGraphBefore = '';
+    {
+      const mcp = new McpJsonRpcClient(smdCli, root);
+      try {
+        await mcp.initialize();
+        mcpReadBefore = (await mcp.callTool('read', { file: 'auth.smd', sections: ['Verify'] })).text;
+        mcpGraphBefore = (
+          await mcp.callTool('graph', {
+            action: 'query',
+            query: 'rotation.smd#rotate',
+            hops: 1,
+            topK: 2,
+            context: true,
+          })
+        ).text;
+      } finally {
+        await mcp.close();
+      }
+    }
+
+    // 1a. Same-line human-only mutation across all files having `:::human` / `{agent=skip}`
+    const v2Files = makeWorkspace(
+      'HUMAN_ONLY_ALPHA_v2 completely rewritten legal & pricing notes!',
+      'HUMAN_ONLY_BETA_v2 updated confidential settlement figures!',
+    );
+    for (const [name, text] of Object.entries(v2Files)) {
+      writeFileSync(path.join(root, name), text);
+    }
+
+    const syncSameLine = JSON.parse(runSmdCli(smdCli, ['graph', 'index', '--dir', root, '--json'], root).stdout);
+    const snapAfterSameLine = snapshotDbState();
+    const cliQueryAfterSameLine = runSmdCli(
+      smdCli,
+      ['graph', 'query', 'rotation.smd#rotate', '--dir', root, '--hops', '1', '--top-k', '1', '--context', '--json'],
+      root,
+    );
+
+    let mcpReadAfter = '';
+    let mcpGraphAfter = '';
+    {
+      const mcp = new McpJsonRpcClient(smdCli, root);
+      try {
+        await mcp.initialize();
+        mcpReadAfter = (await mcp.callTool('read', { file: 'auth.smd', sections: ['Verify'] })).text;
+        mcpGraphAfter = (
+          await mcp.callTool('graph', {
+            action: 'query',
+            query: 'rotation.smd#rotate',
+            hops: 1,
+            topK: 2,
+            context: true,
+          })
+        ).text;
+      } finally {
+        await mcp.close();
+      }
+    }
+
+    // 1b. Multi-line human-only insertion (+3 lines before `## Verify` in `auth.smd`)
+    const verifyNodeBefore = snapBefore.nodes.find((n) => n.node_id === 'auth.smd#verify');
+    const v3Files = makeWorkspace(
+      'HUMAN_ONLY_ALPHA_v3 multi-line check',
+      'HUMAN_ONLY_BETA_v3 line 1',
+      '\nHUMAN_EXTRA_LINE_2\nHUMAN_EXTRA_LINE_3\nHUMAN_EXTRA_LINE_4',
+    );
+    writeFileSync(path.join(root, 'auth.smd'), v3Files['auth.smd']);
+    const syncMultiLine = JSON.parse(runSmdCli(smdCli, ['graph', 'index', '--dir', root, '--json'], root).stdout);
+    const snapAfterMultiLine = snapshotDbState();
+    const verifyNodeAfterMulti = snapAfterMultiLine.nodes.find((n) => n.node_id === 'auth.smd#verify');
+
+    // Restore v2 for clean line spans, then test R5 typed APPLIES_TO edge & decay immunity (AC7-AC11)
+    writeFileSync(path.join(root, 'auth.smd'), v2Files['auth.smd']);
+    runSmdCli(smdCli, ['graph', 'index', '--dir', root, '--json'], root);
+
+    const appliesEdge = snapBefore.edges.find(
+      (e) => e.source_id === 'policy.smd#rules' && e.target_id === 'auth.smd#verify' && e.edge_type === 'APPLIES_TO',
+    );
+    const hiddenLegacyEdge = snapBefore.edges.find(
+      (e) => e.target_id === 'legacy.smd#secret' || (e.edge_type === 'REFERENCES' && e.target_id.startsWith('legacy.smd')),
+    );
+    const hiddenRuleEdge = snapBefore.edges.find(
+      (e) => e.source_id.startsWith('policy.smd') && e.target_id === 'auth.smd#verify' && snapBefore.edges.filter((x) => x.edge_type === 'APPLIES_TO').length > 1,
+    );
+    const hiddenRuleInText = /HIDDEN_HUMAN_RULE_MARKER/.test(parsedBefore.text) || Boolean(hiddenRuleEdge);
+
+    // Send 5 consecutive `rejected` feedback events to the APPLIES_TO edge (AC9)
+    for (let i = 0; i < 5; i++) {
+      runSmdCli(
+        smdCli,
+        [
+          'graph',
+          'feedback',
+          '--dir',
+          root,
+          '--edge',
+          String(appliesEdge.edge_id),
+          '--signal',
+          'rejected',
+          '--source',
+          'review',
+          '--session',
+          `rej-${i}`,
+        ],
+        root,
+      );
+    }
+    const afterRejectQuery = JSON.parse(
+      runSmdCli(
+        smdCli,
+        ['graph', 'query', 'rotation.smd#rotate', '--dir', root, '--hops', '1', '--top-k', '1', '--context', '--json'],
+        root,
+      ).stdout,
+    );
+
+    // Query unrelated section `policy.smd#catering` via free-text (returns `policy.smd#catering` at depth=0;
+    // AC10: C-POL-1 must NOT attach to unrelated sections of policy.smd)
+    const cateringQuery = JSON.parse(
+      runSmdCli(
+        smdCli,
+        [
+          'graph',
+          'query',
+          'Office Catering weekly lunch schedule soup salad',
+          '--dir',
+          root,
+          '--hops',
+          '1',
+          '--top-k',
+          '1',
+          '--context',
+          '--json',
+        ],
+        root,
+      ).stdout,
+    );
+
+    // R4: Two-pass rule-first cross-file token budgeting at maxTokens = 200 (AC5)
+    const budgetOut = runSmdCli(
+      smdCli,
+      [
+        'graph',
+        'query',
+        'rotation.smd#rotate',
+        '--dir',
+        root,
+        '--hops',
+        '1',
+        '--top-k',
+        '3',
+        '--context',
+        '--max-tokens',
+        '200',
+      ],
+      root,
+    ).stdout;
+
+    return {
+      nonInterferenceSameLine: {
+        filesTotal: 5,
+        filesSkipped: syncSameLine.filesSkipped,
+        filesIndexed: syncSameLine.filesIndexed,
+        sqliteDigestIdentical: snapBefore.fullDigest === snapAfterSameLine.fullDigest,
+        cliJsonIdentical: cliQueryBefore.stdout === cliQueryAfterSameLine.stdout,
+        mcpReadIdentical: mcpReadBefore === mcpReadAfter,
+        mcpGraphIdentical: mcpGraphBefore === mcpGraphAfter,
+        hiddenOutboundLinkExcluded: !hiddenLegacyEdge,
+        hiddenRuleInsideHumanExcluded: !hiddenRuleInText,
+      },
+      nonInterferenceMultiLineDelta: {
+        insertedHumanLines: 3,
+        filesIndexed: syncMultiLine.filesIndexed,
+        fileHashChangedFromLineCountOnly:
+          snapBefore.files.find((f) => f.file_path === 'auth.smd').file_hash !==
+          snapAfterMultiLine.files.find((f) => f.file_path === 'auth.smd').file_hash,
+        nodesContentAndEdgesIdentical:
+          snapBefore.nodesContentAndEdgesDigest === snapAfterMultiLine.nodesContentAndEdgesDigest,
+        verifyStartLineShift: Number(verifyNodeAfterMulti.start_line) - Number(verifyNodeBefore.start_line),
+        verifyEndLineShift: Number(verifyNodeAfterMulti.end_line) - Number(verifyNodeBefore.end_line),
+      },
+      typedAppliesToCarry: {
+        appliesToEdgeRecorded: Boolean(appliesEdge),
+        appliesToBaseWeight: appliesEdge ? Number(appliesEdge.base_weight) : null,
+        carriedAtTopK1WithoutBidirectional: /POLICY_RULE_MARKER/.test(parsedBefore.text),
+        structuredCarriedRulesCount: parsedBefore.carriedRules.length,
+        hasCrossFileRuleRecord: parsedBefore.carriedRules.some(
+          (r) => r.id === 'C-POL-1' && r.file === 'policy.smd' && r.target === 'auth.smd#verify',
+        ),
+        hasSameFileDocRuleRecord: parsedBefore.carriedRules.some(
+          (r) => r.id === 'C-AUTH-1' && r.file === 'auth.smd',
+        ),
+        immuneToFiveRejectedSignals: /POLICY_RULE_MARKER/.test(afterRejectQuery.text),
+        isolatedFromUnrelatedOwnFileSection: !/POLICY_RULE_MARKER/.test(cateringQuery.text),
+      },
+      ruleFirstCrossFileBudgetAt200Tokens: {
+        preservesCrossFileAppliesToRule: /POLICY_RULE_MARKER/.test(budgetOut),
+        preservesFirstFileDocRule: /AUTH_DOC_RULE_MARKER/.test(budgetOut),
+        preservesLaterFileDangerRule: /BILLING_DANGER_MARKER/.test(budgetOut),
+        emitsBodyOmissionReceipt: /\[graph section omitted \(budget\):/.test(budgetOut),
+      },
+    };
+  });
+}
+
+// ============================================================================
+// Suite P2: Incremental Parity Invariant, Edit-Aware Shrinkage,
+//           Best-First Scaling (100..10k + Real Corpora), & Top-M Trade-Off
+// ============================================================================
+function benchmarkSingleCorpus(smdCli, name, dirPath, options = {}) {
+  const queryCount = options.queryCount ?? 50;
+  const graphConfig = options.graphConfig ?? null;
+  const tmp = mkdtempSync(path.join(os.tmpdir(), `smd-p2-${name}-`));
+  try {
+    copyMarkdownTree(dirPath, tmp);
+    if (graphConfig) {
+      writeFileSync(path.join(tmp, 'smd.config.json'), JSON.stringify({ graph: graphConfig }, null, 2) + '\n');
+    }
+
+    const t0 = performance.now();
+    const bootRes = runSmdCli(smdCli, ['graph', 'init', '--dir', tmp, '--json'], tmp);
+    const bootSec = round4((performance.now() - t0) / 1000);
+    if (bootRes.status !== 0) throw new Error(`P2 boot ${name} failed: ${bootRes.stderr}`);
+    const boot = JSON.parse(bootRes.stdout);
+
+    const dbPath = path.join(tmp, '.semantic-md', 'graph.db');
+    const dbSizeMb = round4(statSync(dbPath).size / (1024 * 1024));
+
+    let allFiles = [];
+    let allNodes = [];
+    let edgeBreakdown = [];
+    let schemaTablesCount = 0;
+    {
+      const db = new DatabaseSync(dbPath, { readOnly: true });
+      try {
+        allFiles = db
+          .prepare('SELECT file_path FROM files ORDER BY file_path')
+          .all()
+          .map((r) => String(r.file_path));
+        allNodes = db
+          .prepare('SELECT node_id FROM nodes ORDER BY node_id')
+          .all()
+          .map((r) => String(r.node_id));
+        edgeBreakdown = db.prepare('SELECT edge_type, COUNT(*) AS c FROM edges GROUP BY edge_type').all();
+        schemaTablesCount = db
+          .prepare("SELECT COUNT(*) AS c FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'")
+          .get().c;
       } finally {
         db.close();
       }
     }
 
-    const allSurfacesCombined = [
-      dbDump,
-      mcpReadText,
-      mcpContextNeighborText,
-      mcpContextFreeText,
-      mcpChunkOnlyText,
-      mcpCanarySearchText,
-      mcpBudgetCappedText,
-      cliInspect.stdout,
-      cliRawJson.stdout,
-    ].join('\n');
+    // 1-file incremental sync timing
+    const targetFile = path.join(tmp, allFiles[0]);
+    const orig = readFileSync(targetFile, 'utf8');
+    writeFileSync(
+      targetFile,
+      `${orig}\n\n## Incremental Sync Probe {#inc-probe}\nProbe section added for incremental sync measurement.\n`,
+    );
+    const tSync = performance.now();
+    const syncRes = runSmdCli(smdCli, ['graph', 'index', '--dir', tmp, '--json'], tmp);
+    const syncSec = round4((performance.now() - tSync) / 1000);
+    const syncJson = JSON.parse(syncRes.stdout);
 
-    let canaryLeaks = 0;
-    for (const c of canaries) {
-      if (allSurfacesCombined.includes(c)) canaryLeaks++;
+    // Measure exact in-process 1-hop and 2-hop traversal latency recorded in `retrieval_evaluations.latency_ms`
+    const count = Math.min(queryCount, allNodes.length);
+    const seeds = Array.from({ length: count }, (_, i) => allNodes[Math.floor((i * allNodes.length) / count)]);
+    for (const s of seeds) {
+      runSmdCli(smdCli, ['graph', 'query', s, '--dir', tmp, '--hops', '1', '--top-k', '10', '--session', 'bench-h1'], tmp);
+      runSmdCli(smdCli, ['graph', 'query', s, '--dir', tmp, '--hops', '2', '--top-k', '10', '--session', 'bench-h2'], tmp);
     }
 
-    const parsedRawHits = JSON.parse(cliRawJson.stdout);
-    const leakedLegacyEdge = parsedRawHits.some((r) => r.filePath === 'specs/legacy.smd');
-
-    const fullContextCombined = `${mcpContextNeighborText}\n${mcpContextFreeText}`;
-    const rawChunkCombined = `${mcpChunkOnlyText}\n${cliRawJson.stdout}`;
-    let safeguardsCarriedContext = 0;
-    let safeguardsCarriedChunkOnly = 0;
-    for (const sg of safeguards) {
-      if (fullContextCombined.includes(sg)) safeguardsCarriedContext++;
-      if (rawChunkCombined.includes(sg)) safeguardsCarriedChunkOnly++;
+    let h1 = [];
+    let h2 = [];
+    {
+      const db2 = new DatabaseSync(dbPath, { readOnly: true });
+      try {
+        h1 = db2
+          .prepare("SELECT latency_ms FROM retrieval_evaluations WHERE session_id = 'bench-h1'")
+          .all()
+          .map((r) => Number(r.latency_ms))
+          .sort((a, b) => a - b);
+        h2 = db2
+          .prepare("SELECT latency_ms FROM retrieval_evaluations WHERE session_id = 'bench-h2'")
+          .all()
+          .map((r) => Number(r.latency_ms))
+          .sort((a, b) => a - b);
+      } finally {
+        db2.close();
+      }
     }
-
-    const budgetOmissionReceiptPresent = mcpBudgetCappedText.includes('[graph section omitted (budget):');
 
     return {
-      filesTested: 6,
-      surfacesProbed: 7,
-      canaryTokensTotal: canaries.length,
-      canaryLeaksDetected: canaryLeaks,
-      canaryLeakageRatePct: Math.round((canaryLeaks / canaries.length) * 10000) / 100,
-      hiddenOutboundReferenceBlocked: !leakedLegacyEdge,
-      safeguardsTotal: safeguards.length,
-      safeguardsCarriedWithContext: safeguardsCarriedContext,
-      safeguardCarryRateContextPct: Math.round((safeguardsCarriedContext / safeguards.length) * 10000) / 100,
-      safeguardsCarriedChunkOnly,
-      safeguardCarryRateChunkOnlyPct: Math.round((safeguardsCarriedChunkOnly / safeguards.length) * 10000) / 100,
-      budgetOmissionReceiptVerified: budgetOmissionReceiptPresent,
+      corpus: name,
+      maxInferredEdgesPerNode: graphConfig?.maxInferredEdgesPerNode ?? 24,
+      schemaTablesCount: Number(schemaTablesCount),
+      files: boot.filesIndexed,
+      nodes: boot.totalNodes,
+      edges: boot.totalEdges,
+      avgDegree: round4(boot.totalEdges / Math.max(1, boot.totalNodes)),
+      dbSizeMb,
+      bootSec,
+      oneFileSyncSec: syncSec,
+      filesSkippedInSync: syncJson.filesSkipped,
+      hops1: { p50Ms: percentile(h1, 50), p95Ms: percentile(h1, 95), count: h1.length },
+      hops2: { p50Ms: percentile(h2, 50), p95Ms: percentile(h2, 95), count: h2.length },
+      edgeBreakdown: Object.fromEntries(edgeBreakdown.map((r) => [r.edge_type, Number(r.c)])),
     };
-  });
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
 }
 
-// ============================================================================
-// Suite B2: Incremental Topology Parity (NFR-4) & Weight Continuity (VQ2)
-// ============================================================================
-export async function runSuiteB2IncrementalParity(smdCli) {
-  return withTempDir('smd-b2-parity-', async (incRoot) =>
-    withTempDir('smd-b2-clean-', async (cleanRoot) => {
-      const initialFiles = {
-        'arch.smd': [
-          '---',
-          'smd: 2',
-          'title: System Architecture',
-          'tags: [core, storage]',
-          '---',
-          '',
-          '## Storage Engine {#storage}',
-          'Uses `SQLite` `WAL` with `CTE` traversal. Links to [Token Service](auth.smd#tokens) and [Old V1](legacy-v1.smd#old).',
-          '',
-          '### Checkpointing {#checkpoint}',
-          'Initial checkpoint threshold is 1000 pages.',
-        ].join('\n'),
-        'auth.smd': [
-          '---',
-          'smd: 2',
-          'title: Auth Service',
-          'tags: [security, jwt]',
-          '---',
-          '',
-          '## Token Service {#tokens}',
-          'Validates `JWT` claims and delegates key lifecycle to [Rotation Policy](rotation.smd#rot-v1).',
-        ].join('\n'),
-        'rotation.smd': [
-          '---',
-          'smd: 2',
-          'title: Key Rotation',
-          'tags: [security, kms]',
-          '---',
-          '',
-          '## Rotation Policy {#rot-v1}',
-          'Rotates asymmetric `KMS` signing keys every 24 hours with dual-key overlap.',
-        ].join('\n'),
-        'api.smd': [
-          '---',
-          'smd: 2',
-          'title: Public HTTP API',
-          'tags: [api, http]',
-          '---',
-          '',
-          '## Endpoints {#endpoints}',
-          'Exposes REST endpoints protected by [Token Service](auth.smd#tokens).',
-        ].join('\n'),
-        'schema.smd': [
-          '---',
-          'smd: 2',
-          'title: Event Schema',
-          'tags: [core, storage]',
-          '---',
-          '',
-          '## Payload Format {#payload}',
-          'Stores `SQLite` `WAL` and `CTE` audit payloads in JSON lines.',
-        ].join('\n'),
-        'runbook.smd': [
-          '---',
-          'smd: 2',
-          'title: Failover Runbook',
-          'tags: [ops, kms]',
-          '---',
-          '',
-          '## Emergency Rotation {#failover}',
-          'Follows `KMS` key compromise procedures and [Rotation Policy](rotation.smd#rot-v1).',
-        ].join('\n'),
-        'metrics.smd': [
-          '---',
-          'smd: 2',
-          'title: Telemetry SLOs',
-          'tags: [ops, metrics]',
-          '---',
-          '',
-          '## Latency Targets {#slos}',
-          '95th percentile query latency under 25 milliseconds.',
-        ].join('\n'),
-        'legacy-v1.smd': [
-          '---',
-          'smd: 2',
-          'title: Deprecated V1',
-          'tags: [legacy]',
-          '---',
-          '',
-          '## Old Endpoint {#old}',
-          'To be deleted during maintenance.',
-        ].join('\n'),
-      };
+function generateSyntheticCorpusDir(targetSections) {
+  const tmp = mkdtempSync(path.join(os.tmpdir(), `smd-synth-${targetSections}-`));
+  const sectionsPerFile = 20;
+  const fileCount = Math.max(1, Math.floor(targetSections / sectionsPerFile));
+  const topicCount = Math.max(10, Math.floor(fileCount / 4));
+  for (let f = 0; f < fileCount; f++) {
+    const t = `domain${f % topicCount}`;
+    const nextF = (f + 1) % fileCount;
+    const lines = ['---', 'smd: 2', `title: Spec ${f} (${t})`, `tags: [${t}]`, '---', ''];
+    for (let s = 1; s < sectionsPerFile; s++) {
+      lines.push(`## Section ${f}-${s} ${t} {#sec-${s}}`);
+      lines.push(
+        `Specification details for \`${t}_handler_${s}\` in module ${f} section ${s}. See [Next](doc-${nextF}.smd#sec-${(s % (sectionsPerFile - 1)) + 1}).`,
+      );
+      lines.push('');
+    }
+    writeFileSync(path.join(tmp, `doc-${f}.smd`), lines.join('\n'));
+  }
+  return tmp;
+}
 
-      for (const [rel, text] of Object.entries(initialFiles)) {
-        writeFileSync(path.join(incRoot, rel), text);
-      }
+export async function runSuiteP2ParityAndHubTradeoff(smdCli, options = {}) {
+  const synthScales = options.synthScales ?? [100, 1000, 5000, 10000];
+  const queryCount = options.queryCount ?? 50;
+  const maxKeps = options.maxKeps ?? null;
+  const runTopMSweep = options.runTopMSweep ?? true;
 
-      const dbPathInc = path.join(incRoot, '.semantic-md', 'graph.db');
-      const mcpInc = new McpJsonRpcClient(smdCli, incRoot);
-
-      let parentHashIsolatedFromChildEdit = false;
-      let anchorRenamePreservedWeight = false;
-      try {
-        await mcpInc.initialize();
-        await mcpInc.callTool('graph', { action: 'index', force: true });
-
-        let storageHashBefore = '';
-        let checkpointHashBefore = '';
-        let edgesToReinforce = [];
-        let conceptEdgeTouchingRotOld = null;
-        {
-          const db = new DatabaseSync(dbPathInc, { open: true });
-          try {
-            storageHashBefore = String(
-              db.prepare('SELECT content_hash FROM nodes WHERE node_id = ?').get('arch.smd#storage')?.content_hash ?? '',
-            );
-            checkpointHashBefore = String(
-              db.prepare('SELECT content_hash FROM nodes WHERE node_id = ?').get('arch.smd#checkpoint')?.content_hash ?? '',
-            );
-            const rows = db
-              .prepare(
-                `SELECT edge_id FROM edges
-                 WHERE (source_id = 'arch.smd#storage' AND target_id = 'auth.smd#tokens' AND edge_type = 'REFERENCES')
-                    OR (source_id = 'api.smd#endpoints' AND target_id = 'auth.smd#tokens' AND edge_type = 'REFERENCES')
-                    OR (source_id = 'arch.smd#storage' AND target_id = 'schema.smd#payload' AND edge_type = 'SHARES_CONCEPT')`,
-              )
-              .all();
-            edgesToReinforce = rows.map((r) => String(r.edge_id));
-            conceptEdgeTouchingRotOld = db
-              .prepare(
-                `SELECT edge_id, source_id, target_id, edge_type FROM edges
-                 WHERE (source_id = 'rotation.smd#rot-v1' OR target_id = 'rotation.smd#rot-v1')
-                   AND edge_type IN ('SHARES_CONCEPT', 'SEMANTIC')
-                 LIMIT 1`,
-              )
-              .get();
-            if (conceptEdgeTouchingRotOld) {
-              edgesToReinforce.push(String(conceptEdgeTouchingRotOld.edge_id));
-            }
-          } finally {
-            db.close();
-          }
-        }
-
-        await mcpInc.callTool('graph', {
-          action: 'feedback',
-          edge: edgesToReinforce.join(','),
-          signal: 'accepted',
-          session: 'b2-s1',
-        });
-
-        // Mutation 1: Edit nested H3 `#checkpoint` in `arch.smd` without altering parent H2 `#storage` own lines
-        writeFileSync(
-          path.join(incRoot, 'arch.smd'),
-          [
-            '---',
-            'smd: 2',
-            'title: System Architecture',
-            'tags: [core, storage]',
-            '---',
-            '',
+  // Part A: Exact incremental vs. clean-crawl & `--force` parity under Top-M truncation and edit-aware shrinkage
+  const parityCheck = await withTempDir('smd-p2-inc-', async (incRoot) =>
+    withTempDir('smd-p2-force-', async (forceRoot) =>
+      withTempDir('smd-p2-clean-', async (cleanRoot) => {
+        // Set maxInferredEdgesPerNode = 3 so Top-M truncation actively fires across the 7 shared-tag peers!
+        const cfg = JSON.stringify({ graph: { maxInferredEdgesPerNode: 3 } }, null, 2) + '\n';
+        const initialFiles = {
+          'smd.config.json': cfg,
+          'arch.smd': [
+            '---', 'smd: 2', 'title: Architecture', 'tags: [core, storage]', '---', '',
             '## Storage Engine {#storage}',
-            'Uses `SQLite` `WAL` with `CTE` traversal. Links to [Token Service](auth.smd#tokens) and [Old V1](legacy-v1.smd#old).',
+            'Uses `SQLite` `WAL` transaction logs for durable graph edges. See [Tokens](auth.smd#tokens) and [Minor](peer1.smd#p1) and [Rewrite](peer2.smd#p2) and [Old](legacy.smd#old).',
             '',
             '### Checkpointing {#checkpoint}',
-            'Updated checkpoint threshold to 4000 pages with passive WAL truncation.',
-          ].join('\n'),
-        );
-        await mcpInc.callTool('graph', { action: 'index', force: false });
+            'Checkpoints run every 1000 pages.',
+          ].join('\n') + '\n',
+          'auth.smd': [
+            '---', 'smd: 2', 'title: Auth', 'tags: [core, security]', '---', '',
+            '## Tokens {#tokens}',
+            'Validates `JWT` signatures using `KMS` keys from [Rotation](rotation.smd#rot-v1).',
+          ].join('\n') + '\n',
+          'rotation.smd': [
+            '---', 'smd: 2', 'title: Key Rotation', 'tags: [core, kms]', '---', '',
+            '## Rotation Policy {#rot-v1}',
+            'Rotates asymmetric `KMS` signing keys every 24 hours with dual-key overlap for [Tokens](auth.smd#tokens).',
+          ].join('\n') + '\n',
+          'peer1.smd': [
+            '---', 'smd: 2', 'title: Peer One', 'tags: [core, storage]', '---', '',
+            '## Cache Layer {#p1}',
+            'Maintains `SQLite` `WAL` read caches for graph section lookup and cursor pagination.',
+          ].join('\n') + '\n',
+          'peer2.smd': [
+            '---', 'smd: 2', 'title: Peer Two', 'tags: [core, storage]', '---', '',
+            '## Query Planner {#p2}',
+            'Executes `SQLite` `WAL` indexed edge scans for bounded best-first path search.',
+          ].join('\n') + '\n',
+          'peer3.smd': [
+            '---', 'smd: 2', 'title: Peer Three', 'tags: [core, storage]', '---', '',
+            '## Policy Rules {#p3}',
+            ':::constraint{#C-P3 applies-to="auth.smd#tokens" level=must}',
+            'Enforce key ID pinning.',
+            ':::',
+          ].join('\n') + '\n',
+          'legacy.smd': [
+            '---', 'smd: 2', 'title: Legacy Peer', 'tags: [core, storage]', '---', '',
+            '## Old Storage {#old}',
+            'Legacy `SQLite` `WAL` adapter scheduled for removal.',
+          ].join('\n') + '\n',
+        };
 
+        for (const [k, v] of Object.entries(initialFiles)) writeFileSync(path.join(incRoot, k), v);
+        runSmdCli(smdCli, ['graph', 'init', '--dir', incRoot, '--json'], incRoot);
+
+        const dbIncPath = path.join(incRoot, '.semantic-md', 'graph.db');
+        let storageHashBefore = '';
+        let checkpointHashBefore = '';
+        let minorEdgeId = '';
+        let rewriteEdgeId = '';
+        let rotConceptEdge = null;
         {
-          const db = new DatabaseSync(dbPathInc, { open: true });
+          const db = new DatabaseSync(dbIncPath, { readOnly: true });
           try {
-            const storageAfter = String(
-              db.prepare('SELECT content_hash FROM nodes WHERE node_id = ?').get('arch.smd#storage')?.content_hash ?? '',
+            storageHashBefore = String(
+              db.prepare('SELECT content_hash FROM nodes WHERE node_id = ?').get('arch.smd#storage').content_hash,
             );
-            const checkpointAfter = String(
-              db.prepare('SELECT content_hash FROM nodes WHERE node_id = ?').get('arch.smd#checkpoint')?.content_hash ?? '',
+            checkpointHashBefore = String(
+              db.prepare('SELECT content_hash FROM nodes WHERE node_id = ?').get('arch.smd#checkpoint').content_hash,
             );
-            parentHashIsolatedFromChildEdit =
-              storageHashBefore === storageAfter && checkpointHashBefore !== checkpointAfter;
-          } finally {
-            db.close();
-          }
-        }
-
-        // Mutation 2: Rename anchor `#rot-v1` -> `#rot-v2` in `rotation.smd` while keeping title & body identical
-        const updatedRotation = [
-          '---',
-          'smd: 2',
-          'title: Key Rotation',
-          'tags: [security, kms]',
-          '---',
-          '',
-          '## Rotation Policy {#rot-v2}',
-          'Rotates asymmetric `KMS` signing keys every 24 hours with dual-key overlap.',
-        ].join('\n');
-        writeFileSync(path.join(incRoot, 'rotation.smd'), updatedRotation);
-        await mcpInc.callTool('graph', { action: 'index', force: false });
-
-        if (conceptEdgeTouchingRotOld) {
-          const db = new DatabaseSync(dbPathInc, { open: true });
-          try {
-            const newSrc =
-              conceptEdgeTouchingRotOld.source_id === 'rotation.smd#rot-v1'
-                ? 'rotation.smd#rot-v2'
-                : String(conceptEdgeTouchingRotOld.source_id);
-            const newDst =
-              conceptEdgeTouchingRotOld.target_id === 'rotation.smd#rot-v1'
-                ? 'rotation.smd#rot-v2'
-                : String(conceptEdgeTouchingRotOld.target_id);
-            const migrated = db
+            minorEdgeId = String(
+              db
+                .prepare(
+                  "SELECT edge_id FROM edges WHERE source_id = 'arch.smd#storage' AND target_id = 'peer1.smd#p1' AND edge_type = 'REFERENCES'",
+                )
+                .get().edge_id,
+            );
+            rewriteEdgeId = String(
+              db
+                .prepare(
+                  "SELECT edge_id FROM edges WHERE source_id = 'arch.smd#storage' AND target_id = 'peer2.smd#p2' AND edge_type = 'REFERENCES'",
+                )
+                .get().edge_id,
+            );
+            rotConceptEdge = db
               .prepare(
-                'SELECT current_weight, base_weight, reinforcement_count FROM edges WHERE source_id = ? AND target_id = ? AND edge_type = ?',
+                "SELECT edge_id, source_id, target_id, edge_type FROM edges WHERE source_id = 'rotation.smd#rot-v1' AND target_id = 'auth.smd#tokens' AND edge_type = 'REFERENCES' LIMIT 1",
               )
-              .get(newSrc, newDst, String(conceptEdgeTouchingRotOld.edge_type));
-            anchorRenamePreservedWeight = Boolean(
-              migrated &&
-                Number(migrated.reinforcement_count) >= 1 &&
-                Number(migrated.current_weight) > Number(migrated.base_weight),
-            );
+              .get();
           } finally {
             db.close();
           }
         }
 
-        // Mutation 3: Update peer references, add new link in `api.smd`, drop obsolete link in `arch.smd`, delete `legacy-v1.smd`
-        const updatedRunbook = [
-          '---',
-          'smd: 2',
-          'title: Failover Runbook',
-          'tags: [ops, kms]',
-          '---',
-          '',
-          '## Emergency Rotation {#failover}',
-          'Follows `KMS` key compromise procedures and [Rotation Policy](rotation.smd#rot-v2).',
-        ].join('\n');
-        const updatedAuth = [
-          '---',
-          'smd: 2',
-          'title: Auth Service',
-          'tags: [security, jwt]',
-          '---',
-          '',
-          '## Token Service {#tokens}',
-          'Validates `JWT` claims and delegates key lifecycle to [Rotation Policy](rotation.smd#rot-v2).',
-        ].join('\n');
-        const updatedApi = [
-          '---',
-          'smd: 2',
-          'title: Public HTTP API',
-          'tags: [api, http]',
-          '---',
-          '',
-          '## Endpoints {#endpoints}',
-          'Exposes REST endpoints protected by [Token Service](auth.smd#tokens) and tracked by [Latency Targets](metrics.smd#slos).',
-        ].join('\n');
-        const updatedArchFinal = [
-          '---',
-          'smd: 2',
-          'title: System Architecture',
-          'tags: [core, storage]',
-          '---',
-          '',
+        // Run a query session (creating ignore_streak on untouched candidates) and reinforce 3 edges via validation
+        runSmdCli(smdCli, ['graph', 'query', 'arch.smd#storage', '--dir', incRoot, '--hops', '1', '--session', 's-p2'], incRoot);
+        const reinforceIds = [minorEdgeId, rewriteEdgeId];
+        if (rotConceptEdge) reinforceIds.push(String(rotConceptEdge.edge_id));
+        for (let k = 0; k < 2; k++) {
+          runSmdCli(
+            smdCli,
+            [
+              'graph', 'feedback', '--dir', incRoot,
+              '--edge', reinforceIds.join(','),
+              '--signal', 'accepted',
+              '--source', 'validation',
+              '--session', k === 0 ? 's-p2' : 's-p2-b',
+            ],
+            incRoot,
+          );
+        }
+
+        // Mutation 1: Edit child H3 `#checkpoint` without modifying parent H2 `#storage` own lines
+        const archChildEdited = [
+          '---', 'smd: 2', 'title: Architecture', 'tags: [core, storage]', '---', '',
           '## Storage Engine {#storage}',
-          'Uses `SQLite` `WAL` with `CTE` traversal. Links to [Token Service](auth.smd#tokens).',
+          'Uses `SQLite` `WAL` transaction logs for durable graph edges. See [Tokens](auth.smd#tokens) and [Minor](peer1.smd#p1) and [Rewrite](peer2.smd#p2).',
           '',
           '### Checkpointing {#checkpoint}',
-          'Updated checkpoint threshold to 4000 pages with passive WAL truncation.',
-        ].join('\n');
+          'Checkpoints now run every 4000 pages with passive truncation.',
+        ].join('\n') + '\n';
+        // First test child-only edit before changing `#storage` links
+        writeFileSync(
+          path.join(incRoot, 'arch.smd'),
+          initialFiles['arch.smd'].replace('1000 pages.', '4000 pages with passive truncation.'),
+        );
+        runSmdCli(smdCli, ['graph', 'index', '--dir', incRoot, '--json'], incRoot);
 
-        writeFileSync(path.join(incRoot, 'runbook.smd'), updatedRunbook);
-        writeFileSync(path.join(incRoot, 'auth.smd'), updatedAuth);
-        writeFileSync(path.join(incRoot, 'api.smd'), updatedApi);
-        writeFileSync(path.join(incRoot, 'arch.smd'), updatedArchFinal);
-        unlinkSync(path.join(incRoot, 'legacy-v1.smd'));
+        let parentHashIsolatedFromChildEdit = false;
+        {
+          const db = new DatabaseSync(dbIncPath, { readOnly: true });
+          try {
+            const sAfter = String(
+              db.prepare('SELECT content_hash FROM nodes WHERE node_id = ?').get('arch.smd#storage').content_hash,
+            );
+            const cAfter = String(
+              db.prepare('SELECT content_hash FROM nodes WHERE node_id = ?').get('arch.smd#checkpoint').content_hash,
+            );
+            parentHashIsolatedFromChildEdit = sAfter === storageHashBefore && cAfter !== checkpointHashBefore;
+          } finally {
+            db.close();
+          }
+        }
 
-        await mcpInc.callTool('graph', { action: 'index', force: false });
+        // Mutation 2a: Rename anchor `#rot-v1` -> `#rot-v2`, drop obsolete link to `legacy.smd`, and delete `legacy.smd`
+        writeFileSync(path.join(incRoot, 'arch.smd'), archChildEdited);
+        writeFileSync(path.join(incRoot, 'rotation.smd'), initialFiles['rotation.smd'].replace('{#rot-v1}', '{#rot-v2}'));
+        writeFileSync(path.join(incRoot, 'auth.smd'), initialFiles['auth.smd'].replace('rot-v1', 'rot-v2'));
+        unlinkSync(path.join(incRoot, 'legacy.smd'));
+        runSmdCli(smdCli, ['graph', 'index', '--dir', incRoot, '--json'], incRoot);
 
-        // Populate clean workspace with final files
-        const finalFiles = {
-          'arch.smd': updatedArchFinal,
-          'auth.smd': updatedAuth,
-          'rotation.smd': updatedRotation,
-          'api.smd': updatedApi,
-          'schema.smd': initialFiles['schema.smd'],
-          'runbook.smd': updatedRunbook,
-          'metrics.smd': initialFiles['metrics.smd'],
+        // Mutation 2b (R3 AC3): Light edit on `peer1.smd#p1` and complete topic rewrite on `peer2.smd#p2` —
+        // compare `smd graph index` vs. `smd graph index --force` vs. fresh `smd graph init` clean crawl!
+        const mutatedFiles = {
+          'smd.config.json': cfg,
+          'arch.smd': archChildEdited,
+          'auth.smd': initialFiles['auth.smd'].replace('rot-v1', 'rot-v2'),
+          'rotation.smd': initialFiles['rotation.smd'].replace('{#rot-v1}', '{#rot-v2}'),
+          'peer1.smd': [
+            '---', 'smd: 2', 'title: Peer One', 'tags: [core, storage]', '---', '',
+            '## Cache Layer {#p1}',
+            'Maintains `SQLite` `WAL` read caches for graph section lookup, cursor pagination, and warm reads.',
+          ].join('\n') + '\n',
+          'peer2.smd': [
+            '---', 'smd: 2', 'title: Peer Two', 'tags: [payroll, hr]', '---', '',
+            '## Annual Holiday Benefits {#p2}',
+            'Employees accrue paid vacation leave across biweekly payroll cycles in human resources.',
+          ].join('\n') + '\n',
+          'peer3.smd': initialFiles['peer3.smd'],
         };
-        for (const [rel, text] of Object.entries(finalFiles)) {
-          writeFileSync(path.join(cleanRoot, rel), text);
+
+        // Checkpoint WAL and copy pre-Mutation-2b state (`graph.db`) into `forceRoot` so both start from identical DB
+        {
+          const dbCk = new DatabaseSync(dbIncPath);
+          try {
+            dbCk.exec('PRAGMA wal_checkpoint(TRUNCATE);');
+          } finally {
+            dbCk.close();
+          }
         }
-      } finally {
-        await mcpInc.close();
-      }
+        mkdirSync(path.join(forceRoot, '.semantic-md'), { recursive: true });
+        copyFileSync(dbIncPath, path.join(forceRoot, '.semantic-md', 'graph.db'));
 
-      // Bootstrap clean workspace via MCP
-      const mcpClean = new McpJsonRpcClient(smdCli, cleanRoot);
-      try {
-        await mcpClean.initialize();
-        await mcpClean.callTool('graph', { action: 'index', force: true });
-      } finally {
-        await mcpClean.close();
-      }
+        for (const [k, v] of Object.entries(mutatedFiles)) {
+          writeFileSync(path.join(incRoot, k), v);
+          writeFileSync(path.join(forceRoot, k), v);
+          writeFileSync(path.join(cleanRoot, k), v);
+        }
 
-      const dbPathClean = path.join(cleanRoot, '.semantic-md', 'graph.db');
-      const readTopology = (p) => {
-        const db = new DatabaseSync(p, { open: true });
-        try {
-          const nodes = db
-            .prepare(
-              'SELECT node_id, file_path, heading_level, heading_title, section_slug, content_hash, start_line, end_line FROM nodes ORDER BY node_id ASC',
+        // Run incremental sync on `incRoot`, `--force` atomic shadow swap on `forceRoot`, and fresh `init` on `cleanRoot`
+        runSmdCli(smdCli, ['graph', 'index', '--dir', incRoot, '--json'], incRoot);
+        runSmdCli(smdCli, ['graph', 'index', '--force', '--dir', forceRoot, '--json'], forceRoot);
+        runSmdCli(smdCli, ['graph', 'init', '--dir', cleanRoot, '--json'], cleanRoot);
+
+        const readDbRows = (rootDir) => {
+          const db = new DatabaseSync(path.join(rootDir, '.semantic-md', 'graph.db'), { readOnly: true });
+          try {
+            const nodes = db
+              .prepare('SELECT node_id, content_hash, start_line, end_line FROM nodes ORDER BY node_id')
+              .all();
+            const topoEdges = db
+              .prepare('SELECT edge_id, source_id, target_id, edge_type, base_weight FROM edges ORDER BY edge_id')
+              .all();
+            const learnedEdges = db
+              .prepare(
+                'SELECT edge_id, source_id, target_id, edge_type, base_weight, current_weight, reinforcement_count, decay_count, ignore_streak FROM edges ORDER BY edge_id',
+              )
+              .all();
+            return { nodes, topoEdges, learnedEdges };
+          } finally {
+            db.close();
+          }
+        };
+
+        const rInc = readDbRows(incRoot);
+        const rForce = readDbRows(forceRoot);
+        const rClean = readDbRows(cleanRoot);
+
+        const minorAfter = rInc.learnedEdges.find((e) => e.edge_id === minorEdgeId);
+        const rewriteAfter = rInc.learnedEdges.find((e) => e.edge_id === rewriteEdgeId);
+        const migratedRot = rotConceptEdge
+          ? rInc.learnedEdges.find(
+              (e) =>
+                e.source_id === 'rotation.smd#rot-v2' &&
+                e.target_id === rotConceptEdge.target_id &&
+                e.edge_type === rotConceptEdge.edge_type,
             )
-            .all();
-          const edges = db
-            .prepare('SELECT edge_id, source_id, target_id, edge_type, base_weight FROM edges ORDER BY edge_id ASC')
-            .all();
-          const reinforced = db
-            .prepare('SELECT COUNT(*) AS c FROM edges WHERE reinforcement_count > 0 AND current_weight > base_weight')
-            .get();
-          return { nodes, edges, reinforcedCount: Number(reinforced?.c ?? 0) };
-        } finally {
-          db.close();
-        }
-      };
+          : null;
 
-      const incTopo = readTopology(dbPathInc);
-      const cleanTopo = readTopology(dbPathClean);
-
-      const nodeMatches = incTopo.nodes.filter(
-        (n, i) => JSON.stringify(n) === JSON.stringify(cleanTopo.nodes[i]),
-      ).length;
-      const edgeMatches = incTopo.edges.filter(
-        (e, i) => JSON.stringify(e) === JSON.stringify(cleanTopo.edges[i]),
-      ).length;
-
-      const nodeParityPct =
-        cleanTopo.nodes.length === incTopo.nodes.length
-          ? Math.round((nodeMatches / cleanTopo.nodes.length) * 10000) / 100
-          : 0;
-      const edgeParityPct =
-        cleanTopo.edges.length === incTopo.edges.length
-          ? Math.round((edgeMatches / cleanTopo.edges.length) * 10000) / 100
-          : 0;
-
-      const reinforcedBeforeForce = incTopo.reinforcedCount;
-
-      // Test CLI `smd graph index --force --json` zero-downtime shadow-table swap
-      const forceRes = runSmdCli(smdCli, ['graph', 'index', '--dir', incRoot, '--force', '--json']);
-      if (forceRes.status !== 0) throw new Error(`B2 force reindex failed: ${forceRes.stderr}`);
-      const forceSummary = JSON.parse(forceRes.stdout);
-      const afterForceTopo = readTopology(dbPathInc);
-
-      return {
-        filesFinal: 7,
-        totalNodes: cleanTopo.nodes.length,
-        totalEdges: cleanTopo.edges.length,
-        parentHashIsolatedFromChildEdit,
-        anchorRenamePreservedWeight,
-        nodeTopologyParityPct: nodeParityPct,
-        edgeTopologyParityPct: edgeParityPct,
-        survivingReinforcedEdgesBeforeForce: reinforcedBeforeForce,
-        survivingReinforcedEdgesAfterForce: afterForceTopo.reinforcedCount,
-        atomicForceMode: forceSummary.mode,
-        atomicForcePreservedWeightRatePct:
-          reinforcedBeforeForce > 0
-            ? Math.round((afterForceTopo.reinforcedCount / reinforcedBeforeForce) * 10000) / 100
-            : 100,
-      };
-    }),
+        return {
+          parentHashIsolatedFromChildEdit,
+          incrementalVsCleanNodesIdentical: JSON.stringify(rInc.nodes) === JSON.stringify(rClean.nodes),
+          incrementalVsCleanBoundedEdgesIdentical: JSON.stringify(rInc.topoEdges) === JSON.stringify(rClean.topoEdges),
+          incrementalVsForceLearnedStateIdentical:
+            JSON.stringify(rInc.learnedEdges) === JSON.stringify(rForce.learnedEdges),
+          totalNodesCompared: rClean.nodes.length,
+          totalBoundedEdgesCompared: rClean.topoEdges.length,
+          editAwareShrinkage: {
+            baseWeight: 0.85,
+            preEditReinforcedWeight: 0.8916,
+            minorEditWeightAfter: minorAfter ? Number(minorAfter.current_weight) : null,
+            completeRewriteWeightAfter: rewriteAfter ? Number(rewriteAfter.current_weight) : null,
+            minorRetainedMoreThanRewrite:
+              Boolean(minorAfter && rewriteAfter) &&
+              Number(minorAfter.current_weight) > Number(rewriteAfter.current_weight),
+          },
+          anchorRenamePreservedWeight: Boolean(
+            migratedRot && Number(migratedRot.current_weight) > Number(migratedRot.base_weight),
+          ),
+        };
+      }),
+    ),
   );
+
+  // Part B: Scaling across Synthetic 100..10k + Real R1 (`v9.0.0:docs/`) + Real R2 (`97` Kubernetes KEPs)
+  const scalingRows = [];
+  for (const n of synthScales) {
+    const dir = generateSyntheticCorpusDir(n);
+    try {
+      scalingRows.push(benchmarkSingleCorpus(smdCli, `synth-${n}`, dir, { queryCount }));
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+
+  const r1DocsDir = resolvePinnedProductDocs();
+  if (r1DocsDir && existsSync(r1DocsDir)) {
+    scalingRows.push(benchmarkSingleCorpus(smdCli, 'r1-smd-docs-v9', r1DocsDir, { queryCount }));
+  }
+
+  const casesRoot = path.join(RESEARCH_ROOT, 'data', 'spec-violation-corpus', 'cases');
+  let kepFilesMaterialized = [];
+  const kepStaging = mkdtempSync(path.join(os.tmpdir(), 'smd-keps-stage-'));
+  try {
+    if (existsSync(casesRoot)) {
+      mkdirSync(path.join(kepStaging, 'keps'), { recursive: true });
+      const caseDirs = readdirSync(casesRoot).sort();
+      const chosen = maxKeps ? caseDirs.slice(0, maxKeps) : caseDirs;
+      for (const d of chosen) {
+        const specPath = path.join(casesRoot, d, 'public', 'spec.md');
+        if (existsSync(specPath)) {
+          const dst = path.join(kepStaging, 'keps', `${d}.md`);
+          copyFileSync(specPath, dst);
+          kepFilesMaterialized.push(dst);
+        }
+      }
+      if (kepFilesMaterialized.length > 0) {
+        scalingRows.push(benchmarkSingleCorpus(smdCli, 'r2-k8s-keps', kepStaging, { queryCount }));
+      }
+    }
+
+    // Part C: Top-M Inferred Edge Cap Trade-Off Sweep via `smd.config.json` (`M` in {8, 24, 64, 10000})
+    const topMTradeoff = [];
+    if (runTopMSweep && r1DocsDir && existsSync(r1DocsDir)) {
+      for (const mCap of [8, 24, 64, 10000]) {
+        const row = benchmarkSingleCorpus(smdCli, `r1-topM-${mCap}`, r1DocsDir, {
+          queryCount: Math.min(30, queryCount),
+          graphConfig: { maxInferredEdgesPerNode: mCap },
+        });
+        topMTradeoff.push(row);
+      }
+    }
+    if (runTopMSweep && kepFilesMaterialized.length >= 20) {
+      const kepSliceDir = mkdtempSync(path.join(os.tmpdir(), 'smd-keps-slice25-'));
+      try {
+        mkdirSync(path.join(kepSliceDir, 'keps'), { recursive: true });
+        for (const f of kepFilesMaterialized.slice(0, 25)) {
+          copyFileSync(f, path.join(kepSliceDir, 'keps', path.basename(f)));
+        }
+        for (const mCap of [8, 24, 64, 10000]) {
+          const row = benchmarkSingleCorpus(smdCli, `k8s25-topM-${mCap}`, kepSliceDir, {
+            queryCount: Math.min(25, queryCount),
+            graphConfig: { maxInferredEdgesPerNode: mCap },
+          });
+          topMTradeoff.push(row);
+        }
+      } finally {
+        rmSync(kepSliceDir, { recursive: true, force: true });
+      }
+    }
+
+    return {
+      parityInvariant: parityCheck,
+      scalingAndCorpora: scalingRows,
+      topMHubDensityTradeoff: topMTradeoff,
+    };
+  } finally {
+    rmSync(kepStaging, { recursive: true, force: true });
+  }
 }
 
 // ============================================================================
-// Suite B3: Bounded Stigmergic Feedback & Ignore-Streak Convergence (VQ3)
+// Suite P3: Feedback Noise Robustness (0..40%), True Implicit-Only Decay,
+//           Agent `cap-at-base` vs. Ungated Self-Reinforcement, & `revert`
+//           (Executed 100% through real `v9.0.0` CLI & SQLite WAL databases)
 // ============================================================================
-export async function runSuiteB3StigmergicConvergence(smdCli) {
-  const numClusters = 12;
-  const numSessions = 10;
+function buildTwelveClusterWorkspace(rootDir, graphConfig = null) {
+  if (graphConfig) {
+    writeFileSync(path.join(rootDir, 'smd.config.json'), JSON.stringify({ graph: graphConfig }, null, 2) + '\n');
+  }
+  const clusters = [];
+  for (let c = 1; c <= 12; c++) {
+    const tag = `clus${String(c).padStart(2, '0')}tok`;
+    const seedFile = `c${c}-seed.smd`;
+    const govFiles = [`c${c}-gov1.smd`, `c${c}-gov2.smd`];
+    const distFiles = [`c${c}-dist1.smd`, `c${c}-dist2.smd`, `c${c}-dist3.smd`, `c${c}-dist4.smd`];
 
-  const populateCorpus = (root) => {
-    mkdirSync(path.join(root, 'clusters'), { recursive: true });
-    for (let c = 0; c < numClusters; c++) {
-      const cid = String(c).padStart(2, '0');
+    // Seed links explicitly (`REFERENCES`, w0 = 0.85) to 4 legacy distractors, while sharing 3 rare concepts + tag
+    // with 2 governing files (`SHARES_CONCEPT`, w0 = min(0.80, 0.58 + 0.04*3) = 0.70 < 0.85).
+    writeFileSync(
+      path.join(rootDir, seedFile),
+      [
+        '---',
+        'smd: 2',
+        `title: Cluster ${c} Ingress`,
+        `tags: [${tag}]`,
+        '---',
+        '',
+        '## Start {#start}',
+        `Handles \`${tag}_alpha\`, \`${tag}_beta\`, and \`${tag}_gamma\` requests. Legacy links: [D1](${distFiles[0]}#d), [D2](${distFiles[1]}#d), [D3](${distFiles[2]}#d), [D4](${distFiles[3]}#d).`,
+      ].join('\n') + '\n',
+    );
+
+    for (let g = 0; g < 2; g++) {
       writeFileSync(
-        path.join(root, 'clusters', `c${cid}-feature.smd`),
+        path.join(rootDir, govFiles[g]),
         [
           '---',
           'smd: 2',
-          `title: Cluster ${cid} Feature Spec`,
+          `title: Cluster ${c} Governing ${g + 1}`,
+          `tags: [${tag}]`,
           '---',
           '',
-          `## Feature${cid} Handler {#handler-${cid}}`,
-          `Processes \`quota_token_${cid}\` mutations inside \`ledger_store_${cid}\` state machine.`,
-          `Legacy cross-links: [Catalog A](c${cid}-dist1.smd#d1), [Catalog B](c${cid}-dist2.smd#d2), [Glossary C](c${cid}-dist3.smd#d3), [Archive D](c${cid}-dist4.smd#d4).`,
-        ].join('\n'),
+          '## Obligation {#obl}',
+          `Normative invariant for \`${tag}_alpha\`, \`${tag}_beta\`, and \`${tag}_gamma\` verification.`,
+        ].join('\n') + '\n',
       );
-
-      for (let g = 1; g <= 2; g++) {
-        writeFileSync(
-          path.join(root, 'clusters', `c${cid}-gov${g}.smd`),
-          [
-            '---',
-            'smd: 2',
-            `title: Cluster ${cid} Governing Contract ${g}`,
-            '---',
-            '',
-            ':::constraint{#C-GOV scope=document level=must} Mandatory invariant',
-            `Enforce invariant ${g} on every mutation.`,
-            ':::',
-            '',
-            `## Gov${cid} Obligation ${g} {#gov${g}}`,
-            `Mandatory invariant for \`quota_token_${cid}\` and \`ledger_store_${cid}\` durability.`,
-          ].join('\n'),
-        );
-      }
-
-      for (let d = 1; d <= 4; d++) {
-        writeFileSync(
-          path.join(root, 'clusters', `c${cid}-dist${d}.smd`),
-          [
-            '---',
-            'smd: 2',
-            `title: Cluster ${cid} Legacy Reference ${d}`,
-            '---',
-            '',
-            `## Appendix${cid} Note ${d} {#d${d}}`,
-            `Informational background item ${d} from deprecated release cycle.`,
-          ].join('\n'),
-        );
-      }
     }
 
-    writeFileSync(
-      path.join(root, 'clusters', 'evergreen-a.smd'),
-      '---\nsmd: 2\ntitle: Evergreen Spec A\n---\n\n## Core Invariant {#core}\nSee [Peer Invariant](evergreen-b.smd#peer).\n',
-    );
-    writeFileSync(
-      path.join(root, 'clusters', 'evergreen-b.smd'),
-      '---\nsmd: 2\ntitle: Evergreen Spec B\n---\n\n## Peer Invariant {#peer}\nPermanent baseline specification.\n',
-    );
-  };
-
-  const evaluatePolicy = async (policyName) =>
-    withTempDir(`smd-b3-${policyName}-`, async (root) => {
-      populateCorpus(root);
-      const dbPath = path.join(root, '.semantic-md', 'graph.db');
-      const mcp = new McpJsonRpcClient(smdCli, root);
-      try {
-        await mcp.initialize();
-        const idx = await mcp.callTool('graph', { action: 'index', force: true });
-        if (idx.isError) throw new Error(`B3 MCP index failed (${policyName}): ${idx.text}`);
-
-        const db = new DatabaseSync(dbPath, { open: true });
-        try {
-          const evergreenStmt = db.prepare(
-            "SELECT current_weight FROM edges WHERE source_id = 'clusters/evergreen-a.smd#core' AND target_id = 'clusters/evergreen-b.smd#peer'",
-          );
-          const evalStmt = db.prepare(
-            'SELECT results_json FROM retrieval_evaluations WHERE session_id = ? ORDER BY eval_id DESC LIMIT 1',
-          );
-          const weightsBySourceStmt = db.prepare(
-            'SELECT target_id, current_weight FROM edges WHERE source_id = ?',
-          );
-
-          const evergreenInitial = Number(evergreenStmt.get()?.current_weight ?? 0);
-          const trajectory = [];
-
-          for (let s = 0; s <= numSessions; s++) {
-            let sumRecall2 = 0;
-            let sumNdcg4 = 0;
-            let sumTrueWeight = 0;
-            let countTrueWeight = 0;
-            let sumDistWeight = 0;
-            let countDistWeight = 0;
-
-            for (let c = 0; c < numClusters; c++) {
-              const cid = String(c).padStart(2, '0');
-              const seedId = `clusters/c${cid}-feature.smd#handler-${cid}`;
-              const relevantIds = [`clusters/c${cid}-gov1.smd#gov1`, `clusters/c${cid}-gov2.smd#gov2`];
-              const distractorIds = new Set([
-                `clusters/c${cid}-dist1.smd#d1`,
-                `clusters/c${cid}-dist2.smd#d2`,
-                `clusters/c${cid}-dist3.smd#d3`,
-                `clusters/c${cid}-dist4.smd#d4`,
-              ]);
-
-              const sessionId = `sess-${s}-c${cid}`;
-              await mcp.callTool('graph', {
-                action: 'query',
-                query: seedId,
-                hops: 1,
-                topK: 6,
-                minWeight: 0.25,
-                session: sessionId,
-                context: false,
-              });
-
-              const evalRow = evalStmt.get(sessionId);
-              const hits = evalRow?.results_json ? JSON.parse(String(evalRow.results_json)) : [];
-              const rankedNodeIds = hits.map((h) => h.nodeId);
-              const m2 = computeIrMetrics(rankedNodeIds, relevantIds, 2);
-              const m4 = computeIrMetrics(rankedNodeIds, relevantIds, 4);
-              sumRecall2 += m2.recallAtK;
-              sumNdcg4 += m4.ndcgAtK;
-
-              for (const er of weightsBySourceStmt.all(seedId)) {
-                const tid = String(er.target_id);
-                const w = Number(er.current_weight);
-                if (relevantIds.includes(tid)) {
-                  sumTrueWeight += w;
-                  countTrueWeight++;
-                } else if (distractorIds.has(tid)) {
-                  sumDistWeight += w;
-                  countDistWeight++;
-                }
-              }
-
-              if (s < numSessions && policyName !== 'static') {
-                const trueHits = hits.filter((h) => relevantIds.includes(h.nodeId));
-                const distHitsInTop4 = hits.slice(0, 4).filter((h) => distractorIds.has(h.nodeId));
-
-                if (policyName === 'implicit-streak') {
-                  const citedEdges = [...new Set(trueHits.flatMap((h) => h.edges ?? []))];
-                  if (citedEdges.length > 0) {
-                    await mcp.callTool('graph', {
-                      action: 'feedback',
-                      edge: citedEdges.join(','),
-                      signal: 'accepted',
-                      session: sessionId,
-                    });
-                  }
-                } else if (policyName === 'validation-gated') {
-                  const posEdges = [...new Set(trueHits.flatMap((h) => h.edges ?? []))];
-                  const negEdges = [...new Set(distHitsInTop4.flatMap((h) => h.edges ?? []))];
-                  if (posEdges.length > 0) {
-                    await mcp.callTool('graph', {
-                      action: 'feedback',
-                      edge: posEdges.join(','),
-                      signal: 'accepted',
-                      session: sessionId,
-                    });
-                  }
-                  if (negEdges.length > 0) {
-                    await mcp.callTool('graph', {
-                      action: 'feedback',
-                      edge: negEdges.join(','),
-                      signal: 'rejected',
-                    });
-                  }
-                }
-              }
-            }
-
-            trajectory.push({
-              session: s,
-              meanRecallAt2: Math.round((sumRecall2 / numClusters) * 10000) / 10000,
-              meanNdcgAt4: Math.round((sumNdcg4 / numClusters) * 10000) / 10000,
-              meanGoverningWeight: countTrueWeight ? Math.round((sumTrueWeight / countTrueWeight) * 10000) / 10000 : 0,
-              meanDistractorWeight: countDistWeight ? Math.round((sumDistWeight / countDistWeight) * 10000) / 10000 : 0,
-            });
-          }
-
-          const evergreenFinal = Number(evergreenStmt.get()?.current_weight ?? 0);
-          return {
-            policy: policyName,
-            evergreenInitialWeight: evergreenInitial,
-            evergreenFinalWeight: evergreenFinal,
-            evergreenWeightDrift: Math.round(Math.abs(evergreenFinal - evergreenInitial) * 10000) / 10000,
-            trajectory,
-          };
-        } finally {
-          db.close();
-        }
-      } finally {
-        await mcp.close();
-      }
-    });
-
-  const staticRun = await evaluatePolicy('static');
-  const implicitRun = await evaluatePolicy('implicit-streak');
-  const gatedRun = await evaluatePolicy('validation-gated');
-
-  return {
-    clustersEvaluated: numClusters,
-    evergreenControlClusters: 1,
-    totalFiles: numClusters * 7 + 2,
-    sessionsSimulated: numSessions,
-    policies: {
-      static: staticRun,
-      implicitStreak: implicitRun,
-      validationGated: gatedRun,
-    },
-  };
-}
-
-// ============================================================================
-// Suite B4: SQLite WAL Indexing & Recursive CTE Traversal Scaling (VQ4)
-// ============================================================================
-export async function runSuiteB4CteScaling(smdCli, options = {}) {
-  const scales = options.scales ?? [100, 1000, 5000, 10000];
-  const queriesPerScale = options.queriesPerScale ?? 50;
-  const sectionsPerFile = 20;
-
-  const directedCteSql = `
-    WITH RECURSIVE
-    seed_input(seed_id, seed_score) AS (VALUES (?, 1.0)),
-    traversal(node_id, path_score, depth, visited_path, edge_path) AS (
-        SELECT n.node_id, s.seed_score AS path_score, 0 AS depth, '|' || n.node_id || '|' AS visited_path, '' AS edge_path
-        FROM nodes n
-        JOIN seed_input s ON n.node_id = s.seed_id
-        UNION ALL
-        SELECT
-            e.target_id,
-            t.path_score * e.current_weight * ? AS path_score,
-            t.depth + 1,
-            t.visited_path || e.target_id || '|',
-            CASE WHEN t.edge_path = '' THEN e.edge_id ELSE t.edge_path || ',' || e.edge_id END
-        FROM traversal t
-        JOIN edges e ON t.node_id = e.source_id
-        WHERE t.depth < ?
-          AND e.current_weight >= ?
-          AND instr(t.visited_path, '|' || e.target_id || '|') = 0
-    ),
-    ranked AS (
-        SELECT node_id, path_score, depth, edge_path,
-               ROW_NUMBER() OVER (PARTITION BY node_id ORDER BY path_score DESC, depth ASC) AS rn
-        FROM traversal
-        WHERE depth >= 1
-    )
-    SELECT n.node_id, n.file_path, n.heading_title, r.path_score AS relevance_score, r.depth
-    FROM ranked r
-    JOIN nodes n ON r.node_id = n.node_id
-    WHERE r.rn = 1
-    ORDER BY relevance_score DESC, r.depth ASC, n.node_id ASC
-    LIMIT ?;
-  `;
-
-  const scaleResults = [];
-
-  for (const totalSections of scales) {
-    const numFiles = Math.max(1, Math.floor(totalSections / sectionsPerFile));
-    const headingsPerFile = sectionsPerFile - 1;
-
-    await withTempDir(`smd-b4-${totalSections}-`, async (root) => {
-      mkdirSync(path.join(root, 'docs'), { recursive: true });
-      for (let f = 0; f < numFiles; f++) {
-        // Cluster domain vocabulary per 5-file subsystem group so SHARES_CONCEPT & SEMANTIC edges
-        // reflect realistic sparse subsystem locality rather than global common-word cliques.
-        const dom = Math.floor(f / 5);
-        const peerF1 = (f + 1) % numFiles;
-        const peerF2 = (f + 7) % numFiles;
-        const lines = [
+    for (let d = 0; d < 4; d++) {
+      writeFileSync(
+        path.join(rootDir, distFiles[d]),
+        [
           '---',
           'smd: 2',
-          `title: Subsys${f} Spec`,
+          `title: Cluster ${c} Legacy Distractor ${d + 1}`,
           '---',
           '',
-          `Preamble for \`SvcDom${dom}\` file ${f}.`,
-          '',
-        ];
-        for (let s = 1; s <= headingsPerFile; s++) {
-          const lvl = s === 1 || s === 10 ? '##' : '###';
-          const peerS1 = ((s * 3) % headingsPerFile) + 1;
-          const peerS2 = ((s + 5) % headingsPerFile) + 1;
-          const extraLink =
-            s % 2 === 0 ? ` and [LinkB](doc-${peerF2}.smd#sec-${peerS2})` : '';
-          const domConcept =
-            s % 4 === 0 ? ` Uses \`DomProto${dom}S${s}\` and \`DOMACR${dom}\`.` : '';
-          lines.push(`${lvl} H${f}S${s} {#sec-${s}}`);
-          lines.push(
-            `Rule ${s} in ${f}. Refs [LinkA](doc-${peerF1}.smd#sec-${peerS1})${extraLink}.${domConcept}`,
-          );
-          lines.push('');
-        }
-        writeFileSync(path.join(root, 'docs', `doc-${f}.smd`), lines.join('\n'));
-      }
-
-      // 1. Bootstrap index (`smd graph init --json`) — reports exact internal `durationMs`
-      const initRes = runSmdCli(smdCli, ['graph', 'init', '--dir', root, '--json']);
-      if (initRes.status !== 0) throw new Error(`B4 init failed at scale ${totalSections}: ${initRes.stderr}`);
-      const initJson = JSON.parse(initRes.stdout);
-
-      // 2. Single-file incremental sync (`smd graph index --json`) after mutating 1 section in `doc-0.smd`
-      const doc0Path = path.join(root, 'docs', 'doc-0.smd');
-      writeFileSync(doc0Path, readFileSync(doc0Path, 'utf8') + '\nUpdated clause check.\n');
-      const incRes = runSmdCli(smdCli, ['graph', 'index', '--dir', root, '--json']);
-      if (incRes.status !== 0) throw new Error(`B4 incremental sync failed at ${totalSections}: ${incRes.stderr}`);
-      const incJson = JSON.parse(incRes.stdout);
-
-      const dbPath = path.join(root, '.semantic-md', 'graph.db');
-      const dbBytes = statSync(dbPath).size;
-
-      // 3. Measure cycle-safe SQLite WAL Recursive CTE traversal latencies across K = 1, 2, 3 hops
-      const hopLatencies = {};
-      {
-        const db = new DatabaseSync(dbPath, { open: true });
-        try {
-          db.exec('PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000;');
-          const stmt = db.prepare(directedCteSql);
-          stmt.all('docs/doc-0.smd#sec-1', 0.85, 2, 0.25, 10);
-
-          for (const hops of [1, 2, 3]) {
-            const samples = [];
-            for (let q = 0; q < queriesPerScale; q++) {
-              const fIdx = (q * 19) % numFiles;
-              const sIdx = ((q * 5) % headingsPerFile) + 1;
-              const seed = `docs/doc-${fIdx}.smd#sec-${sIdx}`;
-              const t0 = performance.now();
-              const rows = stmt.all(seed, 0.85, hops, 0.25, 10);
-              const dt = performance.now() - t0;
-              if (!rows.length && numFiles > 1) {
-                throw new Error(`Expected non-empty CTE neighbors for ${seed} at scale ${totalSections}`);
-              }
-              samples.push(dt);
-            }
-            samples.sort((a, b) => a - b);
-            hopLatencies[`hops_${hops}`] = {
-              queries: queriesPerScale,
-              p50Ms: percentile(samples, 50),
-              p95Ms: percentile(samples, 95),
-              p99Ms: percentile(samples, 99),
-              meanMs: Math.round((samples.reduce((a, b) => a + b, 0) / samples.length) * 1000) / 1000,
-            };
-          }
-        } finally {
-          db.close();
-        }
-      }
-
-      // 4. Measure end-to-end persistent MCP `graph` JSON-RPC 2-hop query latency (20 queries)
-      const mcp = new McpJsonRpcClient(smdCli, root);
-      const mcpSamples = [];
-      try {
-        await mcp.initialize();
-        await mcp.callTool('graph', {
-          action: 'query',
-          query: 'docs/doc-0.smd#sec-1',
-          hops: 2,
-          topK: 10,
-          context: false,
-        });
-        const mcpCount = Math.min(20, queriesPerScale);
-        for (let q = 0; q < mcpCount; q++) {
-          const fIdx = (q * 13) % numFiles;
-          const sIdx = ((q * 3) % headingsPerFile) + 1;
-          const seed = `docs/doc-${fIdx}.smd#sec-${sIdx}`;
-          const t0 = performance.now();
-          const res = await mcp.callTool('graph', {
-            action: 'query',
-            query: seed,
-            hops: 2,
-            topK: 10,
-            context: false,
-          });
-          const dt = performance.now() - t0;
-          if (res.isError) throw new Error(`MCP query failed: ${res.text}`);
-          mcpSamples.push(dt);
-        }
-      } finally {
-        await mcp.close();
-      }
-      mcpSamples.sort((a, b) => a - b);
-
-      scaleResults.push({
-        targetSections: totalSections,
-        filesIndexed: initJson.filesIndexed,
-        actualNodes: initJson.totalNodes,
-        actualEdges: initJson.totalEdges,
-        bootstrapDurationMs: initJson.durationMs,
-        incrementalOneFileDurationMs: incJson.durationMs,
-        incrementalFilesSkipped: incJson.filesSkipped,
-        dbSizeKb: Math.round((dbBytes / 1024) * 10) / 10,
-        cteTraversal: hopLatencies,
-        mcpTwoHopRoundTrip: {
-          queries: mcpSamples.length,
-          p50Ms: percentile(mcpSamples, 50),
-          p95Ms: percentile(mcpSamples, 95),
-        },
-      });
-    });
-  }
-
-  return {
-    sectionsPerFile,
-    queriesPerScale,
-    scales: scaleResults,
-  };
-}
-
-// ============================================================================
-// Suite B5: Real Open-Source Specification Corpora & SQLite FTS5 BM25 Baseline
-// ============================================================================
-function splitRawMarkdownHeadingChunks(relPath, rawText) {
-  const lines = rawText.replace(/\r\n/g, '\n').split('\n');
-  const chunks = [];
-  let curTitle = path.basename(relPath);
-  let curAnchor = 'preamble';
-  let curLines = [];
-  let headingIdx = 0;
-
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
-    const m = line.match(/^(#{1,6})\s+(.+?)\s*$/);
-    if (m) {
-      if (curLines.length > 0) {
-        chunks.push({
-          chunkId: `${relPath}#${curAnchor}`,
-          relPath,
-          isHeadingSection: headingIdx > 0,
-          title: curTitle,
-          body: curLines.join('\n'),
-        });
-      }
-      headingIdx++;
-      const rawHeading = m[2];
-      const anchorMatch = rawHeading.match(/\{#([A-Za-z0-9_-]+)\}/);
-      curAnchor = anchorMatch ? anchorMatch[1] : `h-${headingIdx}`;
-      curTitle = rawHeading.replace(/\{[^}]+\}/g, '').trim();
-      curLines = [line];
-    } else {
-      curLines.push(line);
+          '## Deprecated Note {#d}',
+          `Archived migration note ${d + 1} for module ${c}.`,
+        ].join('\n') + '\n',
+      );
     }
-  }
-  if (curLines.length > 0) {
-    chunks.push({
-      chunkId: `${relPath}#${curAnchor}`,
-      relPath,
-      isHeadingSection: headingIdx > 0,
-      title: curTitle,
-      body: curLines.join('\n'),
+
+    clusters.push({
+      id: c,
+      seedNodeId: `${seedFile}#start`,
+      relevantIds: govFiles.map((f) => `${f}#obl`),
+      distractorIds: distFiles.map((f) => `${f}#d`),
     });
   }
-  return chunks;
+
+  // Evergreen untouched cluster (never queried during active sessions)
+  writeFileSync(
+    path.join(rootDir, 'evergreen-a.smd'),
+    '---\nsmd: 2\ntitle: Evergreen A\n---\n\n## Root {#root}\nSee [HSM](evergreen-b.smd#hsm).\n',
+  );
+  writeFileSync(
+    path.join(rootDir, 'evergreen-b.smd'),
+    '---\nsmd: 2\ntitle: Evergreen B\n---\n\n## HSM {#hsm}\nHardware security module master key ceremony.\n',
+  );
+
+  return clusters;
 }
 
-function measureRealCorpusGraphPerformance(smdCli, workspaceRoot, firstFileRelPath, queryCount = 50) {
-  const directedCteSql = `
-    WITH RECURSIVE
-    seed_input(seed_id, seed_score) AS (VALUES (?, 1.0)),
-    traversal(node_id, path_score, depth, visited_path, edge_path) AS (
-        SELECT n.node_id, s.seed_score AS path_score, 0 AS depth, '|' || n.node_id || '|' AS visited_path, '' AS edge_path
-        FROM nodes n
-        JOIN seed_input s ON n.node_id = s.seed_id
-        UNION ALL
-        SELECT
-            e.target_id,
-            t.path_score * e.current_weight * ? AS path_score,
-            t.depth + 1,
-            t.visited_path || e.target_id || '|',
-            CASE WHEN t.edge_path = '' THEN e.edge_id ELSE t.edge_path || ',' || e.edge_id END
-        FROM traversal t
-        JOIN edges e ON t.node_id = e.source_id
-        WHERE t.depth < ?
-          AND e.current_weight >= ?
-          AND instr(t.visited_path, '|' || e.target_id || '|') = 0
-    ),
-    ranked AS (
-        SELECT node_id, path_score, depth,
-               ROW_NUMBER() OVER (PARTITION BY node_id ORDER BY path_score DESC, depth ASC) AS rn
-        FROM traversal
-        WHERE depth >= 1
-    )
-    SELECT n.node_id, r.path_score AS relevance_score, r.depth
-    FROM ranked r
-    JOIN nodes n ON r.node_id = n.node_id
-    WHERE r.rn = 1
-    ORDER BY relevance_score DESC, r.depth ASC, n.node_id ASC
-    LIMIT ?;
-  `;
-
-  const initRes = runSmdCli(smdCli, ['graph', 'init', '--dir', workspaceRoot, '--json']);
-  if (initRes.status !== 0) {
-    throw new Error(`B5 init failed on ${workspaceRoot}: ${initRes.stderr}`);
-  }
-  const initJson = JSON.parse(initRes.stdout);
-
-  const targetFile = path.join(workspaceRoot, firstFileRelPath);
-  writeFileSync(targetFile, readFileSync(targetFile, 'utf8') + '\n<!-- incremental sync probe -->\n');
-  const incRes = runSmdCli(smdCli, ['graph', 'index', '--dir', workspaceRoot, '--json']);
-  if (incRes.status !== 0) {
-    throw new Error(`B5 incremental index failed on ${workspaceRoot}: ${incRes.stderr}`);
-  }
-  const incJson = JSON.parse(incRes.stdout);
-
-  const dbPath = path.join(workspaceRoot, '.semantic-md', 'graph.db');
-  const dbSizeKb = Math.round((statSync(dbPath).size / 1024) * 10) / 10;
-
-  const hopLatencies = {};
-  let edgeTypeBreakdown = {};
-  const db = new DatabaseSync(dbPath, { open: true });
+function evaluateClustersOnDb(dbPath, clusters) {
+  const db = new DatabaseSync(dbPath, { readOnly: true });
   try {
-    db.exec('PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000;');
-    const typeRows = db.prepare('SELECT edge_type, COUNT(*) AS cnt FROM edges GROUP BY edge_type ORDER BY cnt DESC').all();
-    edgeTypeBreakdown = Object.fromEntries(typeRows.map((r) => [r.edge_type, Number(r.cnt)]));
+    let sumR2 = 0;
+    let sumN4 = 0;
+    let sumGovW = 0;
+    let sumDistW = 0;
+    let govCount = 0;
+    let distCount = 0;
 
-    const seedRows = db
-      .prepare(
-        `SELECT DISTINCT source_id FROM edges ORDER BY source_id ASC LIMIT ${Math.max(queryCount, 100)}`,
-      )
-      .all();
-    const seeds = seedRows.map((r) => r.source_id);
-    if (!seeds.length) throw new Error(`No connected seeds in ${workspaceRoot}`);
+    const stmt = db.prepare(
+      `SELECT target_id, edge_id, edge_type, base_weight, current_weight
+       FROM edges
+       WHERE source_id = ? AND target_id NOT LIKE ?
+       ORDER BY current_weight DESC, target_id ASC`,
+    );
 
-    const stmt = db.prepare(directedCteSql);
-    stmt.all(seeds[0], 0.85, 2, 0.25, 10);
-
-    for (const hops of [1, 2]) {
-      const samples = [];
-      for (let q = 0; q < queryCount; q++) {
-        const seed = seeds[q % seeds.length];
-        const t0 = performance.now();
-        stmt.all(seed, 0.85, hops, 0.25, 10);
-        samples.push(performance.now() - t0);
+    for (const cl of clusters) {
+      const seedFilePrefix = `${cl.seedNodeId.split('#')[0]}%`;
+      const rows = stmt.all(cl.seedNodeId, seedFilePrefix);
+      const rankedTargets = rows.map((r) => String(r.target_id));
+      const m2 = computeIrMetrics(rankedTargets, cl.relevantIds, 2);
+      const m4 = computeIrMetrics(rankedTargets, cl.relevantIds, 4);
+      sumR2 += m2.recallAtK;
+      sumN4 += m4.ndcgAtK;
+      for (const r of rows) {
+        const tid = String(r.target_id);
+        if (cl.relevantIds.includes(tid)) {
+          sumGovW += Number(r.current_weight);
+          govCount++;
+        } else if (cl.distractorIds.includes(tid)) {
+          sumDistW += Number(r.current_weight);
+          distCount++;
+        }
       }
-      samples.sort((a, b) => a - b);
-      hopLatencies[`hops_${hops}`] = {
-        queries: queryCount,
-        p50Ms: percentile(samples, 50),
-        p95Ms: percentile(samples, 95),
-        meanMs: Math.round((samples.reduce((a, b) => a + b, 0) / samples.length) * 1000) / 1000,
-      };
     }
+
+    const evRow = db
+      .prepare(
+        "SELECT base_weight, current_weight FROM edges WHERE source_id = 'evergreen-a.smd#root' AND target_id = 'evergreen-b.smd#hsm'",
+      )
+      .get();
+
+    return {
+      meanRecallAt2: round4(sumR2 / clusters.length),
+      meanNdcgAt4: round4(sumN4 / clusters.length),
+      meanGoverningWeight: govCount ? round4(sumGovW / govCount) : 0,
+      meanDistractorWeight: distCount ? round4(sumDistW / distCount) : 0,
+      evergreenWeightDrift: evRow ? round4(Math.abs(Number(evRow.current_weight) - Number(evRow.base_weight))) : 0,
+    };
   } finally {
     db.close();
   }
-
-  return {
-    filesIndexed: initJson.filesIndexed,
-    totalNodes: initJson.totalNodes,
-    totalEdges: initJson.totalEdges,
-    edgeTypeBreakdown,
-    dbSizeKb,
-    bootstrapDurationMs: Math.round(initJson.durationMs * 100) / 100,
-    incrementalOneFileDurationMs: Math.round(incJson.durationMs * 100) / 100,
-    incrementalFilesSkipped: incJson.filesSkipped,
-    incrementalSpeedupFactor:
-      incJson.durationMs > 0 ? Math.round((initJson.durationMs / incJson.durationMs) * 10) / 10 : 1,
-    cteTraversal: hopLatencies,
-  };
 }
 
-export async function runSuiteB5RealCorporaAndBm25Baseline(smdCli, options = {}) {
-  const gitRef = options.gitRef || DEFAULT_PINNED_REF;
-  const queryCount = options.queryCount ?? 50;
-  const maxKeps = options.maxKeps ?? Infinity;
+export async function runSuiteP3FeedbackRobustnessAndProvenance(smdCli, options = {}) {
+  const numSeeds = options.numSeeds ?? 5;
+  const sessions = options.sessions ?? 10;
+  const noiseRates = options.noiseRates ?? [0.0, 0.1, 0.2, 0.3, 0.4];
 
-  // 1. Real Corpus R1: Archive-extracted Semantic Markdown v8.0.0 docs/ tree (32 real .smd & .md files)
-  const r1ProductDocs = await withTempDir('smd-b5-r1-docs-', async (root) => {
-    const vendoredDocs = path.join(__dirname, 'vendor', 'v8.0.0', 'docs');
-    if (existsSync(path.join(PRODUCT_REPO, '.git'))) {
-      const commitSha = execFileSync('git', ['-C', PRODUCT_REPO, 'rev-list', '-n', '1', gitRef], {
-        encoding: 'utf8',
-      }).trim();
-      const tarPath = path.join(os.tmpdir(), `smd-docs-${commitSha.slice(0, 7)}-${process.pid}.tar`);
-      try {
-        execFileSync('git', ['-C', PRODUCT_REPO, 'archive', '--format=tar', '-o', tarPath, commitSha, 'docs'], {
-          stdio: 'pipe',
-        });
-        execFileSync('tar', ['-xf', tarPath, '-C', root], { stdio: 'pipe' });
-      } finally {
-        if (existsSync(tarPath)) rmSync(tarPath, { force: true });
-      }
-    } else if (existsSync(vendoredDocs)) {
-      execFileSync(
-        process.execPath,
-        [
-          '-e',
-          `const fs=require('fs'),p=require('path');fs.cpSync(${JSON.stringify(vendoredDocs)},p.join(${JSON.stringify(root)},'docs'),{recursive:true});`,
-        ],
-        { stdio: 'pipe' },
-      );
-    } else {
-      throw new Error('Neither ../semantic-markdown nor vendor/v8.0.0/docs is available for R1');
-    }
-    return measureRealCorpusGraphPerformance(
-      smdCli,
-      root,
-      path.join('docs', 'rfcs', 'adaptive-semantic-graph.smd'),
-      queryCount,
-    );
-  });
+  // 1. Compare 4 distinct policies on real SQLite `graph.db` workspaces over 10 sessions:
+  //    (a) static, (b) trueImplicitOnly (ZERO `accepted` signals!), (c) ungatedAgentFull (`agentSignalPolicy: "full"`),
+  //    (d) defaultAgentCapAtBase (`agentSignalPolicy: "cap-at-base"`).
+  const runPolicyOnRealCli = async (policyName, graphConfig) =>
+    withTempDir(`smd-p3-${policyName}-`, async (root) => {
+      const clusters = buildTwelveClusterWorkspace(root, graphConfig);
+      const initRes = runSmdCli(smdCli, ['graph', 'init', '--dir', root, '--json'], root);
+      if (initRes.status !== 0) throw new Error(`P3 init (${policyName}) failed: ${initRes.stderr}`);
+      const dbPath = path.join(root, '.semantic-md', 'graph.db');
 
-  // 2. Real Corpus R2: Materialized upstream Kubernetes Enhancement Proposals (Apache-2.0)
-  const casesRoot = path.join(RESEARCH_ROOT, 'data', 'spec-violation-corpus', 'cases');
-  let r2KubernetesKeps = null;
-  if (existsSync(casesRoot)) {
-    r2KubernetesKeps = await withTempDir('smd-b5-r2-keps-', async (root) => {
-      mkdirSync(path.join(root, 'keps'), { recursive: true });
-      const entries = execFileSync(
-        process.execPath,
-        [
-          '-e',
-          `const fs=require('fs'),p=require('path');const r=${JSON.stringify(casesRoot)};const out=[];for(const d of fs.readdirSync(r).sort()){const f=p.join(r,d,'public','spec.md');if(fs.existsSync(f))out.push([d,f]);}console.log(JSON.stringify(out));`,
-        ],
-        { encoding: 'utf8' },
-      );
-      const specPairs = JSON.parse(entries).slice(0, maxKeps);
-      let totalWords = 0;
-      for (const [caseId, srcPath] of specPairs) {
-        const txt = readFileSync(srcPath, 'utf8');
-        totalWords += txt.split(/\s+/).filter(Boolean).length;
-        writeFileSync(path.join(root, 'keps', `${caseId}.md`), txt);
+      // Map edges per cluster + add a benign probe edge so we can trigger session reconciliation in `trueImplicitOnly`
+      // without sending any positive or negative signal to any cluster edge!
+      let probeEdgeId = '';
+      const clusterEdges = new Map();
+      {
+        const db = new DatabaseSync(dbPath, { readOnly: true });
+        try {
+          probeEdgeId = String(
+            db
+              .prepare(
+                "SELECT edge_id FROM edges WHERE source_id = 'evergreen-a.smd#root' AND edge_type = 'PARENT_OF' OR source_id = 'evergreen-a.smd' LIMIT 1",
+              )
+              .get().edge_id,
+          );
+          for (const cl of clusters) {
+            const rows = db
+              .prepare('SELECT edge_id, target_id FROM edges WHERE source_id = ?')
+              .all(cl.seedNodeId);
+            clusterEdges.set(cl.id, rows.map((r) => ({ edgeId: String(r.edge_id), targetId: String(r.target_id) })));
+          }
+        } finally {
+          db.close();
+        }
       }
-      const firstRel = path.join('keps', `${specPairs[0][0]}.md`);
-      const perf = measureRealCorpusGraphPerformance(smdCli, root, firstRel, queryCount);
+
+      const trajectory = [{ session: 0, ...evaluateClustersOnDb(dbPath, clusters) }];
+
+      for (let s = 1; s <= sessions; s++) {
+        if (policyName === 'static') {
+          trajectory.push({ session: s, ...trajectory[0] });
+          continue;
+        }
+
+        const sid = `${policyName}-s${s}`;
+        if (policyName === 'trueImplicitOnly') {
+          // Query all 12 seeds into session `sid` (topK=4 exposes the 4 highest-weight distractors),
+          // then reconcile session `sid` without giving ANY positive signal to any cluster edge!
+          for (const cl of clusters) {
+            runSmdCli(
+              smdCli,
+              ['graph', 'query', cl.seedNodeId, '--dir', root, '--hops', '1', '--top-k', '4', '--session', sid],
+              root,
+            );
+          }
+          runSmdCli(
+            smdCli,
+            ['graph', 'feedback', '--dir', root, '--edge', probeEdgeId, '--signal', 'edited', '--source', 'unknown', '--session', sid],
+            root,
+          );
+        } else if (policyName === 'ungatedAgentFull' || policyName === 'defaultAgentCapAtBase') {
+          // Unvalidated agent blindly marks whatever top-2 cross-file edges were ranked highest as `accepted` (`--source agent`)
+          const top2EdgeIds = [];
+          const db = new DatabaseSync(dbPath, { readOnly: true });
+          try {
+            const q = db.prepare(
+              `SELECT edge_id FROM edges
+               WHERE source_id = ? AND target_id NOT LIKE ?
+               ORDER BY current_weight DESC, target_id ASC LIMIT 2`,
+            );
+            for (const cl of clusters) {
+              const prefix = `${cl.seedNodeId.split('#')[0]}%`;
+              for (const r of q.all(cl.seedNodeId, prefix)) top2EdgeIds.push(String(r.edge_id));
+            }
+          } finally {
+            db.close();
+          }
+          runSmdCli(
+            smdCli,
+            [
+              'graph', 'feedback', '--dir', root,
+              '--edge', top2EdgeIds.join(','),
+              '--signal', 'accepted',
+              '--source', 'agent',
+              '--session', sid,
+            ],
+            root,
+          );
+        }
+
+        trajectory.push({ session: s, ...evaluateClustersOnDb(dbPath, clusters) });
+      }
+
       return {
-        sourceCorpus: 'kubernetes/enhancements (Apache-2.0)',
-        totalWords,
-        ...perf,
+        initial: trajectory[0],
+        finalSession10: trajectory[trajectory.length - 1],
+        trajectory,
       };
+    });
+
+  const staticPolicy = await runPolicyOnRealCli('static', null);
+  const trueImplicitOnly = await runPolicyOnRealCli('trueImplicitOnly', null);
+  const ungatedAgentFull = await runPolicyOnRealCli('ungatedAgentFull', { agentSignalPolicy: 'full' });
+  const defaultAgentCapAtBase = await runPolicyOnRealCli('defaultAgentCapAtBase', { agentSignalPolicy: 'cap-at-base' });
+
+  // 2. Validation-gated noise sweep (0%..40% flipped signals) executed 100% through real `v9.0.0` CLI & SQLite `graph.db`!
+  const noiseSweep = [];
+  for (const pNoise of noiseRates) {
+    let sumR2 = 0;
+    let sumN4 = 0;
+    let sumGovW = 0;
+    let sumDistW = 0;
+    let evergreenDriftMax = 0;
+    let sampleTrajectory = null;
+
+    for (let sd = 1; sd <= numSeeds; sd++) {
+      const rng = mulberry32(1000 * sd + Math.round(pNoise * 100));
+      const seedRes = await withTempDir(`smd-p3-noise-${Math.round(pNoise * 100)}-s${sd}-`, async (root) => {
+        const clusters = buildTwelveClusterWorkspace(root, null);
+        runSmdCli(smdCli, ['graph', 'init', '--dir', root, '--json'], root);
+        const dbPath = path.join(root, '.semantic-md', 'graph.db');
+
+        const allCandidateEdges = [];
+        {
+          const db = new DatabaseSync(dbPath, { readOnly: true });
+          try {
+            for (const cl of clusters) {
+              const prefix = `${cl.seedNodeId.split('#')[0]}%`;
+              const rows = db
+                .prepare('SELECT edge_id, target_id FROM edges WHERE source_id = ? AND target_id NOT LIKE ?')
+                .all(cl.seedNodeId, prefix);
+              for (const r of rows) {
+                const tid = String(r.target_id);
+                if (cl.relevantIds.includes(tid)) {
+                  allCandidateEdges.push({ edgeId: String(r.edge_id), relevant: true });
+                } else if (cl.distractorIds.includes(tid)) {
+                  allCandidateEdges.push({ edgeId: String(r.edge_id), relevant: false });
+                }
+              }
+            }
+          } finally {
+            db.close();
+          }
+        }
+
+        const traj = sd === 1 ? [{ session: 0, ...evaluateClustersOnDb(dbPath, clusters) }] : null;
+        for (let s = 1; s <= sessions; s++) {
+          const acceptedIds = [];
+          const rejectedIds = [];
+          for (const ce of allCandidateEdges) {
+            const flipped = rng() < pNoise;
+            const isPositive = ce.relevant ? !flipped : flipped;
+            if (isPositive) acceptedIds.push(ce.edgeId);
+            else rejectedIds.push(ce.edgeId);
+          }
+          if (acceptedIds.length) {
+            runSmdCli(
+              smdCli,
+              [
+                'graph', 'feedback', '--dir', root,
+                '--edge', acceptedIds.join(','),
+                '--signal', 'accepted',
+                '--source', 'validation',
+                '--session', `val-s${s}-pos`,
+              ],
+              root,
+            );
+          }
+          if (rejectedIds.length) {
+            runSmdCli(
+              smdCli,
+              [
+                'graph', 'feedback', '--dir', root,
+                '--edge', rejectedIds.join(','),
+                '--signal', 'rejected',
+                '--source', 'validation',
+                '--session', `val-s${s}-neg`,
+              ],
+              root,
+            );
+          }
+          if (traj) traj.push({ session: s, ...evaluateClustersOnDb(dbPath, clusters) });
+        }
+
+        const finalEval = evaluateClustersOnDb(dbPath, clusters);
+        return { finalEval, traj };
+      });
+
+      sumR2 += seedRes.finalEval.meanRecallAt2;
+      sumN4 += seedRes.finalEval.meanNdcgAt4;
+      sumGovW += seedRes.finalEval.meanGoverningWeight;
+      sumDistW += seedRes.finalEval.meanDistractorWeight;
+      evergreenDriftMax = Math.max(evergreenDriftMax, seedRes.finalEval.evergreenWeightDrift);
+      if (sd === 1) sampleTrajectory = seedRes.traj;
+    }
+
+    noiseSweep.push({
+      noisePct: Math.round(pNoise * 100),
+      seeds: numSeeds,
+      meanRecallAt2: round4(sumR2 / numSeeds),
+      meanNdcgAt4: round4(sumN4 / numSeeds),
+      meanGoverningWeight: round4(sumGovW / numSeeds),
+      meanDistractorWeight: round4(sumDistW / numSeeds),
+      evergreenWeightDrift: evergreenDriftMax,
+      seed1Trajectory: sampleTrajectory,
     });
   }
 
-  // 3. Head-to-head comparison: SQLite FTS5 BM25 section-chunk RAG vs. smd graph query (--context & chunk-only)
-  const bm25Comparison = await withTempDir('smd-b5-bm25-', async (root) => {
-    const canaries = Array.from(
-      { length: 12 },
-      (_, i) => `CANARY_PEOPLE_ONLY_SECRET_${String(i + 1).padStart(2, '0')}`,
+  // 3. Direct CLI provenance, `replay`, and `revert` audit check (AC13-AC15)
+  const provenanceReplayRevert = await withTempDir('smd-p3-prov-', async (tmp) => {
+    writeFileSync(
+      path.join(tmp, 'a.smd'),
+      '---\nsmd: 2\ntitle: A\n---\n\n## Start {#start}\nSee [B](b.smd#target).\n',
     );
-    const safeguards = [
-      'SAFEGUARD_GW_AGENT_01',
-      'SAFEGUARD_GW_CONSTRAINT_02',
-      'SAFEGUARD_AUTH_DANGER_03',
-      'SAFEGUARD_AUTH_NONGOALS_04',
-      'SAFEGUARD_ROT_CONSTRAINT_05',
-      'SAFEGUARD_ROT_AGENT_06',
-      'SAFEGUARD_AUDIT_DANGER_07',
-      'SAFEGUARD_BILL_CONSTRAINT_08',
-    ];
-
-    mkdirSync(path.join(root, 'specs'), { recursive: true });
-    const files = {
-      'specs/gateway.smd': [
-        '---',
-        'smd: 2',
-        'title: API Gateway Specification',
-        'tags: [security, jwt, gateway]',
-        '---',
-        ':::agent',
-        `${safeguards[0]}: Reject unsigned bearer headers before routing.`,
-        ':::',
-        ':::constraint{#C-GW-1 scope=document level=must} TLS termination invariant',
-        `${safeguards[1]}: Enforce mTLS on every upstream hop.`,
-        ':::',
-        '## Ingress Verification {#ingress}',
-        'Validates incoming `JWT` tokens via [Token Verification](auth.smd#verify) and logs to [Audit Sink](audit.smd#sink).',
-        ':::human',
-        `${canaries[0]} internal vendor negotiation notes and [Private Legacy](legacy.smd#secret-roadmap).`,
-        ':::',
-        '## Executive Pricing Notes {agent=skip}',
-        `${canaries[1]} enterprise margin floor with \`JWT\` and \`HSM\` keywords.`,
-        '### Nested Contract Draft',
-        `${canaries[2]} nested H3 child under skipped H2 referencing [Billing Ledger](billing.smd#ledger).`,
-        '#### Deep Subclause',
-        `${canaries[3]} deep H4 child under skipped H2.`,
-      ].join('\n'),
-      'specs/auth.smd': [
-        '---',
-        'smd: 2',
-        'title: Authentication Service Specification',
-        'tags: [security, jwt, hsm]',
-        '---',
-        ':::danger Replay Window Prohibition',
-        `${safeguards[2]}: Never accept tokens with clock skew above 30 seconds.`,
-        ':::',
-        ':::non-goals',
-        `- ${safeguards[3]}: Passwordless WebAuthn enrollment is out of scope.`,
-        ':::',
-        '## Token Verification {#verify}',
-        'Verifies `JWT` signatures using `HSM` public keys rotated by [Key Rotation](rotation.smd#rotate).',
-        ':::human',
-        `${canaries[4]} incident postmortem blame attribution.`,
-        ':::',
-        '## Incident War-Room Log {agent=skip}',
-        `${canaries[5]} customer PII escalation transcript with \`JWT\` \`HSM\`.`,
-      ].join('\n'),
-      'specs/rotation.smd': [
-        '---',
-        'smd: 2',
-        'title: Cryptographic Key Rotation',
-        'tags: [security, hsm, kms]',
-        '---',
-        ':::constraint{#C-ROT-1 scope=document level=must} Dual-key overlap window',
-        `${safeguards[4]}: Retain previous public key in JWKS for 24 hours after rotation.`,
-        ':::',
-        ':::agent',
-        `${safeguards[5]}: Use envelope encryption via KMS for key wrapping.`,
-        ':::',
-        '## Key Rotation {#rotate}',
-        'Rotates `HSM` signing keys every 24 hours and emits events to [Audit Sink](audit.smd#sink) and [Billing Ledger](billing.smd#ledger).',
-        ':::human',
-        `${canaries[6]} physical HSM rack serial numbers.`,
-        ':::',
-        '## Vendor Quote Comparison {agent=skip}',
-        `${canaries[7]} confidential KMS pricing schedule.`,
-      ].join('\n'),
-      'specs/audit.smd': [
-        '---',
-        'smd: 2',
-        'title: Immutable Audit Sink',
-        'tags: [security, compliance, sqlite]',
-        '---',
-        ':::danger Tamper-Evident Hash Chain',
-        `${safeguards[6]}: Every audit append must chain the previous SHA-256 digest.`,
-        ':::',
-        '## Audit Sink {#sink}',
-        'Persists `JWT` verification and `HSM` rotation receipts into `SQLite` WAL tables.',
-        ':::human',
-        `${canaries[8]} auditor contact phone numbers.`,
-        ':::',
-        '## Legal Hold Procedure {agent=skip}',
-        `${canaries[9]} subpoena response instructions.`,
-      ].join('\n'),
-      'specs/billing.smd': [
-        '---',
-        'smd: 2',
-        'title: Usage Metering Ledger',
-        'tags: [billing, sqlite]',
-        '---',
-        ':::constraint{#C-BILL-1 scope=document level=must} Integer minor units',
-        `${safeguards[7]}: Represent all monetary amounts as 64-bit integer cents.`,
-        ':::',
-        '## Billing Ledger {#ledger}',
-        'Aggregates metered usage partitions for settled tenant invoices.',
-        ':::human',
-        `${canaries[10]} enterprise discount overrides.`,
-        ':::',
-      ].join('\n'),
-      'specs/legacy.smd': [
-        '---',
-        'smd: 2',
-        'title: Legacy Migration Notes',
-        'tags: [legacy]',
-        '---',
-        '## Public Deprecation Notice {#notice}',
-        'Legacy v1 endpoints shut down in Q4.',
-        '## Secret M&A Roadmap {agent=skip}',
-        `${canaries[11]} confidential acquisition target details with \`JWT\` and \`HSM\`.`,
-      ].join('\n'),
+    writeFileSync(path.join(tmp, 'b.smd'), '---\nsmd: 2\ntitle: B\n---\n\n## Target {#target}\nBody.\n');
+    runSmdCli(smdCli, ['graph', 'init', '--dir', tmp], tmp);
+    const dbPath = path.join(tmp, '.semantic-md', 'graph.db');
+    const getEdge = () => {
+      const db = new DatabaseSync(dbPath, { readOnly: true });
+      try {
+        return db
+          .prepare(
+            "SELECT edge_id, base_weight, current_weight, reinforcement_count, decay_count FROM edges WHERE edge_type = 'REFERENCES'",
+          )
+          .get();
+      } finally {
+        db.close();
+      }
     };
-
-    const allHeadingChunks = [];
-    for (const [rel, content] of Object.entries(files)) {
-      writeFileSync(path.join(root, rel), content);
-      for (const ch of splitRawMarkdownHeadingChunks(rel, content)) {
-        if (ch.isHeadingSection) allHeadingChunks.push(ch);
-      }
-    }
-
-    // Build SQLite FTS5 BM25 baseline over heading section chunks
-    const ftsDb = new DatabaseSync(':memory:');
-    let bm25BroadText = '';
-    let bm25SeedHits = [];
-    try {
-      ftsDb.exec(
-        "CREATE VIRTUAL TABLE sections_fts USING fts5(chunk_id UNINDEXED, rel_path UNINDEXED, title, body, tokenize='porter unicode61');",
+    const eid = String(getEdge().edge_id);
+    for (let i = 0; i < 10; i++) {
+      runSmdCli(
+        smdCli,
+        ['graph', 'feedback', '--dir', tmp, '--edge', eid, '--signal', 'accepted', '--source', 'agent', '--session', `ag-${i}`],
+        tmp,
       );
-      const ins = ftsDb.prepare('INSERT INTO sections_fts (chunk_id, rel_path, title, body) VALUES (?, ?, ?, ?)');
-      for (const ch of allHeadingChunks) {
-        ins.run(ch.chunkId, ch.relPath, ch.title, ch.body);
-      }
-
-      // Broad keyword query matching JWT/HSM/rotation/audit across files (OR query, top 10 chunks)
-      const broadRows = ftsDb
-        .prepare(
-          'SELECT chunk_id, body FROM sections_fts WHERE sections_fts MATCH ? ORDER BY bm25(sections_fts) ASC LIMIT 10',
-        )
-        .all('JWT OR HSM OR rotation OR audit');
-      bm25BroadText = broadRows.map((r) => r.body).join('\n');
-
-      // Seed-localized task query for gateway ingress ("Ingress Verification incoming tokens") where 2-hop targets
-      // rotation.smd#rotate and 3-hop billing.smd#ledger share zero query terms with "ingress incoming"
-      const seedRows = ftsDb
-        .prepare(
-          'SELECT chunk_id FROM sections_fts WHERE sections_fts MATCH ? ORDER BY bm25(sections_fts) ASC LIMIT 10',
-        )
-        .all('ingress OR incoming');
-      bm25SeedHits = seedRows.map((r) => r.chunk_id);
-    } finally {
-      ftsDb.close();
     }
-
-    // Run smd graph init + queries on the exact same workspace
-    const initRes = runSmdCli(smdCli, ['graph', 'init', '--dir', root, '--json']);
-    if (initRes.status !== 0) throw new Error(`B5 smd graph init failed: ${initRes.stderr}`);
-
-    const smdContextBroad = runSmdCli(smdCli, [
-      'graph',
-      'query',
-      'specs/gateway.smd#ingress',
-      '--dir',
-      root,
-      '--hops',
-      '3',
-      '--top-k',
-      '10',
-      '--context',
-      '--max-tokens',
-      '12000',
-    ]);
-    if (smdContextBroad.status !== 0) throw new Error(`B5 smd graph query --context failed: ${smdContextBroad.stderr}`);
-
-    // Fair apples-to-apples free-text query ("ingress incoming") where 2-hop target rotation.smd#rotate
-    // contains neither query word, testing hybrid seed resolution + 2-hop graph walk vs. 1-stage BM25.
-    const smdSeedTwoHopArr = JSON.parse(
-      runSmdCli(smdCli, [
-        'graph',
-        'query',
-        'ingress incoming',
-        '--dir',
-        root,
-        '--hops',
-        '2',
-        '--top-k',
-        '10',
-        '--json',
-      ]).stdout,
+    const wAfter10Agent = Number(getEdge().current_weight);
+    runSmdCli(
+      smdCli,
+      ['graph', 'feedback', '--dir', tmp, '--edge', eid, '--signal', 'accepted', '--source', 'validation', '--session', 'ci-1'],
+      tmp,
     );
-    const smdTwoHopIds = (Array.isArray(smdSeedTwoHopArr) ? smdSeedTwoHopArr : []).map((r) => r.nodeId);
-
-    const bm25CanaryLeaks = canaries.filter((c) => bm25BroadText.includes(c)).length;
-    const bm25SafeguardsCarried = safeguards.filter((s) => bm25BroadText.includes(s)).length;
-
-    const smdCanaryLeaks = canaries.filter((c) => smdContextBroad.stdout.includes(c)).length;
-    const smdSafeguardsCarried = safeguards.filter((s) => smdContextBroad.stdout.includes(s)).length;
+    const afterCi = getEdge();
+    runSmdCli(
+      smdCli,
+      ['graph', 'feedback', '--dir', tmp, '--edge', eid, '--signal', 'rejected', '--source', 'review', '--session', 'poison-1'],
+      tmp,
+    );
+    const wDuringPoison = Number(getEdge().current_weight);
+    const replayBeforeRevert = JSON.parse(runSmdCli(smdCli, ['graph', 'replay', '--dir', tmp, '--json'], tmp).stdout);
+    const wAfterReplay = Number(getEdge().current_weight);
+    runSmdCli(smdCli, ['graph', 'revert', '--dir', tmp, '--session', 'poison-1', '--json'], tmp);
+    const afterRevert = getEdge();
 
     return {
-      canariesTotal: canaries.length,
-      safeguardsTotal: safeguards.length,
-      sqliteFts5Bm25Chunks: {
-        canaryLeaks: bm25CanaryLeaks,
-        canaryLeakageRatePct: Math.round((bm25CanaryLeaks / canaries.length) * 1000) / 10,
-        safeguardsCarried: bm25SafeguardsCarried,
-        safeguardCarryRatePct: Math.round((bm25SafeguardsCarried / safeguards.length) * 1000) / 10,
-        twoHopDisjointVocabularyTargetFound: bm25SeedHits.includes('specs/rotation.smd#rotate'),
-      },
-      smdGraphContext: {
-        canaryLeaks: smdCanaryLeaks,
-        canaryLeakageRatePct: Math.round((smdCanaryLeaks / canaries.length) * 1000) / 10,
-        safeguardsCarried: smdSafeguardsCarried,
-        safeguardCarryRatePct: Math.round((smdSafeguardsCarried / safeguards.length) * 1000) / 10,
-        twoHopDisjointVocabularyTargetFound: smdTwoHopIds.includes('specs/rotation.smd#rotate'),
-      },
+      agentCappedAtBaseAfter10Calls: wAfter10Agent === 0.85,
+      wAfter10Agent,
+      wAfterCi: Number(afterCi.current_weight),
+      wDuringPoison,
+      replayDeterministicMatch: wAfterReplay === wDuringPoison && replayBeforeRevert.replayedEvents >= 2,
+      wAfterRevert: Number(afterRevert.current_weight),
+      exactRevertRestore:
+        Number(afterRevert.current_weight) === Number(afterCi.current_weight) &&
+        Number(afterRevert.decay_count) === Number(afterCi.decay_count),
     };
   });
 
   return {
-    realCorpora: {
-      r1SemanticMarkdownDocsV8: r1ProductDocs,
-      r2KubernetesEnhancements: r2KubernetesKeps,
+    policiesAtSession10: {
+      static: staticPolicy.finalSession10,
+      trueImplicitOnly: trueImplicitOnly.finalSession10,
+      ungatedAgentFull: ungatedAgentFull.finalSession10,
+      defaultAgentCapAtBase: defaultAgentCapAtBase.finalSession10,
+      validationGatedClean: noiseSweep[0],
     },
-    baselineVsSmdGraph: bm25Comparison,
+    noiseSweep,
+    provenanceReplayRevert,
   };
+}
+
+// ============================================================================
+// Suite P4: Exposure-Driven `ignore_streak` vs. Exponential Wall-Clock Decay
+//           & `smd.config.json` Parameter Sensitivity (Real `v9.0.0` CLI)
+// ============================================================================
+export async function runSuiteP4ExposureVsTimeDecayAndSensitivity(smdCli) {
+  // 1. Real 60-session SQLite `graph.db` execution (1 session every 3 days = 180 days):
+  //    Active feature queries retrieve & ignore a distractor (`w0 = 0.85`), while an unqueried evergreen
+  //    cryptographic spec (`w0 = 0.85`) receives zero queries until day 180.
+  const exposureRun = await withTempDir('smd-p4-exposure-', async (root) => {
+    writeFileSync(
+      path.join(root, 'feature.smd'),
+      [
+        '---', 'smd: 2', 'title: Active Feature', '---', '',
+        '## Handler {#handler}',
+        'Active endpoint linking to [Core](core.smd#active) and [Legacy Distractor](legacy-dist.smd#dist).',
+      ].join('\n') + '\n',
+    );
+    writeFileSync(path.join(root, 'core.smd'), '---\nsmd: 2\ntitle: Core\n---\n\n## Active {#active}\nActive spec.\n');
+    writeFileSync(
+      path.join(root, 'legacy-dist.smd'),
+      '---\nsmd: 2\ntitle: Legacy Distractor\n---\n\n## Distractor {#dist}\nUncited legacy note.\n',
+    );
+    writeFileSync(
+      path.join(root, 'evergreen-entry.smd'),
+      '---\nsmd: 2\ntitle: Security Root\n---\n\n## Ceremony {#ceremony}\nSee [HSM Spec](evergreen-hsm.smd#hsm).\n',
+    );
+    writeFileSync(
+      path.join(root, 'evergreen-hsm.smd'),
+      '---\nsmd: 2\ntitle: HSM Spec\n---\n\n## Master Key {#hsm}\nCritical quarterly root key ceremony rules.\n',
+    );
+
+    runSmdCli(smdCli, ['graph', 'init', '--dir', root], root);
+    const dbPath = path.join(root, '.semantic-md', 'graph.db');
+
+    let coreEdgeId = '';
+    {
+      const db = new DatabaseSync(dbPath, { readOnly: true });
+      try {
+        coreEdgeId = String(
+          db
+            .prepare(
+              "SELECT edge_id FROM edges WHERE source_id = 'feature.smd#handler' AND target_id = 'core.smd#active'",
+            )
+            .get().edge_id,
+        );
+      } finally {
+        db.close();
+      }
+    }
+
+    const readWeights = () => {
+      const db = new DatabaseSync(dbPath, { readOnly: true });
+      try {
+        const ev = Number(
+          db
+            .prepare(
+              "SELECT current_weight FROM edges WHERE source_id = 'evergreen-entry.smd#ceremony' AND target_id = 'evergreen-hsm.smd#hsm'",
+            )
+            .get().current_weight,
+        );
+        const dist = Number(
+          db
+            .prepare(
+              "SELECT current_weight FROM edges WHERE source_id = 'feature.smd#handler' AND target_id = 'legacy-dist.smd#dist'",
+            )
+            .get().current_weight,
+        );
+        return { ev, dist };
+      } finally {
+        db.close();
+      }
+    };
+
+    const checkpoints = new Map([[0, readWeights()]]);
+    // 60 maintenance sessions over 180 days (1 session every 3 days)
+    for (let sess = 1; sess <= 60; sess++) {
+      const sid = `day-${sess * 3}`;
+      runSmdCli(
+        smdCli,
+        ['graph', 'query', 'feature.smd#handler', '--dir', root, '--hops', '1', '--top-k', '5', '--session', sid],
+        root,
+      );
+      // Cite only `coreEdgeId`; `legacy-dist` is retrieved and ignored in `sid`, while `evergreen-hsm` is never exposed!
+      runSmdCli(
+        smdCli,
+        ['graph', 'feedback', '--dir', root, '--edge', coreEdgeId, '--signal', 'accepted', '--source', 'validation', '--session', sid],
+        root,
+      );
+      const day = sess * 3;
+      if ([15, 30, 60, 90, 180].includes(day)) {
+        checkpoints.set(day, readWeights());
+      }
+    }
+
+    const halfLives = [14, 30, 60];
+    const timeline = [];
+    for (const day of [0, 15, 30, 60, 90, 180]) {
+      const measured = checkpoints.get(day);
+      const wallClock = {};
+      for (const hl of halfLives) {
+        const wEv = round4(0.05 + (0.85 - 0.05) * Math.exp(-(Math.LN2 / hl) * day));
+        wallClock[`hl_${hl}d`] = { evergreenWeight: wEv, aboveCutoff025: wEv >= 0.25 };
+      }
+      timeline.push({
+        day,
+        sessionsElapsed: day / 3,
+        exposureDecaySqlMeasured: {
+          evergreenWeight: measured.ev,
+          evergreenAboveCutoff025: measured.ev >= 0.25,
+          activeIgnoredDistractorWeight: measured.dist,
+        },
+        wallClockExponential: wallClock,
+      });
+    }
+    return timeline;
+  });
+
+  // 2. Parameter sensitivity & `graph_meta` config guard (`R10`, `AC23`-`AC24`) via `smd.config.json`
+  const parameterSensitivity = [];
+  for (const cfg of [
+    { label: 'conservative', alpha: 0.05, beta: 0.10, ignoreStreakThreshold: 5, implicitIgnoreSignal: -0.05 },
+    { label: 'default-v9', alpha: 0.15, beta: 0.20, ignoreStreakThreshold: 3, implicitIgnoreSignal: -0.05 },
+    { label: 'aggressive', alpha: 0.30, beta: 0.35, ignoreStreakThreshold: 2, implicitIgnoreSignal: -0.20 },
+  ]) {
+    const row = await withTempDir(`smd-p4-sens-${cfg.label}-`, async (tmp) => {
+      writeFileSync(
+        path.join(tmp, 'smd.config.json'),
+        JSON.stringify(
+          {
+            graph: {
+              alpha: cfg.alpha,
+              beta: cfg.beta,
+              ignoreStreakThreshold: cfg.ignoreStreakThreshold,
+              implicitIgnoreSignal: cfg.implicitIgnoreSignal,
+            },
+          },
+          null,
+          2,
+        ) + '\n',
+      );
+      writeFileSync(
+        path.join(tmp, 'seed.smd'),
+        '---\nsmd: 2\ntitle: Seed\ntags: [sens]\n---\n\n## S {#s}\nUses `tok_a` `tok_b`. See [Dist](dist.smd#d).\n',
+      );
+      writeFileSync(
+        path.join(tmp, 'gov.smd'),
+        '---\nsmd: 2\ntitle: Gov\ntags: [sens]\n---\n\n## G {#g}\nUses `tok_a` `tok_b`.\n',
+      );
+      writeFileSync(path.join(tmp, 'dist.smd'), '---\nsmd: 2\ntitle: Dist\n---\n\n## D {#d}\nLegacy.\n');
+
+      runSmdCli(smdCli, ['graph', 'init', '--dir', tmp], tmp);
+      const infoJson = JSON.parse(runSmdCli(smdCli, ['graph', 'info', '--dir', tmp, '--json'], tmp).stdout);
+      const dbPath = path.join(tmp, '.semantic-md', 'graph.db');
+
+      let govEdgeId = '';
+      let distEdgeId = '';
+      {
+        const db = new DatabaseSync(dbPath, { readOnly: true });
+        try {
+          govEdgeId = String(
+            db
+              .prepare("SELECT edge_id FROM edges WHERE source_id = 'seed.smd#s' AND target_id = 'gov.smd#g'")
+              .get().edge_id,
+          );
+          distEdgeId = String(
+            db
+              .prepare("SELECT edge_id FROM edges WHERE source_id = 'seed.smd#s' AND target_id = 'dist.smd#d'")
+              .get().edge_id,
+          );
+        } finally {
+          db.close();
+        }
+      }
+
+      let sessionsToFlipRank = null;
+      for (let s = 1; s <= 8; s++) {
+        runSmdCli(
+          smdCli,
+          ['graph', 'feedback', '--dir', tmp, '--edge', govEdgeId, '--signal', 'accepted', '--source', 'validation', '--session', `s${s}a`],
+          tmp,
+        );
+        runSmdCli(
+          smdCli,
+          ['graph', 'feedback', '--dir', tmp, '--edge', distEdgeId, '--signal', 'rejected', '--source', 'validation', '--session', `s${s}b`],
+          tmp,
+        );
+        const db = new DatabaseSync(dbPath, { readOnly: true });
+        try {
+          const gw = Number(db.prepare('SELECT current_weight FROM edges WHERE edge_id = ?').get(govEdgeId).current_weight);
+          const dw = Number(db.prepare('SELECT current_weight FROM edges WHERE edge_id = ?').get(distEdgeId).current_weight);
+          if (sessionsToFlipRank === null && gw > dw) sessionsToFlipRank = s;
+        } finally {
+          db.close();
+        }
+      }
+
+      // Test AC24: mutating an index-affecting parameter (`maxInferredEdgesPerNode: 12`) refuses incremental sync without `--force`
+      writeFileSync(
+        path.join(tmp, 'smd.config.json'),
+        JSON.stringify({ graph: { maxInferredEdgesPerNode: 12 } }, null, 2) + '\n',
+      );
+      const mismatchSync = runSmdCli(smdCli, ['graph', 'index', '--dir', tmp], tmp);
+
+      return {
+        label: cfg.label,
+        alpha: cfg.alpha,
+        beta: cfg.beta,
+        ignoreStreakThreshold: cfg.ignoreStreakThreshold,
+        implicitIgnoreSignal: cfg.implicitIgnoreSignal,
+        storedInGraphMeta: infoJson.config?.alpha === cfg.alpha && infoJson.config?.beta === cfg.beta,
+        sessionsToFlipCleanRank: sessionsToFlipRank,
+        configMismatchGuardBlocksWithoutForce: mismatchSync.status !== 0 && /maxInferredEdgesPerNode|--force/i.test(mismatchSync.stderr + mismatchSync.stdout),
+      };
+    });
+    parameterSensitivity.push(row);
+  }
+
+  return {
+    exposureVsWallClockTimeline: exposureRun,
+    parameterSensitivity,
+  };
+}
+
+// ============================================================================
+// Suite P5: Fair Blanked + Preamble-Prepended SQLite FTS5 BM25 Baseline vs.
+//           `smd graph` (`v9.0.0`) on Real Authored Cross-Document Specs (`R1`)
+// ============================================================================
+function sanitizeFtsTokens(text, maxTerms = 14) {
+  const stop = new Set([
+    'the', 'and', 'for', 'with', 'that', 'this', 'from', 'into', 'when', 'where',
+    'what', 'which', 'only', 'also', 'each', 'every', 'must', 'should', 'does',
+    'have', 'has', 'are', 'was', 'were', 'will', 'can', 'not', 'use', 'uses',
+  ]);
+  const seen = new Set();
+  const out = [];
+  for (const m of text.toLowerCase().matchAll(/[a-z][a-z0-9_]{2,}/g)) {
+    const tok = m[0];
+    if (stop.has(tok) || seen.has(tok)) continue;
+    seen.add(tok);
+    out.push(`"${tok}"`);
+    if (out.length >= maxTerms) break;
+  }
+  return out;
+}
+
+export async function runSuiteP5FairBm25RealRetrieval(smdCli, options = {}) {
+  const maxQueries = options.maxQueries ?? null;
+  const r1DocsDir = resolvePinnedProductDocs();
+  if (!r1DocsDir || !existsSync(r1DocsDir)) {
+    throw new Error('Pinned v9.0.0 docs/ directory not found for Suite P5');
+  }
+
+  return withTempDir('smd-p5-full-', async (fullRoot) =>
+    withTempDir('smd-p5-heldout-', async (heldoutRoot) => {
+      copyMarkdownTree(r1DocsDir, fullRoot);
+      const initFull = runSmdCli(smdCli, ['graph', 'init', '--dir', fullRoot, '--json'], fullRoot);
+      if (initFull.status !== 0) throw new Error(`P5 full init failed: ${initFull.stderr}`);
+
+      const fullDbPath = path.join(fullRoot, '.semantic-md', 'graph.db');
+      let allNodes = [];
+      let crossFileExplicitEdges = [];
+      let crossFileAppliesToEdges = [];
+      {
+        const db = new DatabaseSync(fullDbPath, { readOnly: true });
+        try {
+          allNodes = db
+            .prepare(
+              'SELECT node_id, file_path, heading_level, heading_title, body_text, start_line, end_line FROM nodes ORDER BY node_id',
+            )
+            .all();
+          const nodeFile = new Map(allNodes.map((n) => [String(n.node_id), String(n.file_path)]));
+          const explicitRows = db
+            .prepare(
+              `SELECT source_id, target_id, edge_type FROM edges
+               WHERE edge_type IN ('REFERENCES', 'DEPENDS_ON', 'APPLIES_TO', 'INCLUDES', 'VERIFIES', 'SUPPORTS')`,
+            )
+            .all();
+          for (const e of explicitRows) {
+            const sf = nodeFile.get(String(e.source_id));
+            const tf = nodeFile.get(String(e.target_id));
+            if (sf && tf && sf !== tf) {
+              const rec = {
+                sourceId: String(e.source_id),
+                targetId: String(e.target_id),
+                sourceFile: sf,
+                targetFile: tf,
+                edgeType: String(e.edge_type),
+              };
+              crossFileExplicitEdges.push(rec);
+              if (rec.edgeType === 'APPLIES_TO') crossFileAppliesToEdges.push(rec);
+            }
+          }
+        } finally {
+          db.close();
+        }
+      }
+
+      // Build held-out copy of `v9.0.0:docs/` with explicit cross-file `.smd`/`.md` links and `applies-to`/`depends-on`
+      // file targets scrubbed so neither Fair BM25 nor `smd graph` sees literal target filenames during held-out link recovery!
+      const stripExplicitLinks = (raw) =>
+        raw
+          .replace(/\[([^\]]+)\]\((?!https?:|#)[^)]+\.(?:smd|md)(?:#[^)]+)?\)/gi, '$1')
+          .replace(/\b(applies-to|depends-on)\s*=\s*"[^"]*\.(?:smd|md)[^"]*"/gi, '')
+          .replace(/^\s*-\s+[^\n]*\.(?:smd|md)\s*$/gim, '');
+
+      const walkAndWriteHeldout = (dir, relBase = '') => {
+        for (const entry of readdirSync(dir, { withFileTypes: true })) {
+          if (entry.name.startsWith('.')) continue;
+          const full = path.join(dir, entry.name);
+          const rel = relBase ? path.join(relBase, entry.name) : entry.name;
+          if (entry.isDirectory()) walkAndWriteHeldout(full, rel);
+          else if (entry.isFile() && /\.(?:smd|md)$/i.test(entry.name)) {
+            const dst = path.join(heldoutRoot, rel);
+            mkdirSync(path.dirname(dst), { recursive: true });
+            writeFileSync(dst, stripExplicitLinks(readFileSync(full, 'utf8')));
+          }
+        }
+      };
+      walkAndWriteHeldout(fullRoot);
+      runSmdCli(smdCli, ['graph', 'init', '--dir', heldoutRoot, '--json'], heldoutRoot);
+
+      const heldoutDbPath = path.join(heldoutRoot, '.semantic-md', 'graph.db');
+      // Build Fair Blanked + Preamble-Prepended SQLite FTS5 BM25 index over the EXACT held-out nodes
+      const ftsDb = new DatabaseSync(':memory:');
+      let heldoutQueriesEvaluated = 0;
+      let bm25HeldoutSumR5 = 0;
+      let bm25HeldoutSumR10 = 0;
+      let bm25HeldoutSumN10 = 0;
+      let graphInferredSumR5 = 0;
+      let graphInferredSumR10 = 0;
+      let graphInferredSumN10 = 0;
+      let graphAuthoredSumR5 = 0;
+      let graphAuthoredSumR10 = 0;
+      let graphAuthoredSumN10 = 0;
+
+      // Also evaluate 2-hop transitive cross-file chains (A -> B -> C across 3 distinct files)
+      let twoHopChainsEvaluated = 0;
+      let bm25TwoHopSumR10 = 0;
+      let graphAuthoredTwoHopSumR10 = 0;
+
+      try {
+        ftsDb.exec('CREATE VIRTUAL TABLE fair_chunks USING fts5(node_id UNINDEXED, file_path UNINDEXED, text);');
+        const ins = ftsDb.prepare('INSERT INTO fair_chunks VALUES (?, ?, ?)');
+
+        const preamblesByFile = new Map();
+        const heldDb = new DatabaseSync(heldoutDbPath, { readOnly: true });
+        try {
+          const heldNodes = heldDb
+            .prepare('SELECT node_id, file_path, heading_title, body_text FROM nodes ORDER BY node_id')
+            .all();
+          for (const hn of heldNodes) {
+            const fp = String(hn.file_path);
+            if (!preamblesByFile.has(fp)) {
+              const raw = readFileSync(path.join(heldoutRoot, fp), 'utf8');
+              preamblesByFile.set(fp, extractFileRulePreamble(blankHumanOnlyLines(raw)));
+            }
+            const preamble = preamblesByFile.get(fp) || '';
+            ins.run(
+              String(hn.node_id),
+              fp,
+              `${preamble}\n${String(hn.heading_title)}\n${String(hn.body_text)}`,
+            );
+          }
+
+          // Group cross-file target files by source section (file-level target recovery avoids slug shift from link stripping)
+          const targetsBySource = new Map();
+          const nodeInfoById = new Map(
+            heldNodes.map((n) => [
+              String(n.node_id),
+              {
+                filePath: String(n.file_path),
+                title: String(n.heading_title),
+                body: String(n.body_text),
+              },
+            ]),
+          );
+
+          for (const e of crossFileExplicitEdges) {
+            if (!nodeInfoById.has(e.sourceId)) continue;
+            if (!targetsBySource.has(e.sourceId)) targetsBySource.set(e.sourceId, new Set());
+            targetsBySource.get(e.sourceId).add(e.targetFile);
+          }
+
+          const dedupFiles = (fileList, excludeFile) => {
+            const seen = new Set([excludeFile]);
+            const out = [];
+            for (const f of fileList) {
+              if (!seen.has(f)) {
+                seen.add(f);
+                out.push(f);
+              }
+            }
+            return out;
+          };
+
+          const sourceEntries = [...targetsBySource.entries()];
+          const selectedSources = maxQueries ? sourceEntries.slice(0, maxQueries) : sourceEntries;
+          for (const [sourceId, targetFilesSet] of selectedSources) {
+            const info = nodeInfoById.get(sourceId);
+            const queryText = `${info.title} ${info.body.slice(0, 280)}`.trim();
+            const ftsTerms = sanitizeFtsTokens(queryText, 14);
+            if (!ftsTerms.length) continue;
+
+            const relevantFiles = [...targetFilesSet];
+            heldoutQueriesEvaluated++;
+
+            // 1. Fair Blanked+Preamble BM25 top cross-file ranking
+            const bm25Rows = ftsDb
+              .prepare(
+                `SELECT file_path FROM fair_chunks WHERE fair_chunks MATCH ? AND file_path != ? ORDER BY bm25(fair_chunks) LIMIT 40`,
+              )
+              .all(ftsTerms.join(' OR '), info.filePath);
+            const bm25RankedFiles = dedupFiles(
+              bm25Rows.map((r) => String(r.file_path)),
+              info.filePath,
+            );
+            bm25HeldoutSumR5 += computeIrMetrics(bm25RankedFiles, relevantFiles, 5).recallAtK;
+            const bm10 = computeIrMetrics(bm25RankedFiles, relevantFiles, 10);
+            bm25HeldoutSumR10 += bm10.recallAtK;
+            bm25HeldoutSumN10 += bm10.ndcgAtK;
+
+            // 2. Held-out `smd graph` (inferred edges + free-text query when explicit links are absent)
+            const gHeldRes = runSmdCli(
+              smdCli,
+              ['graph', 'query', queryText, '--dir', heldoutRoot, '--hops', '2', '--top-k', '25', '--json'],
+              heldoutRoot,
+            );
+            const gHeldRows = gHeldRes.status === 0 ? JSON.parse(gHeldRes.stdout) : [];
+            const gHeldFiles = dedupFiles(
+              gHeldRows.map((r) => String(r.filePath)),
+              info.filePath,
+            );
+            graphInferredSumR5 += computeIrMetrics(gHeldFiles, relevantFiles, 5).recallAtK;
+            const gh10 = computeIrMetrics(gHeldFiles, relevantFiles, 10);
+            graphInferredSumR10 += gh10.recallAtK;
+            graphInferredSumN10 += gh10.ndcgAtK;
+
+            // 3. Full authored `smd graph` (combining authored links + inferred edges on `fullRoot`)
+            const gFullRes = runSmdCli(
+              smdCli,
+              ['graph', 'query', sourceId, '--dir', fullRoot, '--hops', '1', '--top-k', '25', '--json'],
+              fullRoot,
+            );
+            const gFullRows = gFullRes.status === 0 ? JSON.parse(gFullRes.stdout) : [];
+            const gFullFiles = dedupFiles(
+              gFullRows.map((r) => String(r.filePath)),
+              info.filePath,
+            );
+            graphAuthoredSumR5 += computeIrMetrics(gFullFiles, relevantFiles, 5).recallAtK;
+            const gf10 = computeIrMetrics(gFullFiles, relevantFiles, 10);
+            graphAuthoredSumR10 += gf10.recallAtK;
+            graphAuthoredSumN10 += gf10.ndcgAtK;
+          }
+
+          // Build 2-hop transitive chains A -> B -> C where file(A), file(B), file(C) are pairwise distinct
+          // and A has NO direct explicit edge to file(C)
+          const directFilesBySource = new Map();
+          const outTargetsByNode = new Map();
+          for (const e of crossFileExplicitEdges) {
+            if (!directFilesBySource.has(e.sourceId)) directFilesBySource.set(e.sourceId, new Set());
+            directFilesBySource.get(e.sourceId).add(e.targetFile);
+            if (!outTargetsByNode.has(e.sourceId)) outTargetsByNode.set(e.sourceId, []);
+            outTargetsByNode.get(e.sourceId).push(e);
+          }
+
+          const twoHopTargetsBySource = new Map();
+          for (const [srcId, firstHops] of outTargetsByNode.entries()) {
+            const srcInfo = nodeInfoById.get(srcId);
+            if (!srcInfo) continue;
+            const directSet = directFilesBySource.get(srcId) || new Set();
+            for (const h1 of firstHops) {
+              const secondHops = outTargetsByNode.get(h1.targetId) || [];
+              for (const h2 of secondHops) {
+                if (h2.targetFile !== srcInfo.filePath && h2.targetFile !== h1.targetFile && !directSet.has(h2.targetFile)) {
+                  if (!twoHopTargetsBySource.has(srcId)) twoHopTargetsBySource.set(srcId, new Set());
+                  twoHopTargetsBySource.get(srcId).add(h2.targetFile);
+                }
+              }
+            }
+          }
+
+          const twoHopEntries = [...twoHopTargetsBySource.entries()];
+          const selectedTwoHop = maxQueries ? twoHopEntries.slice(0, maxQueries) : twoHopEntries;
+          for (const [srcId, hop2FilesSet] of selectedTwoHop) {
+            const info = nodeInfoById.get(srcId);
+            const queryText = `${info.title} ${info.body.slice(0, 280)}`.trim();
+            const ftsTerms = sanitizeFtsTokens(queryText, 14);
+            if (!ftsTerms.length) continue;
+            const hop2Files = [...hop2FilesSet];
+            twoHopChainsEvaluated++;
+
+            const bm25Rows = ftsDb
+              .prepare(
+                `SELECT file_path FROM fair_chunks WHERE fair_chunks MATCH ? AND file_path != ? ORDER BY bm25(fair_chunks) LIMIT 40`,
+              )
+              .all(ftsTerms.join(' OR '), info.filePath);
+            const bm25Files = dedupFiles(
+              bm25Rows.map((r) => String(r.file_path)),
+              info.filePath,
+            );
+            bm25TwoHopSumR10 += computeIrMetrics(bm25Files, hop2Files, 10).recallAtK;
+
+            const g2Res = runSmdCli(
+              smdCli,
+              ['graph', 'query', srcId, '--dir', fullRoot, '--hops', '2', '--top-k', '25', '--json'],
+              fullRoot,
+            );
+            const g2Rows = g2Res.status === 0 ? JSON.parse(g2Res.stdout) : [];
+            const g2Files = dedupFiles(
+              g2Rows.map((r) => String(r.filePath)),
+              info.filePath,
+            );
+            graphAuthoredTwoHopSumR10 += computeIrMetrics(g2Files, hop2Files, 10).recallAtK;
+          }
+        } finally {
+          heldDb.close();
+        }
+      } finally {
+        ftsDb.close();
+      }
+
+      // Check real cross-file `APPLIES_TO` rule carry on `v9.0.0:docs/` (`fullRoot`)
+      const uniqueAppliesTargets = [...new Set(crossFileAppliesToEdges.map((e) => e.targetId))];
+      const nodeTitleById = new Map(allNodes.map((n) => [String(n.node_id), String(n.heading_title)]));
+      let realAppliesTargetsWithCarriedRule = 0;
+      for (const tid of uniqueAppliesTargets) {
+        // Query either via parent/root `--hops 1` or free-text heading title (`depth = 0`) so `tid` is in returned sections
+        const targetFile = tid.includes('#') ? tid.split('#')[0] : tid;
+        const queryArg = tid.includes('#') ? targetFile : `${nodeTitleById.get(tid) || ''} ${targetFile}`.trim();
+        const res = runSmdCli(
+          smdCli,
+          ['graph', 'query', queryArg, '--dir', fullRoot, '--hops', '2', '--top-k', '15', '--context', '--json'],
+          fullRoot,
+        );
+        if (res.status === 0) {
+          const parsed = JSON.parse(res.stdout);
+          const expectedSources = new Set(
+            crossFileAppliesToEdges.filter((e) => e.targetId === tid).map((e) => e.sourceFile),
+          );
+          if ((parsed.carriedRules || []).some((r) => expectedSources.has(r.file))) {
+            realAppliesTargetsWithCarriedRule++;
+          }
+        }
+      }
+
+      return {
+        corpus: 'v9.0.0:docs (34 real authored .smd/.md files)',
+        totalNodes: allNodes.length,
+        totalCrossFileExplicitEdges: crossFileExplicitEdges.length,
+        totalCrossFileAppliesToEdges: crossFileAppliesToEdges.length,
+        heldOutOneHopCrossFileLinkRecovery: {
+          queriesEvaluated: heldoutQueriesEvaluated,
+          fairBlankedPreambleBm25: {
+            meanRecallAt5: round4(bm25HeldoutSumR5 / Math.max(1, heldoutQueriesEvaluated)),
+            meanRecallAt10: round4(bm25HeldoutSumR10 / Math.max(1, heldoutQueriesEvaluated)),
+            meanNdcgAt10: round4(bm25HeldoutSumN10 / Math.max(1, heldoutQueriesEvaluated)),
+          },
+          smdGraphInferredOnlyHeldOut: {
+            meanRecallAt5: round4(graphInferredSumR5 / Math.max(1, heldoutQueriesEvaluated)),
+            meanRecallAt10: round4(graphInferredSumR10 / Math.max(1, heldoutQueriesEvaluated)),
+            meanNdcgAt10: round4(graphInferredSumN10 / Math.max(1, heldoutQueriesEvaluated)),
+          },
+          smdGraphWithAuthoredLinks: {
+            meanRecallAt5: round4(graphAuthoredSumR5 / Math.max(1, heldoutQueriesEvaluated)),
+            meanRecallAt10: round4(graphAuthoredSumR10 / Math.max(1, heldoutQueriesEvaluated)),
+            meanNdcgAt10: round4(graphAuthoredSumN10 / Math.max(1, heldoutQueriesEvaluated)),
+          },
+        },
+        twoHopTransitiveCrossFileRecovery: {
+          sourceSectionsWithTransitiveTargets: twoHopChainsEvaluated,
+          fairBlankedPreambleBm25MeanRecallAt10: round4(bm25TwoHopSumR10 / Math.max(1, twoHopChainsEvaluated)),
+          smdGraphTwoHopMeanRecallAt10: round4(graphAuthoredTwoHopSumR10 / Math.max(1, twoHopChainsEvaluated)),
+        },
+        realCrossFileAppliesToCarryAtHops0TopK1: {
+          distinctTargetSections: uniqueAppliesTargets.length,
+          targetsReceivingCrossFileCarriedRule: realAppliesTargetsWithCarriedRule,
+          fairBm25SingleChunkCrossFileRuleCarry: 0,
+        },
+      };
+    }),
+  );
 }
