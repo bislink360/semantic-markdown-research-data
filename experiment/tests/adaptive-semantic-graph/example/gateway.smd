@@ -1,0 +1,7 @@
+---
+smd: 2
+title: API Gateway
+---
+
+## Route {#route}
+Forwards requests to [Login Endpoint](service.smd#endpoint) and [Charge](billing.smd#charge).

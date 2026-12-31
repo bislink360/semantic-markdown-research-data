@@ -1,0 +1,7 @@
+---
+smd: 2
+title: Auth Service
+---
+
+## Login Endpoint {#endpoint}
+Validates incoming tokens.

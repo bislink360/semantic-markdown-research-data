@@ -11,6 +11,7 @@ import {
   runSuiteP4ExposureVsTimeDecayAndSensitivity,
   runSuiteP5FairBm25RealRetrieval,
 } from './benchmarks.mjs';
+import { runReverseRuleIllustration, runSuiteP6ReadingPolicies } from './reading-policies.mjs';
 
 const pinned = resolvePinnedSmdCli();
 
@@ -107,4 +108,30 @@ test('P4 & P5: exposure decay preserves evergreen specs, smd.config.json paramet
   assert.ok(p5.heldOutOneHopCrossFileLinkRecovery.queriesEvaluated >= 10);
   assert.ok(p5.heldOutOneHopCrossFileLinkRecovery.fairBlankedPreambleBm25.meanRecallAt10 > 0);
   assert.ok(p5.twoHopTransitiveCrossFileRecovery.smdGraphTwoHopMeanRecallAt10 > 0);
+});
+
+test('P6: graph context never contains hidden lines, ranks at least what it delivers, and raw link-following misses a rule that points at a section', async () => {
+  const p6 = await runSuiteP6ReadingPolicies(pinned.smdCli, {
+    maxQueries: 6,
+    variants: [
+      { key: 'idMcpDefault', form: 'id', hops: 2, topK: 8, maxTokens: 2000 },
+      { key: 'idBudget32k', form: 'id', hops: 1, topK: 25, maxTokens: 32000 },
+    ],
+  });
+  const all = p6.allQueries;
+  assert.equal(all.queries, 6);
+  assert.ok(p6.hiddenText.leakProbeLines > 0);
+  assert.ok(all.rawReading.followLinks.meanTokens >= all.rawReading.ownFile.meanTokens);
+  for (const v of Object.values(all.smdGraphContext)) {
+    assert.equal(v.hiddenProbeLinesFoundInOutput, 0);
+    assert.ok((v.sectionLevelTargetsRankedShare ?? 1) >= (v.sectionLevelTargetsDeliveredShare ?? 0));
+    assert.ok((v.documentLevelTargetsRankedShare ?? 1) >= (v.documentLevelTargetsDeliveredShare ?? 0));
+  }
+  assert.ok(all.smdGraphContext.idBudget32k.meanTokens >= all.smdGraphContext.idMcpDefault.meanTokens);
+
+  const rule = await runReverseRuleIllustration(pinned.smdCli);
+  assert.equal(rule.ownFile.ruleDelivered, false);
+  assert.equal(rule.followLinks.ruleDelivered, false);
+  assert.equal(rule.wholeTree.ruleDelivered, true);
+  assert.equal(rule.smdGraphQueryByText.ruleDelivered, true);
 });

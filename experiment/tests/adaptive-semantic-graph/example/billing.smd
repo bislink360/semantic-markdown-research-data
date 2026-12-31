@@ -1,0 +1,11 @@
+---
+smd: 2
+title: Billing
+---
+
+:::danger Idempotency Key Required
+Never retry a charge without an idempotency key.
+:::
+
+## Charge {#charge}
+Processes payment charges.

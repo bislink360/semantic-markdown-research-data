@@ -1,0 +1,418 @@
+{
+  "runId": "scp-osp-v9.0.0-5830186-p6-reading-policies",
+  "generatedAt": "2026-12-23T08:14:00.924Z",
+  "durationSec": 600.8983,
+  "apiSpendUsd": 0,
+  "environment": {
+    "nodeVersion": "v24.13.0",
+    "platform": "win32",
+    "arch": "x64",
+    "cpuModel": "AMD Ryzen AI 9 HX PRO 370 w/ Radeon 890M        ",
+    "logicalCores": 24,
+    "totalMemoryGb": 55.6452
+  },
+  "product": {
+    "gitRef": "v9.0.0",
+    "commitSha": "583018649fead3ddb8d25d729da97fac01962178",
+    "versionString": "smd 9.0.0 (Semantic Markdown spec v2)",
+    "cliSha256": "7545f8d957c50b06dca0410b933de88b2d9381c959b435dec348ad707fc86e80"
+  },
+  "p6ReadingPolicies": {
+    "corpus": "docs/ of the pinned product version",
+    "tokenEstimate": "ceil(characters / 4), applied to the delivered text of every policy",
+    "files": 34,
+    "sections": 589,
+    "crossFileLinks": 138,
+    "hiddenText": {
+      "filesWithHiddenLines": 6,
+      "hiddenLines": 61,
+      "hiddenTokensInWholeTree": 2562,
+      "leakProbeLines": 56
+    },
+    "definitions": {
+      "ownFile": "read the raw file that contains the source section",
+      "followLinks": "read the raw source file and every raw file the source section links to",
+      "wholeTree": "read every raw file in the corpus",
+      "ranked": "the linked target is among the results the graph returned",
+      "delivered": "the linked target is among the results and its body was not replaced by a budget omission notice; a section is rendered over its full line range, so a delivered whole-file target means the whole file arrived in the agent view",
+      "rawShares": "for raw reading the share of linked targets read follows from the policy: none for ownFile, all for the other two"
+    },
+    "allQueries": {
+      "queries": 76,
+      "sectionLevelTargets": 37,
+      "documentLevelTargets": 101,
+      "meanTokensOfLinkedContentItself": 13798.2763,
+      "rawReading": {
+        "ownFile": {
+          "meanTokens": 18658.0395,
+          "medianTokens": 6575,
+          "meanHiddenTokensExposed": 50.0526,
+          "shareOfLinkedTargetsRead": 0
+        },
+        "followLinks": {
+          "meanTokens": 37269.1053,
+          "medianTokens": 28082,
+          "meanHiddenTokensExposed": 168.75,
+          "shareOfLinkedTargetsRead": 1
+        },
+        "wholeTree": {
+          "meanTokens": 262283,
+          "medianTokens": 262283,
+          "meanHiddenTokensExposed": 2562,
+          "shareOfLinkedTargetsRead": 1
+        }
+      },
+      "smdGraphContext": {
+        "idDefault": {
+          "queryForm": "id",
+          "hops": 2,
+          "topK": 10,
+          "maxTokens": 2000,
+          "meanTokens": 1626.9474,
+          "medianTokens": 1796,
+          "tokensRelativeToFollowLinks": 0.0437,
+          "hiddenProbeLinesFoundInOutput": 0,
+          "sourceSectionDeliveredShare": 0,
+          "sectionLevelTargetsRankedShare": 1,
+          "sectionLevelTargetsDeliveredShare": 0.3243,
+          "documentLevelTargetsRankedShare": 0.8416,
+          "documentLevelTargetsDeliveredShare": 0.0297,
+          "queriesWithAllTargetsDeliveredShare": 0.1447
+        },
+        "textDefault": {
+          "queryForm": "text",
+          "hops": 2,
+          "topK": 10,
+          "maxTokens": 2000,
+          "meanTokens": 1556.6711,
+          "medianTokens": 1644,
+          "tokensRelativeToFollowLinks": 0.0418,
+          "hiddenProbeLinesFoundInOutput": 0,
+          "sourceSectionDeliveredShare": 0.1316,
+          "sectionLevelTargetsRankedShare": 0.9189,
+          "sectionLevelTargetsDeliveredShare": 0.2703,
+          "documentLevelTargetsRankedShare": 0.8218,
+          "documentLevelTargetsDeliveredShare": 0.0198,
+          "queriesWithAllTargetsDeliveredShare": 0.1053
+        },
+        "idBudget8k": {
+          "queryForm": "id",
+          "hops": 1,
+          "topK": 25,
+          "maxTokens": 8000,
+          "meanTokens": 6267.9868,
+          "medianTokens": 6872.5,
+          "tokensRelativeToFollowLinks": 0.1682,
+          "hiddenProbeLinesFoundInOutput": 0,
+          "sourceSectionDeliveredShare": 0,
+          "sectionLevelTargetsRankedShare": 1,
+          "sectionLevelTargetsDeliveredShare": 0.7027,
+          "documentLevelTargetsRankedShare": 1,
+          "documentLevelTargetsDeliveredShare": 0.3267,
+          "queriesWithAllTargetsDeliveredShare": 0.5
+        },
+        "textBudget8k": {
+          "queryForm": "text",
+          "hops": 1,
+          "topK": 25,
+          "maxTokens": 8000,
+          "meanTokens": 7622.6316,
+          "medianTokens": 8009.5,
+          "tokensRelativeToFollowLinks": 0.2045,
+          "hiddenProbeLinesFoundInOutput": 0,
+          "sourceSectionDeliveredShare": 0.4868,
+          "sectionLevelTargetsRankedShare": 0.973,
+          "sectionLevelTargetsDeliveredShare": 0.4324,
+          "documentLevelTargetsRankedShare": 1,
+          "documentLevelTargetsDeliveredShare": 0.2178,
+          "queriesWithAllTargetsDeliveredShare": 0.2895
+        },
+        "idBudget32k": {
+          "queryForm": "id",
+          "hops": 1,
+          "topK": 25,
+          "maxTokens": 32000,
+          "meanTokens": 17854.75,
+          "medianTokens": 15764,
+          "tokensRelativeToFollowLinks": 0.4791,
+          "hiddenProbeLinesFoundInOutput": 0,
+          "sourceSectionDeliveredShare": 0,
+          "sectionLevelTargetsRankedShare": 1,
+          "sectionLevelTargetsDeliveredShare": 0.973,
+          "documentLevelTargetsRankedShare": 1,
+          "documentLevelTargetsDeliveredShare": 0.8911,
+          "queriesWithAllTargetsDeliveredShare": 0.8816
+        },
+        "textBudget32k": {
+          "queryForm": "text",
+          "hops": 1,
+          "topK": 25,
+          "maxTokens": 32000,
+          "meanTokens": 25629.9868,
+          "medianTokens": 28541.5,
+          "tokensRelativeToFollowLinks": 0.6877,
+          "hiddenProbeLinesFoundInOutput": 0,
+          "sourceSectionDeliveredShare": 0.8553,
+          "sectionLevelTargetsRankedShare": 0.973,
+          "sectionLevelTargetsDeliveredShare": 0.7568,
+          "documentLevelTargetsRankedShare": 1,
+          "documentLevelTargetsDeliveredShare": 0.8416,
+          "queriesWithAllTargetsDeliveredShare": 0.75
+        },
+        "idBudget128k": {
+          "queryForm": "id",
+          "hops": 1,
+          "topK": 25,
+          "maxTokens": 128000,
+          "meanTokens": 32937.6447,
+          "medianTokens": 25612.5,
+          "tokensRelativeToFollowLinks": 0.8838,
+          "hiddenProbeLinesFoundInOutput": 0,
+          "sourceSectionDeliveredShare": 0,
+          "sectionLevelTargetsRankedShare": 1,
+          "sectionLevelTargetsDeliveredShare": 1,
+          "documentLevelTargetsRankedShare": 1,
+          "documentLevelTargetsDeliveredShare": 1,
+          "queriesWithAllTargetsDeliveredShare": 1
+        }
+      }
+    },
+    "queriesLinkingOnlyToSections": {
+      "queries": 28,
+      "sectionLevelTargets": 31,
+      "documentLevelTargets": 0,
+      "meanTokensOfLinkedContentItself": 2435.3214,
+      "rawReading": {
+        "ownFile": {
+          "meanTokens": 29417.0714,
+          "medianTokens": 28924.5,
+          "meanHiddenTokensExposed": 35.2857,
+          "shareOfLinkedTargetsRead": 0
+        },
+        "followLinks": {
+          "meanTokens": 47895.7143,
+          "medianTokens": 58074,
+          "meanHiddenTokensExposed": 56.5714,
+          "shareOfLinkedTargetsRead": 1
+        },
+        "wholeTree": {
+          "meanTokens": 262283,
+          "medianTokens": 262283,
+          "meanHiddenTokensExposed": 2562,
+          "shareOfLinkedTargetsRead": 1
+        }
+      },
+      "smdGraphContext": {
+        "idDefault": {
+          "queryForm": "id",
+          "hops": 2,
+          "topK": 10,
+          "maxTokens": 2000,
+          "meanTokens": 1579.9643,
+          "medianTokens": 1857.5,
+          "tokensRelativeToFollowLinks": 0.033,
+          "hiddenProbeLinesFoundInOutput": 0,
+          "sourceSectionDeliveredShare": 0,
+          "sectionLevelTargetsRankedShare": 1,
+          "sectionLevelTargetsDeliveredShare": 0.3226,
+          "documentLevelTargetsRankedShare": null,
+          "documentLevelTargetsDeliveredShare": null,
+          "queriesWithAllTargetsDeliveredShare": 0.2857
+        },
+        "textDefault": {
+          "queryForm": "text",
+          "hops": 2,
+          "topK": 10,
+          "maxTokens": 2000,
+          "meanTokens": 1471.2857,
+          "medianTokens": 1571.5,
+          "tokensRelativeToFollowLinks": 0.0307,
+          "hiddenProbeLinesFoundInOutput": 0,
+          "sourceSectionDeliveredShare": 0.0714,
+          "sectionLevelTargetsRankedShare": 0.9355,
+          "sectionLevelTargetsDeliveredShare": 0.2581,
+          "documentLevelTargetsRankedShare": null,
+          "documentLevelTargetsDeliveredShare": null,
+          "queriesWithAllTargetsDeliveredShare": 0.2143
+        },
+        "idBudget8k": {
+          "queryForm": "id",
+          "hops": 1,
+          "topK": 25,
+          "maxTokens": 8000,
+          "meanTokens": 5465.4643,
+          "medianTokens": 6055,
+          "tokensRelativeToFollowLinks": 0.1141,
+          "hiddenProbeLinesFoundInOutput": 0,
+          "sourceSectionDeliveredShare": 0,
+          "sectionLevelTargetsRankedShare": 1,
+          "sectionLevelTargetsDeliveredShare": 0.7419,
+          "documentLevelTargetsRankedShare": null,
+          "documentLevelTargetsDeliveredShare": null,
+          "queriesWithAllTargetsDeliveredShare": 0.7143
+        },
+        "textBudget8k": {
+          "queryForm": "text",
+          "hops": 1,
+          "topK": 25,
+          "maxTokens": 8000,
+          "meanTokens": 7900.5714,
+          "medianTokens": 8207,
+          "tokensRelativeToFollowLinks": 0.165,
+          "hiddenProbeLinesFoundInOutput": 0,
+          "sourceSectionDeliveredShare": 0.3929,
+          "sectionLevelTargetsRankedShare": 0.9677,
+          "sectionLevelTargetsDeliveredShare": 0.4194,
+          "documentLevelTargetsRankedShare": null,
+          "documentLevelTargetsDeliveredShare": null,
+          "queriesWithAllTargetsDeliveredShare": 0.3571
+        },
+        "idBudget32k": {
+          "queryForm": "id",
+          "hops": 1,
+          "topK": 25,
+          "maxTokens": 32000,
+          "meanTokens": 14998.4286,
+          "medianTokens": 11549,
+          "tokensRelativeToFollowLinks": 0.3131,
+          "hiddenProbeLinesFoundInOutput": 0,
+          "sourceSectionDeliveredShare": 0,
+          "sectionLevelTargetsRankedShare": 1,
+          "sectionLevelTargetsDeliveredShare": 0.9677,
+          "documentLevelTargetsRankedShare": null,
+          "documentLevelTargetsDeliveredShare": null,
+          "queriesWithAllTargetsDeliveredShare": 0.9643
+        },
+        "textBudget32k": {
+          "queryForm": "text",
+          "hops": 1,
+          "topK": 25,
+          "maxTokens": 32000,
+          "meanTokens": 26305,
+          "medianTokens": 26597.5,
+          "tokensRelativeToFollowLinks": 0.5492,
+          "hiddenProbeLinesFoundInOutput": 0,
+          "sourceSectionDeliveredShare": 0.75,
+          "sectionLevelTargetsRankedShare": 0.9677,
+          "sectionLevelTargetsDeliveredShare": 0.7742,
+          "documentLevelTargetsRankedShare": null,
+          "documentLevelTargetsDeliveredShare": null,
+          "queriesWithAllTargetsDeliveredShare": 0.75
+        },
+        "idBudget128k": {
+          "queryForm": "id",
+          "hops": 1,
+          "topK": 25,
+          "maxTokens": 128000,
+          "meanTokens": 25310.4286,
+          "medianTokens": 20405.5,
+          "tokensRelativeToFollowLinks": 0.5284,
+          "hiddenProbeLinesFoundInOutput": 0,
+          "sourceSectionDeliveredShare": 0,
+          "sectionLevelTargetsRankedShare": 1,
+          "sectionLevelTargetsDeliveredShare": 1,
+          "documentLevelTargetsRankedShare": null,
+          "documentLevelTargetsDeliveredShare": null,
+          "queriesWithAllTargetsDeliveredShare": 1
+        }
+      }
+    }
+  },
+  "reverseRuleIllustration": {
+    "workspace": "experiment/tests/adaptive-semantic-graph/example (4 files)",
+    "targetSection": "service.smd#endpoint",
+    "rule": "C-POL-1 in policy.smd, applies-to service.smd#endpoint",
+    "ownFile": {
+      "tokens": 24,
+      "ruleDelivered": false
+    },
+    "followLinks": {
+      "tokens": 24,
+      "ruleDelivered": false
+    },
+    "wholeTree": {
+      "tokens": 147,
+      "ruleDelivered": true
+    },
+    "smdGraphQueryBySectionId": {
+      "query": "service.smd#endpoint",
+      "tokens": 37,
+      "ruleDelivered": false,
+      "carriedRules": 0
+    },
+    "smdGraphQueryByText": {
+      "query": "Login Endpoint",
+      "tokens": 191,
+      "ruleDelivered": true,
+      "carriedRules": 2
+    }
+  },
+  "capAblation": {
+    "corpus": "r2-k8s-keps",
+    "files": 97,
+    "rows": [
+      {
+        "corpus": "r2-k8s-keps-M24",
+        "maxInferredEdgesPerNode": 24,
+        "schemaTablesCount": 6,
+        "files": 97,
+        "nodes": 7288,
+        "edges": 142148,
+        "avgDegree": 19.5044,
+        "dbSizeMb": 100.5703,
+        "bootSec": 40.3098,
+        "oneFileSyncSec": 11.7474,
+        "filesSkippedInSync": 96,
+        "hops1": {
+          "p50Ms": 5.14,
+          "p95Ms": 11.46,
+          "count": 50
+        },
+        "hops2": {
+          "p50Ms": 8.09,
+          "p95Ms": 15.87,
+          "count": 50
+        },
+        "edgeBreakdown": {
+          "CHILD_OF": 7191,
+          "NEXT_SECTION": 5448,
+          "PARENT_OF": 7191,
+          "REFERENCES": 4949,
+          "SEMANTIC": 85872,
+          "SHARES_CONCEPT": 31497
+        }
+      },
+      {
+        "corpus": "r2-k8s-keps-M10000",
+        "maxInferredEdgesPerNode": 10000,
+        "schemaTablesCount": 6,
+        "files": 97,
+        "nodes": 7288,
+        "edges": 1002853,
+        "avgDegree": 137.6033,
+        "dbSizeMb": 752.7734,
+        "bootSec": 70.6087,
+        "oneFileSyncSec": 19.2807,
+        "filesSkippedInSync": 96,
+        "hops1": {
+          "p50Ms": 6.05,
+          "p95Ms": 16.3,
+          "count": 50
+        },
+        "hops2": {
+          "p50Ms": 13.93,
+          "p95Ms": 94.2,
+          "count": 50
+        },
+        "edgeBreakdown": {
+          "CHILD_OF": 7191,
+          "NEXT_SECTION": 5448,
+          "PARENT_OF": 7191,
+          "REFERENCES": 4949,
+          "SEMANTIC": 250636,
+          "SHARES_CONCEPT": 727438
+        }
+      }
+    ]
+  }
+}

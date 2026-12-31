@@ -1,0 +1,383 @@
+{
+  "runId": "scp-osp-v9.0.0-5830186-p6-reading-policies-r2",
+  "generatedAt": "2026-12-23T08:43:06.089Z",
+  "durationSec": 448.5495,
+  "apiSpendUsd": 0,
+  "environment": {
+    "nodeVersion": "v24.13.0",
+    "platform": "win32",
+    "arch": "x64",
+    "cpuModel": "AMD Ryzen AI 9 HX PRO 370 w/ Radeon 890M        ",
+    "logicalCores": 24,
+    "totalMemoryGb": 55.6452
+  },
+  "product": {
+    "gitRef": "v9.0.0",
+    "commitSha": "583018649fead3ddb8d25d729da97fac01962178",
+    "versionString": "smd 9.0.0 (Semantic Markdown spec v2)",
+    "cliSha256": "7545f8d957c50b06dca0410b933de88b2d9381c959b435dec348ad707fc86e80"
+  },
+  "p6ReadingPolicies": {
+    "corpus": "docs/ of the pinned product version",
+    "tokenEstimate": "ceil(characters / 4), applied to the delivered text of every policy",
+    "files": 34,
+    "sections": 589,
+    "crossFileLinks": 138,
+    "hiddenText": {
+      "filesWithHiddenLines": 6,
+      "hiddenLines": 61,
+      "hiddenTokensInWholeTree": 2562,
+      "leakProbeLines": 56
+    },
+    "definitions": {
+      "ownFile": "read the raw file that contains the source section",
+      "followLinks": "read the raw source file and every raw file the source section links to",
+      "wholeTree": "read every raw file in the corpus",
+      "ranked": "the linked target is among the results the graph returned",
+      "delivered": "the linked target is among the results and its body was not replaced by a budget omission notice; a section is rendered over its full line range, so a delivered whole-file target means the whole file arrived in the agent view",
+      "rawShares": "for raw reading the share of linked targets read follows from the policy: none for ownFile, all for the other two"
+    },
+    "allQueries": {
+      "queries": 76,
+      "sectionLevelTargets": 37,
+      "documentLevelTargets": 101,
+      "meanTokensOfLinkedContentItself": 13798.2763,
+      "rawReading": {
+        "ownFile": {
+          "meanTokens": 18658.0395,
+          "medianTokens": 6575,
+          "meanHiddenTokensExposed": 50.0526,
+          "shareOfLinkedTargetsRead": 0
+        },
+        "followLinks": {
+          "meanTokens": 37269.1053,
+          "medianTokens": 28082,
+          "meanHiddenTokensExposed": 168.75,
+          "shareOfLinkedTargetsRead": 1
+        },
+        "wholeTree": {
+          "meanTokens": 262283,
+          "medianTokens": 262283,
+          "meanHiddenTokensExposed": 2562,
+          "shareOfLinkedTargetsRead": 1
+        }
+      },
+      "smdGraphContext": {
+        "idMcpDefault": {
+          "queryForm": "id",
+          "hops": 2,
+          "topK": 8,
+          "maxTokens": 2000,
+          "meanTokens": 1426.6579,
+          "medianTokens": 1585,
+          "tokensRelativeToFollowLinks": 0.0383,
+          "hiddenProbeLinesFoundInOutput": 0,
+          "sourceSectionDeliveredShare": 0,
+          "sectionLevelTargetsRankedShare": 0.973,
+          "sectionLevelTargetsDeliveredShare": 0.3784,
+          "documentLevelTargetsRankedShare": 0.8218,
+          "documentLevelTargetsDeliveredShare": 0.0297,
+          "queriesWithAllTargetsDeliveredShare": 0.1447
+        },
+        "textMcpDefault": {
+          "queryForm": "text",
+          "hops": 2,
+          "topK": 8,
+          "maxTokens": 2000,
+          "meanTokens": 1334.2237,
+          "medianTokens": 1452.5,
+          "tokensRelativeToFollowLinks": 0.0358,
+          "hiddenProbeLinesFoundInOutput": 0,
+          "sourceSectionDeliveredShare": 0.1447,
+          "sectionLevelTargetsRankedShare": 0.8649,
+          "sectionLevelTargetsDeliveredShare": 0.2973,
+          "documentLevelTargetsRankedShare": 0.7426,
+          "documentLevelTargetsDeliveredShare": 0.0198,
+          "queriesWithAllTargetsDeliveredShare": 0.1316
+        },
+        "idCliDefault": {
+          "queryForm": "id",
+          "hops": 2,
+          "topK": 10,
+          "maxTokens": null,
+          "meanTokens": 24860.1711,
+          "medianTokens": 20172,
+          "tokensRelativeToFollowLinks": 0.667,
+          "hiddenProbeLinesFoundInOutput": 0,
+          "sourceSectionDeliveredShare": 0,
+          "sectionLevelTargetsRankedShare": 1,
+          "sectionLevelTargetsDeliveredShare": 1,
+          "documentLevelTargetsRankedShare": 0.8416,
+          "documentLevelTargetsDeliveredShare": 0.8416,
+          "queriesWithAllTargetsDeliveredShare": 0.8684
+        },
+        "textCliDefault": {
+          "queryForm": "text",
+          "hops": 2,
+          "topK": 10,
+          "maxTokens": null,
+          "meanTokens": 23851.5,
+          "medianTokens": 19343.5,
+          "tokensRelativeToFollowLinks": 0.64,
+          "hiddenProbeLinesFoundInOutput": 0,
+          "sourceSectionDeliveredShare": 1,
+          "sectionLevelTargetsRankedShare": 0.9189,
+          "sectionLevelTargetsDeliveredShare": 0.9189,
+          "documentLevelTargetsRankedShare": 0.8218,
+          "documentLevelTargetsDeliveredShare": 0.8218,
+          "queriesWithAllTargetsDeliveredShare": 0.8553
+        },
+        "idBudget8k": {
+          "queryForm": "id",
+          "hops": 1,
+          "topK": 25,
+          "maxTokens": 8000,
+          "meanTokens": 6267.9868,
+          "medianTokens": 6872.5,
+          "tokensRelativeToFollowLinks": 0.1682,
+          "hiddenProbeLinesFoundInOutput": 0,
+          "sourceSectionDeliveredShare": 0,
+          "sectionLevelTargetsRankedShare": 1,
+          "sectionLevelTargetsDeliveredShare": 0.7027,
+          "documentLevelTargetsRankedShare": 1,
+          "documentLevelTargetsDeliveredShare": 0.3267,
+          "queriesWithAllTargetsDeliveredShare": 0.5
+        },
+        "idBudget32k": {
+          "queryForm": "id",
+          "hops": 1,
+          "topK": 25,
+          "maxTokens": 32000,
+          "meanTokens": 17854.75,
+          "medianTokens": 15764,
+          "tokensRelativeToFollowLinks": 0.4791,
+          "hiddenProbeLinesFoundInOutput": 0,
+          "sourceSectionDeliveredShare": 0,
+          "sectionLevelTargetsRankedShare": 1,
+          "sectionLevelTargetsDeliveredShare": 0.973,
+          "documentLevelTargetsRankedShare": 1,
+          "documentLevelTargetsDeliveredShare": 0.8911,
+          "queriesWithAllTargetsDeliveredShare": 0.8816
+        },
+        "textBudget32k": {
+          "queryForm": "text",
+          "hops": 1,
+          "topK": 25,
+          "maxTokens": 32000,
+          "meanTokens": 25629.9868,
+          "medianTokens": 28541.5,
+          "tokensRelativeToFollowLinks": 0.6877,
+          "hiddenProbeLinesFoundInOutput": 0,
+          "sourceSectionDeliveredShare": 0.8553,
+          "sectionLevelTargetsRankedShare": 0.973,
+          "sectionLevelTargetsDeliveredShare": 0.7568,
+          "documentLevelTargetsRankedShare": 1,
+          "documentLevelTargetsDeliveredShare": 0.8416,
+          "queriesWithAllTargetsDeliveredShare": 0.75
+        },
+        "idBudget128k": {
+          "queryForm": "id",
+          "hops": 1,
+          "topK": 25,
+          "maxTokens": 128000,
+          "meanTokens": 32937.6447,
+          "medianTokens": 25612.5,
+          "tokensRelativeToFollowLinks": 0.8838,
+          "hiddenProbeLinesFoundInOutput": 0,
+          "sourceSectionDeliveredShare": 0,
+          "sectionLevelTargetsRankedShare": 1,
+          "sectionLevelTargetsDeliveredShare": 1,
+          "documentLevelTargetsRankedShare": 1,
+          "documentLevelTargetsDeliveredShare": 1,
+          "queriesWithAllTargetsDeliveredShare": 1
+        }
+      }
+    },
+    "queriesLinkingOnlyToSections": {
+      "queries": 28,
+      "sectionLevelTargets": 31,
+      "documentLevelTargets": 0,
+      "meanTokensOfLinkedContentItself": 2435.3214,
+      "rawReading": {
+        "ownFile": {
+          "meanTokens": 29417.0714,
+          "medianTokens": 28924.5,
+          "meanHiddenTokensExposed": 35.2857,
+          "shareOfLinkedTargetsRead": 0
+        },
+        "followLinks": {
+          "meanTokens": 47895.7143,
+          "medianTokens": 58074,
+          "meanHiddenTokensExposed": 56.5714,
+          "shareOfLinkedTargetsRead": 1
+        },
+        "wholeTree": {
+          "meanTokens": 262283,
+          "medianTokens": 262283,
+          "meanHiddenTokensExposed": 2562,
+          "shareOfLinkedTargetsRead": 1
+        }
+      },
+      "smdGraphContext": {
+        "idMcpDefault": {
+          "queryForm": "id",
+          "hops": 2,
+          "topK": 8,
+          "maxTokens": 2000,
+          "meanTokens": 1196.3214,
+          "medianTokens": 1164,
+          "tokensRelativeToFollowLinks": 0.025,
+          "hiddenProbeLinesFoundInOutput": 0,
+          "sourceSectionDeliveredShare": 0,
+          "sectionLevelTargetsRankedShare": 0.9677,
+          "sectionLevelTargetsDeliveredShare": 0.3871,
+          "documentLevelTargetsRankedShare": null,
+          "documentLevelTargetsDeliveredShare": null,
+          "queriesWithAllTargetsDeliveredShare": 0.3214
+        },
+        "textMcpDefault": {
+          "queryForm": "text",
+          "hops": 2,
+          "topK": 8,
+          "maxTokens": 2000,
+          "meanTokens": 1168.0714,
+          "medianTokens": 1334.5,
+          "tokensRelativeToFollowLinks": 0.0244,
+          "hiddenProbeLinesFoundInOutput": 0,
+          "sourceSectionDeliveredShare": 0.0714,
+          "sectionLevelTargetsRankedShare": 0.871,
+          "sectionLevelTargetsDeliveredShare": 0.2903,
+          "documentLevelTargetsRankedShare": null,
+          "documentLevelTargetsDeliveredShare": null,
+          "queriesWithAllTargetsDeliveredShare": 0.2857
+        },
+        "idCliDefault": {
+          "queryForm": "id",
+          "hops": 2,
+          "topK": 10,
+          "maxTokens": null,
+          "meanTokens": 25580.0714,
+          "medianTokens": 18983.5,
+          "tokensRelativeToFollowLinks": 0.5341,
+          "hiddenProbeLinesFoundInOutput": 0,
+          "sourceSectionDeliveredShare": 0,
+          "sectionLevelTargetsRankedShare": 1,
+          "sectionLevelTargetsDeliveredShare": 1,
+          "documentLevelTargetsRankedShare": null,
+          "documentLevelTargetsDeliveredShare": null,
+          "queriesWithAllTargetsDeliveredShare": 1
+        },
+        "textCliDefault": {
+          "queryForm": "text",
+          "hops": 2,
+          "topK": 10,
+          "maxTokens": null,
+          "meanTokens": 22009.8929,
+          "medianTokens": 19067,
+          "tokensRelativeToFollowLinks": 0.4595,
+          "hiddenProbeLinesFoundInOutput": 0,
+          "sourceSectionDeliveredShare": 1,
+          "sectionLevelTargetsRankedShare": 0.9355,
+          "sectionLevelTargetsDeliveredShare": 0.9355,
+          "documentLevelTargetsRankedShare": null,
+          "documentLevelTargetsDeliveredShare": null,
+          "queriesWithAllTargetsDeliveredShare": 0.9286
+        },
+        "idBudget8k": {
+          "queryForm": "id",
+          "hops": 1,
+          "topK": 25,
+          "maxTokens": 8000,
+          "meanTokens": 5465.4643,
+          "medianTokens": 6055,
+          "tokensRelativeToFollowLinks": 0.1141,
+          "hiddenProbeLinesFoundInOutput": 0,
+          "sourceSectionDeliveredShare": 0,
+          "sectionLevelTargetsRankedShare": 1,
+          "sectionLevelTargetsDeliveredShare": 0.7419,
+          "documentLevelTargetsRankedShare": null,
+          "documentLevelTargetsDeliveredShare": null,
+          "queriesWithAllTargetsDeliveredShare": 0.7143
+        },
+        "idBudget32k": {
+          "queryForm": "id",
+          "hops": 1,
+          "topK": 25,
+          "maxTokens": 32000,
+          "meanTokens": 14998.4286,
+          "medianTokens": 11549,
+          "tokensRelativeToFollowLinks": 0.3131,
+          "hiddenProbeLinesFoundInOutput": 0,
+          "sourceSectionDeliveredShare": 0,
+          "sectionLevelTargetsRankedShare": 1,
+          "sectionLevelTargetsDeliveredShare": 0.9677,
+          "documentLevelTargetsRankedShare": null,
+          "documentLevelTargetsDeliveredShare": null,
+          "queriesWithAllTargetsDeliveredShare": 0.9643
+        },
+        "textBudget32k": {
+          "queryForm": "text",
+          "hops": 1,
+          "topK": 25,
+          "maxTokens": 32000,
+          "meanTokens": 26305,
+          "medianTokens": 26597.5,
+          "tokensRelativeToFollowLinks": 0.5492,
+          "hiddenProbeLinesFoundInOutput": 0,
+          "sourceSectionDeliveredShare": 0.75,
+          "sectionLevelTargetsRankedShare": 0.9677,
+          "sectionLevelTargetsDeliveredShare": 0.7742,
+          "documentLevelTargetsRankedShare": null,
+          "documentLevelTargetsDeliveredShare": null,
+          "queriesWithAllTargetsDeliveredShare": 0.75
+        },
+        "idBudget128k": {
+          "queryForm": "id",
+          "hops": 1,
+          "topK": 25,
+          "maxTokens": 128000,
+          "meanTokens": 25310.4286,
+          "medianTokens": 20405.5,
+          "tokensRelativeToFollowLinks": 0.5284,
+          "hiddenProbeLinesFoundInOutput": 0,
+          "sourceSectionDeliveredShare": 0,
+          "sectionLevelTargetsRankedShare": 1,
+          "sectionLevelTargetsDeliveredShare": 1,
+          "documentLevelTargetsRankedShare": null,
+          "documentLevelTargetsDeliveredShare": null,
+          "queriesWithAllTargetsDeliveredShare": 1
+        }
+      }
+    }
+  },
+  "reverseRuleIllustration": {
+    "workspace": "experiment/tests/adaptive-semantic-graph/example (4 files)",
+    "targetSection": "service.smd#endpoint",
+    "rule": "C-POL-1 in policy.smd, applies-to service.smd#endpoint",
+    "ownFile": {
+      "tokens": 24,
+      "ruleDelivered": false
+    },
+    "followLinks": {
+      "tokens": 24,
+      "ruleDelivered": false
+    },
+    "wholeTree": {
+      "tokens": 147,
+      "ruleDelivered": true
+    },
+    "smdGraphQueryBySectionId": {
+      "query": "service.smd#endpoint",
+      "tokens": 37,
+      "ruleDelivered": false,
+      "carriedRules": 0
+    },
+    "smdGraphQueryByText": {
+      "query": "Login Endpoint",
+      "tokens": 191,
+      "ruleDelivered": true,
+      "carriedRules": 2
+    }
+  },
+  "capAblation": null
+}

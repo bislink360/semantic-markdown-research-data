@@ -1,0 +1,10 @@
+---
+smd: 2
+title: Security Policy
+---
+
+## Token Rules {#rules}
+
+:::constraint{#C-POL-1 applies-to="service.smd#endpoint"}
+MUST validate JWT audience claim on every request.
+:::

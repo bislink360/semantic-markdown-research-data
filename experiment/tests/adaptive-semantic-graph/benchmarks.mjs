@@ -381,7 +381,7 @@ export function extractFileRulePreamble(blanked) {
   return blocks.join('\n');
 }
 
-function copyMarkdownTree(srcDir, dstDir, relBase = '') {
+export function copyMarkdownTree(srcDir, dstDir, relBase = '') {
   for (const entry of readdirSync(srcDir, { withFileTypes: true })) {
     if (entry.name.startsWith('.') || entry.name === 'node_modules') continue;
     const full = path.join(srcDir, entry.name);
@@ -757,7 +757,7 @@ export async function runSuiteP1NonInterferenceAndRuleCarry(smdCli) {
 // Suite P2: Incremental Parity Invariant, Edit-Aware Shrinkage,
 //           Best-First Scaling (100..10k + Real Corpora), & Top-M Trade-Off
 // ============================================================================
-function benchmarkSingleCorpus(smdCli, name, dirPath, options = {}) {
+export function benchmarkSingleCorpus(smdCli, name, dirPath, options = {}) {
   const queryCount = options.queryCount ?? 50;
   const graphConfig = options.graphConfig ?? null;
   const tmp = mkdtempSync(path.join(os.tmpdir(), `smd-p2-${name}-`));
@@ -861,7 +861,7 @@ function benchmarkSingleCorpus(smdCli, name, dirPath, options = {}) {
   }
 }
 
-function generateSyntheticCorpusDir(targetSections) {
+export function generateSyntheticCorpusDir(targetSections) {
   const tmp = mkdtempSync(path.join(os.tmpdir(), `smd-synth-${targetSections}-`));
   const sectionsPerFile = 20;
   const fileCount = Math.max(1, Math.floor(targetSections / sectionsPerFile));
