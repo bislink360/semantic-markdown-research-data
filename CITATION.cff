@@ -7,8 +7,11 @@ date-released: 2026-12-31
 authors:
   - family-names: "Pituwala Kankanamge Don"
     given-names: "Roshan Madushanka Alwis"
-doi: 10.5281/zenodo.24818475
+doi: 10.5281/zenodo.25842201
 identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25842201
+    description: "Version 1.3.0 on Zenodo"
   - type: doi
     value: 10.5281/zenodo.24818475
     description: "All versions on Zenodo (concept DOI; always resolves to latest release)"
